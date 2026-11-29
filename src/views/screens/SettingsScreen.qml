@@ -192,8 +192,13 @@ ScreenTemplate {
         Robot.restoreFirmware(Config.get("factory_firmware_path"), batteryAcknowledged)
     }
 
+    // Asks first: forgetting clears the registration (and may rename the robot).
     function forgetZowi() {
-        if (msgBar.visible) return
+        if (msgBar.visible || settings.forgetting) return
+        forgetConfirm.active = true
+    }
+
+    function doForgetZowi() {
         var addr = Session.loadActiveZowiDeviceAddress()
         if (!addr) addr = Robot.deviceAddress
         settings._forgettingNoZowi = (addr === "")
@@ -201,6 +206,16 @@ ScreenTemplate {
         // Forget the registered Zowi. The controller also tries a factory
         // rename (zowi_default_name) if it can reach the robot first.
         forgetter.forget(addr)
+    }
+
+    ConfirmOverlay {
+        id: forgetConfirm
+        parent: settings
+        anchors.fill: parent
+        titleText: tr("forget_confirm")
+        confirmText: tr("confirm")
+        cancelText: tr("cancel")
+        onConfirmed: settings.doForgetZowi()
     }
 
     ForgetController {

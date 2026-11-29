@@ -52,6 +52,9 @@
 - Options are gated: `connGated` (restore/rename/calibrate need `Robot.connected`),
   `needsRegistration` (forget), and `enabledWhen` predicates (restore disabled on
   base firmware; calibrate enabled only on base firmware).
+- Forget Zowi (the option and the "forget and set up again" action) first asks for confirmation
+  in the same kind of modal (`forget_confirm`): the registration is removed from the app and, if the
+  robot can be reached, its factory name is restored. Cancel does nothing.
 - Restore first asks for confirmation in an in-window modal (`ConfirmOverlay`, whole screen):
   "This will replace the robot's current firmware with the original BASE firmware. Do you want to
   continue?" (`restore_confirm`). When the battery is already known to be below the threshold the

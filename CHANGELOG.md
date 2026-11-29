@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it in the same window, so you confirm only once. Installing the Alarm or Adivinawi
   firmware from a project asks the same way, and the warning buttons now say "Continue" and
   "Cancel" instead of "Yes" and "No".
+- **Forgetting a Zowi now asks first.** A confirmation explains that the robot will be removed
+  from the app and, if it can be reached, get its factory name back. Cancel leaves everything as it was.
 - **Unused connection setting removed.** The `transport_timeout` setting is gone from the
   configuration: nothing used it any more since the connection type stopped being chosen by hand.
 - **The project star can only be switched on by passing the quiz.** Until then it is

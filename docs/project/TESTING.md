@@ -301,7 +301,7 @@ robot are marked **(changes the robot)**.
 - [ ] No robot reachable: after `connect_timeout` the app falls back to Demo.
 - [ ] Registered transport unavailable (USB unplugged, Bluetooth off): "transport lost".
 - [ ] USB with a different robot than the registered one: identity mismatch notice.
-- [ ] Forget the Zowi **(changes the robot)**: it returns to the factory name and the
+- [ ] Forget the Zowi **(changes the robot)**: a confirmation modal appears first (Cancel does nothing); on Continue it returns to the factory name and the
       app goes back to the unregistered state.
 
 **Battery**

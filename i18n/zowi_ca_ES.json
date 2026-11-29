@@ -23,6 +23,7 @@
     "restore_already_base": "Zowi ja disposa del firmware BASE instal·lat.",
     "restore_progress": "Restaurant… %1%",
     "restore_battery_low": "La bateria està per sota del %1%. Continuar igualment?",
+    "forget_confirm": "S'esborrarà el registre d'aquest Zowi a l'aplicació i, si es pot connectar amb el robot, se li tornarà el nom de fàbrica. Vols continuar?",
     "restore_confirm": "Se substituirà el firmware actual del robot pel firmware BASE original. Vols continuar?",
     "restore_confirm_low_battery": "Se substituirà el firmware actual del robot pel firmware BASE original. La bateria està per sota del %1%. Vols continuar igualment?",
     "confirm": "Continuar",
