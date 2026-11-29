@@ -360,6 +360,7 @@ ScreenTemplate {
                     opacity: optionRow.effectiveEnabled ? 1.0 : 0.45
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         id: rowMouse
                         anchors.fill: parent
                         onClicked: {
@@ -451,7 +452,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 12
 
-                Button {
+                HandButton {
                     width: 150
                     height: 46
                     text: settings.tr("delete_achievements_cancel")
@@ -471,7 +472,7 @@ ScreenTemplate {
                         border.width: 2
                     }
                 }
-                Button {
+                HandButton {
                     width: 150
                     height: 46
                     text: settings.tr("delete_achievements_confirm")

@@ -145,7 +145,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 20
 
-                    Button {
+                    HandButton {
                         id: cancelButton
                         implicitWidth: 200
                         height: root.buttonHeight
@@ -165,7 +165,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         onClicked: root.backClicked()
                     }
 
-                    Button {
+                    HandButton {
                         id: continueButton
                         implicitWidth: 200
                         height: root.buttonHeight
@@ -231,7 +231,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     }
                 }
 
-                Button {
+                HandButton {
                     id: nextStepButton
                     anchors.horizontalCenter: parent.horizontalCenter
                     implicitWidth: 260
@@ -294,7 +294,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     }
                 }
 
-                Button {
+                HandButton {
                     id: finishButton
                     anchors.horizontalCenter: parent.horizontalCenter
                     implicitWidth: 260
@@ -345,7 +345,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 20
 
-                    Button {
+                    HandButton {
                         id: testButton
                         implicitWidth: 190
                         height: root.buttonHeight
@@ -365,7 +365,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         onClicked: root.testMovement()
                     }
 
-                    Button {
+                    HandButton {
                         id: restartButton
                         implicitWidth: 190
                         height: root.buttonHeight
@@ -388,7 +388,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         }
                     }
 
-                    Button {
+                    HandButton {
                         id: confirmButton
                         implicitWidth: 190
                         height: root.buttonHeight

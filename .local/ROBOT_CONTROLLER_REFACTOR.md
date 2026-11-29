@@ -1,6 +1,6 @@
 # RobotController refactor — move its logic into core
 
-> Status: **in progress — step 1 done (not yet committed), steps 2-5 pending.** Decision taken: split the logic of
+> Status: **in progress — steps 1-2 done (step 2 not yet committed), steps 3-5 pending.** Decision taken: split the logic of
 > `RobotController` into several Qt-free classes in `src/core`, and keep **one**
 > `Robot` object (a thin facade) for QML.
 
@@ -84,7 +84,7 @@ Small steps; each one must build, pass `ctest` and leave the app working.
 1. **[DONE] Pure pieces first** (`zowi/connection_rules.h`, `test_connection_rules`): the situation function, the
    low-battery rule and the connect timeout, with their core tests. The Qt
    controller calls them.
-2. **Link and identity**: polling cadence, message application and the
+2. **[DONE] Link and identity** (`zowi/robot_link.h`, `zowi/scheduler.h`, `test_robot_link`): polling cadence, message application and the
    "warn once" low-battery state move to `RobotLink`.
 3. **Transports and USB**: availability tracking, USB probe sequencing, identity
    check, preference and switching move to `TransportManager`.

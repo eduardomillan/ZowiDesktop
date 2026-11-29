@@ -65,7 +65,7 @@ FocusScope {
         }
         height: 88
 
-        Button {
+        HandButton {
             id: settingsBtn
             width: 88
             height: 88
@@ -103,7 +103,7 @@ FocusScope {
         spacing: -10
 
         // Global ranking (same dialog as the games' corner button).
-        Button {
+        HandButton {
             id: rankingBtn
             width: 88
             height: 88
@@ -127,7 +127,7 @@ FocusScope {
         }
 
         // Achievements collection (hidden when `achievements_enabled` is false).
-        Button {
+        HandButton {
             id: achievementsBtn
             width: 88
             height: 88
@@ -448,7 +448,7 @@ FocusScope {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 10
 
-        Button {
+        HandButton {
             implicitWidth: 120
             height: 28
             text: "Splash"
@@ -469,7 +469,7 @@ FocusScope {
             onClicked: homeScope.goSplash()
         }
 
-        Button {
+        HandButton {
             implicitWidth: 120
             height: 28
             text: "Welcome"

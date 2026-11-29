@@ -49,7 +49,7 @@ ScreenTemplate {
 
         Item { width: 1; height: 10 }
 
-        Button {
+        HandButton {
             id: pairButton
             anchors.horizontalCenter: parent.horizontalCenter
             implicitWidth: 260

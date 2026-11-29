@@ -98,7 +98,7 @@ Dialog {
             font.pixelSize: 14
             color: Config.get("color_primary") || "#2d5a2d"
         }
-        Button {
+        HandButton {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 200
             height: 48

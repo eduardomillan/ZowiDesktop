@@ -114,6 +114,7 @@ ScreenTemplate {
                 fillMode: Image.PreserveAspectFit
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     onPressed: {
                         parent.source = "qrc:/images/android/pressed_pad_turn_left_button.png"
@@ -136,6 +137,7 @@ ScreenTemplate {
                 fillMode: Image.PreserveAspectFit
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     onPressed: {
                         parent.source = "qrc:/images/android/pressed_pad_turn_right_button.png"
@@ -165,6 +167,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     onPressed: {
                         parent.source = "qrc:/images/android/pressed_pad_walk_forward.png"
@@ -192,6 +195,7 @@ ScreenTemplate {
                     fillMode: Image.PreserveAspectFit
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onPressed: {
                             parent.source = "qrc:/images/android/pressed_pad_moonwalker_left.png"
@@ -215,6 +219,7 @@ ScreenTemplate {
                     fillMode: Image.PreserveAspectFit
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onPressed: {
                             parent.source = "qrc:/images/android/pressed_pad_moonwalker_right.png"
@@ -240,6 +245,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     onPressed: {
                         parent.source = "qrc:/images/android/pressed_pad_walk_backward.png"
@@ -286,6 +292,7 @@ ScreenTemplate {
                     fillMode: Image.PreserveAspectFit
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onPressed: {
                             parent.source = "qrc:/images/android/pressed_pad_bend_button.png"
@@ -313,6 +320,7 @@ ScreenTemplate {
                     opacity: unlocked ? 1.0 : 0.35
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onPressed: {
                             if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
@@ -342,6 +350,7 @@ ScreenTemplate {
                     fillMode: Image.PreserveAspectFit
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onPressed: {
                             parent.source = "qrc:/images/android/pressed_pad_updown_button.png"
@@ -369,6 +378,7 @@ ScreenTemplate {
                     opacity: unlocked ? 1.0 : 0.35
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onPressed: {
                             if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
@@ -398,6 +408,7 @@ ScreenTemplate {
                     opacity: unlocked ? 1.0 : 0.35
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onPressed: {
                             if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
@@ -432,6 +443,7 @@ ScreenTemplate {
                     opacity: unlocked ? 1.0 : 0.35
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onPressed: {
                             if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
@@ -461,6 +473,7 @@ ScreenTemplate {
                     opacity: unlocked ? 1.0 : 0.35
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onPressed: {
                             if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
@@ -504,6 +517,7 @@ ScreenTemplate {
                 fillMode: Image.PreserveAspectFit
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     onClicked: pad.mouthScreenRequested()
                 }
@@ -519,6 +533,7 @@ ScreenTemplate {
                 fillMode: Image.PreserveAspectFit
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     onClicked: pad.gestureScreenRequested()
                 }
@@ -534,6 +549,7 @@ ScreenTemplate {
                 fillMode: Image.PreserveAspectFit
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     onClicked: pad.soundScreenRequested()
                 }
@@ -554,6 +570,7 @@ ScreenTemplate {
                     visible: currentSpeed === 2000
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onClicked: {
                             setSpeed(1000, tr("speed_medium"))
@@ -572,6 +589,7 @@ ScreenTemplate {
                     visible: currentSpeed === 1000
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onClicked: {
                             setSpeed(700, tr("speed_fast"))
@@ -590,6 +608,7 @@ ScreenTemplate {
                     visible: currentSpeed === 700
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onClicked: {
                             setSpeed(2000, tr("speed_slow"))

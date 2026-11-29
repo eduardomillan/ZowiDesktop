@@ -1,5 +1,6 @@
 #include "RobotController.h"
 #include "SessionController.h"
+#include "QtScheduler.h"
 
 #include <algorithm>
 #include <cmath>
@@ -7,6 +8,7 @@
 #include <vector>
 #include <fstream>
 #include <memory>
+#include <optional>
 #include <thread>
 #include <chrono>
 
@@ -86,6 +88,11 @@ struct UsbProbeSession {
 RobotController::RobotController(QObject *parent)
     : QObject(parent)
 {
+    m_scheduler = new QtScheduler(this);
+    m_link = std::make_unique<zowi::RobotLink>(*m_scheduler);
+    m_link->setPausePredicate([this]() { return m_firmwareInstaller.isEnabled(); });
+    wireLink();
+
     // The user's transport preference is persisted in the session store; the
     // USB operating baud rate default comes from the bundled config.json.
     zowi::SessionStore session;
@@ -123,7 +130,7 @@ RobotController::RobotController(QObject *parent)
     } catch (...) {}
     try {
         std::string t = cfg.get("low_battery_threshold");
-        if (!t.empty()) m_lowBattery.setThreshold(std::stof(t));
+        if (!t.empty()) m_link->setLowBatteryThreshold(std::stof(t));
     } catch (...) {}
     m_clock.start();
     // Start on the Bluetooth backend by default; detection may switch it.
@@ -135,8 +142,6 @@ RobotController::RobotController(QObject *parent)
 
     // Periodically ask the robot for its name, firmware id and battery. The
     // firmware only reports these on request, so keep polling while connected.
-    m_dataPollTimer.setInterval(zowi::kIdentityPollMs);
-    connect(&m_dataPollTimer, &QTimer::timeout, this, &RobotController::requestRobotData);
 
     // Connection-attempt watchdog: every setConnecting(true) arms it; if the
     // attempt has not landed within connect_timeout (config.json) the situation
@@ -231,7 +236,8 @@ void RobotController::wireBackend()
     // A freshly built backend starts with clean protocol framing state: any
     // partial frame left over from the previous transport must not leak into
     // the new connection's stream.
-    m_parser.reset();
+    m_link->setBackend(m_backend.get());
+    m_link->resetParser();
 
     m_backend->onDeviceFound([this](const zowi::DeviceInfo &info) {
         auto name  = QString::fromStdString(info.name);
@@ -272,39 +278,30 @@ void RobotController::wireBackend()
                         emit deviceChanged();
                     }
                 }
+                std::optional<std::string> verifyName;
                 {
                     zowi::SessionStore session;
                     const QString addr = QString::fromStdString(
                         session.getString("activeZowiDeviceAddress"));
-                    if (!addr.isEmpty() && m_backendKind == Usb) {
-                        m_verifyPending = true;
-                        m_verifyExpectedName = QString::fromStdString(
-                            session.getString("activeZowiName", "Zowi"));
-                    }
+                    if (!addr.isEmpty() && m_backendKind == Usb)
+                        verifyName = session.getString("activeZowiName", "Zowi");
                 }
-                requestRobotData();
-                m_dataPollTimer.start();
+                m_link->onConnected(verifyName);   // first identity request + poll
                 {
                     zowi::SessionStore session;
                     const QString addr = QString::fromStdString(
                         session.getString("activeZowiDeviceAddress"));
-                    if (!addr.isEmpty() && !m_verifyPending)
+                    if (!addr.isEmpty() && !m_link->verifyPending())
                         persistRegistrationTransport(m_backendKind);
                 }
             } else {
                 setConnecting(false);
-                m_dataPollTimer.stop();
-                m_verifyPending = false;
-                m_verifyExpectedName.clear();
-                m_deviceName.clear();
+                const bool hadAppId = !m_link->appId().empty();
+                m_link->onDisconnected();   // stops the poll, clears name/battery/appId
                 if (m_backendKind != Usb)
                     m_deviceAddress.clear();
-                m_battery = -1.0f;
-                m_lowBattery.rearm();
-                if (!m_appId.isEmpty()) {
-                    m_appId.clear();
+                if (hadAppId)
                     emit appIdChanged();
-                }
                 emit deviceChanged();
                 emit batteryChanged();
             }
@@ -319,8 +316,7 @@ void RobotController::wireBackend()
             if (m_firmwareInstaller.isEnabled()) {
                 m_firmwareInstaller.feed(data);
             } else {
-                m_parser.feed(data);
-                parseIncoming();
+                m_link->onData(data);
             }
             qDebug() << "robot rx:" << qdata.trimmed();
             emit dataReceived(qdata);
@@ -367,23 +363,28 @@ void RobotController::setActiveTransport(Transport t)
 
 // --- Incoming parsing -------------------------------------------------------
 
-void RobotController::parseIncoming()
+void RobotController::wireLink()
 {
-    // The robot frames responses as &&<cmd>[ <value>]%% (e.g. &&B 85.0%%) and
-    // can also send legacy line-based messages (e.g. "B 85.0"). Frame
-    // reassembly lives in the shared zowi::MessageParser and the identity
-    // value rules in zowi::RobotState; this only maps the parsed updates to
-    // Qt properties/signals (mirrors the CLI in src/cli/cli_state.cpp).
-    bool updated = false;
-
-    auto applyName = [this](const QString &name) {
-        if (name != m_deviceName) {
-            m_deviceName = name;
-            emit deviceChanged();
-        }
-        if (!m_verifyPending) return false;
-        m_verifyPending = false;
-        if (m_deviceName == m_verifyExpectedName) {
+    // The parsing and identity rules live in zowi::RobotLink (core); this maps
+    // its events to Qt signals and to the session store.
+    zowi::RobotLink::Callbacks cb;
+    cb.nameChanged = [this]() { emit deviceChanged(); };
+    cb.appIdChanged = [this]() {
+        emit appIdChanged();
+        // Persist the firmware id so the app remembers which firmware this
+        // Zowi is running (used later to surface it in the UI).
+        if (m_session)
+            m_session->saveActiveZowiAppId(appId());
+    };
+    cb.batteryChanged = [this]() { emit batteryChanged(); };
+    cb.lowBatteryDetected = [this](int level) {
+        qInfo() << "[battery] low:" << level << "% (threshold" << lowBatteryThreshold() << "%)";
+        emit lowBatteryDetected(level);
+    };
+    cb.softwareAck = [this]() { emit softwareAckReceived(); };
+    cb.finalAck = [this]() { emit finalAckReceived(); };
+    cb.identityChecked = [this](bool match) {
+        if (match) {
             // The USB robot reports the registered Zowi's name. Keep the
             // registered address in sync (the serial port can change between
             // sessions), but never migrate the registered transport: it is
@@ -398,62 +399,22 @@ void RobotController::parseIncoming()
                 persistRegistrationTransport(Usb);
             }
         } else {
-            m_verifyExpectedName.clear();
             if (m_backend)
                 m_backend->disconnect();
             emit usbIdentityMismatch();
         }
-        m_verifyExpectedName.clear();
-        return true; // stop processing further messages, as before
     };
-
-    for (const auto &msg : m_parser.drain()) {
-        const auto upd = m_robotState.apply(msg);
-        if (upd.battery) {
-            if (m_robotState.battery != m_battery) {
-                m_battery = m_robotState.battery;
-                updated = true;
-                checkLowBattery();
-            }
-        }
-        if (upd.name) {
-            if (applyName(QString::fromStdString(m_robotState.name))) break;
-        }
-        if (upd.appId) {
-            QString value = QString::fromStdString(m_robotState.appId);
-            if (value != m_appId) {
-                m_appId = value;
-                emit appIdChanged();
-                // Persist the firmware id so the app remembers which firmware
-                // this Zowi is running (used later to surface it in the UI).
-                if (m_session)
-                    m_session->saveActiveZowiAppId(m_appId);
-            }
-        }
-        if (msg.cmd == zowi::toChar(zowi::Command::Ack) && !msg.legacy)
-            emit softwareAckReceived();
-        if (msg.cmd == zowi::toChar(zowi::Command::FinalAck) && !msg.legacy)
-            emit finalAckReceived();
-    }
-
-    if (updated) emit batteryChanged();
+    m_link->setCallbacks(std::move(cb));
 }
 
 void RobotController::requestRobotData()
 {
-    if (!m_connected || m_firmwareInstaller.isEnabled()) return;
-    if (!m_backend) return;
-    zowi::sendIdentityQueries(*m_backend);
+    m_link->requestData();
 }
 
 void RobotController::setDataPollingEnabled(bool enabled)
 {
-    if (enabled) {
-        if (m_connected && !m_firmwareInstaller.isEnabled())
-            m_dataPollTimer.start(zowi::kIdentityPollMs);
-    } else {
-        m_dataPollTimer.stop();
-    }
+    m_link->setPollingEnabled(enabled);
 }
 
 // --- Property getters -------------------------------------------------------
@@ -530,9 +491,7 @@ void RobotController::onConnectTimeout()
     // synchronously inside connectUsb(), so there is nothing to clean up.
     if (m_backend && m_backendKind == Bluetooth)
         m_backend->disconnect();
-    m_deviceName.clear();
-    m_battery = -1.0f;
-    m_lowBattery.rearm();
+    m_link->clearNameAndBattery();
     emit deviceChanged();
     emit batteryChanged();
     setConnecting(false);
@@ -545,7 +504,7 @@ bool RobotController::isScanning() const
 
 QString RobotController::deviceName() const
 {
-    return m_deviceName;
+    return QString::fromStdString(m_link->name());
 }
 
 QString RobotController::deviceAddress() const
@@ -555,25 +514,18 @@ QString RobotController::deviceAddress() const
 
 QString RobotController::appId() const
 {
-    return m_appId;
-}
-
-void RobotController::checkLowBattery()
-{
-    if (!m_lowBattery.update(m_battery)) return;
-    qInfo() << "[battery] low:" << battery() << "% (threshold" << lowBatteryThreshold() << "%)";
-    emit lowBatteryDetected(battery());
+    return QString::fromStdString(m_link->appId());
 }
 
 int RobotController::battery() const
 {
-    return m_battery >= 0.0f ? static_cast<int>(std::round(m_battery)) : -1;
+    const float b = m_link->battery();
+    return b >= 0.0f ? static_cast<int>(std::round(b)) : -1;
 }
 
 void RobotController::setDeviceName(const QString &name)
 {
-    if (m_deviceName != name) {
-        m_deviceName = name;
+    if (m_link->setName(name.toStdString())) {
         emit deviceChanged();
     }
 }
@@ -877,7 +829,7 @@ void RobotController::pollTransports()
         // one a startup race happened to pick. Skipped while connecting,
         // connecting-verified, or in the post-timeout recovery below so the
         // selection never yanks a live attempt.
-        if (!m_connecting && !isConnected() && !m_verifyPending && !m_connectRule.timedOut())
+        if (!m_connecting && !isConnected() && !m_link->verifyPending() && !m_connectRule.timedOut())
             applyTransportSelection();
     }
 
@@ -1113,11 +1065,10 @@ void RobotController::disconnectFromDevice()
     m_backend->disconnect();
     setConnecting(false);
     m_deviceAddress.clear();
-    m_deviceName.clear();
-    if (!m_appId.isEmpty()) {
-        m_appId.clear();
+    const bool hadAppId = !m_link->appId().empty();
+    m_link->clearNameAndAppId();
+    if (hadAppId)
         emit appIdChanged();
-    }
     emit deviceChanged();
 }
 
@@ -1222,14 +1173,15 @@ void RobotController::restoreFirmware(const QString &firmwarePath)
         batteryTimer.start();
         while (batteryTimer.elapsed() < 2000) {
             QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
-            if (m_battery >= 0.0f) { battery = m_battery; break; }
+            if (m_link->battery() >= 0.0f) { battery = m_link->battery(); break; }
         }
     }
 
     const bool batteryLow = m_simulateLowBattery ||
-                            m_lowBattery.isLow(battery);
+                            m_link->isLow(battery);
     if (batteryLow) {
         m_batteryPending = true;
+        emit awaitingBatteryConfirmChanged();
         emit firmwareRestoreBatteryLow(m_simulateLowBattery ? 20.0f : battery);
         // Defer: confirmRestoreBattery() will call proceedWithRestore() or abort.
         return;
@@ -1393,6 +1345,7 @@ void RobotController::confirmRestoreBattery(bool proceed)
 {
     if (!m_batteryPending) return;
     m_batteryPending = false;
+    emit awaitingBatteryConfirmChanged();
     if (proceed)
         proceedWithRestore();
     else

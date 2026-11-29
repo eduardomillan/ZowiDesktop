@@ -19,6 +19,7 @@ add_library(zowi_core STATIC
     src/ranking_online.cpp
     src/achievements.cpp
     src/connection_rules.cpp
+    src/robot_link.cpp
 )
 
 target_include_directories(zowi_core

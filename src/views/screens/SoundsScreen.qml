@@ -128,6 +128,7 @@ ScreenTemplate {
                                       && root.playingMelody !== modelData.name) ? 0.45 : 1.0
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 anchors.fill: parent
                                 enabled: root.playingMelody === ""
                                 onClicked: root.selectMelody(modelData.name)

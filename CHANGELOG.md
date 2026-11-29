@@ -43,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **New status bar.** The bar at the top of the screens now shows, centred, Zowi's
   face as in the original app: smiling when connected, sad when disconnected, red when
-  the battery is low, orange when the robot runs a custom firmware, and a green outline
+  the battery is low, orange when the robot has been reprogrammed, and a green outline
   in demo mode. Next to it you see the robot's name and its state in words, and right
   after them small labels with the battery (green, or red when low), the connection (BT or
   USB), the firmware and the address of the robot. If the window gets narrow, the

@@ -1,5 +1,12 @@
 # src/core/tests/CMakeLists.txt
 
+# The tests check with assert(): keep it active in Release builds (-DNDEBUG).
+if(MSVC)
+    add_compile_options(/UNDEBUG)
+else()
+    add_compile_options(-UNDEBUG)
+endif()
+
 add_executable(test_session_store test_session_store.cpp)
 target_link_libraries(test_session_store PRIVATE Zowi::core)
 add_test(NAME test_session_store COMMAND test_session_store)
@@ -71,3 +78,7 @@ add_test(NAME test_achievements COMMAND test_achievements)
 add_executable(test_connection_rules test_connection_rules.cpp)
 target_link_libraries(test_connection_rules PRIVATE Zowi::core)
 add_test(NAME test_connection_rules COMMAND test_connection_rules)
+
+add_executable(test_robot_link test_robot_link.cpp)
+target_link_libraries(test_robot_link PRIVATE Zowi::core)
+add_test(NAME test_robot_link COMMAND test_robot_link)

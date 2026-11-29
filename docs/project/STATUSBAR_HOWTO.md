@@ -50,7 +50,7 @@ spacing), so the contents follow the height and always spans the full window wid
 |---|---|---|---|
 | Connected, base firmware | connected (teal, smiling) | `color_bg_connected` | Connected |
 | Connected, battery low | low_battery (red, sad) | `color_bg_low_battery` | Low battery! |
-| Connected, firmware not the base one | altered (orange, flat mouth) | orange (`color_bg_disconnected`) | Custom firmware |
+| Connected, firmware not the base one | altered (orange, flat mouth) | orange (`color_bg_disconnected`) | Reprogrammed |
 | Connecting | disconnected + pulsing blue ring | `color_bg_connecting` | Connecting… |
 | Disconnected, saved Zowi | disconnected (grey, sad) | neutral grey | Zowi unavailable |
 | No registered Zowi | disconnected | neutral grey | Not connected |

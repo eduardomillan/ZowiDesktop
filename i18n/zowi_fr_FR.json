@@ -89,7 +89,7 @@
     "via_usb": "USB",
     "status_demo": "Mode démo",
     "status_transport_lost": "Zowi indisponible (%1)",
-    "status_custom_firmware": "Firmware personnalisé",
+    "status_custom_firmware": "Reprogrammé",
     "detail_mac": "Adresse (MAC)",
     "detail_transport": "Connexion",
     "detail_firmware": "Firmware",

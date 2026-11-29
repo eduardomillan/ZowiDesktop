@@ -174,6 +174,7 @@ Item {
         // Mouse area global sobre la rejilla: dibujo por arrastre. Desactivado
         // por el juego fuera de una ronda (touchEnabled).
         MouseArea {
+            cursorShape: Qt.PointingHandCursor
             id: gridMouseArea
             anchors.fill: parent
             preventStealing: true

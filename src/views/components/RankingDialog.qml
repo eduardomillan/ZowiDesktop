@@ -136,6 +136,7 @@ Dialog {
                         color: root.tab === modelData.key ? "#ffffff" : (Config.get("color_primary") || "#2d5a2d")
                     }
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         anchors.fill: parent
                         onClicked: {
                             root.tab = modelData.key
@@ -171,7 +172,7 @@ Dialog {
                              : (OnlineRanking.worldState === 2 ? root.tr("world_empty") : ""))
                 }
 
-                Button {
+                HandButton {
                     id: retryBtn
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: OnlineRanking.worldState === 3
@@ -305,7 +306,7 @@ Dialog {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 12
 
-                Button {
+                HandButton {
                     id: changeBtn
                     visible: OnlineRanking.sharing && OnlineRanking.shareState === 3
                     implicitWidth: 150
@@ -330,7 +331,7 @@ Dialog {
                     }
                 }
 
-                Button {
+                HandButton {
                     id: deleteBtn
                     visible: OnlineRanking.registered
                     implicitWidth: 220
@@ -458,7 +459,7 @@ Dialog {
             Layout.alignment: Qt.AlignHCenter
             spacing: 12
 
-            Button {
+            HandButton {
                 id: newBtn
                 implicitWidth: root.allPlayers.length > 1 ? 150 : 200
                 implicitHeight: 44
@@ -479,7 +480,7 @@ Dialog {
                 onClicked: root.startNewPlayer()
             }
 
-            Button {
+            HandButton {
                 id: switchBtn
                 visible: root.allPlayers.length > 1
                 implicitWidth: 150
@@ -574,7 +575,7 @@ Dialog {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 12
 
-                Button {
+                HandButton {
                     id: otherBtn
                     implicitWidth: 150
                     implicitHeight: 44
@@ -596,7 +597,7 @@ Dialog {
                     onClicked: root.useSuggestion()
                 }
 
-                Button {
+                HandButton {
                     id: saveBtn
                     implicitWidth: 150
                     implicitHeight: 44
@@ -656,13 +657,14 @@ Dialog {
                     color: Config.get("color_accent") || "#21a69b"
                 }
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     onClicked: root.selectPlayer(modelData.number)
                 }
             }
         }
 
-        Button {
+        HandButton {
             id: closeBtn
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: 160

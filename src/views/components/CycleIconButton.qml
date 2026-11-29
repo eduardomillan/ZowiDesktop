@@ -5,7 +5,7 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 
-Button {
+HandButton {
     id: root
     property var states: []          // [{ value, icon, pressedIcon }]
     property var currentValue

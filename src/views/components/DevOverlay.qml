@@ -274,7 +274,7 @@ Item {
                     }
                 }
 
-                Button {
+                HandButton {
                     width: 18
                     height: 18
                     text: "✕"
@@ -358,7 +358,7 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                HandButton {
                     implicitWidth: 40
                     implicitHeight: 16
                     font.pixelSize: root.buttonPixelSize
@@ -432,7 +432,7 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                HandButton {
                     implicitWidth: 40
                     implicitHeight: 16
                     font.pixelSize: root.buttonPixelSize
@@ -458,7 +458,7 @@ Item {
                     }
                 }
 
-                Button {
+                HandButton {
                     implicitWidth: 40
                     implicitHeight: 16
                     font.pixelSize: root.buttonPixelSize

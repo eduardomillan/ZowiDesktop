@@ -116,7 +116,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 16
 
-                    Button {
+                    HandButton {
                         text: root.confirmText
                         background: Rectangle {
                             color: Config.get("color_accent") || "#21a69b"
@@ -136,7 +136,7 @@ Item {
                         }
                     }
 
-                    Button {
+                    HandButton {
                         text: root.cancelText
                         background: Rectangle {
                             color: Config.get("color_danger") || "#e74c3c"

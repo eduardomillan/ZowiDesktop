@@ -201,7 +201,7 @@ ScreenTemplate {
             }
             spacing: 15
 
-            Button {
+            HandButton {
                 id: learnMoreButton
                 implicitWidth: 200
                 height: projectScreen.buttonHeight
@@ -221,7 +221,7 @@ ScreenTemplate {
                 onClicked: openLink()
             }
 
-            Button {
+            HandButton {
                 id: testButton
                 implicitWidth: 200
                 height: projectScreen.buttonHeight
@@ -253,7 +253,7 @@ ScreenTemplate {
             // Optional third button: shown only when the project configures an
             // action_target (project.json); label comes from the project's
             // strings/<locale>.json ("action_label"). Routes through main.qml.
-            Button {
+            HandButton {
                 id: actionButton
                 visible: project.actionTarget && project.actionTarget !== ""
                 implicitWidth: 200
@@ -278,7 +278,7 @@ ScreenTemplate {
             // (Reprogram → Alarm). Conn-gated like Settings' restore; disabled
             // while the robot is already flashing. Flashes from this window
             // (decision 3 in docs/project), not via main.qml navigation.
-            Button {
+            HandButton {
                 id: installButton
                 visible: project.hexPath && project.hexPath !== ""
                 implicitWidth: 200

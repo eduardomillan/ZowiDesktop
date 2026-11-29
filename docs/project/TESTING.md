@@ -1,0 +1,337 @@
+# Testing
+
+How ZowiDesktop is tested: the automated suites, the tests that need a real robot,
+the fakes used to test the connection logic without hardware, and a manual checklist
+for the parts that cannot be automated (mostly the GUI).
+
+## Table of contents
+
+- [Overview](#overview)
+- [Running the tests](#running-the-tests)
+- [Unit tests (core)](#unit-tests-core)
+  - [What each test covers](#what-each-test-covers)
+  - [Asserts must stay active](#asserts-must-stay-active)
+  - [Fakes: backend and virtual clock](#fakes-backend-and-virtual-clock)
+  - [Adding a unit test](#adding-a-unit-test)
+- [CLI black-box tests (no robot)](#cli-black-box-tests-no-robot)
+- [Hardware tests (real robot)](#hardware-tests-real-robot)
+  - [Bluetooth](#bluetooth)
+  - [USB](#usb)
+- [Continuous integration](#continuous-integration)
+- [Consistency checks against zowiLibs](#consistency-checks-against-zowilibs)
+- [GUI testing](#gui-testing)
+- [Manual test plan with a robot](#manual-test-plan-with-a-robot)
+  - [Simulating a low battery](#simulating-a-low-battery)
+  - [Checklist](#checklist)
+- [Testing with an AI assistant](#testing-with-an-ai-assistant)
+- [Known gaps](#known-gaps)
+
+## Overview
+
+| Layer | Where | Needs a robot | Runs in CI |
+|-------|-------|---------------|------------|
+| Unit tests of `src/core` (CTest) | `src/core/tests/` | No | Yes |
+| CLI black-box tests (CTest `cli_blackbox`, `cli_blackbox_win`) | `src/cli/tests/blackbox/`, `scripts/test/` | No | Yes |
+| CLI Bluetooth tests | `src/cli/tests/bt/` | Yes | No |
+| CLI USB tests | `src/cli/tests/usb/` | Yes | No (smoke part only locally) |
+| Catalog/constant mirrors vs zowiLibs | `scripts/verify_arduino_mirrors.sh` | No (needs a `zowiLibs` checkout) | No |
+| GUI (QML screens) | `zowi_screen_preview`, manual | Partly | No |
+
+Core stays Qt-free (see `AGENTS.md`): every test in `src/core/tests/` links only
+`Zowi::core`, so the business logic (including the connection logic being moved out
+of `RobotController`, see `.local/ROBOT_CONTROLLER_REFACTOR.md`) can be tested without
+Qt, without a display and without hardware.
+
+## Running the tests
+
+```bash
+# Everything that needs no robot: build the CLI, then white-box + black-box tests
+./run-tests.sh
+./run-tests.sh --verbose     # also print the black-box CLI detail
+./run-tests.sh --no-build    # reuse an existing build
+./run-tests.sh -5            # build against Qt 5 (Linux only)
+
+# The lower-level equivalent
+./build.sh --cli
+ctest --test-dir build --output-on-failure
+
+# One test
+cmake --build build --target test_robot_link
+ctest --test-dir build -R '^test_robot_link$' --output-on-failure
+```
+
+Notes:
+
+- `build.sh` does not build the unit-test executables of targets it does not need;
+  build them with `cmake --build build` (everything) or `--target test_<name>`.
+- Tests are built when the CMake option `BUILD_TESTS` is `ON` (the default).
+- Hardware tests are never part of `ctest`; see [Hardware tests](#hardware-tests-real-robot).
+
+## Unit tests (core)
+
+One executable per file in `src/core/tests/`, registered in
+`src/core/tests/CMakeLists.txt`. They use plain `assert()`, no framework.
+
+### What each test covers
+
+| Test | Covers |
+|------|--------|
+| `test_session_store` | Saved session values (active Zowi address, name, appId, transport, battery) |
+| `test_config_store` | Config loading, merging and the override layers (system file, environment, user file) |
+| `test_translation_engine` | Locale loading, context lookups and the `en_US` fallback |
+| `test_robot_commands` | Command catalog: moves, gestures, melodies, mouth patterns |
+| `test_message_parser` | Robot → host frame reassembly (prefixed `&&…%%` and legacy lines, split chunks) |
+| `test_robot_state` | Applying parsed messages to name / appId / battery |
+| `test_connection_rules` | `computeSituation()` (all six situations), the low-battery warn-once rule, the connect timeout with a virtual clock |
+| `test_robot_link` | `RobotLink`: identity polling, parsing, low battery, USB identity check, pause, disconnect, with a fake backend and a virtual clock |
+| `test_movement_sequencer` | Movement sequences |
+| `test_calibration_session` | Calibration session state |
+| `test_timeline_command`, `test_timeline_player`, `test_timeline_score` | Timeline commands, playback and scoring |
+| `test_mouths_game` | The Mouths game logic |
+| `test_zowi_dice` | The dice game |
+| `test_projects_store` | Projects catalog and progress |
+| `test_ranking_store`, `test_ranking_online` | Local ranking, and the online ranking payloads/parsing (no network) |
+| `test_achievements` | The 17 achievements, unlocking and locking rules |
+
+### Asserts must stay active
+
+Release builds define `-DNDEBUG`, which turns `assert()` into a no-op: a test then
+"passes" without checking anything. `src/core/tests/CMakeLists.txt` therefore adds
+`-UNDEBUG` (`/UNDEBUG` on MSVC) for all tests. Keep it, and do not replace the
+asserts with something that `NDEBUG` also disables. To confirm, look for `-UNDEBUG` in
+`build/src/core/tests/CMakeFiles/test_<name>.dir/flags.make`.
+
+### Fakes: backend and virtual clock
+
+The connection logic receives its dependencies by injection, so tests control them:
+
+- **`zowi::Scheduler`** (`zowi/scheduler.h`): clock plus one-shot timers. The GUI uses
+  `QtScheduler` (QTimer). `test_robot_link.cpp` has `FakeScheduler`, a virtual clock:
+  nothing fires until the test calls `advance(ms)`, so "after 1200 ms the poll
+  repeats" or "after the timeout it falls back to Demo" are instant and exact.
+- **`zowi::BluetoothApi`** (`zowi/bluetooth_api.h`): the transport. `FakeBackend` in
+  `test_robot_link.cpp` records every `send()`, and the test injects incoming data and
+  connection changes by calling the link's `onData()` / `onConnected()` /
+  `onDisconnected()`.
+
+When writing tests for the connection logic, cover the cases that are hard to check
+with a real robot: frames split in two chunks (as seen on real Bluetooth links:
+`"&"` then `"&F%%"`), reconnect after a lost link, connect timeout falling back to
+Demo, USB identity mismatch, transport lost, low battery warned once per drop.
+
+### Adding a unit test
+
+1. Create `src/core/tests/test_<topic>.cpp` with a `main()` that returns non-zero on
+   failure (use `assert`).
+2. Register it in `src/core/tests/CMakeLists.txt`:
+   ```cmake
+   add_executable(test_<topic> test_<topic>.cpp)
+   target_link_libraries(test_<topic> PRIVATE Zowi::core)
+   add_test(NAME test_<topic> COMMAND test_<topic>)
+   ```
+3. Link only `Zowi::core`. If a test needs Qt, the logic probably belongs in an
+   adapter and should be tested another way.
+
+## CLI black-box tests (no robot)
+
+Bash scripts that drive the compiled `zowi_cli` as an external process and assert on
+stdout, stderr and exit codes. They are in `src/cli/tests/blackbox/`:
+
+| Script | Covers |
+|--------|--------|
+| `test_help.sh` | Every subcommand is documented in `--help` and lists its options |
+| `test_session.sh` | `session` commands (show, clear, …) |
+| `test_config.sh` | `config` commands |
+| `test_translate.sh` | `translate` against `i18n/` |
+| `test_failure_paths.sh` | Clean failures: empty session, unreachable robot, bad options |
+| `test_failure_paths_win.sh` | The backend-agnostic failure paths used on Windows |
+
+Orchestrators:
+
+- `scripts/test/run-cli-blackbox.sh` (Linux, CTest entry `cli_blackbox`).
+- `scripts/test/run-cli-blackbox-win.sh` (Windows, CTest entry `cli_blackbox_win`):
+  only the backend-agnostic cases, because the WinRT/WinSerial backend output differs
+  from Linux/BlueZ.
+
+Environment: `ZOWI_CLI` (path to the binary, default `build/src/cli/zowi_cli`) and
+`NO_BUILD=1` (skip the automatic build). The orchestrators point `XDG_CONFIG_HOME`
+(`APPDATA` on Windows) to a throwaway directory, so these tests never touch your real
+session data, and run from the repository root so `translate` and `config` find
+`i18n/` and `src/config.json`.
+
+Add a case by dropping a `test_<topic>.sh` in `blackbox/` and adding a `run` line to
+the orchestrator. See `src/cli/tests/README.md` for the details.
+
+## Hardware tests (real robot)
+
+These are opt-in, never run in CI, and some of them change the robot (name, firmware).
+Power the robot on and charge it first.
+
+### Bluetooth
+
+`src/cli/tests/bt/` (BlueZ SPP over RFCOMM):
+
+```bash
+src/cli/tests/bt/run_all.sh               # only the paths that degrade gracefully
+ZOWI_BT_FULL=1 src/cli/tests/bt/run_all.sh  # full suite, robot in range and paired
+```
+
+Scripts: `test_connect_rename.sh`, `test_control.sh`, `test_disconnect.sh`,
+`test_install_alarm.sh`, `test_install_adivinawi.sh`, `test_restore_factory_firmware.sh`.
+
+Flashing over Bluetooth binds an RFCOMM channel, so the CLI needs the capability, and
+it must be re-applied after every rebuild:
+
+```bash
+sudo setcap cap_net_admin+ep build/src/cli/zowi_cli
+# or: scripts/grant_bluetooth_cap.sh
+```
+
+### USB
+
+`src/cli/tests/usb/` (serial TTY, e.g. `/dev/ttyUSB0`; no `CAP_NET_ADMIN`, but your
+user must be in the `dialout` group):
+
+```bash
+src/cli/tests/usb/run_all.sh                        # smoke tests, no robot needed
+ZOWI_USB_CONNECT=1 src/cli/tests/usb/run_all.sh      # connect / rename / disconnect
+ZOWI_USB_FLASH=1   src/cli/tests/usb/run_all.sh      # restore / alarm / adivinawi flashing
+```
+
+Optional: `ZOWI_USB_TTY` and `ZOWI_USB_BAUD` (default 115200 for flashing), `ZOWI_CLI`.
+Scripts: `test_ports.sh`, `test_usb_options.sh`, `test_connect_rename.sh`,
+`test_control.sh`, `test_disconnect.sh`, `test_install_alarm.sh`,
+`test_install_adivinawi.sh`, `test_restore_factory_firmware.sh`.
+
+The command reference for USB testing, with the exact `zowi_cli` invocations, is in
+[`docs/tests/TEST_ZOWI_CLI_HOWTO.md`](../tests/TEST_ZOWI_CLI_HOWTO.md).
+
+## Continuous integration
+
+All workflows are manual (`workflow_dispatch`); see
+[WORKFLOWS_HOWTO.md](WORKFLOWS_HOWTO.md).
+
+| Workflow | What it runs |
+|----------|--------------|
+| `.github/workflows/tests.yml` (Linux) | CLI-only build (`ZOWI_BUILD_GUI=OFF`), then `ctest`: unit tests + `cli_blackbox` |
+| `.github/workflows/tests-windows.yml` | MSVC CLI build, then `ctest`: unit tests + `cli_blackbox_win` |
+| `.github/workflows/linux.yml`, `windows.yml` | Full build (GUI + CLI) and packaging; the build itself is a smoke test |
+
+CI never runs hardware tests.
+
+## Consistency checks against zowiLibs
+
+The mouth patterns, gesture and melody ids and command letters are mirrored by hand
+from the Arduino sources. `scripts/verify_arduino_mirrors.sh` compares them with a
+`zowiLibs` checkout (the same one `scripts/sync_firmware_from_zowiLibs.sh` uses,
+`~/zowiLibs` by default) and fails when they drift. Run it after updating zowiLibs.
+Firmware HEX files are synced with `scripts/sync_firmware_from_zowiLibs.sh`.
+
+## GUI testing
+
+There is no automated GUI test suite. What exists:
+
+- **`zowi_screen_preview`**: renders one QML screen headless (optionally to a PNG with
+  `PREVIEW_GRAB_DIR`), useful to check layouts and resizing without a display. See
+  [BUILD.md](BUILD.md).
+- **Logs**: `qDebug`/`qInfo`/`qWarning` go to stderr and to
+  `~/.local/share/ZowiDesktop/ZowiDesktop-YYYY-MM-DD.log`; check them for QML warnings
+  (missing images, binding errors) after a run.
+- **Debug builds** load QML from `src/views/` on disk and hot-reload it.
+
+Two traps when testing the GUI:
+
+- Qt's QML disk cache is keyed by the binary date: **two builds with the same version
+  run the old QML**. Delete it after a rebuild: `rm -rf ~/.cache/ZowiDesktop`.
+- The target platform (LliureX 25) is Wayland with fractional scaling: check resizing
+  with the real window, not only in the preview.
+
+## Manual test plan with a robot
+
+### Simulating a low battery
+
+A robot at 60 % does not trigger the default threshold (50 %). Raise the threshold
+above the real level instead of draining the robot. `low_battery_threshold` is shared
+by the GUI and the CLI.
+
+| Way | How | Needs |
+|-----|-----|-------|
+| Environment variable | `ZOWI_LOW_BATTERY_THRESHOLD=70 ./build/ZowiDesktop` | `allow_environment_config` enabled in `/etc/ZowiDesktop/config.json` |
+| User file | `{ "low_battery_threshold": "70" }` in `~/.config/ZowiDesktop/config.json` | `allow_user_config` enabled in the system file |
+| Compiled default | Edit `src/config.json` and rebuild | Revert it afterwards |
+
+For only the restore confirmation dialog, `restore_simulate_low_battery` (temporary
+key) forces it regardless of the real battery; it does not trigger the general warning
+or the status bar. See [CONFIG_HOWTO.md](CONFIG_HOWTO.md).
+
+Expected with threshold above the level: the status bar shows the low-battery state and
+face, the warning appears once per drop (and again after reconnecting), firmware
+restore/alarm asks for confirmation, and `zowi_cli restore`/`alarm` need
+`--force-low-battery`.
+
+### Checklist
+
+Run it over Bluetooth and over USB when both are available. Steps that change the
+robot are marked **(changes the robot)**.
+
+**Connection and identity**
+
+- [ ] First-time wizard: scan, pair, rename **(changes the robot)**, reach Home.
+- [ ] Start with a registered Zowi: name, battery and state appear in the status bar.
+- [ ] Reconnect after switching the robot off and on.
+- [ ] No robot reachable: after `connect_timeout` the app falls back to Demo.
+- [ ] Registered transport unavailable (USB unplugged, Bluetooth off): "transport lost".
+- [ ] USB with a different robot than the registered one: identity mismatch notice.
+- [ ] Forget the Zowi **(changes the robot)**: it returns to the factory name and the
+      app goes back to the unregistered state.
+
+**Battery**
+
+- [ ] With the raised threshold: low-battery state, one warning per drop.
+- [ ] Install the alarm firmware with low battery: the confirmation dialog appears,
+      the cursor is the normal one and both buttons work; cancel aborts, confirm
+      continues with the busy cursor.
+
+**Firmware** (all **change the robot**)
+
+- [ ] Restore factory firmware from Settings: progress, success message, reconnection.
+- [ ] Install the alarm firmware from the "Robot alarm" project.
+- [ ] After a non-base firmware: the status bar shows "Reprogrammed".
+
+**Screens**
+
+- [ ] Splash: logo animation after 1 s, random on click, clicks ignored for 5 s.
+- [ ] Home: games row and the two project rows resize with the window.
+- [ ] Gamepad, Timeline, Mouths, Sounds, Calibration: commands reach the robot.
+- [ ] Calibration pauses the data poll; leaving it resumes it.
+
+## Testing with an AI assistant
+
+If an assistant (such as Claude Code) is asked to run tests with a robot left powered
+on, it can:
+
+- run `zowi_cli` over Bluetooth or USB: read name, appId and battery, moves, sounds,
+  mouths, session and status, achievements and ranking;
+- raise `low_battery_threshold` and check that the CLI demands `--force-low-battery`;
+- check reconnection, timeout and identity behaviour through the CLI output and the
+  logs in `~/.local/share/ZowiDesktop/`;
+- run the whole `ctest` suite.
+
+It cannot see or click the GUI, and it cannot tell that the robot actually moved or
+made a sound, only that the command was sent. Also:
+
+- `setcap` needs `sudo`, so the user runs it (`! sudo setcap …` in the prompt).
+- Anything that changes the robot (`rename`, `restore`, `alarm`, `session clear`,
+  forgetting the Zowi) must be agreed beforehand: say whether it is read-only,
+  rename-allowed, or reprogram-allowed.
+
+## Known gaps
+
+- The GUI has no automated tests; layout and the status bar are checked by hand.
+- `RobotController` still holds the transport/USB probing and the firmware restore
+  logic (steps 3 and 4 of `.local/ROBOT_CONTROLLER_REFACTOR.md`); until they move to
+  core they can only be checked with a robot.
+- Hardware tests are not in CI and need a robot, a free serial port or a paired
+  Bluetooth device, and the `cap_net_admin` capability for Bluetooth flashing.
+- Windows hardware paths (`bt_native`, `bt_serial_win`) are only built in CI, not tested
+  against a robot automatically.

@@ -89,7 +89,7 @@
     "via_usb": "USB",
     "status_demo": "Mode demo",
     "status_transport_lost": "Zowi no disponible (%1)",
-    "status_custom_firmware": "Firmware personalitzat",
+    "status_custom_firmware": "Reprogramat",
     "detail_mac": "Adreça (MAC)",
     "detail_transport": "Connexió",
     "detail_firmware": "Firmware",

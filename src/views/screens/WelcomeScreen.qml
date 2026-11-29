@@ -50,7 +50,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 20
 
-            Button {
+            HandButton {
                 id: startButton
                 implicitWidth: 200
                 height: 56
@@ -73,7 +73,7 @@ Rectangle {
                 onClicked: welcome.startWizard()
             }
 
-            Button {
+            HandButton {
                 id: knowMoreButton
                 implicitWidth: 200
                 height: 56

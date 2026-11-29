@@ -37,7 +37,7 @@ Item {
             font.bold: true
         }
 
-        Button {
+        HandButton {
             anchors.horizontalCenter: parent.horizontalCenter
             implicitWidth: 120
             height: 36
@@ -64,7 +64,7 @@ Item {
             font.bold: true
         }
 
-        Button {
+        HandButton {
             anchors.horizontalCenter: parent.horizontalCenter
             implicitWidth: 120
             height: 36
@@ -87,7 +87,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 10
 
-            Button {
+            HandButton {
                 implicitWidth: 52
                 height: 30
                 text: "+1"
@@ -105,7 +105,7 @@ Item {
                 onClicked: col.plus()
             }
 
-            Button {
+            HandButton {
                 implicitWidth: 52
                 height: 30
                 text: "-1"

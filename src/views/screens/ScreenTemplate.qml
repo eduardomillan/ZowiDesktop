@@ -53,7 +53,7 @@ Rectangle {
         }
     }
 
-    Button {
+    HandButton {
         id: leftBtn
         visible: root.showBackButton
         width: 88
@@ -79,7 +79,7 @@ Rectangle {
         onClicked: root.backClicked()
     }
 
-    Button {
+    HandButton {
         id: rightBtn
         visible: root.showRightButton
         width: 88
@@ -105,7 +105,7 @@ Rectangle {
         onClicked: root.rightClicked()
     }
 
-    Button {
+    HandButton {
         id: disconnectBtn
         visible: root.showDisconnectButton && Robot.connected
         implicitWidth: 100

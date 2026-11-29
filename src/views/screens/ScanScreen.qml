@@ -85,7 +85,7 @@ ScreenTemplate {
             }
             spacing: 20
 
-            Button {
+            HandButton {
                 id: scanButton
                 implicitWidth: 160
                 height: 44

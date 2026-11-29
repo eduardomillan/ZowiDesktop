@@ -164,7 +164,7 @@ ScreenTemplate {
     corner: Row {
         spacing: -10
 
-        Button {
+        HandButton {
             id: rankingBtn
             width: root.cornerButtonSize
             height: root.cornerButtonSize
@@ -184,7 +184,7 @@ ScreenTemplate {
             }
         }
 
-        Button {
+        HandButton {
             id: helpBtn
             width: root.cornerButtonSize
             height: root.cornerButtonSize
@@ -306,7 +306,7 @@ ScreenTemplate {
                     }
 
                     // Delete button (red rectangle) - directly in wrapper to ensure it captures clicks
-                    Button {
+                    HandButton {
                         enabled: !root.isPlayingTimeline
                         anchors { top: parent.top; right: parent.right; topMargin: 4; rightMargin: 4 }
                         width: root.chipDeleteButtonSize
@@ -327,6 +327,7 @@ ScreenTemplate {
                     }
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         id: dragMouse
                         enabled: !root.isPlayingTimeline
                         anchors { top: parent.top; left: parent.left; right: parent.right }
@@ -443,6 +444,7 @@ ScreenTemplate {
                     fillMode: Image.PreserveAspectFit
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         id: addMouthArea
                         anchors.fill: parent
                         hoverEnabled: true
@@ -466,6 +468,7 @@ ScreenTemplate {
                     fillMode: Image.PreserveAspectFit
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         id: addAnimationArea
                         anchors.fill: parent
                         hoverEnabled: true
@@ -489,6 +492,7 @@ ScreenTemplate {
                     fillMode: Image.PreserveAspectFit
 
                     MouseArea {
+                        cursorShape: Qt.PointingHandCursor
                         id: addMovementArea
                         anchors.fill: parent
                         hoverEnabled: true
@@ -507,7 +511,7 @@ ScreenTemplate {
             Item { Layout.fillWidth: true }  // spacer
 
             // Clear Timeline button (left side before Play/Stop)
-            Button {
+            HandButton {
                 implicitWidth: root.playClearButtonSize
                 implicitHeight: root.playClearButtonSize
                 enabled: !root.isPlayingTimeline && timelineModel.count > 0
@@ -529,7 +533,7 @@ ScreenTemplate {
             }
 
             // Single circular Play/Stop toggle button
-            Button {
+            HandButton {
                 id: playStopButton
                 implicitWidth: root.playClearButtonSize
                 implicitHeight: root.playClearButtonSize
@@ -597,7 +601,7 @@ ScreenTemplate {
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 12
-                Button {
+                HandButton {
                     text: root.tr("cancel")
                     implicitWidth: 160
                     implicitHeight: 44
@@ -608,7 +612,7 @@ ScreenTemplate {
                         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                     }
                 }
-                Button {
+                HandButton {
                     text: root.tr("confirm_clear_action")
                     implicitWidth: 160
                     implicitHeight: 44
@@ -728,7 +732,7 @@ ScreenTemplate {
                 color: Config.get("color_primary") || "#2d5a2d"
             }
 
-            Button {
+            HandButton {
                 id: helpCloseBtn
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitWidth: 160

@@ -15,11 +15,11 @@
 #include <atomic>
 #include <zowi/bluetooth_api.h>
 #include <zowi/connection_rules.h>
-#include <zowi/message_parser.h>
-#include <zowi/robot_state.h>
+#include <zowi/robot_link.h>
 #include <zowi/firmware_installer.h>
 
 class SessionController;
+class QtScheduler;
 
 // State of the in-flight USB identification probe (see startUsbProbe).
 // Defined in the .cpp so the backend alias stays private.
@@ -94,6 +94,9 @@ private:
     Q_PROPERTY(int lowBatteryThreshold READ lowBatteryThreshold CONSTANT)
     Q_PROPERTY(bool batteryLow READ isBatteryLow NOTIFY batteryChanged)
     Q_PROPERTY(bool restoring READ isRestoring NOTIFY restoringChanged)
+    // True while a firmware restore waits for the user to confirm a low battery.
+    // The app is not busy then (the confirmation dialog must be clickable).
+    Q_PROPERTY(bool awaitingBatteryConfirm READ isAwaitingBatteryConfirm NOTIFY awaitingBatteryConfirmChanged)
     // Situation enum values surfaced to QML (context-property objects can't
     // reference Q_ENUM members directly).
     Q_PROPERTY(int SituationDemo READ situationDemo CONSTANT)
@@ -132,10 +135,11 @@ public:
     QString deviceAddress() const;
     QString appId() const;
     int battery() const;
-    int lowBatteryThreshold() const { return static_cast<int>(std::lround(m_lowBattery.threshold())); }
+    int lowBatteryThreshold() const { return static_cast<int>(std::lround(m_link->lowBatteryThreshold())); }
     // True when the robot reported a level and it is below the threshold.
-    bool isBatteryLow() const { return m_lowBattery.isLow(m_battery); }
+    bool isBatteryLow() const { return m_link->isBatteryLow(); }
     bool isRestoring() const { return m_restoring; }
+    bool isAwaitingBatteryConfirm() const { return m_batteryPending; }
 
     void setTransport(int transport);
     Q_INVOKABLE bool switchTransport(int transport);
@@ -197,11 +201,12 @@ signals:
     void transportsChanged();
     void bothTransportsAvailable();
     void restoringChanged();
+    void awaitingBatteryConfirmChanged();
     void situationChanged();
 
 private:
-    void parseIncoming();
     void requestRobotData();
+    void wireLink();
     void setConnecting(bool value);
     // Fired when a connection attempt outlives connect_timeout (config.json):
     // cancels the attempt and drops the situation into Demo instead of hanging
@@ -261,11 +266,6 @@ private:
     // GUI checks the reported battery; if it is low it asks the user to confirm
     // via the UI and defers finishing until confirmRestoreBattery() is called.
     bool m_batteryPending = false;
-    zowi::LowBatteryRule m_lowBattery;  // threshold + warn-once state (core)
-    void checkLowBattery();
-
-    bool m_verifyPending = false;
-    QString m_verifyExpectedName;
 
     // Restore context carried from restoreFirmware() (GUI thread) to the
     // post-upload continuation.
@@ -282,13 +282,12 @@ private:
     bool m_connected = false;
     bool m_connecting = false;
     bool m_scanning = false;
-    QString m_deviceName;
     QString m_deviceAddress;
-    QString m_appId;
     QString m_usbPort;
-    float m_battery = -1.0f;
-    zowi::MessageParser m_parser;  // robot → host frame reassembly (see docs/project/ZOWILIBS.md)
-    zowi::RobotState m_robotState; // mirror of the robot's name/appId/battery
+    // Link + identity logic (name/appId/battery, poll, parsing, low battery,
+    // USB identity check) lives in core; this class forwards to it.
+    QtScheduler *m_scheduler = nullptr;
+    std::unique_ptr<zowi::RobotLink> m_link;
 
     QStringList m_knownUsbPorts;   // ports currently present
     // In-flight USB identification probe (see startUsbProbe). Owned as a
@@ -298,7 +297,6 @@ private:
     bool m_bluetoothAvailable = false;
     bool m_usbAvailable = false;
     QTimer m_pollTimer;
-    QTimer m_dataPollTimer;   // re-requests name/appId/battery while connected
     int m_usbBaud = 9600;
     int m_usbBootloaderBaud = 115200;
     int m_transportTimeoutMs = 1500;

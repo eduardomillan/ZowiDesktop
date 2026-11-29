@@ -4,6 +4,7 @@
 // ("R <name>\r") and waits for the firmware's final ack (&&F) before leaving.
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import "../components"
 
 ScreenTemplate {
     id: wizardRename
@@ -93,7 +94,7 @@ ScreenTemplate {
             onAccepted: renameButton.clicked()
         }
 
-        Button {
+        HandButton {
             id: renameButton
             anchors.horizontalCenter: parent.horizontalCenter
             implicitWidth: 260

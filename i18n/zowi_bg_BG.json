@@ -89,7 +89,7 @@
     "via_usb": "USB",
     "status_demo": "Демо режим",
     "status_transport_lost": "Zowi недостъпен (%1)",
-    "status_custom_firmware": "Персонализиран фърмуер",
+    "status_custom_firmware": "Препрограмиран",
     "detail_mac": "Адрес (MAC)",
     "detail_transport": "Връзка",
     "detail_firmware": "Фърмуер",

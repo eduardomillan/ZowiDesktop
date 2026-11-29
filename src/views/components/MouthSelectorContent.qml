@@ -113,6 +113,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 anchors.fill: parent
                                 onPressed: mouthImg.source = modelData.pressed
                                 onReleased: {

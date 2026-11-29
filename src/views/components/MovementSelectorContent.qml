@@ -63,6 +63,7 @@ Item {
                         fillMode: Image.PreserveAspectFit
 
                         MouseArea {
+                            cursorShape: Qt.PointingHandCursor
                             id: turnLeftArea
                             anchors.fill: parent
                             hoverEnabled: true
@@ -86,6 +87,7 @@ Item {
                         fillMode: Image.PreserveAspectFit
 
                         MouseArea {
+                            cursorShape: Qt.PointingHandCursor
                             id: turnRightArea
                             anchors.fill: parent
                             hoverEnabled: true
@@ -116,6 +118,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
 
                         MouseArea {
+                            cursorShape: Qt.PointingHandCursor
                             id: upArea
                             anchors.fill: parent
                             hoverEnabled: true
@@ -144,6 +147,7 @@ Item {
                             fillMode: Image.PreserveAspectFit
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 id: leftArea
                                 anchors.fill: parent
                                 hoverEnabled: true
@@ -168,6 +172,7 @@ Item {
                             fillMode: Image.PreserveAspectFit
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 id: rightArea
                                 anchors.fill: parent
                                 hoverEnabled: true
@@ -194,6 +199,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
 
                         MouseArea {
+                            cursorShape: Qt.PointingHandCursor
                             id: downArea
                             anchors.fill: parent
                             hoverEnabled: true
@@ -237,6 +243,7 @@ Item {
                             fillMode: Image.PreserveAspectFit
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 id: bendArea
                                 anchors.fill: parent
                                 hoverEnabled: true
@@ -260,6 +267,7 @@ Item {
                             fillMode: Image.PreserveAspectFit
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 id: shakeLegArea
                                 anchors.fill: parent
                                 hoverEnabled: true
@@ -288,6 +296,7 @@ Item {
                             fillMode: Image.PreserveAspectFit
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 id: updownArea
                                 anchors.fill: parent
                                 hoverEnabled: true
@@ -311,6 +320,7 @@ Item {
                             fillMode: Image.PreserveAspectFit
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 id: jitterArea
                                 anchors.fill: parent
                                 hoverEnabled: true
@@ -334,6 +344,7 @@ Item {
                             fillMode: Image.PreserveAspectFit
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 id: swingArea
                                 anchors.fill: parent
                                 hoverEnabled: true
@@ -362,6 +373,7 @@ Item {
                             fillMode: Image.PreserveAspectFit
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 id: flappingArea
                                 anchors.fill: parent
                                 hoverEnabled: true
@@ -385,6 +397,7 @@ Item {
                             fillMode: Image.PreserveAspectFit
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 id: crusaitoArea
                                 anchors.fill: parent
                                 hoverEnabled: true

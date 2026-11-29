@@ -254,7 +254,7 @@ FocusScope {
             columnSpacing: splash.gap
             rowSpacing: splash.gap
 
-            Button {
+            HandButton {
                 id: continueButton
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: splash.pillWidth
@@ -276,7 +276,7 @@ FocusScope {
                 onClicked: splash.splashFinished()
             }
 
-            Button {
+            HandButton {
                 id: quitButton
                 visible: Config.get("button_quit_visible") === "true"
                 Layout.alignment: Qt.AlignHCenter
@@ -325,7 +325,7 @@ FocusScope {
 
                 Repeater {
                     model: splash.languages
-                    delegate: Button {
+                    delegate: HandButton {
                         id: chip
                         readonly property bool selected: splash.currentLocale === modelData.locale
                         Layout.preferredHeight: splash.chipHeight
@@ -424,7 +424,7 @@ FocusScope {
             duration: parseInt(Config.get("message_duration")) || 2000
         }
 
-        Button {
+        HandButton {
             id: resetButton
             anchors {
                 left: parent.left

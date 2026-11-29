@@ -336,7 +336,9 @@ ApplicationWindow {
     // blocks the GUI), a firmware restore, the pairing attempt of the wizard,
     // or the short home transition.
     property bool wizardBusy: false
-    property bool busy: Robot.connecting || Robot.restoring
+    // A restore waiting for the low-battery confirmation is not busy: the
+    // dialog must be clickable and show the normal cursor.
+    property bool busy: Robot.connecting || (Robot.restoring && !Robot.awaitingBatteryConfirm)
                         || homeTransitionTimer.running
                         || wizardBusy
 

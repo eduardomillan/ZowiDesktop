@@ -60,7 +60,7 @@ ScreenTemplate {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 20
 
-            Button {
+            HandButton {
                 id: startButton
                 implicitWidth: 200
                 height: 56
@@ -98,7 +98,7 @@ ScreenTemplate {
                 }
             }
 
-            Button {
+            HandButton {
                 id: notReadyButton
                 implicitWidth: 200
                 height: 56

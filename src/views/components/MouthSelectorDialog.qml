@@ -54,7 +54,7 @@ Dialog {
             }
         }
 
-        Button {
+        HandButton {
             text: root.tr("close")
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: root.closeButtonWidth

@@ -121,7 +121,7 @@ ScreenTemplate {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 20
 
-            Button {
+            HandButton {
                 id: clearBtn
                 implicitWidth: 170
                 height: 44
@@ -144,7 +144,7 @@ ScreenTemplate {
                 onClicked: root.clearAll()
             }
 
-            Button {
+            HandButton {
                 id: selectAllBtn
                 implicitWidth: 170
                 height: 44

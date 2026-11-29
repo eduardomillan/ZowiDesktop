@@ -46,7 +46,7 @@ ScreenTemplate {
         spacing: -10
 
         // Ranking (top-10 list)
-        Button {
+        HandButton {
             id: rankingBtn
             width: root.cornerButtonSize
             height: root.cornerButtonSize
@@ -67,7 +67,7 @@ ScreenTemplate {
         }
 
         // Help ("Cómo jugar")
-        Button {
+        HandButton {
             id: helpBtn
             width: root.cornerButtonSize
             height: root.cornerButtonSize
@@ -123,6 +123,7 @@ ScreenTemplate {
                 opacity: ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     enabled: !ZowiDice.blockUserInput && Robot.connected
                     onPressed: parent.source = "qrc:/images/android/pressed_move1_button.png"
@@ -145,6 +146,7 @@ ScreenTemplate {
                 opacity: ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     enabled: !ZowiDice.blockUserInput && Robot.connected
                     onPressed: parent.source = "qrc:/images/android/pressed_move2_button.png"
@@ -167,6 +169,7 @@ ScreenTemplate {
                 opacity: ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     enabled: !ZowiDice.blockUserInput && Robot.connected
                     onPressed: parent.source = "qrc:/images/android/pressed_move3_button.png"
@@ -189,6 +192,7 @@ ScreenTemplate {
                 opacity: ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
 
                 MouseArea {
+                    cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
                     enabled: !ZowiDice.blockUserInput && Robot.connected
                     onPressed: parent.source = "qrc:/images/android/pressed_move4_button.png"
@@ -277,7 +281,7 @@ ScreenTemplate {
 
         // Play button (bottom of the window), styled like the splash
         // "Continuar" button: same size and font.
-        Button {
+        HandButton {
             id: playBtn
             Layout.alignment: Qt.AlignHCenter
             Layout.bottomMargin: 12
@@ -431,7 +435,7 @@ ScreenTemplate {
                 color: Config.get("color_primary") || "#2d5a2d"
             }
 
-            Button {
+            HandButton {
                 id: helpCloseBtn
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitWidth: 160
@@ -537,7 +541,7 @@ ScreenTemplate {
                 spacing: 14
 
                 // Close: back to Idle with the Play button (resetGame).
-                Button {
+                HandButton {
                     id: gameOverCloseBtn
                     implicitWidth: 130
                     implicitHeight: 44
@@ -566,7 +570,7 @@ ScreenTemplate {
                 }
 
                 // Retry: start a new game immediately.
-                Button {
+                HandButton {
                     id: gameOverRetryBtn
                     implicitWidth: 130
                     implicitHeight: 44

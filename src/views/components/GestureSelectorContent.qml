@@ -93,6 +93,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
 
                             MouseArea {
+                                cursorShape: Qt.PointingHandCursor
                                 anchors.fill: parent
                                 onPressed: gestureImg.source = modelData.pressed
                                 onReleased: {

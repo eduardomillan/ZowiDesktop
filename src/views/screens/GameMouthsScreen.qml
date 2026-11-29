@@ -95,7 +95,7 @@ ScreenTemplate {
     corner: Row {
         spacing: -10
 
-        Button {
+        HandButton {
             id: rankingBtn
             width: root.cornerButtonSize
             height: root.cornerButtonSize
@@ -115,7 +115,7 @@ ScreenTemplate {
             }
         }
 
-        Button {
+        HandButton {
             id: helpBtn
             width: root.cornerButtonSize
             height: root.cornerButtonSize
@@ -295,7 +295,7 @@ ScreenTemplate {
         font.bold: true
     }
         
-    Button {
+    HandButton {
         id: playBtn
         anchors {
             horizontalCenter: scoreText.horizontalCenter
@@ -420,7 +420,7 @@ ScreenTemplate {
                 color: Config.get("color_primary") || "#2d5a2d"
             }
 
-            Button {
+            HandButton {
                 id: helpCloseBtn
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitWidth: 160
@@ -513,7 +513,7 @@ ScreenTemplate {
                 spacing: 14
 
                 // Close: back to Idle with the Play button (resetGame).
-                Button {
+                HandButton {
                     id: gameOverCloseBtn
                     implicitWidth: 130
                     implicitHeight: 44
@@ -542,7 +542,7 @@ ScreenTemplate {
                 }
 
                 // Retry: start a new game immediately.
-                Button {
+                HandButton {
                     id: gameOverRetryBtn
                     implicitWidth: 130
                     implicitHeight: 44
