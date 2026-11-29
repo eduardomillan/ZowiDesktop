@@ -40,6 +40,12 @@ ScreenTemplate {
     property bool installBatteryLow: false
 
     function tr(source) { return Translator.translate("ProjectScreen.qml", source) }
+    // Firmware-install texts: the project's own (strings/<locale>.json), so each
+    // project names its firmware (Alarm, Adivinawi…); generic fallback otherwise.
+    function fwText(key) {
+        var t = project.firmwareTexts ? project.firmwareTexts[key] : ""
+        return t ? t : tr(key)
+    }
 
     // Format milliseconds to mm:ss
     function formatCountdown(ms) {
@@ -98,7 +104,7 @@ ScreenTemplate {
             installBatteryLow = false
             installProgress = success ? 100 : 0
             if (success)
-                msgBar.show(tr("firmware_success"))
+                msgBar.show(fwText("firmware_success"))
             else
                 msgBar.show(tr("firmware_failed"), Config.get("color_error") || "#c0392b")
         }
@@ -287,7 +293,7 @@ ScreenTemplate {
                 visible: project.hexPath && project.hexPath !== ""
                 implicitWidth: 200
                 height: projectScreen.buttonHeight
-                text: projectScreen.tr("install_firmware")
+                text: projectScreen.fwText("install_firmware")
                 enabled: Robot.connected && !projectScreen.installing && !projectScreen.quizStarted
                 background: Rectangle {
                     color: installButton.pressed ? Config.get("color_primary_pressed") || "#1f4a1f" : Config.get("color_primary") || "#2d5a2d"
@@ -305,7 +311,7 @@ ScreenTemplate {
                 onClicked: {
                     projectScreen.installing = true
                     installProgress = 0
-                    msgBar.show(tr("firmware_started"))
+                    msgBar.show(fwText("firmware_started"))
                     Robot.restoreFirmware(project.firmwarePath)
                 }
             }
@@ -332,7 +338,7 @@ ScreenTemplate {
         active: projectScreen.installing
         progress: installProgress
         batteryLow: installBatteryLow
-        progressText: tr("firmware_progress")
+        progressText: fwText("firmware_progress")
         titleText: tr("firmware_battery_low")
         confirmText: tr("confirm")
         cancelText: tr("cancel")

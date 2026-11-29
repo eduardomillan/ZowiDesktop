@@ -1,5 +1,9 @@
 {
   "title": "Zowi, el robot alarma",
   "url": "reprogram/ca/",
-  "learning_description": "Les coses que Zowi sap fer estan guardades a la seva memòria. En aquest projecte li ensenyarem noves habilitats: convertirem Zowi en una alarma antilladres i en un robot guardià!"
+  "learning_description": "Les coses que Zowi sap fer estan guardades a la seva memòria. En aquest projecte li ensenyarem noves habilitats: convertirem Zowi en una alarma antilladres i en un robot guardià!",
+  "install_firmware": "Instal·lar alarma",
+  "firmware_started": "Instal·lant l'alarma al robot…",
+  "firmware_progress": "Alarma %1%",
+  "firmware_success": "Firmware d'alarma instal·lat"
 }

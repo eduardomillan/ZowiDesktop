@@ -1,5 +1,9 @@
 {
   "title": "Zowi, the alarm robot",
   "url": "reprogram/en/",
-  "learning_description": "The things Zowi can do are stored in its memory. In this project we are going to teach it new skills: we will turn Zowi into an anti-theft alarm and a guard robot!"
+  "learning_description": "The things Zowi can do are stored in its memory. In this project we are going to teach it new skills: we will turn Zowi into an anti-theft alarm and a guard robot!",
+  "install_firmware": "Install alarm",
+  "firmware_started": "Installing the alarm on the robot…",
+  "firmware_progress": "Alarm %1%",
+  "firmware_success": "Alarm firmware installed"
 }

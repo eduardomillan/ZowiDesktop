@@ -150,6 +150,21 @@ QVariant ProjectsController::getProject(const QString &id) const {
         actionLabel = QString::fromStdString(proj->actionTarget);
     map["actionLabel"] = actionLabel;
 
+    // Per-project texts of the firmware-install button and its messages
+    // (strings/<locale>.json: install_firmware, firmware_started,
+    // firmware_progress, firmware_success). Missing keys fall back to the
+    // neutral generic texts of the ProjectScreen.qml i18n context.
+    QVariantMap firmwareTexts;
+    if (strings) {
+        for (const char *key : {"install_firmware", "firmware_started",
+                                "firmware_progress", "firmware_success"}) {
+            const QString text = strings->value(QLatin1String(key)).toString();
+            if (!text.isEmpty())
+                firmwareTexts.insert(QLatin1String(key), text);
+        }
+    }
+    map["firmwareTexts"] = firmwareTexts;
+
     // Quiz content is loaded from per-locale quiz/<locale>.json (inline text).
     auto quiz = readJsonObject(id + QStringLiteral("/quiz/") + locale + QStringLiteral(".json"));
     if (!quiz && locale != QLatin1String("en_US"))

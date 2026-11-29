@@ -68,6 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stop you before sending a longer name, instead of risking a garbled one.
 
 ### Fixed
+- **The Adivinawi project no longer talks about the alarm.** Its install button and the
+  messages while the firmware is loading now say Adivinawi instead of alarm, in every language.
 - **Renaming a new Zowi no longer fails the first time.** The robot was renamed, but
   the app sometimes missed its confirmation and showed an error after waiting; trying
   again then "worked" only because the name was already there. The app now recognises

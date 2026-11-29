@@ -1,5 +1,9 @@
 {
   "title": "Devinowi",
   "url": "adivinawi/fr/",
-  "learning_description": "Selon toi, est-il possible de deviner les choses avant qu’elles ne se passent ? Aléatoire, vous avez dit aléatoire ? Reprogramme Zowi et pose-lui des questions... et tu verras !"
+  "learning_description": "Selon toi, est-il possible de deviner les choses avant qu’elles ne se passent ? Aléatoire, vous avez dit aléatoire ? Reprogramme Zowi et pose-lui des questions... et tu verras !",
+  "install_firmware": "Installer Adivinawi",
+  "firmware_started": "Installation d'Adivinawi sur le robot…",
+  "firmware_progress": "Adivinawi %1 %",
+  "firmware_success": "Firmware d'Adivinawi installé"
 }

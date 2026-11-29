@@ -143,7 +143,7 @@ Projects.setQuizEnabled(bool)           // void
 
 **Implementation notes:**
 
-- `getProject(id)` loads metadata from core, then resolves project-specific strings (`title`, `url`, `description`) from `projects/<id>/strings/<locale>.json` and the quiz from `projects/<id>/quiz/<locale>.json`, with fallback to `en_US` when a locale file is missing. The `url` is joined with `base_url` read from `projects/index.json` (relative `url` values), or returned verbatim for absolute URLs. It no longer resolves quiz/strings through the Translator; shared UI strings come from the generic `"ProjectScreen.qml"` context in i18n.
+- `getProject(id)` loads metadata from core, then resolves project-specific strings (`title`, `url`, `description`) from `projects/<id>/strings/<locale>.json` and the quiz from `projects/<id>/quiz/<locale>.json`, with fallback to `en_US` when a locale file is missing. The `url` is joined with `base_url` read from `projects/index.json` (relative `url` values), or returned verbatim for absolute URLs. It no longer resolves quiz/strings through the Translator; shared UI strings come from the generic `"ProjectScreen.qml"` context in i18n. The firmware-install texts are the exception: see "Firmware install texts" below.
 - Uses `SessionController` generic `saveString/getString` for persistence keys:
   - `<id>_project_completeness` → `"true"` / `""`
   - `<id>_project_quiz_blockade` → epoch millis as string
@@ -197,7 +197,7 @@ projects/
     ├── project.json           # metadata (translation keys, hex path, achievement)
     ├── page/<locale>.html     # localized lesson HTML
     ├── quiz/<locale>.json     # quiz with INLINE translated text (per locale)
-    └── strings/<locale>.json  # project-specific UI strings (title, url, description)
+    └── strings/<locale>.json  # project-specific UI strings (title, url, description, optional action_label and firmware texts)
 ```
 
 `projects/index.json` also carries a global `base_url`: project `url` values in the
@@ -264,6 +264,23 @@ instead — it is left untouched. `action_label` is optional and only needed whe
 7. **Enable tile in `HomeScreen.qml`**: in `projectsData`, set `enabled: true` for the project's entry (the navigation already emits `projectRequested(id)` generically).
 
 8. **Rebuild**: `./build.sh` or `cmake --build build`
+
+**Firmware install texts.** A project with a `hex_path` shows an install button. Its label and
+messages are per project, so each one names its own firmware ("Install alarm", "Install
+Adivinawi"). Put these keys in `strings/<locale>.json` (the controller exposes them as
+`project.firmwareTexts`):
+
+| Key | Used for | Example (es_ES, Adivinawi) |
+|-----|----------|----------------------------|
+| `install_firmware` | Button label | `Instalar Adivinawi` |
+| `firmware_started` | Message when the install starts | `Instalando Adivinawi en el robot…` |
+| `firmware_progress` | Progress bar text; `%1` is the percentage | `Adivinawi %1%` |
+| `firmware_success` | Message when it ends well | `Firmware de Adivinawi instalado` |
+
+Any missing key falls back to the neutral generic text of the `ProjectScreen.qml` i18n context
+(`install_firmware`, `firmware_started`, `firmware_progress`, `firmware_success`: "Install
+firmware", "Installing firmware on the robot…", "Firmware %1%", "Firmware installed"). The failure and
+low-battery messages stay generic.
 
 No new QML screen is needed: `ProjectScreen.qml` reads all content for a given `projectId`. Shared UI strings (`test`, `learn_more`, `quiz_passed`, `quiz_failed`, `quiz_blocked`) live once in the generic `ProjectScreen.qml` context of `i18n/zowi_*.json`, not per project. The footer buttons appear in this order: **Learn more** (`learn_more`), **Questions** (`test` — "Preguntas" and translations), and the optional per-project **action button** (`action_target`/`action_label`).
 
@@ -392,7 +409,7 @@ Strings live in two places:
    (for all implemented locales). The reusable `QuizComponent` uses its own
    context `"QuizComponent.qml"` with `correct`, `incorrect`, `quiz_blocked`.
 2. **Per project (in `projects/<id>/` data folders)**, not as i18n keys:
-   - `strings/<locale>.json` → `title`, `url`, `learning_description`.
+   - `strings/<locale>.json` → `title`, `url`, `learning_description` (and, for firmware projects, `install_firmware`, `firmware_started`, `firmware_progress`, `firmware_success`).
    - `quiz/<locale>.json` → the quiz questions with inline translated text.
 
 **Legacy note:** the old per-project model used keys like `project_link`,
