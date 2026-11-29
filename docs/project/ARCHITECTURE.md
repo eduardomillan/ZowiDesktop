@@ -135,9 +135,21 @@ clock (`src/core/tests/fakes.h`, see [TESTING.md](TESTING.md)):
 | `FirmwareRestore` (`firmware_restore.h`) | The restore / install sequence: battery check and confirmation, bootloader entry, upload, reconnection |
 | `Scheduler` (`scheduler.h`) | The injected clock and timers (`QtScheduler` in the GUI) |
 
-What stays in the facade is what needs Qt or the OS: properties and signals for QML, the
-Bluetooth and serial backends, the Bluetooth-adapter probe thread, the qrc -> temporary
-file copy and the blocking STK500 upload call.
+What stays in the facade is what needs Qt or the OS, and it stays on purpose:
+
+| Stays in `RobotController` | Why it is not in core |
+|----------------------------|-----------------------|
+| Properties, signals and `Q_INVOKABLE` methods for QML | That is the adapter's job: `Robot` is the one object about 20 screens bind to; splitting it would mean touching every screen. |
+| The Bluetooth (BlueZ / WinRT) and serial backends, and building the right one | They are platform code (Qt Bluetooth, POSIX/Win32 serial). Core only sees the `BluetoothApi` interface. |
+| `QtScheduler` (QTimer behind the `Scheduler` interface) | The Qt side of the injected clock; tests and a future web host supply their own. |
+| The Bluetooth-adapter probe thread | The platform query can block for many seconds on a machine without Bluetooth, so it runs on a detached thread; it is an OS call, not logic. |
+| Serial-port enumeration (`listUsbPorts`) | An OS query; core receives the list and decides what to do with it. |
+| The qrc -> temporary `.hex` copy | Qt resource and temporary-file handling. |
+| The blocking STK500 upload call (`FirmwareInstaller::upload`) | The backend's socket is bound to the GUI thread (QSocketNotifier), so it cannot run on a worker; the host pumps its event loop between pages. The order and timings around it are in core (`FirmwareRestore`). |
+| Connection actions (`connectUsb`, `connectToDevice`, scan) and `SessionController` persistence | Glue that calls the backends and the saved session; the decisions are in core. |
+
+These parts can only be checked with a robot (see [TESTING.md](TESTING.md)); everything the
+facade decides with is unit-tested in core.
 
 ### src/cli/ (terminal tool)
 

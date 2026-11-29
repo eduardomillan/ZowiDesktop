@@ -212,9 +212,8 @@ before sending an order to the robot (`waitForRobotReady`).
 
 > **Status: done on the desktop side.** `connection_rules`, `RobotLink`, `TransportManager`,
 > `UsbProbe`, `FirmwareRestore` and the injected `Scheduler` are in `src/core` with unit tests
-> (fake backend + virtual clock); `RobotController` is a thin Qt facade. Still open: the
-> validation pass with a real robot over Bluetooth and USB. The text below is the original
-> plan.
+> (fake backend + virtual clock); `RobotController` is a thin Qt facade. The validation pass with a real robot over Bluetooth and USB passed. The text below is the
+> original plan.
 
 Prerequisite for any web frontend (and a benefit on its own: more of the logic
 becomes testable without Qt or hardware). The goal is a behaviour-preserving

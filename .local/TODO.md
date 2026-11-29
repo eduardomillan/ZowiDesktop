@@ -48,3 +48,7 @@ Numeración de los elementos: **TB** = bug, **TN** = nueva funcionalidad, **TC**
 - [ ] **TN10.** Mostrar en la status bar un emoticono cuando exista configuración del sistema en `/etc/ZowiDesktop/` y otro emoticono distinto cuando exista configuración de usuario en `~/.config/ZowiDesktop/`, para ver de un vistazo qué capas de configuración están activas (ver `docs/project/CONFIG_HOWTO.md`).
 - [X] **TN11.** Implementar la conexión por USB y probar todo el flujo de la aplicación (Windows).
 - [ ] **TN12.** Pantalla de configuración de usuario y de sistema dentro de la app (escribe `~/.config/ZowiDesktop/config.json` y `/etc/ZowiDesktop/config.json`). Es imprescindible que el sistema permita cambiar los ajustes: solo se podrá editar lo que esté habilitado a nivel de sistema (`allow_user_config`); si no, la pantalla no deja editar y explica por qué. Por decidir: claves editables, permisos para `/etc`, aplicar en caliente o al reiniciar, y mostrar qué capa define cada valor (ver TN10).
+
+## Mejoras
+
+- [ ] **TM1.** Mover a core la lógica de `TimelineController` (hoy unas 200 de sus 422 líneas no necesitan Qt): resolución nombre -> comando (movimientos, gestos, bocas; incluye el número mágico de la boca diagonal inversa, duplicado en `MouthSelectorContent.qml`), conversión chip <-> comando, duración en ms y direcciones permitidas, expansión de repeticiones y la decisión de qué hacer tras cada ack. Dejar solo el pegamento de Qt (temporizadores, `sendData`, señales) y añadir tests. Detalle en `.local/ROBOT_CONTROLLER_REFACTOR.md`.

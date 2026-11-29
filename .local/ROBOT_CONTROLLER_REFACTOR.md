@@ -1,6 +1,6 @@
 # RobotController refactor — move its logic into core
 
-> Status: **in progress — all 5 steps done (step 5 not yet committed); what is left is the manual pass with a real robot.** Decision taken: split the logic of
+> Status: **in progress — **done**: the 5 steps are implemented and committed, and the manual pass with a real robot over Bluetooth and USB passed. Problems found from now on are handled as GitHub issues.** Decision taken: split the logic of
 > `RobotController` into several Qt-free classes in `src/core`, and keep **one**
 > `Robot` object (a thin facade) for QML.
 
@@ -124,3 +124,34 @@ In `src/core/tests/`, linking only `Zowi::core` (core must stay Qt-free):
 - The online ranking network client (the host owns the transport by design).
 - Changing any behaviour, protocol or UI.
 - Splitting the QML-facing `Robot` object into several context objects.
+
+## Outcome
+
+- The 5 steps are done: `connection_rules`, `RobotLink`, `TransportManager`, `UsbProbe`,
+  `FirmwareRestore` and the injected `Scheduler` live in `src/core` with unit tests (fake
+  backend + virtual clock). `RobotController` is a thin Qt facade (~1,070 lines, was ~1,430).
+- The manual pass with a real robot (wizard, rename, reconnect, forget, transport lost,
+  low battery, restore over Bluetooth and USB) passed. Any problem from now on goes through
+  GitHub issues.
+- What deliberately stays in the facade, and why, is in
+  `docs/project/ARCHITECTURE.md` ("What stays in the facade").
+
+## Review of the other controllers
+
+The plan said `TimelineController` (422 lines) should be reviewed: core already has
+`timeline_player`, so it was expected to be thin. **It is not thin.** About half of it is logic
+that does not need Qt:
+
+| What | Where today | Notes |
+|------|-------------|-------|
+| Name -> wire command resolution (movements, 13 gestures, 22 mouths) | `commandToString`, ~80 lines of `if (name == …)` | Hard-coded names and numeric ids; gesture ids "match GestureSelectorContent.qml exactly". The reverse-diagonal mouth is the magic number `17318416`, duplicated in `MouthSelectorContent.qml`. Untested. |
+| Chip <-> command conversion (type, duration, direction strings) | `commandFromMap` and `loadSequence`, ~70 lines | String <-> enum tables; pure. |
+| Duration -> ms (Slow 2000 / Medium 1000 / Fast 700), which movements take a direction | `getDurationMs`, `supportsFrontBackDirection`, `supportsLeftRightDirection` | Pure. |
+| Expansion of repetitions into steps, with the chip index | `play()` | Pure. |
+| "After an ack, what next" (movement vs. non-movement, display timer length, start / cycle timeouts) | `onRobotFinalAck`, `onMotionlessDisplayTimeout`, `sendNextCommand` | Decision logic around `TimelinePlayer`, untested. |
+
+Only the `QTimer`s, `sendData` and the signals are Qt. Proposal: move the resolution, the
+conversions, the duration/direction rules and the step expansion to `timeline_command`
+(core), keep a small Qt glue, and add tests. Tracked as TM1 in `.local/TODO.md`. The other
+controllers were not reviewed in depth: `ProjectsController`, `RankingController`,
+`AchievementsController`, etc. wrap core stores as planned.
