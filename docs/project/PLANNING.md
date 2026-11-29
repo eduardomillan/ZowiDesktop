@@ -223,9 +223,7 @@ src/
 
 - [x] Layered per-installation configuration (system file > environment > user file > defaults), see `CONFIG_HOWTO.md`
 
-- [ ] Review the privacy policy (`PRIVACY.md`, draft) with the Generalitat's data protection office
-
-- [ ] End-to-end manual test of the world ranking (see `RANKING_HOWTO.md`)
+- [x] End-to-end manual test of the world ranking (see `RANKING_HOWTO.md`)
 
 - [x] Access to the ranking from the home screen
 
@@ -242,6 +240,8 @@ src/
 ### Future milestones 🕒
 
 - [ ] Configure an APT repository
+
+- [ ] Review the privacy policy (`PRIVACY.md`, draft) with the Generalitat's data protection office
 
 - [ ] Design improvements
 
