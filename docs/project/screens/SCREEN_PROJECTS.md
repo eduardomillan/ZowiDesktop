@@ -149,8 +149,16 @@ HomeScreen (Projects page, tile "XXX") ──projectRequested("xxx")──▶ Pr
 `ProjectScreen.qml` is a `ScreenTemplate` subclass showing, for its `projectId`:
 
 - Title, learning description and project image.
-- **Done icon** — `project_done_icon` / `project_not_done_outline_icon` driven by
-  `<id>_project_completeness`.
+- **Done icon (star, top right)** — `project_done_icon` / `project_not_done_outline_icon`
+  driven by `<id>_project_completeness`.
+  - **Off:** the button is disabled (greyed, "not allowed" cursor) and a tooltip
+    says the project quiz must be completed (`star_locked_tooltip`).
+  - **On:** passing the quiz with every answer correct turns it on (and awards the
+    project's achievement). Clicking it then opens an in-window confirmation
+    (`ConfirmOverlay`, same look as the low-battery firmware confirmation): "This
+    will clear the project's completed status…". Yes clears the completed status
+    (the star goes off and is disabled again); No leaves it on. The achievement
+    already earned is not revoked.
 - **Footer buttons** (in order):
   1. **Learn more** (`learn_more`) — opens `project_url` in the system browser.
   2. **Questions** (`test` — "Preguntas" / "Questions" / …) — the project quiz,

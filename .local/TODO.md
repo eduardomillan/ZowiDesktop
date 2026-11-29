@@ -30,7 +30,7 @@
 - [X] El "action" del proyecto "Robot alarma" reprograma el robot con el firmware de alarma (`ZOWI_Alarm_v2.hex`) desde la propia ventana del proyecto (`ProjectScreen`), con progreso y confirmación de batería baja (mismo `FirmwareInstallOverlay` que el restore de Settings).
 - [ ] Cuando se progame el nuevo firmware, reducir al 20% de batería el proceso con el que el robot se pone en estado de alarma (ahora es al 50%).
 - [ ] En el README, añadir información sobre la política de privacidad y gestión de datos personales.
-
+- [ ] Mostrar en la status bar un emoticono cuando exista configuración del sistema en `/etc/ZowiDesktop/` y otro emoticono distinto cuando exista configuración de usuario en `~/.config/ZowiDesktop/`, para ver de un vistazo qué capas de configuración están activas (ver `docs/project/CONFIG_HOWTO.md`).
 
 ## Cambios
 - [X] Sustituir la flecha "atrás" por el botón "back" (imagen de flecha izquierda) que se utiliza en la app Android original
@@ -39,6 +39,7 @@
 - [X] Revisar los scripts actuales (carpetas /scripts y /packaging) y ver si tenemos todos los necesarios, por ejemplo, para ejecutar el Release.
 - [X] Acceso al ranking desde la home screen.
 - [X] Reducir el texto explicativo de los proyectos al 85% de pantalla (o un porcentaje que quede bien en pantalla)
+- [ ] Unificar todos los modales del proyecto en un solo componente QML reutilizable (hoy hay varios con estilo parecido: la confirmación de batería baja de `FirmwareInstallOverlay`, `ConfirmOverlay`, `AchievementUnlockDialog`, `RankingDialog`, los selectores de movimientos y bocas, etc.), con un mismo aspecto, fondo atenuado, cierre con Esc y sin popups de ventana (Wayland).
 
 
 ## Windows

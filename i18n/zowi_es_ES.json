@@ -319,7 +319,9 @@
     "firmware_failed": "No se pudo instalar el firmware",
     "firmware_battery_low": "La batería está por debajo del nivel seguro. ¿Continuar con la instalación?",
     "confirm": "Sí",
-    "cancel": "No"
+    "cancel": "No",
+    "star_locked_tooltip": "Completa el test del proyecto para activar esta estrella.",
+    "reset_completed_confirm": "Esto borrará el estado completado del proyecto. ¿Quieres continuar?"
   },
   "GameMemoryScreen.qml": {
     "title": "Memoria",

@@ -13,7 +13,11 @@ ScreenTemplate {
     showRightButton: true
     rightButtonSource: doneIconSource
     contentTopMargin: 50
-    onRightClicked: Projects.setCompleted(projectId, false)
+    // The star is read-only until the project quiz is passed; once on, turning
+    // it off asks for confirmation (it clears the completed status).
+    rightButtonEnabled: completed
+    rightButtonToolTip: tr("star_locked_tooltip")
+    onRightClicked: if (completed) resetConfirm.active = true
 
     property string projectId: ""
     title: project.title || tr("title")
@@ -332,5 +336,17 @@ ScreenTemplate {
         titleText: tr("firmware_battery_low")
         confirmText: tr("confirm")
         cancelText: tr("cancel")
+    }
+
+    ConfirmOverlay {
+        id: resetConfirm
+        // Whole screen (not just the content area), so the star and the back
+        // button are covered by the scrim too.
+        parent: projectScreen
+        anchors.fill: parent
+        titleText: tr("reset_completed_confirm")
+        confirmText: tr("confirm")
+        cancelText: tr("cancel")
+        onConfirmed: Projects.setCompleted(projectId, false)
     }
 }

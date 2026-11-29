@@ -41,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`zowi_cli`) uses the same level.
 
 ### Changed
+- **The project star can only be switched on by passing the quiz.** Until then it is
+  greyed out, and a tip says you need to complete the project quiz. Once it is on,
+  pressing it asks for confirmation before it clears the project's completed status.
+  Buttons now show a pointing hand when you hover over them.
 - **New status bar.** The bar at the top of the screens now shows, centred, Zowi's
   face as in the original app: smiling when connected, sad when disconnected, red when
   the battery is low, orange when the robot has been reprogrammed, and a green outline

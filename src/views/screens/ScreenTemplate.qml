@@ -22,6 +22,9 @@ Rectangle {
     property real contentTopMargin: 30
     property bool debugBorders: false
     property url rightButtonSource: ""
+    // A disabled right button is greyed out and shows `rightButtonToolTip` on hover.
+    property bool rightButtonEnabled: true
+    property string rightButtonToolTip: ""
 
     property alias leftButton: leftBtn
     property alias rightButton: rightBtn
@@ -82,6 +85,8 @@ Rectangle {
     HandButton {
         id: rightBtn
         visible: root.showRightButton
+        enabled: root.rightButtonEnabled
+        opacity: root.rightButtonEnabled ? 1.0 : 0.4
         width: 88
         height: 88
         anchors {
@@ -103,6 +108,20 @@ Rectangle {
         }
 
         onClicked: root.rightClicked()
+    }
+
+    // A disabled Button gets no hover, so this sits over it to show the tooltip
+    // (and the "not allowed" cursor) while the right button is disabled.
+    MouseArea {
+        id: rightBtnHint
+        anchors.fill: rightBtn
+        visible: root.showRightButton && !root.rightButtonEnabled
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+        cursorShape: Qt.ForbiddenCursor
+        ToolTip.visible: containsMouse && root.rightButtonToolTip.length > 0
+        ToolTip.text: root.rightButtonToolTip
+        ToolTip.delay: 300
     }
 
     HandButton {

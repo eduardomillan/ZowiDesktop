@@ -8,6 +8,7 @@
 - [GUI integration](#gui-integration)
 - [Adding a new project](#adding-a-new-project)
 - [Quiz component](#quiz-component)
+- [Quiz flow and the completion star](#quiz-flow-and-the-completion-star)
 - [Projects preferences](#projects-preferences)
 - [i18n](#i18n)
 - [Persistence](#persistence)
@@ -181,7 +182,7 @@ Projects.setQuizEnabled(bool)           // void
 4. If all correct → `finished(true)`
 5. If any wrong → calls `Projects.blockQuiz(projectId, Projects.getBlockadeDurationMs())`, emits `blocked(duration)`, `finished(false)`
 6. Blockade timer ticks every second, updates `blockadeCountdown` (mm:ss)
-7. While blocked: "Run Test" hidden, countdown text shown
+7. While blocked: the countdown text is shown inside the component (`ProjectScreen` also refuses to start the quiz and shows the message bar)
 
 ---
 
@@ -291,6 +292,67 @@ QuizComponent {
 
 ---
 
+## Quiz flow and the completion star
+
+What the user sees on `ProjectScreen`, and what is stored.
+
+### The quiz ("Questions" button)
+
+1. The footer **Questions** button (`test`) starts the quiz. It is disabled when quizzes are
+   switched off globally (`Projects.isQuizEnabled()` is false).
+2. If a blockade is still running for this project, pressing it does not start the quiz:
+   it shows a message bar with the remaining time (`quiz_blocked`, `mm:ss`).
+3. Otherwise the screen switches to the quiz (the article is hidden) and shows the
+   questions one by one, with three answers each. Every answer shows its feedback for
+   1.5 s before moving on.
+4. **All answers correct** → the project is marked completed (`<id>_project_completeness
+   = "true"`), the project's achievement is awarded (`Achievements.projectCompleted`, no-op
+   when the achievements layer is off or the project has none), a "Congratulations"
+   message (`quiz_passed`) is shown and the star turns on.
+5. **Any wrong answer** → a blockade is stored (`<id>_project_quiz_blockade` = epoch
+   millis of when it ends, duration from the preferences, 10 min by default), the screen goes
+   back to the article and a message (`quiz_failed`) shows the time left. The completed
+   status is not touched.
+
+The blockade survives restarts. A completed project can take the quiz again too, once any
+blockade is over.
+
+### The star (done icon, top right)
+
+The star is the right-hand corner button of `ScreenTemplate`, driven by
+`<id>_project_completeness`:
+
+| State | Look | Behaviour |
+|-------|------|-----------|
+| **Off** (quiz not passed) | `project_not_done_outline_icon`, greyed out | Disabled. The cursor shows "not allowed" and a tooltip says the project quiz must be completed (`star_locked_tooltip`). |
+| **On** (quiz passed) | `project_done_icon`, full colour | Enabled. Pressing it opens a confirmation (below). |
+
+The star never turns on by itself or by pressing it: only passing the quiz does.
+
+Turning it off is deliberate. Pressing an enabled star opens `ConfirmOverlay` (an in-window
+modal with the same look as the low-battery firmware confirmation, covering the whole
+screen, `Esc` cancels) with the text "This will clear the project's completed status.
+Do you want to continue?" (`reset_completed_confirm`):
+
+- **Yes** → `Projects.setCompleted(id, false)`: the stored value is cleared, the star goes off
+  and is disabled again.
+- **No** → nothing changes.
+
+Clearing the status does **not** remove the achievement already earned and does not touch
+the quiz blockade. Nothing else in the app reads the completed status.
+
+### Where it is implemented
+
+| What | Where |
+|------|-------|
+| Quiz flow, blockade, messages | `QuizComponent.qml`, `ProjectScreen.qml` (`onQuizFinished`, `onQuizBlocked`) |
+| Star enabled / tooltip | `ProjectScreen.qml` sets `rightButtonEnabled: completed` and `rightButtonToolTip` on `ScreenTemplate` |
+| Disabled button + tooltip | `ScreenTemplate.qml` (`rightButtonEnabled`, `rightButtonToolTip`; a hover area sits over the disabled button because a disabled `Button` gets no hover) |
+| Confirmation modal | `ConfirmOverlay.qml` (generic: `titleText`, `confirmText`, `cancelText`, `confirmed()`, `cancelled()`) |
+| Text | `ProjectScreen.qml` context in `i18n/zowi_*.json`: `star_locked_tooltip`, `reset_completed_confirm`, `confirm`, `cancel` |
+
+---
+
 ## Projects preferences
 
 The `ProjectsPreferencesStore` (core) + `ProjectsController` (GUI) expose:
@@ -397,10 +459,12 @@ Run: `ctest --test-dir build -R test_projects_store --output-on-failure`
 3. Verify the enabled project tiles ("Move objects", "Robot form", "Zowi's eyes" (bio1), "Zowi's feet" (bio3), "Gravity") are enabled (colored, not greyed out)
 4. Click a tile → `ProjectScreen` opens (with the matching `projectId`)
 5. Verify title, description, image, link button work
-6. Click "Run Test" → answer questions
-7. All correct → success message, done icon appears
-8. One wrong → blockade message, "Run Test" hidden, countdown shown
-9. Restart app → verify completion persists, blockade persists
+6. Click "Questions" → answer questions
+7. Before passing: the star (top right) is greyed out, the cursor is "not allowed" and the tooltip says to complete the project quiz; clicking it does nothing
+8. All correct → success message, the star turns on and is enabled
+9. One wrong → blockade message with the time left; pressing "Questions" again during the blockade only shows that message
+10. With the star on, press it → confirmation modal; "No"/`Esc` keeps it on, "Yes" turns it off and disables it (the achievement stays)
+11. Restart app → verify completion persists, blockade persists
 
 ---
 
