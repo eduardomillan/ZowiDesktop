@@ -135,7 +135,8 @@ Rectangle {
         Image {
             visible: !root.demo
             anchors.fill: parent
-            source: "qrc:/images/android/zowi_" + root.face + "_icon.png"
+            // Demo draws its own outline face (no PNG shipped): load nothing.
+            source: root.demo ? "" : "qrc:/images/android/zowi_" + root.face + "_icon.png"
             sourceSize.width: 96
             sourceSize.height: 96
             fillMode: Image.PreserveAspectFit

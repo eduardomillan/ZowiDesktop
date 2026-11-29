@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Zowi moves on the start screen.** A second after opening the app, the Zowi
+  picture does a short random move (jump, sway, heartbeat, spin, dance or surprise).
+  Click it to see another one; clicks are ignored for a few seconds after each move.
+  Timings can be changed, or the moves turned off, in the configuration file.
 - **Achievements.** There are now 17 achievements to collect: movements, animations
   and one game. You earn them by using the app on a second day, trying the gamepad
   and the timeline, passing a project quiz, playing a long timeline, or doing well in

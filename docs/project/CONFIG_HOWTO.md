@@ -233,6 +233,9 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | `know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
 | `hospital_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "hospital" entry in Settings. |
 | `splash_image` | `qrc:/images/android/hello_image.png` | Logo on the start screen. |
+| `splash_anim_enabled` | `true` | `false` turns off the logo animation on the start screen. |
+| `splash_anim_delay` | `1000` | Milliseconds between opening the start screen and the first logo animation. |
+| `splash_anim_cooldown` | `5000` | Milliseconds after an animation starts during which clicks on the logo are ignored. Keep it above ~1000 (the longest animation). |
 | `start_image` | `qrc:/images/android/pressed_animation_sleppy_button.png` | Image on the welcome screen. |
 | `welcome_image` | `qrc:/images/android/welcome_image.png` | Image on the first wizard page. |
 | `zowi_found_image` | `qrc:/images/android/zowi_found_image.png` | Image when a Zowi is found (wizard, rename). |

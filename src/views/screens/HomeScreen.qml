@@ -347,28 +347,29 @@ FocusScope {
 
                 // Same idea as the games row: the icons are spread evenly over
                 // the whole width (equal-width columns, each icon centred in its
-                // column). The number of columns is what the old Flow fitted
-                // with a fixed icon gap (cellSpacing), so the distance between
-                // icons stays about the same; only the leftover width is shared
-                // out instead of being left at the sides.
+                // column) and their size follows the column width (55 %, at most
+                // 90 px), so they grow and shrink with the window. The number of
+                // columns is the fewest rows that fit at `minColumnWidth`, with
+                // the icons shared evenly between rows (no lonely last icon).
                 Grid {
                     id: projectsGrid
-                    readonly property real minCellWidth: homeScope.iconSize + 8
-                    columns: Math.max(1, Math.min(home.projectsData.length,
-                             Math.floor((width + homeScope.cellSpacing)
-                                        / (minCellWidth + homeScope.cellSpacing))))
+                    readonly property real minColumnWidth: 100
+                    readonly property int maxColumns: Math.max(1, Math.floor(width / minColumnWidth))
+                    readonly property int rowCount: Math.ceil(home.projectsData.length / maxColumns)
+                    columns: Math.max(1, Math.ceil(home.projectsData.length / rowCount))
                     readonly property real columnWidth: width / columns
+                    readonly property real iconSize: Math.min(columnWidth * 0.55, 90)
                     anchors.centerIn: parent
                     width: parent.width
                     columnSpacing: 0
-                    rowSpacing: homeScope.cellSpacing
+                    rowSpacing: Math.min(homeScope.cellSpacing, iconSize * 0.5)
 
                     Repeater {
                         model: home.projectsData
 
                         Rectangle {
                             width: projectsGrid.columnWidth
-                            height: homeScope.iconSize + 24
+                            height: projectsGrid.iconSize + 28
                             color: "transparent"
 
                             MouseArea {
@@ -389,9 +390,9 @@ FocusScope {
 
                                 Rectangle {
                                     id: projectRect
-                                    width: homeScope.iconSize
-                                    height: homeScope.iconSize
-                                    radius: Math.min(homeScope.iconSize * 0.2, 16)
+                                    width: projectsGrid.iconSize
+                                    height: projectsGrid.iconSize
+                                    radius: Math.min(projectsGrid.iconSize * 0.2, 16)
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     color: modelData.enabled
                                            ? (projectMouse.containsMouse ? Config.get("color_bg_hover") || "#e0f0e0" : "#ffffff")
@@ -404,10 +405,10 @@ FocusScope {
 
                                     Image {
                                         anchors.centerIn: parent
-                                        width: homeScope.iconSize * 0.65
-                                        height: homeScope.iconSize * 0.65
+                                        width: projectsGrid.iconSize * 0.65
+                                        height: projectsGrid.iconSize * 0.65
                                         source: modelData.icon
-                                        sourceSize: Qt.size(homeScope.iconSize * 2, homeScope.iconSize * 2)
+                                        sourceSize: Qt.size(projectsGrid.iconSize * 2, projectsGrid.iconSize * 2)
                                         fillMode: Image.PreserveAspectFit
                                         opacity: modelData.enabled ? 1.0 : 0.5
                                     }
@@ -418,9 +419,10 @@ FocusScope {
                                     color: modelData.enabled
                                            ? (Config.get("color_primary") || "#2d5a2d")
                                            : (Config.get("color_fg_disabled") || "#9e9e9e")
-                                    font.pixelSize: Math.max(9, homeScope.iconSize * 0.16)
+                                    font.pixelSize: Math.max(9, projectsGrid.iconSize * 0.16)
                                     horizontalAlignment: Text.AlignHCenter
                                     anchors.horizontalCenter: parent.horizontalCenter
+                                    width: Math.min(implicitWidth, projectsGrid.columnWidth - 4)
                                     wrapMode: Text.WordWrap
                                 }
                             }

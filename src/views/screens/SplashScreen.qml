@@ -60,6 +60,126 @@ FocusScope {
     Keys.onReturnPressed: splash.splashFinished()
     Keys.onEnterPressed: splash.splashFinished()
 
+    // ---- Logo animation -------------------------------------------------
+    // One random short animation 1 s after opening, and again on each click,
+    // but clicks are ignored for `splash_anim_cooldown` ms after one starts.
+    // Every animation starts and ends at the neutral values (rotation 0,
+    // scale 1, shift 0, flip 0, stretch 1). Order is a shuffled bag: all six
+    // play before any repeats, and never the same one twice in a row.
+    property bool animBusy: false
+    property var _bag: []
+    property int _lastAnim: -1
+    readonly property int animDelay: { var v = parseInt(Config.get("splash_anim_delay")); return isNaN(v) ? 1000 : Math.max(0, v) }
+    readonly property int animCooldown: { var v = parseInt(Config.get("splash_anim_cooldown")); return isNaN(v) ? 5000 : Math.max(0, v) }
+    readonly property bool animEnabled: Config.get("splash_anim_enabled") !== "false"
+
+    function _nextAnim() {
+        if (_bag.length === 0) {
+            var b = [0, 1, 2, 3, 4, 5]
+            for (var i = b.length - 1; i > 0; --i) {
+                var j = Math.floor(Math.random() * (i + 1))
+                var t = b[i]; b[i] = b[j]; b[j] = t
+            }
+            if (b[b.length - 1] === _lastAnim) {   // popped from the end: avoid a repeat
+                var k = Math.floor(Math.random() * (b.length - 1))
+                t = b[b.length - 1]; b[b.length - 1] = b[k]; b[k] = t
+            }
+            _bag = b
+        }
+        var n = _bag.pop()
+        _lastAnim = n
+        return n
+    }
+
+    function playLogo() {
+        if (animBusy || !animEnabled) return
+        animBusy = true
+        cooldownTimer.restart()
+        var list = [jumpAnim, wobbleAnim, pulseAnim, spinAnim, danceAnim, surpriseAnim]
+        list[_nextAnim()].restart()
+    }
+
+    Timer { id: startTimer; interval: splash.animDelay; onTriggered: splash.playLogo() }
+    Timer { id: cooldownTimer; interval: splash.animCooldown; onTriggered: splash.animBusy = false }
+
+    // 1. Jump: crouch, leap, bounce on landing.
+    SequentialAnimation {
+        id: jumpAnim
+        NumberAnimation { target: stretch; property: "yScale"; to: 0.88; duration: 120; easing.type: Easing.OutQuad }
+        ParallelAnimation {
+            NumberAnimation { target: stretch; property: "yScale"; to: 1.06; duration: 160 }
+            NumberAnimation { target: shift; property: "y"; to: -logo.height * 0.12; duration: 160; easing.type: Easing.OutQuad }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: shift; property: "y"; to: 0; duration: 320; easing.type: Easing.OutBounce }
+            NumberAnimation { target: stretch; property: "yScale"; to: 1; duration: 320 }
+        }
+    }
+
+    // 2. Wobble: damped side-to-side sway.
+    SequentialAnimation {
+        id: wobbleAnim
+        NumberAnimation { target: logo; property: "rotation"; to: 9; duration: 120; easing.type: Easing.OutQuad }
+        NumberAnimation { target: logo; property: "rotation"; to: -9; duration: 220; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: logo; property: "rotation"; to: 5; duration: 180; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: logo; property: "rotation"; to: -2; duration: 140; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: logo; property: "rotation"; to: 0; duration: 100 }
+    }
+
+    // 3. Heartbeat: two quick pulses.
+    SequentialAnimation {
+        id: pulseAnim
+        NumberAnimation { target: logo; property: "scale"; to: 1.08; duration: 120; easing.type: Easing.OutQuad }
+        NumberAnimation { target: logo; property: "scale"; to: 1.0; duration: 120; easing.type: Easing.InQuad }
+        NumberAnimation { target: logo; property: "scale"; to: 1.12; duration: 140; easing.type: Easing.OutQuad }
+        NumberAnimation { target: logo; property: "scale"; to: 1.0; duration: 220; easing.type: Easing.InOutQuad }
+    }
+
+    // 4. Spin: one full turn around the vertical axis, like a coin.
+    SequentialAnimation {
+        id: spinAnim
+        NumberAnimation { target: flip; property: "angle"; from: 0; to: 360; duration: 800; easing.type: Easing.InOutCubic }
+        PropertyAction { target: flip; property: "angle"; value: 0 }
+    }
+
+    // 5. Dance: little hops to the left and to the right, leaning.
+    SequentialAnimation {
+        id: danceAnim
+        ParallelAnimation {
+            NumberAnimation { target: shift; property: "x"; to: -logo.width * 0.04; duration: 150 }
+            NumberAnimation { target: logo; property: "rotation"; to: -7; duration: 150 }
+            SequentialAnimation {
+                NumberAnimation { target: shift; property: "y"; to: -10; duration: 75; easing.type: Easing.OutQuad }
+                NumberAnimation { target: shift; property: "y"; to: 0; duration: 75; easing.type: Easing.InQuad }
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: shift; property: "x"; to: logo.width * 0.04; duration: 250 }
+            NumberAnimation { target: logo; property: "rotation"; to: 7; duration: 250 }
+            SequentialAnimation {
+                NumberAnimation { target: shift; property: "y"; to: -10; duration: 125; easing.type: Easing.OutQuad }
+                NumberAnimation { target: shift; property: "y"; to: 0; duration: 125; easing.type: Easing.InQuad }
+            }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: shift; property: "x"; to: 0; duration: 150 }
+            NumberAnimation { target: logo; property: "rotation"; to: 0; duration: 150 }
+        }
+    }
+
+    // 6. Surprise: stretches upwards, trembles for an instant, settles back.
+    SequentialAnimation {
+        id: surpriseAnim
+        NumberAnimation { target: stretch; property: "yScale"; to: 1.14; duration: 140; easing.type: Easing.OutQuad }
+        SequentialAnimation {
+            loops: 3
+            NumberAnimation { target: shift; property: "x"; to: 4; duration: 40 }
+            NumberAnimation { target: shift; property: "x"; to: -4; duration: 80 }
+            NumberAnimation { target: shift; property: "x"; to: 0; duration: 40 }
+        }
+        NumberAnimation { target: stretch; property: "yScale"; to: 1; duration: 260; easing.type: Easing.OutBack }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: Config.get("color_bg_app") || "#f4f9f4"
@@ -74,20 +194,40 @@ FocusScope {
 
         Item { Layout.fillHeight: true }
 
-        Image {
+        // The wrapper takes the layout role; the animations move/rotate/scale it
+        // with transforms only, so the layout never fights them.
+        Item {
+            id: logo
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredHeight: splash.imageSize
             Layout.maximumHeight: splash.imageSize
             Layout.minimumHeight: 40
-            source: Config.get("splash_image")
-            sourceSize.width: 960   // keep it sharp (hi-dpi / fractional scaling)
-            sourceSize.height: 960
-            fillMode: Image.PreserveAspectFit
-            horizontalAlignment: Image.AlignHCenter
-            verticalAlignment: Image.AlignVCenter
-            smooth: true
+            transformOrigin: Item.Bottom
+            transform: [
+                Scale { id: stretch; origin.x: logo.width / 2; origin.y: logo.height; yScale: 1 },
+                Rotation { id: flip; origin.x: logo.width / 2; origin.y: logo.height / 2
+                           axis { x: 0; y: 1; z: 0 } angle: 0 },
+                Translate { id: shift }
+            ]
+
+            Image {
+                anchors.fill: parent
+                source: Config.get("splash_image")
+                sourceSize.width: 960   // keep it sharp (hi-dpi / fractional scaling)
+                sourceSize.height: 960
+                fillMode: Image.PreserveAspectFit
+                horizontalAlignment: Image.AlignHCenter
+                verticalAlignment: Image.AlignVCenter
+                smooth: true
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: splash.playLogo()
+            }
         }
 
         Text {
@@ -336,5 +476,8 @@ FocusScope {
         onStatusMessage: function(text) { msgBar.show(text) }
     }
 
-    Component.onCompleted: splash.forceActiveFocus()
+    Component.onCompleted: {
+        splash.forceActiveFocus()
+        if (animEnabled) startTimer.start()
+    }
 }
