@@ -32,7 +32,7 @@ Item {
         "Interrogation": Commands.MouthInterrogation, "Thunder": Commands.MouthThunder,
         "Culito": Commands.MouthCulito, "Angry": Commands.MouthAngry
     })
-    readonly property int reverseDiagonalMatrix: 17318416
+    readonly property int reverseDiagonalMatrix: Commands.MouthReverseDiagonal
 
     readonly property var mouthOptions: [
         { name: "Smile",         normal: "qrc:/images/android/smile_button.png",         pressed: "qrc:/images/android/pressed_smile_button.png" },

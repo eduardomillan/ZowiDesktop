@@ -1,10 +1,9 @@
 #include "TimelineController.h"
 #include "SessionController.h"
 #include "RobotController.h"
-#include "CommandsController.h"
 #include "zowi/timeline_command.h"
 #include "zowi/timeline_score.h"
-#include "zowi/robot_commands.h"
+#include "zowi/timeline_player.h"
 
 #include <QDebug>
 #include <QJsonDocument>
@@ -12,27 +11,15 @@
 #include <QJsonObject>
 #include <QTimer>
 
-namespace {
-constexpr int kMoveStartTimeoutMs = 20000;
-
-bool supportsFrontBackDirection(const QString& name) {
-    return name == "Crusaito" || name == "Bend Forward";
-}
-
-bool supportsLeftRightDirection(const QString& name) {
-    return name == "Shake Leg" || name == "Flapping";
-}
-}
-
 TimelineController::TimelineController(QObject* parent)
     : QObject(parent)
     , m_player(std::make_unique<zowi::TimelinePlayer>())
 {
     m_moveStartTimeout.setSingleShot(true);
-    m_moveStartTimeout.setInterval(kMoveStartTimeoutMs);
+    m_moveStartTimeout.setInterval(m_player->startTimeoutMs());
     connect(&m_moveStartTimeout, &QTimer::timeout, this, [this]() {
         qWarning() << "[Timeline] Movement &&A not received within"
-                   << kMoveStartTimeoutMs << "ms; stopping playback.";
+                   << m_player->startTimeoutMs() << "ms; stopping playback.";
         stop();
     });
 
@@ -54,10 +41,6 @@ void TimelineController::setRobotController(RobotController* robot) {
     }
 }
 
-void TimelineController::setCommandsController(CommandsController* commands) {
-    m_commands = commands;
-}
-
 bool TimelineController::isPlaying() const {
     return m_player && m_player->isPlaying();
 }
@@ -71,11 +54,11 @@ int TimelineController::currentChipIndex() const {
 }
 
 bool TimelineController::commandSupportsDirection(const QString& name) const {
-    return supportsFrontBackDirection(name) || supportsLeftRightDirection(name);
+    return zowi::timelineMovementSupportsDirection(name.toStdString());
 }
 
 bool TimelineController::commandUsesFrontBackDirection(const QString& name) const {
-    return supportsFrontBackDirection(name);
+    return zowi::timelineMovementUsesFrontBack(name.toStdString());
 }
 
 void TimelineController::saveSequence(const QVariantList &items) {
@@ -92,36 +75,13 @@ void TimelineController::saveSequence(const QVariantList &items) {
 }
 
 zowi::TimelineCommand TimelineController::commandFromMap(const QVariantMap& map) {
-    zowi::TimelineItemType type = zowi::TimelineItemType::Movement;
-    const QString typeStr = map.value("type", "movement").toString();
-    if (typeStr == "animation") {
-        type = zowi::TimelineItemType::Animation;
-    } else if (typeStr == "mouth") {
-        type = zowi::TimelineItemType::Mouth;
-    }
-
-    zowi::TimelineDuration duration = zowi::TimelineDuration::Medium;
-    const QString durationStr = map.value("duration", "Medium").toString();
-    if (durationStr == "Slow") {
-        duration = zowi::TimelineDuration::Slow;
-    } else if (durationStr == "Fast") {
-        duration = zowi::TimelineDuration::Fast;
-    }
-
-    zowi::TimelineDirection direction = zowi::TimelineDirection::Front;
-    const QString directionStr = map.value("direction", "Front").toString();
-    if (directionStr == "Left") {
-        direction = zowi::TimelineDirection::Left;
-    } else if (directionStr == "Right") {
-        direction = zowi::TimelineDirection::Right;
-    }
-
+    // The name <-> enum tables live in core (timeline_command.h).
     return zowi::TimelineCommand(
-        type,
+        zowi::stringToType(map.value("type", "movement").toString().toStdString()),
         map.value("name", "").toString().toStdString(),
         map.value("reps", 1).toInt(),
-        duration,
-        direction
+        zowi::stringToDuration(map.value("duration", "Medium").toString().toStdString()),
+        zowi::stringToDirection(map.value("direction", "Front").toString().toStdString())
     );
 }
 
@@ -134,59 +94,16 @@ QVariantList TimelineController::loadSequence() const {
 
     for (const auto& cmd : timeline) {
         QVariantMap map;
-        switch (cmd.type) {
-            case zowi::TimelineItemType::Movement:
-                map["type"] = "movement";
-                break;
-            case zowi::TimelineItemType::Animation:
-                map["type"] = "animation";
-                break;
-            case zowi::TimelineItemType::Mouth:
-                map["type"] = "mouth";
-                break;
-        }
-
+        map["type"] = QString::fromStdString(zowi::typeToString(cmd.type));
         map["name"] = QString::fromStdString(cmd.name);
         map["reps"] = cmd.repetitions;
+        map["duration"] = QString::fromStdString(zowi::durationToString(cmd.duration));
+        map["direction"] = QString::fromStdString(zowi::directionToString(cmd.direction));
 
-        switch (cmd.duration) {
-            case zowi::TimelineDuration::Slow:
-                map["duration"] = "Slow";
-                break;
-            case zowi::TimelineDuration::Fast:
-                map["duration"] = "Fast";
-                break;
-            default:
-                map["duration"] = "Medium";
-                break;
-        }
-
-        switch (cmd.direction) {
-            case zowi::TimelineDirection::Left:
-                map["direction"] = "Left";
-                break;
-            case zowi::TimelineDirection::Right:
-                map["direction"] = "Right";
-                break;
-            case zowi::TimelineDirection::Back:
-                map["direction"] = "Back";
-                break;
-            default:
-                map["direction"] = "Front";
-                break;
-        }
-
-        // Compute supportsDuration / supportsDirection (mirrors GameTimelineScreen logic)
-        if (cmd.type == zowi::TimelineItemType::Movement) {
-            map["supportsDuration"] = true;
-            map["supportsDirection"] = commandSupportsDirection(QString::fromStdString(cmd.name));
-        } else if (cmd.type == zowi::TimelineItemType::Mouth) {
-            map["supportsDuration"] = true;
-            map["supportsDirection"] = false;
-        } else {
-            map["supportsDuration"] = false;
-            map["supportsDirection"] = false;
-        }
+        // supportsDuration / supportsDirection (mirrors GameTimelineScreen logic)
+        const bool isMovement = cmd.type == zowi::TimelineItemType::Movement;
+        map["supportsDuration"] = isMovement || cmd.type == zowi::TimelineItemType::Mouth;
+        map["supportsDirection"] = isMovement && zowi::timelineMovementSupportsDirection(cmd.name);
 
         result.append(map);
     }
@@ -195,138 +112,32 @@ QVariantList TimelineController::loadSequence() const {
     return result;
 }
 
-int TimelineController::getDurationMs(const QString& duration) const {
-    if (duration == "Slow") return 2000;
-    if (duration == "Fast") return 700;
-    return 1000; // Medium (default)
-}
-
-QString TimelineController::commandToString(const QVariantMap& cmd) {
-    if (!m_commands || !m_robot) return QString();
-
-    QString type = cmd.value("type", "movement").toString();
-    QString name = cmd.value("name", "").toString();
-    int duration = getDurationMs(cmd.value("duration", "Medium").toString());
-
-    if (type == "movement") {
-        if (name == "Walk Forward") return m_commands->walkForward(duration);
-        if (name == "Walk Backward") return m_commands->walkBackward(duration);
-        if (name == "Turn Left") return m_commands->turnLeft(duration);
-        if (name == "Turn Right") return m_commands->turnRight(duration);
-        if (name == "Moonwalker Left") return m_commands->moonwalkerLeft(duration);
-        if (name == "Moonwalker Right") return m_commands->moonwalkerRight(duration);
-        if (name == "Bend Forward") {
-            QString dir = cmd.value("direction", "Front").toString();
-            return dir == "Back" ? m_commands->bendBackward(duration)
-                                 : m_commands->bendForward(duration);
-        }
-        if (name == "Shake Leg") {
-            QString dir = cmd.value("direction", "Left").toString();
-            return dir == "Right" ? m_commands->shakeLegRight(duration)
-                                  : m_commands->shakeLegLeft(duration);
-        }
-        if (name == "Up/Down") return m_commands->updown(duration);
-        if (name == "Jitter") return m_commands->jitter(duration);
-        if (name == "Swing") return m_commands->swing(duration);
-        if (name == "Flapping") {
-            QString dir = cmd.value("direction", "Left").toString();
-            return dir == "Right" ? m_commands->flappingRight(duration)
-                                  : m_commands->flappingLeft(duration);
-        }
-        if (name == "Crusaito") {
-            QString dir = cmd.value("direction", "Front").toString();
-            return dir == "Back" ? m_commands->crusaitoBackward(duration)
-                                 : m_commands->crusaitoForward(duration);
-        }
-        if (name == "Jump") return m_commands->jump(duration);
-        if (name == "Tiptoе Swing") return m_commands->tiptoeSwing(duration);
-    } else if (type == "animation") {
-        // Map animation names to gesture IDs (match GestureSelectorContent.qml exactly)
-        if (name == "Happy") return m_commands->gestureById(0);
-        if (name == "SuperHappy") return m_commands->gestureById(1);
-        if (name == "Sad") return m_commands->gestureById(2);
-        if (name == "Sleeping") return m_commands->gestureById(3);
-        if (name == "Fart") return m_commands->gestureById(4);
-        if (name == "Confused") return m_commands->gestureById(5);
-        if (name == "Love") return m_commands->gestureById(6);
-        if (name == "Angry") return m_commands->gestureById(7);
-        if (name == "Fretful") return m_commands->gestureById(8);
-        if (name == "Magic") return m_commands->gestureById(9);
-        if (name == "Wave") return m_commands->gestureById(10);
-        if (name == "Victory") return m_commands->gestureById(11);
-        if (name == "Fail") return m_commands->gestureById(12);
-    } else if (type == "mouth") {
-        // Map mouth names using CommandsController methods
-        if (name == "Smile") return m_commands->mouthById(m_commands->mouthSmile());
-        if (name == "HappyOpen") return m_commands->mouthById(m_commands->mouthHappyOpen());
-        if (name == "HappyClosed") return m_commands->mouthById(m_commands->mouthHappyClosed());
-        if (name == "Heart") return m_commands->mouthById(m_commands->mouthHeart());
-        if (name == "BigSurprise") return m_commands->mouthById(m_commands->mouthBigSurprise());
-        if (name == "SmallSurprise") return m_commands->mouthById(m_commands->mouthSmallSurprise());
-        if (name == "TongueOut") return m_commands->mouthById(m_commands->mouthTongueOut());
-        if (name == "Vamp1") return m_commands->mouthById(m_commands->mouthVamp1());
-        if (name == "Vamp2") return m_commands->mouthById(m_commands->mouthVamp2());
-        if (name == "LineMouth") return m_commands->mouthById(m_commands->mouthLineMouth());
-        if (name == "Confused") return m_commands->mouthById(m_commands->mouthConfused());
-        if (name == "DiagLeft") return m_commands->mouthById(m_commands->mouthDiagonal());
-        if (name == "DiagRight") return m_commands->mouth(17318416);  // reverseDiagonalMatrix value
-        if (name == "Sad") return m_commands->mouthById(m_commands->mouthSad());
-        if (name == "SadOpen") return m_commands->mouthById(m_commands->mouthSadOpen());
-        if (name == "SadClosed") return m_commands->mouthById(m_commands->mouthSadClosed());
-        if (name == "Ok") return m_commands->mouthById(m_commands->mouthOk());
-        if (name == "X") return m_commands->mouthById(m_commands->mouthX());
-        if (name == "Interrogation") return m_commands->mouthById(m_commands->mouthInterrogation());
-        if (name == "Thunder") return m_commands->mouthById(m_commands->mouthThunder());
-        if (name == "Culito") return m_commands->mouthById(m_commands->mouthCulito());
-        if (name == "Angry") return m_commands->mouthById(m_commands->mouthAngry());
-    }
-    return QString();
-}
-
 void TimelineController::play(const QVariantList &items) {
     if (!m_robot || !m_robot->isConnected()) {
         qWarning() << "[Timeline] Cannot play: robot not connected";
         return;
     }
 
-    // Build TimelineStep vector from QVariantList, expanding repetitions
-    // (each "repetition" becomes a separate command, like Android does)
-    std::vector<zowi::TimelineStep> steps;
-    std::vector<zowi::TimelineCommand> played;  // one per chip, for the ranking score
-    int chipIndex = 0;
-    for (const auto& item : items) {
-        auto map = item.toMap();
-        QString cmdStr = commandToString(map);
-        if (cmdStr.isEmpty()) {
-            qWarning() << "[Timeline] Skipping unknown command:" << map.value("type") << map.value("name");
-            ++chipIndex;   // maintains alignment with timelineModel even for unresolved commands
-            continue;
-        }
+    // Resolve the chips to wire commands and expand the repetitions (each one a
+    // separate command, like Android does): all in core.
+    std::vector<zowi::TimelineCommand> chips;
+    for (const auto& item : items)
+        chips.push_back(commandFromMap(item.toMap()));
+    zowi::TimelineBuild build = zowi::buildTimelineSteps(chips);
 
-        bool isMovement = (map.value("type", "").toString() == "movement");
-        int reps = map.value("reps", 1).toInt();
-        zowi::MovementSpeed speed = static_cast<zowi::MovementSpeed>(getDurationMs(map.value("duration", "Medium").toString()));
-
-        qDebug() << "[Timeline] Step:" << map.value("type") << map.value("name")
-                  << "reps=" << reps << "cmd=" << cmdStr.trimmed();
-
-        played.push_back(commandFromMap(map));
-
-        // Expand: each repetition is a separate command, tagged with its origin chip index
-        for (int rep = 0; rep < reps; ++rep) {
-            steps.push_back({cmdStr.toStdString(), isMovement, speed, chipIndex});
-        }
-        ++chipIndex;
+    for (int chip : build.skipped) {
+        qWarning() << "[Timeline] Skipping unknown command:"
+                   << QString::fromStdString(zowi::typeToString(chips[chip].type))
+                   << QString::fromStdString(chips[chip].name);
     }
-
-    if (steps.empty()) {
+    if (build.steps.empty()) {
         qWarning() << "[Timeline] Cannot play: no valid commands";
         return;
     }
 
     // Reset and start player
-    m_playedCommands = std::move(played);
-    m_player->start(steps);
+    m_playedCommands = std::move(build.played);
+    m_player->start(build.steps);
     updateFromPlayer();
     sendNextCommand();
 }
@@ -354,24 +165,25 @@ void TimelineController::onRobotSoftwareAck() {
 void TimelineController::onRobotFinalAck() {
     if (!m_player || !m_player->isPlaying()) return;
 
-    bool wasMovement = m_player->currentStepIsMovement();
     qDebug() << "[Timeline] &&F received; index=" << m_player->currentIndex()
-              << "isMovement=" << wasMovement;
-    m_player->onFinalAck();
+              << "isMovement=" << m_player->currentStepIsMovement();
+    // The player decides what comes next (core).
+    const zowi::TimelineNext next = m_player->onFinalAck();
     updateFromPlayer();
 
-    if (m_player->isPlaying()) {
-        // After movement completes and advances to next step, always send the next command first
-        if (wasMovement) {
-            // Just completed a movement; send whatever comes next (movement or non-movement)
-            sendNextCommand();
-        } else {
-            // Non-movement just completed: firmware sent &&F confirming execution
-            // Start the display duration timer before advancing
-            int displayMs = m_player->currentSpeed();
-            m_motionlessDisplay.setInterval(displayMs);
-            m_motionlessDisplay.start();
-        }
+    switch (next) {
+    case zowi::TimelineNext::SendNext:
+        // A movement completed and advanced: send whatever comes next.
+        sendNextCommand();
+        break;
+    case zowi::TimelineNext::StartDisplayTimer:
+        // Non-movement confirmed by the firmware: show it for its duration,
+        // then advance.
+        m_motionlessDisplay.setInterval(m_player->currentSpeed());
+        m_motionlessDisplay.start();
+        break;
+    case zowi::TimelineNext::Nothing:
+        break;
     }
 }
 
@@ -397,7 +209,7 @@ void TimelineController::sendNextCommand() {
         updateFromPlayer();
 
         // Arm guard timeout only for movements (waiting for hardware &&A)
-        if (!qcmd.isEmpty() && qcmd[0] == QLatin1Char('M')) {
+        if (m_player->currentStepIsMovement()) {
             m_moveStartTimeout.start();
         }
         // For non-movements: display timer will be started when &&F ack arrives from firmware

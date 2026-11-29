@@ -61,7 +61,7 @@
 - `Config.get(...)`: theme colors, `timeline_help` (`"always"` / `"once"`), `message_duration`.
 - `Session`: reads `activeZowiName` (it replaces `ZOWINAME` in the help text),
   `timeline_help_seen`.
-- `Commands` is used by `TimelineController` (not by the QML) to build the wire strings.
+- The wire strings are built in core (`zowi::timelineWireCommand`, from the chip's type, name, duration and direction); `TimelineController` no longer uses `Commands`.
 - `Translator` (via `tr()`).
 
 ## Commands sent (implemented)

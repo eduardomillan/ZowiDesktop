@@ -92,7 +92,7 @@ One executable per file in `src/core/tests/`, registered in
 | `test_firmware_restore` | The restore sequence with a virtual clock: battery wait (2 s), low-battery confirm / cancel, USB bootloader entry (+300 ms) and Bluetooth reconnect (800 ms, up to 10 s, 300 ms settle), failed upload, one restore at a time, cancel |
 | `test_movement_sequencer` | Movement sequences |
 | `test_calibration_session` | Calibration session state |
-| `test_timeline_command`, `test_timeline_player`, `test_timeline_score` | Timeline commands, playback and scoring |
+| `test_timeline_command`, `test_timeline_player`, `test_timeline_score` | Timeline: names <-> enums, durations and directions, every chip name resolving to its wire command (movements with direction, 13 gestures, 22 mouths, unknown names), expansion of repetitions with chip indexes, the host's next action after each `&&F`, playback and scoring |
 | `test_mouths_game` | The Mouths game logic |
 | `test_zowi_dice` | The dice game |
 | `test_projects_store` | Projects catalog and progress |

@@ -155,3 +155,27 @@ conversions, the duration/direction rules and the step expansion to `timeline_co
 (core), keep a small Qt glue, and add tests. Tracked as TM1 in `.local/TODO.md`. The other
 controllers were not reviewed in depth: `ProjectsController`, `RankingController`,
 `AchievementsController`, etc. wrap core stores as planned.
+
+### TimelineController: done (TM1)
+
+The logic listed above moved to core (`timeline_command`, `timeline_player`), with tests:
+`timelineWireCommand` (name -> wire command, all movements, 13 gestures, 22 mouths, the
+reverse-diagonal mouth via `kMouthReverseDiagonal`), the string <-> enum tables, `timelineDurationMs`,
+the direction rules, `buildTimelineSteps` (expansion of repetitions, chip indexes, skipped chips)
+and `TimelinePlayer::onFinalAck()` returning `TimelineNext` (what the host does after `&&F`).
+`TimelineController` went from 422 to ~230 lines and keeps only the `QTimer`s, `sendData`, the
+session persistence of the sequence and the signals. `TimelineController` no longer needs
+`CommandsController`.
+
+Two findings while moving it:
+
+- **Fixed, not reachable from the UI:** the old code compared the movement name with
+  `"Tiptoе Swing"` written with a **Cyrillic "е"** (U+0435), so it could never match; the
+  Timeline selector does not offer Tiptoe Swing or Jump, so nobody noticed. Core uses the Latin
+  `"Tiptoe Swing"`.
+- **Behaviour kept on purpose, looks like a bug:** after the *last* step of a sequence that ends
+  in a **movement**, the host does nothing (`TimelineNext::Nothing`): the final Stop and the
+  `sequenceCompleted` signal (score / ranking) only happen when the sequence ends in an
+  animation or a mouth, because only the display-timer path reaches the completion code. A
+  test (`ack_last_movement_is_nothing`) records the current behaviour. To be checked with a
+  real robot and, if confirmed, fixed in a separate change.

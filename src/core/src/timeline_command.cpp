@@ -87,4 +87,95 @@ std::vector<TimelineCommand> parseTimeline(const std::string& jsonStr) {
     return result;
 }
 
+int timelineDurationMs(TimelineDuration dur) {
+    return static_cast<int>(dur);
+}
+
+bool timelineMovementUsesFrontBack(const std::string& name) {
+    return name == "Crusaito" || name == "Bend Forward";
+}
+
+bool timelineMovementUsesLeftRight(const std::string& name) {
+    return name == "Shake Leg" || name == "Flapping";
+}
+
+bool timelineMovementSupportsDirection(const std::string& name) {
+    return timelineMovementUsesFrontBack(name) || timelineMovementUsesLeftRight(name);
+}
+
+namespace {
+
+std::string movementCommand(const TimelineCommand& c) {
+    const MovementSpeed speed = static_cast<MovementSpeed>(timelineDurationMs(c.duration));
+    const std::string& n = c.name;
+    const bool back = c.direction == TimelineDirection::Back;
+    const bool right = c.direction == TimelineDirection::Right;
+
+    if (n == "Walk Forward") return commandWalkForward(speed);
+    if (n == "Walk Backward") return commandWalkBackward(speed);
+    if (n == "Turn Left") return commandTurnLeft(speed);
+    if (n == "Turn Right") return commandTurnRight(speed);
+    if (n == "Moonwalker Left") return commandMoonwalkerLeft(speed);
+    if (n == "Moonwalker Right") return commandMoonwalkerRight(speed);
+    if (n == "Bend Forward") return back ? commandBendBackward(speed) : commandBendForward(speed);
+    if (n == "Shake Leg") return right ? commandShakeLegRight(speed) : commandShakeLegLeft(speed);
+    if (n == "Up/Down") return commandUpDown(speed);
+    if (n == "Jitter") return commandJitter(speed);
+    if (n == "Swing") return commandSwing(speed);
+    if (n == "Flapping") return right ? commandFlappingRight(speed) : commandFlappingLeft(speed);
+    if (n == "Crusaito") return back ? commandCrusaitoBackward(speed) : commandCrusaitoForward(speed);
+    if (n == "Jump") return commandJump(speed);
+    if (n == "Tiptoe Swing") return commandTiptoeSwing(speed);
+    return {};
+}
+
+// Animation names -> gesture ids (the same names GestureSelectorContent.qml sends).
+std::string animationCommand(const std::string& n) {
+    static const struct { const char* name; GestureId id; } kGestures[] = {
+        {"Happy", GestureId::Happy}, {"SuperHappy", GestureId::SuperHappy},
+        {"Sad", GestureId::Sad}, {"Sleeping", GestureId::Sleeping},
+        {"Fart", GestureId::Fart}, {"Confused", GestureId::Confused},
+        {"Love", GestureId::Love}, {"Angry", GestureId::Angry},
+        {"Fretful", GestureId::Fretful}, {"Magic", GestureId::Magic},
+        {"Wave", GestureId::Wave}, {"Victory", GestureId::Victory},
+        {"Fail", GestureId::Fail},
+    };
+    for (const auto& g : kGestures)
+        if (n == g.name) return commandGesture(g.id);
+    return {};
+}
+
+// Mouth names -> mouth ids (the same names MouthSelectorContent.qml sends).
+std::string mouthCommand(const std::string& n) {
+    static const struct { const char* name; MouthId id; } kMouths[] = {
+        {"Smile", MouthId::Smile}, {"HappyOpen", MouthId::HappyOpen},
+        {"HappyClosed", MouthId::HappyClosed}, {"Heart", MouthId::Heart},
+        {"BigSurprise", MouthId::BigSurprise}, {"SmallSurprise", MouthId::SmallSurprise},
+        {"TongueOut", MouthId::TongueOut}, {"Vamp1", MouthId::Vamp1},
+        {"Vamp2", MouthId::Vamp2}, {"LineMouth", MouthId::LineMouth},
+        {"Confused", MouthId::Confused}, {"DiagLeft", MouthId::Diagonal},
+        {"Sad", MouthId::Sad}, {"SadOpen", MouthId::SadOpen},
+        {"SadClosed", MouthId::SadClosed}, {"Ok", MouthId::Ok},
+        {"X", MouthId::X}, {"Interrogation", MouthId::Interrogation},
+        {"Thunder", MouthId::Thunder}, {"Culito", MouthId::Culito},
+        {"Angry", MouthId::Angry},
+    };
+    // "DiagRight" has no MouthId: it is the reverse diagonal, sent as a raw pattern.
+    if (n == "DiagRight") return commandMouth(kMouthReverseDiagonal);
+    for (const auto& m : kMouths)
+        if (n == m.name) return commandMouthById(m.id);
+    return {};
+}
+
+} // namespace
+
+std::string timelineWireCommand(const TimelineCommand& command) {
+    switch (command.type) {
+        case TimelineItemType::Movement:  return movementCommand(command);
+        case TimelineItemType::Animation: return animationCommand(command.name);
+        case TimelineItemType::Mouth:     return mouthCommand(command.name);
+    }
+    return {};
+}
+
 } // namespace zowi

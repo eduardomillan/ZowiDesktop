@@ -238,6 +238,63 @@ int main() {
         checkBool("chipidx_finished_state", player.finished());
     }
 
+    // --- Step building: repetitions, chip indexes, skipped chips ---
+    {
+        using namespace zowi;
+        std::vector<TimelineCommand> chips = {
+            TimelineCommand(TimelineItemType::Movement, "Walk Forward", 3, TimelineDuration::Fast),
+            TimelineCommand(TimelineItemType::Animation, "Dance", 2),          // unknown: skipped
+            TimelineCommand(TimelineItemType::Mouth, "Smile", 2, TimelineDuration::Slow),
+            TimelineCommand(TimelineItemType::Animation, "Happy", 1),
+        };
+        TimelineBuild b = buildTimelineSteps(chips);
+        checkBool("build_step_count", b.steps.size() == 3 + 2 + 1);   // 3 reps + 2 reps + 1
+        checkBool("build_played_skips_unknown", b.played.size() == 3);
+        checkBool("build_skipped_index", b.skipped.size() == 1 && b.skipped[0] == 1);
+        checkBool("build_chip_indexes_stay_aligned",
+                  b.steps[0].chipIndex == 0 && b.steps[2].chipIndex == 0 &&
+                  b.steps[3].chipIndex == 2 && b.steps[4].chipIndex == 2 &&
+                  b.steps[5].chipIndex == 3);
+        checkBool("build_movement_flag", b.steps[0].isMovement && !b.steps[3].isMovement && !b.steps[5].isMovement);
+        checkBool("build_speed_is_duration", b.steps[0].speed == MovementSpeed::Fast &&
+                  b.steps[3].speed == MovementSpeed::Slow && b.steps[5].speed == MovementSpeed::Medium);
+        checkString("build_wire", b.steps[0].wireCommand, commandWalkForward(MovementSpeed::Fast));
+        checkBool("build_empty", buildTimelineSteps({}).steps.empty());
+        checkBool("build_all_unknown",
+                  buildTimelineSteps({TimelineCommand(TimelineItemType::Mouth, "Pout")}).steps.empty());
+        checkBool("build_zero_reps_keeps_chip_for_score",
+                  buildTimelineSteps({TimelineCommand(TimelineItemType::Mouth, "Smile", 0)}).played.size() == 1);
+    }
+
+    // --- What the host does after each final ack ---
+    {
+        using namespace zowi;
+        TimelinePlayer p;
+        p.start({
+            {commandWalkForward(), true, MovementSpeed::Medium, 0},
+            {commandMouthById(MouthId::Smile), false, MovementSpeed::Slow, 1},
+            {commandWalkBackward(), true, MovementSpeed::Medium, 2},
+        });
+        // Step 0 (movement): &&A then &&F -> send whatever is next.
+        p.nextRobotCommand();
+        p.onSoftwareAck();
+        checkBool("ack_movement_then_send_next", p.onFinalAck() == TimelineNext::SendNext);
+        // Step 1 (mouth): &&F -> show it for the step's duration, then advance.
+        p.nextRobotCommand();
+        checkBool("ack_mouth_starts_display_timer", p.onFinalAck() == TimelineNext::StartDisplayTimer);
+        checkBool("ack_display_ms", p.currentSpeed() == 2000);
+        p.advanceNonmovement();
+        // Step 2 (last movement): once it ends the sequence is over, nothing to send.
+        p.nextRobotCommand();
+        p.onSoftwareAck();
+        checkBool("ack_last_movement_is_nothing", p.onFinalAck() == TimelineNext::Nothing);
+        checkBool("ack_last_movement_finished", p.finished());
+        // Acks when not playing do nothing.
+        checkBool("ack_when_finished_is_nothing", p.onFinalAck() == TimelineNext::Nothing);
+        TimelinePlayer idle;
+        checkBool("ack_idle_is_nothing", idle.onFinalAck() == TimelineNext::Nothing);
+    }
+
     std::cout << "\n" << test_count << " tests, " << fail_count << " failures\n";
     return fail_count;
 }

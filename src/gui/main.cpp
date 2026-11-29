@@ -205,7 +205,6 @@ int main(int argc, char *argv[])
     // Wire TimelineController
     timeline.setSessionController(&session);
     timeline.setRobotController(&robot);
-    timeline.setCommandsController(&commands);
 
     // Wire MouthsGameController (Draw the mouths / Pintabocas). Cosmetics are
     // forwarded to the robot only while connected (game logic works offline).

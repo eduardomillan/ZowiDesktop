@@ -51,6 +51,8 @@ class CommandsController : public QObject
     Q_PROPERTY(int MouthLineMouth READ mouthLineMouth CONSTANT)
     Q_PROPERTY(int MouthConfused READ mouthConfused CONSTANT)
     Q_PROPERTY(int MouthDiagonal READ mouthDiagonal CONSTANT)
+    // Raw pattern of the "diagonal right" mouth (it has no MouthId): send it with mouth().
+    Q_PROPERTY(int MouthReverseDiagonal READ mouthReverseDiagonal CONSTANT)
     Q_PROPERTY(int MouthSad READ mouthSad CONSTANT)
     Q_PROPERTY(int MouthSadOpen READ mouthSadOpen CONSTANT)
     Q_PROPERTY(int MouthSadClosed READ mouthSadClosed CONSTANT)
@@ -107,6 +109,7 @@ public:
     int gestureFail() const { return static_cast<int>(zowi::GestureId::Fail); }
 
     // Mouth constants (0-based).
+    int mouthReverseDiagonal() const { return static_cast<int>(zowi::kMouthReverseDiagonal); }
     int mouthSmile() const { return static_cast<int>(zowi::MouthId::Smile); }
     int mouthHappyOpen() const { return static_cast<int>(zowi::MouthId::HappyOpen); }
     int mouthHappyClosed() const { return static_cast<int>(zowi::MouthId::HappyClosed); }

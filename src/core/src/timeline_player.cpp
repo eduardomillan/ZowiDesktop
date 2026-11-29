@@ -62,9 +62,31 @@ void TimelinePlayer::onSoftwareAck() {
     }
 }
 
-void TimelinePlayer::onFinalAck() {
-    if (m_state != TimelinePlayerState::Playing) return;
-    if (m_currentStepIndex >= static_cast<int>(m_steps.size())) return;
+TimelineBuild buildTimelineSteps(const std::vector<TimelineCommand>& chips) {
+    TimelineBuild out;
+    int chipIndex = 0;
+    for (const auto& chip : chips) {
+        const std::string wire = timelineWireCommand(chip);
+        if (wire.empty()) {
+            out.skipped.push_back(chipIndex);
+            ++chipIndex;
+            continue;
+        }
+        const bool isMovement = chip.type == TimelineItemType::Movement;
+        const MovementSpeed speed = static_cast<MovementSpeed>(timelineDurationMs(chip.duration));
+        out.played.push_back(chip);
+        // Each repetition is a separate command, like the Android app does.
+        for (int rep = 0; rep < chip.repetitions; ++rep)
+            out.steps.push_back({wire, isMovement, speed, chipIndex});
+        ++chipIndex;
+    }
+    return out;
+}
+
+TimelineNext TimelinePlayer::onFinalAck() {
+    if (m_state != TimelinePlayerState::Playing) return TimelineNext::Nothing;
+    if (m_currentStepIndex >= static_cast<int>(m_steps.size())) return TimelineNext::Nothing;
+    const bool wasMovement = m_steps[m_currentStepIndex].isMovement;
 
     const TimelineStep& step = m_steps[m_currentStepIndex];
 
@@ -75,6 +97,12 @@ void TimelinePlayer::onFinalAck() {
         // Non-movement: firmware ack received; wait for display timer
         m_phase = StepPhase::MotionlessAwaitingDisplay;
     }
+
+    // After a finished movement the host sends whatever comes next; after a
+    // confirmed animation/mouth it shows it for a while first. When the sequence
+    // is over (Finished) there is nothing to do here.
+    if (!isPlaying()) return TimelineNext::Nothing;
+    return wasMovement ? TimelineNext::SendNext : TimelineNext::StartDisplayTimer;
 }
 
 void TimelinePlayer::advanceToNextStep() {

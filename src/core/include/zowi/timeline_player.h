@@ -4,6 +4,7 @@
 #include <string>
 
 #include <zowi/robot_commands.h>
+#include <zowi/timeline_command.h>
 
 namespace zowi {
 
@@ -20,6 +21,24 @@ enum class TimelinePlayerState {
     Finished
 };
 
+// What the host does after a final ack (&&F) was fed to the player.
+enum class TimelineNext {
+    Nothing,            // not playing any more
+    SendNext,           // a movement finished: send whatever comes next
+    StartDisplayTimer   // an animation/mouth was confirmed: show it for currentSpeed() ms, then advanceNonmovement()
+};
+
+// The chips of a sequence expanded into the steps the player runs: one step per
+// repetition, each tagged with its chip index. Chips whose name is unknown for
+// their type are skipped (their index is still counted, so it stays aligned with
+// the GUI list) and reported in `skipped`.
+struct TimelineBuild {
+    std::vector<TimelineStep> steps;
+    std::vector<TimelineCommand> played;   // one per chip that resolved, for the ranking score
+    std::vector<int> skipped;              // chip indexes that could not be resolved
+};
+TimelineBuild buildTimelineSteps(const std::vector<TimelineCommand>& chips);
+
 class TimelinePlayer {
 public:
     TimelinePlayer() = default;
@@ -31,7 +50,8 @@ public:
 
     // Feed one parsed robot message from RobotController
     void onSoftwareAck();
-    void onFinalAck();
+    // Returns what the host does next.
+    TimelineNext onFinalAck();
 
     // Query next command to send
     std::string nextRobotCommand();

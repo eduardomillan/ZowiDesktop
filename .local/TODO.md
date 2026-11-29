@@ -21,6 +21,7 @@ Numeración de los elementos: **TB** = bug, **TN** = nueva funcionalidad, **TC**
 - [X] **TB9.** Cuando no se encuentra ningún robot en la ventana de escaneo, no debería mostrarse la lista de robots. Solamente debe aparecer esta lista cuando se encuentre al menos un robot. Si al cabo de un tiempo no se ha encontrado ningún robot, que lo indique mediante un mensaje en ese mismo lugar. 
 - [X] **TB10.** Revisar por qué, al registrar Zowi y renombrar, hay que renombrar dos veces.
 - [X] **TB11.** En el proyecto Adivinawi, el botón de carga del firmware y sus mensajes decían "alarma"; ahora dicen "Adivinawi" (textos propios por proyecto, con traducciones).
+- [ ] **TB12.** Timeline: posible fallo cuando la secuencia termina en un movimiento. Tras el último `&&F` de un movimiento el anfitrión no hace nada: no se envía el Stop final ni se emite `sequenceCompleted` (puntuación y ranking); solo ocurre si la secuencia acaba en una animación o una boca. Detectado por lectura del código al mover la lógica a core (TM1), sin reproducir con robot; el test `ack_last_movement_is_nothing` (`test_timeline_player`) recoge el comportamiento actual y habrá que cambiarlo al arreglarlo. Probar con una secuencia que acabe en un movimiento y, si se confirma, corregirlo (ver `.local/ROBOT_CONTROLLER_REFACTOR.md`).
 
 ## Cambios
 - [X] **TC1.** Sustituir la flecha "atrás" por el botón "back" (imagen de flecha izquierda) que se utiliza en la app Android original
@@ -51,4 +52,4 @@ Numeración de los elementos: **TB** = bug, **TN** = nueva funcionalidad, **TC**
 
 ## Mejoras
 
-- [ ] **TM1.** Mover a core la lógica de `TimelineController` (hoy unas 200 de sus 422 líneas no necesitan Qt): resolución nombre -> comando (movimientos, gestos, bocas; incluye el número mágico de la boca diagonal inversa, duplicado en `MouthSelectorContent.qml`), conversión chip <-> comando, duración en ms y direcciones permitidas, expansión de repeticiones y la decisión de qué hacer tras cada ack. Dejar solo el pegamento de Qt (temporizadores, `sendData`, señales) y añadir tests. Detalle en `.local/ROBOT_CONTROLLER_REFACTOR.md`.
+- [X] **TM1.** Mover a core la lógica de `TimelineController` (hoy unas 200 de sus 422 líneas no necesitan Qt): resolución nombre -> comando (movimientos, gestos, bocas; incluye el número mágico de la boca diagonal inversa, duplicado en `MouthSelectorContent.qml`), conversión chip <-> comando, duración en ms y direcciones permitidas, expansión de repeticiones y la decisión de qué hacer tras cada ack. Dejar solo el pegamento de Qt (temporizadores, `sendData`, señales) y añadir tests. Detalle en `.local/ROBOT_CONTROLLER_REFACTOR.md`.

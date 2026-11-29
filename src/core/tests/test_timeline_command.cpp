@@ -129,6 +129,118 @@ int main() {
         }
     }
 
+    // --- Names <-> enums, duration, directions ---
+    {
+        using namespace zowi;
+        checkBool("names_type_roundtrip",
+                  stringToType(typeToString(TimelineItemType::Animation)) == TimelineItemType::Animation &&
+                  stringToType(typeToString(TimelineItemType::Mouth)) == TimelineItemType::Mouth &&
+                  stringToType("nonsense") == TimelineItemType::Movement);
+        checkBool("names_duration_fallback",
+                  stringToDuration("Slow") == TimelineDuration::Slow &&
+                  stringToDuration("Fast") == TimelineDuration::Fast &&
+                  stringToDuration("???") == TimelineDuration::Medium);
+        checkBool("names_direction_fallback",
+                  stringToDirection("Left") == TimelineDirection::Left &&
+                  stringToDirection("Back") == TimelineDirection::Back &&
+                  stringToDirection("???") == TimelineDirection::Front);
+        checkInt("duration_ms_slow", timelineDurationMs(TimelineDuration::Slow), 2000);
+        checkInt("duration_ms_medium", timelineDurationMs(TimelineDuration::Medium), 1000);
+        checkInt("duration_ms_fast", timelineDurationMs(TimelineDuration::Fast), 700);
+
+        checkBool("dir_front_back", timelineMovementUsesFrontBack("Crusaito") &&
+                  timelineMovementUsesFrontBack("Bend Forward") && !timelineMovementUsesFrontBack("Flapping"));
+        checkBool("dir_left_right", timelineMovementUsesLeftRight("Shake Leg") &&
+                  timelineMovementUsesLeftRight("Flapping") && !timelineMovementUsesLeftRight("Crusaito"));
+        checkBool("dir_supports", timelineMovementSupportsDirection("Flapping") &&
+                  timelineMovementSupportsDirection("Bend Forward") &&
+                  !timelineMovementSupportsDirection("Walk Forward") && !timelineMovementSupportsDirection(""));
+    }
+
+    // --- Wire command resolution ---
+    {
+        using namespace zowi;
+        auto move = [](const char* name, TimelineDuration d = TimelineDuration::Medium,
+                       TimelineDirection dir = TimelineDirection::Front) {
+            return TimelineCommand(TimelineItemType::Movement, name, 1, d, dir);
+        };
+        checkString("wire_walk_forward", timelineWireCommand(move("Walk Forward")),
+                    commandWalkForward(MovementSpeed::Medium));
+        checkString("wire_walk_backward_slow", timelineWireCommand(move("Walk Backward", TimelineDuration::Slow)),
+                    commandWalkBackward(MovementSpeed::Slow));
+        checkString("wire_turn_left_fast", timelineWireCommand(move("Turn Left", TimelineDuration::Fast)),
+                    commandTurnLeft(MovementSpeed::Fast));
+        checkString("wire_turn_right", timelineWireCommand(move("Turn Right")), commandTurnRight(MovementSpeed::Medium));
+        checkString("wire_moonwalker_left", timelineWireCommand(move("Moonwalker Left")), commandMoonwalkerLeft(MovementSpeed::Medium));
+        checkString("wire_moonwalker_right", timelineWireCommand(move("Moonwalker Right")), commandMoonwalkerRight(MovementSpeed::Medium));
+        checkString("wire_updown", timelineWireCommand(move("Up/Down")), commandUpDown(MovementSpeed::Medium));
+        checkString("wire_jitter", timelineWireCommand(move("Jitter")), commandJitter(MovementSpeed::Medium));
+        checkString("wire_swing", timelineWireCommand(move("Swing")), commandSwing(MovementSpeed::Medium));
+        checkString("wire_jump", timelineWireCommand(move("Jump")), commandJump(MovementSpeed::Medium));
+        // The latin spelling; the old GUI code compared a name with a Cyrillic "e".
+        checkString("wire_tiptoe_swing", timelineWireCommand(move("Tiptoe Swing")), commandTiptoeSwing(MovementSpeed::Medium));
+        checkString("wire_tiptoe_cyrillic_is_unknown",
+                    timelineWireCommand(move("Tipto\xD0\xB5 Swing")), "");
+
+        // Directions: front/back movements default to forward, left/right ones to left.
+        checkString("wire_bend_front", timelineWireCommand(move("Bend Forward")), commandBendForward(MovementSpeed::Medium));
+        checkString("wire_bend_back",
+                    timelineWireCommand(move("Bend Forward", TimelineDuration::Medium, TimelineDirection::Back)),
+                    commandBendBackward(MovementSpeed::Medium));
+        checkString("wire_crusaito_front", timelineWireCommand(move("Crusaito")), commandCrusaitoForward(MovementSpeed::Medium));
+        checkString("wire_crusaito_back",
+                    timelineWireCommand(move("Crusaito", TimelineDuration::Medium, TimelineDirection::Back)),
+                    commandCrusaitoBackward(MovementSpeed::Medium));
+        checkString("wire_shake_default_left", timelineWireCommand(move("Shake Leg")), commandShakeLegLeft(MovementSpeed::Medium));
+        checkString("wire_shake_right",
+                    timelineWireCommand(move("Shake Leg", TimelineDuration::Medium, TimelineDirection::Right)),
+                    commandShakeLegRight(MovementSpeed::Medium));
+        checkString("wire_flapping_left",
+                    timelineWireCommand(move("Flapping", TimelineDuration::Medium, TimelineDirection::Left)),
+                    commandFlappingLeft(MovementSpeed::Medium));
+        checkString("wire_flapping_right",
+                    timelineWireCommand(move("Flapping", TimelineDuration::Fast, TimelineDirection::Right)),
+                    commandFlappingRight(MovementSpeed::Fast));
+
+        // Animations: every name the selector sends, in the gesture-id order.
+        const char* gestures[] = {"Happy", "SuperHappy", "Sad", "Sleeping", "Fart", "Confused", "Love",
+                                  "Angry", "Fretful", "Magic", "Wave", "Victory", "Fail"};
+        bool gesturesOk = true;
+        for (int i = 0; i < 13; ++i)
+            gesturesOk = gesturesOk &&
+                timelineWireCommand(TimelineCommand(TimelineItemType::Animation, gestures[i])) ==
+                commandGesture(static_cast<GestureId>(i));
+        checkBool("wire_all_13_gestures", gesturesOk);
+
+        // Mouths: every name the selector sends (22, incl. both diagonals).
+        const struct { const char* name; MouthId id; } mouths[] = {
+            {"Smile", MouthId::Smile}, {"HappyOpen", MouthId::HappyOpen}, {"HappyClosed", MouthId::HappyClosed},
+            {"Heart", MouthId::Heart}, {"BigSurprise", MouthId::BigSurprise}, {"SmallSurprise", MouthId::SmallSurprise},
+            {"TongueOut", MouthId::TongueOut}, {"Vamp1", MouthId::Vamp1}, {"Vamp2", MouthId::Vamp2},
+            {"LineMouth", MouthId::LineMouth}, {"Confused", MouthId::Confused}, {"DiagLeft", MouthId::Diagonal},
+            {"Sad", MouthId::Sad}, {"SadOpen", MouthId::SadOpen}, {"SadClosed", MouthId::SadClosed},
+            {"Ok", MouthId::Ok}, {"X", MouthId::X}, {"Interrogation", MouthId::Interrogation},
+            {"Thunder", MouthId::Thunder}, {"Culito", MouthId::Culito}, {"Angry", MouthId::Angry},
+        };
+        bool mouthsOk = true;
+        for (const auto& m : mouths)
+            mouthsOk = mouthsOk &&
+                timelineWireCommand(TimelineCommand(TimelineItemType::Mouth, m.name)) == commandMouthById(m.id);
+        checkBool("wire_mouths_by_id", mouthsOk);
+        checkString("wire_mouth_diag_right",
+                    timelineWireCommand(TimelineCommand(TimelineItemType::Mouth, "DiagRight")),
+                    commandMouth(kMouthReverseDiagonal));
+        checkInt("reverse_diagonal_value", static_cast<int>(kMouthReverseDiagonal), 17318416);
+
+        // Unknown names and wrong-type names do not resolve.
+        checkString("wire_unknown_movement", timelineWireCommand(move("Moonwalk Backwards")), "");
+        checkString("wire_unknown_animation", timelineWireCommand(TimelineCommand(TimelineItemType::Animation, "Dance")), "");
+        checkString("wire_unknown_mouth", timelineWireCommand(TimelineCommand(TimelineItemType::Mouth, "Pout")), "");
+        checkString("wire_name_of_other_type",
+                    timelineWireCommand(TimelineCommand(TimelineItemType::Animation, "Walk Forward")), "");
+        checkString("wire_empty_name", timelineWireCommand(TimelineCommand(TimelineItemType::Movement, "")), "");
+    }
+
     std::cout << "\n" << test_count << " tests, " << fail_count << " failures\n";
     return fail_count;
 }

@@ -15,7 +15,6 @@
 
 class SessionController;
 class RobotController;
-class CommandsController;
 
 class TimelineController : public QObject
 {
@@ -31,7 +30,6 @@ public:
 
     void setSessionController(SessionController* session);
     void setRobotController(RobotController* robot);
-    void setCommandsController(CommandsController* commands);
 
     bool isPlaying() const;
     int currentIndex() const;
@@ -63,15 +61,12 @@ private slots:
 private:
     SessionController* m_session = nullptr;
     RobotController* m_robot = nullptr;
-    CommandsController* m_commands = nullptr;
 
     std::unique_ptr<zowi::TimelinePlayer> m_player;
     std::vector<zowi::TimelineCommand> m_playedCommands;  // steps actually sent, for scoring
     QTimer m_moveStartTimeout;     // Safety net for missing &&A
     QTimer m_motionlessDisplay;    // Display time for animations/mouths
 
-    int getDurationMs(const QString& duration) const;
-    QString commandToString(const QVariantMap& cmd);
     static zowi::TimelineCommand commandFromMap(const QVariantMap& map);
     void updateFromPlayer();
 };

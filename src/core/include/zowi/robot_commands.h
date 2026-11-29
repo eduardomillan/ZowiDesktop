@@ -84,6 +84,11 @@ enum class MouthId : int {
     Thunder, Culito, Angry
 };
 
+// The mouth editor's "diagonal right" pattern has no MouthId of its own (the MouthId
+// Diagonal is the opposite diagonal): it is sent as a raw pattern. One copy for
+// every caller (Timeline, mouth selector).
+inline constexpr unsigned long kMouthReverseDiagonal = 17318416UL;
+
 // Build "L <binary>\r" — the mouth command takes the raw 32-bit pattern.
 std::string commandMouth(unsigned long matrix);
 

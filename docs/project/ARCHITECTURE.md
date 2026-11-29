@@ -73,7 +73,7 @@ Core business logic. Zero Qt dependency. Testable on any platform.
 | `ProjectsPreferencesStore` | Project preferences: quiz lock duration, quiz/achievements switches and per-project overrides |
 | `ZowiDiceGame` | Logic of the Memory game ("Zowi says"): the random action sequence and the rounds |
 | `MouthsGame` | Logic of the Draw-the-mouths game: rounds, levels and matching |
-| `TimelineCommand`, `TimelinePlayer`, `timelineScore()` | Timeline chips, their step-by-step playback paced by the robot's acks, and the score of a completed sequence |
+| `TimelineCommand`, `TimelinePlayer`, `timelineScore()` | Timeline chips and their JSON, the chip name -> wire command resolution (`timelineWireCommand`: movements, 13 gestures, 22 mouths), durations and allowed directions, the expansion of repetitions into steps (`buildTimelineSteps`), the step-by-step playback paced by the robot's acks (`TimelinePlayer`, which also says what the host does after each `&&F`), and the score of a completed sequence |
 | `AchievementsStore`, `achievements.h` | The 17 achievements, their persistence (own `ZowiAchievements.json`), usage counters and the pure unlock rules (see `ACHIEVEMENTS_HOWTO.md`) |
 | `RankingStore` | Global ranking of local players (`Player-NNN`) in its own `ZowiRanking.json` (see `RANKING_HOWTO.md`) |
 | `ranking_online.h` | Parsing/validation of the public world ranking JSON (no network code) |
@@ -103,7 +103,7 @@ Qt Quick application. Controllers wrap core classes and expose them to QML via c
 | `ProjectsController` | `ProjectsStore` + `ProjectsPreferencesStore` | `Projects` |
 | `ZowiDiceController` | `ZowiDiceGame` (Memory game) | `ZowiDice` |
 | `MouthsGameController` | `MouthsGame` (Draw the mouths) | `Mouths` |
-| `TimelineController` | `TimelinePlayer`, `timelineScore()` | `Timeline` |
+| `TimelineController` | `TimelinePlayer`, `buildTimelineSteps()`, `timelineScore()` (Qt only owns the two safety/display `QTimer`s, `sendData` and the signals) | `Timeline` |
 | `RankingController` | `RankingStore` (read, create/switch players, record scores; no delete) | `Ranking` |
 | `AchievementsController` | `AchievementsStore` (unlock events, thresholds, locked-content queries, notice/celebration; the layer is switched by the `achievements_*` config keys) | `Achievements` |
 | `OnlineRankingClient` | `ranking_online` + `QNetworkAccessManager` (world ranking read/share/delete) | `OnlineRanking` |
