@@ -67,3 +67,7 @@ add_test(NAME test_ranking_online COMMAND test_ranking_online)
 add_executable(test_achievements test_achievements.cpp)
 target_link_libraries(test_achievements PRIVATE Zowi::core)
 add_test(NAME test_achievements COMMAND test_achievements)
+
+add_executable(test_connection_rules test_connection_rules.cpp)
+target_link_libraries(test_connection_rules PRIVATE Zowi::core)
+add_test(NAME test_connection_rules COMMAND test_connection_rules)

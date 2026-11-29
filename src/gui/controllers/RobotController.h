@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QStringList>
 #include <QTimer>
@@ -13,6 +14,7 @@
 #include <thread>
 #include <atomic>
 #include <zowi/bluetooth_api.h>
+#include <zowi/connection_rules.h>
 #include <zowi/message_parser.h>
 #include <zowi/robot_state.h>
 #include <zowi/firmware_installer.h>
@@ -130,9 +132,9 @@ public:
     QString deviceAddress() const;
     QString appId() const;
     int battery() const;
-    int lowBatteryThreshold() const { return static_cast<int>(std::lround(m_lowBatteryThreshold)); }
+    int lowBatteryThreshold() const { return static_cast<int>(std::lround(m_lowBattery.threshold())); }
     // True when the robot reported a level and it is below the threshold.
-    bool isBatteryLow() const { return m_battery >= 0.0f && m_battery < m_lowBatteryThreshold; }
+    bool isBatteryLow() const { return m_lowBattery.isLow(m_battery); }
     bool isRestoring() const { return m_restoring; }
 
     void setTransport(int transport);
@@ -259,7 +261,7 @@ private:
     // GUI checks the reported battery; if it is low it asks the user to confirm
     // via the UI and defers finishing until confirmRestoreBattery() is called.
     bool m_batteryPending = false;
-    bool m_lowBatteryWarned = false;  // lowBatteryDetected() already emitted for this low spell
+    zowi::LowBatteryRule m_lowBattery;  // threshold + warn-once state (core)
     void checkLowBattery();
 
     bool m_verifyPending = false;
@@ -302,7 +304,8 @@ private:
     int m_transportTimeoutMs = 1500;
     // Max time (ms) for any connection attempt before falling back to Demo.
     QTimer m_connectTimer;             // single-shot, armed by setConnecting(true)
-    bool m_connectTimedOut = false;    // last attempt timed out: pin situation to Demo
+    QElapsedTimer m_clock;              // monotonic ms fed to the core rules
+    zowi::ConnectTimeout m_connectRule; // core bookkeeping; timedOut() pins the situation to Demo
     QTimer m_usbProbeTimer;            // repeating: drives the USB identity probe
     int m_connectTimeoutMs = 10000;
     // True while a background demo-mode retry is in flight (no UI state).
@@ -310,7 +313,6 @@ private:
     SessionController *m_session = nullptr;
     bool m_restoring = false;
     bool m_simulateLowBattery = false; // TEMP: force low-battery dialog for testing
-    float m_lowBatteryThreshold = 50.0f; // `low_battery_threshold` in config.json
 
     // The Bluetooth adapter is probed on a detached background thread: on
     // machines with no Bluetooth hardware the platform query can block for

@@ -1,6 +1,6 @@
 # RobotController refactor — move its logic into core
 
-> Status: **plan, nothing implemented.** Decision taken: split the logic of
+> Status: **in progress — step 1 done (not yet committed), steps 2-5 pending.** Decision taken: split the logic of
 > `RobotController` into several Qt-free classes in `src/core`, and keep **one**
 > `Robot` object (a thin facade) for QML.
 
@@ -81,7 +81,7 @@ Rules:
 
 Small steps; each one must build, pass `ctest` and leave the app working.
 
-1. **Pure pieces first** (about one session): the situation function, the
+1. **[DONE] Pure pieces first** (`zowi/connection_rules.h`, `test_connection_rules`): the situation function, the
    low-battery rule and the connect timeout, with their core tests. The Qt
    controller calls them.
 2. **Link and identity**: polling cadence, message application and the

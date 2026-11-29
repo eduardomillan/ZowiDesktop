@@ -60,10 +60,9 @@ constexpr int kBtProbeWaitMs = 1000;
 
 RobotController::Transport transportFromString(const QString &s)
 {
-    const QString v = s.trimmed().toLower();
-    if (v == "usb") return RobotController::Usb;
-    if (v == "bluetooth" || v == "bt") return RobotController::Bluetooth;
-    return RobotController::Auto;
+    // Parsing lives in core; the Qt enum has the same values.
+    return static_cast<RobotController::Transport>(
+        zowi::transportFromString(s.toStdString()));
 }
 } // namespace
 
@@ -124,8 +123,9 @@ RobotController::RobotController(QObject *parent)
     } catch (...) {}
     try {
         std::string t = cfg.get("low_battery_threshold");
-        if (!t.empty()) m_lowBatteryThreshold = std::stof(t);
+        if (!t.empty()) m_lowBattery.setThreshold(std::stof(t));
     } catch (...) {}
+    m_clock.start();
     // Start on the Bluetooth backend by default; detection may switch it.
     useBluetoothBackend();
 
@@ -143,6 +143,7 @@ RobotController::RobotController(QObject *parent)
     // falls back to Demo instead of hanging on "Connecting..." forever.
     m_connectTimer.setSingleShot(true);
     m_connectTimer.setInterval(m_connectTimeoutMs);
+    m_connectRule.setTimeoutMs(m_connectTimeoutMs);
     connect(&m_connectTimer, &QTimer::timeout, this, &RobotController::onConnectTimeout);
 
     // USB identity probe driver (see startUsbProbe). Ticks while a probe is
@@ -251,7 +252,7 @@ void RobotController::wireBackend()
             if (connected) {
                 setConnecting(false);
                 // A landed attempt clears the demo-after-timeout pin.
-                m_connectTimedOut = false;
+                m_connectRule.clearTimedOut();
                 if (m_backendKind == Usb && m_deviceAddress.isEmpty()) {
                     if (!m_usbPort.isEmpty())
                         m_deviceAddress = m_usbPort;
@@ -299,7 +300,7 @@ void RobotController::wireBackend()
                 if (m_backendKind != Usb)
                     m_deviceAddress.clear();
                 m_battery = -1.0f;
-                m_lowBatteryWarned = false;
+                m_lowBattery.rearm();
                 if (!m_appId.isEmpty()) {
                     m_appId.clear();
                     emit appIdChanged();
@@ -333,7 +334,7 @@ void RobotController::wireBackend()
             // Silent demo-mode retries probe the saved address in the
             // background; their failures must not spam the UI error paths
             // (MessageBars).
-            if (m_connectTimedOut && !m_connecting && !isConnected()) {
+            if (m_connectRule.timedOut() && !m_connecting && !isConnected()) {
                 qDebug() << "[conn] silent retry failed:" << qmsg;
                 return;
             }
@@ -503,10 +504,13 @@ void RobotController::setConnecting(bool value)
 {
     if (m_connecting == value) return;
     m_connecting = value;
-    if (value)
+    if (value) {
+        m_connectRule.begin(m_clock.elapsed());
         m_connectTimer.start(m_connectTimeoutMs);
-    else
+    } else {
+        m_connectRule.cancel();
         m_connectTimer.stop();
+    }
     emit connectingChanged();
     maybeEmitSituation();
 }
@@ -520,7 +524,7 @@ void RobotController::onConnectTimeout()
     if (!m_connecting) return;
     qInfo() << "[conn] connect timeout after" << m_connectTimeoutMs
             << "ms -> demo mode";
-    m_connectTimedOut = true;
+    m_connectRule.expire();   // pins the situation to Demo (core)
     // Cancel whatever the attempt left behind. Only Bluetooth owns async
     // state here (pending socket, BlueZ agent); the serial backend fails
     // synchronously inside connectUsb(), so there is nothing to clean up.
@@ -528,7 +532,7 @@ void RobotController::onConnectTimeout()
         m_backend->disconnect();
     m_deviceName.clear();
     m_battery = -1.0f;
-    m_lowBatteryWarned = false;
+    m_lowBattery.rearm();
     emit deviceChanged();
     emit batteryChanged();
     setConnecting(false);
@@ -556,12 +560,7 @@ QString RobotController::appId() const
 
 void RobotController::checkLowBattery()
 {
-    if (!isBatteryLow()) {
-        m_lowBatteryWarned = false;  // recovered (or unknown): arm the next warning
-        return;
-    }
-    if (m_lowBatteryWarned) return;
-    m_lowBatteryWarned = true;
+    if (!m_lowBattery.update(m_battery)) return;
     qInfo() << "[battery] low:" << battery() << "% (threshold" << lowBatteryThreshold() << "%)";
     emit lowBatteryDetected(battery());
 }
@@ -709,34 +708,21 @@ int RobotController::situation() const
 RobotController::Situation RobotController::computeSituation() const
 {
     zowi::SessionStore session;
-    const QString addr = QString::fromStdString(
-        session.getString("activeZowiDeviceAddress"));
-    const bool registered = !addr.isEmpty();
-    qDebug() << "[situation] addr=" << addr << "registered=" << registered
-            << "usb=" << m_usbAvailable << "bt=" << m_bluetoothAvailable
-            << "connected=" << isConnected() << "connecting=" << m_connecting
-            << "regTransport=" << QString::fromStdString(session.getString("activeZowiTransport"));
-
-    if (!registered) {
-        if (m_bluetoothAvailable || m_usbAvailable) return Unregistered;
-        return Demo;
-    }
-
-    // Registered: the transport is tied to the registration.
-    const Transport regT = transportFromString(
-        QString::fromStdString(session.getString("activeZowiTransport", "")));
-    const bool regTransportAvail =
-        (regT == Usb)       ? m_usbAvailable :
-        (regT == Bluetooth) ? m_bluetoothAvailable :
-        (m_bluetoothAvailable || m_usbAvailable); // legacy: unknown reg transport
-
-    if (isConnected()) return Connected;
-    if (m_connecting)  return Connecting;
-    if (!regTransportAvail) return TransportLost;
-    // The registered transport is there but the robot never answered within
-    // connect_timeout: fall back to Demo instead of a permanent "Connecting".
-    if (m_connectTimedOut) return Demo;
-    return Disconnected;
+    zowi::SituationInputs in;
+    in.registered = !session.getString("activeZowiDeviceAddress").empty();
+    in.registeredTransport =
+        zowi::transportFromString(session.getString("activeZowiTransport", ""));
+    in.bluetoothAvailable = m_bluetoothAvailable;
+    in.usbAvailable = m_usbAvailable;
+    in.connected = isConnected();
+    in.connecting = m_connecting;
+    in.timedOut = m_connectRule.timedOut();
+    qDebug() << "[situation] registered=" << in.registered
+             << "usb=" << m_usbAvailable << "bt=" << m_bluetoothAvailable
+             << "connected=" << in.connected << "connecting=" << m_connecting
+             << "timedOut=" << in.timedOut
+             << "regTransport=" << QString::fromStdString(session.getString("activeZowiTransport"));
+    return static_cast<Situation>(zowi::computeSituation(in));
 }
 
 void RobotController::maybeEmitSituation()
@@ -843,7 +829,7 @@ void RobotController::pollTransports()
     }
 
     if (usbChanged && m_backendKind == Usb && !m_connected && !m_connecting 
-        && !m_connectTimedOut && !m_usbPort.isEmpty() && ports.contains(m_usbPort)) {
+        && !m_connectRule.timedOut() && !m_usbPort.isEmpty() && ports.contains(m_usbPort)) {
         qInfo() << "[conn] USB port reappeared, auto-reconnecting";
         connectUsb(m_usbPort);
     }
@@ -891,7 +877,7 @@ void RobotController::pollTransports()
         // one a startup race happened to pick. Skipped while connecting,
         // connecting-verified, or in the post-timeout recovery below so the
         // selection never yanks a live attempt.
-        if (!m_connecting && !isConnected() && !m_verifyPending && !m_connectTimedOut)
+        if (!m_connecting && !isConnected() && !m_verifyPending && !m_connectRule.timedOut())
             applyTransportSelection();
     }
 
@@ -900,7 +886,7 @@ void RobotController::pollTransports()
     // onConnectionChanged(true) clears the demo pin and resumes normally.
     // USB: the serial backend cannot reconnect on its own, so a newly seen
     // port triggers a fresh (visible) attempt.
-    if (m_connectTimedOut && !isConnected() && !m_connecting) {
+    if (m_connectRule.timedOut() && !isConnected() && !m_connecting) {
         if (m_backendKind == Bluetooth && m_bluetoothAvailable
             && !m_deviceAddress.isEmpty() && !m_silentRetryPending) {
             m_silentRetryPending = true;
@@ -1037,7 +1023,7 @@ void RobotController::finishUsbProbe(QString port)
     // Demo situation; pollTransports() will retry later.
     if (!m_connecting) return;
 
-    m_connectTimedOut = false;
+    m_connectRule.clearTimedOut();
     if (m_backendKind != Usb) useSerialBackend();
     m_usbPort = port;
     m_deviceAddress = port;
@@ -1076,7 +1062,7 @@ void RobotController::connectToDevice(const QString &address)
 {
     if (address.isEmpty()) return;
     // A fresh attempt leaves demo-after-timeout and re-arms the watchdog.
-    m_connectTimedOut = false;
+    m_connectRule.clearTimedOut();
     if (m_backendKind != Bluetooth) useBluetoothBackend();
     m_deviceAddress = address;
     setConnecting(true);
@@ -1099,7 +1085,7 @@ void RobotController::connectUsb(const QString &port)
         return;
     }
     // A fresh attempt leaves demo-after-timeout and re-arms the watchdog.
-    m_connectTimedOut = false;
+    m_connectRule.clearTimedOut();
     if (m_backendKind != Usb) useSerialBackend();
     m_usbPort = target;
     m_deviceAddress = target;
@@ -1241,7 +1227,7 @@ void RobotController::restoreFirmware(const QString &firmwarePath)
     }
 
     const bool batteryLow = m_simulateLowBattery ||
-                            (battery >= 0.0f && battery < m_lowBatteryThreshold);
+                            m_lowBattery.isLow(battery);
     if (batteryLow) {
         m_batteryPending = true;
         emit firmwareRestoreBatteryLow(m_simulateLowBattery ? 20.0f : battery);

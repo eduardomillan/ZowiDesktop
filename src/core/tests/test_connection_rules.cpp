@@ -1,0 +1,155 @@
+#include <cassert>
+#include <zowi/connection_rules.h>
+
+using namespace zowi;
+
+static SituationInputs base()
+{
+    SituationInputs in;
+    return in;
+}
+
+static void testTransportFromString()
+{
+    assert(transportFromString("usb") == TransportKind::Usb);
+    assert(transportFromString("  USB ") == TransportKind::Usb);
+    assert(transportFromString("bt") == TransportKind::Bluetooth);
+    assert(transportFromString("Bluetooth") == TransportKind::Bluetooth);
+    assert(transportFromString("") == TransportKind::Auto);
+    assert(transportFromString("wifi") == TransportKind::Auto);
+}
+
+static void testUnregistered()
+{
+    auto in = base();
+    assert(computeSituation(in) == Situation::Demo);
+    in.bluetoothAvailable = true;
+    assert(computeSituation(in) == Situation::Unregistered);
+    in.bluetoothAvailable = false;
+    in.usbAvailable = true;
+    assert(computeSituation(in) == Situation::Unregistered);
+}
+
+static void testRegistered()
+{
+    auto in = base();
+    in.registered = true;
+    in.registeredTransport = TransportKind::Bluetooth;
+    in.bluetoothAvailable = true;
+    assert(computeSituation(in) == Situation::Disconnected);
+
+    in.connecting = true;
+    assert(computeSituation(in) == Situation::Connecting);
+    in.connected = true;
+    assert(computeSituation(in) == Situation::Connected);   // wins over connecting
+
+    // Registered to BT, only USB present: the transport is lost.
+    in = base();
+    in.registered = true;
+    in.registeredTransport = TransportKind::Bluetooth;
+    in.usbAvailable = true;
+    assert(computeSituation(in) == Situation::TransportLost);
+
+    // Registered to USB, BT present only.
+    in.registeredTransport = TransportKind::Usb;
+    in.usbAvailable = false;
+    in.bluetoothAvailable = true;
+    assert(computeSituation(in) == Situation::TransportLost);
+
+    // Legacy registration (unknown transport): any transport will do.
+    in.registeredTransport = TransportKind::Auto;
+    assert(computeSituation(in) == Situation::Disconnected);
+    in.bluetoothAvailable = false;
+    assert(computeSituation(in) == Situation::TransportLost);
+}
+
+static void testTimedOutPinsDemo()
+{
+    auto in = base();
+    in.registered = true;
+    in.registeredTransport = TransportKind::Usb;
+    in.usbAvailable = true;
+    in.timedOut = true;
+    assert(computeSituation(in) == Situation::Demo);
+    // A new attempt or a connection overrides the pin.
+    in.connecting = true;
+    assert(computeSituation(in) == Situation::Connecting);
+    in.connecting = false;
+    in.connected = true;
+    assert(computeSituation(in) == Situation::Connected);
+    // Transport lost still shows as lost, not Demo.
+    in = base();
+    in.registered = true;
+    in.registeredTransport = TransportKind::Usb;
+    in.timedOut = true;
+    assert(computeSituation(in) == Situation::TransportLost);
+}
+
+static void testLowBatteryWarnsOncePerDrop()
+{
+    LowBatteryRule r(50.0f);
+    assert(!r.isLow(-1.0f));
+    assert(!r.isLow(50.0f));
+    assert(r.isLow(49.0f));
+
+    assert(!r.update(80.0f));
+    assert(r.update(40.0f));    // drop: warn
+    assert(!r.update(35.0f));   // still low: silent
+    assert(!r.update(45.0f));
+    assert(!r.update(60.0f));   // recovered: re-armed
+    assert(r.update(30.0f));    // new drop: warn again
+
+    // Unknown level re-arms too (e.g. after a disconnect).
+    assert(!r.update(-1.0f));
+    assert(r.update(30.0f));
+
+    r.rearm();
+    assert(r.update(30.0f));
+
+    r.setThreshold(20.0f);
+    r.rearm();
+    assert(!r.update(30.0f));
+    assert(r.update(10.0f));
+}
+
+static void testConnectTimeoutWithVirtualClock()
+{
+    ConnectTimeout t(10000);
+    assert(!t.pending());
+    assert(!t.poll(100000));      // nothing pending
+
+    t.begin(1000);
+    assert(t.pending());
+    assert(!t.poll(10999));       // 1 ms early
+    assert(!t.timedOut());
+    assert(t.poll(11000));        // fires exactly once
+    assert(t.timedOut());
+    assert(!t.pending());
+    assert(!t.poll(20000));
+
+    t.clearTimedOut();
+    assert(!t.timedOut());
+
+    // Landing before the deadline cancels it.
+    t.begin(0);
+    t.cancel();
+    assert(!t.poll(50000));
+    assert(!t.timedOut());
+
+    // The host's own timer can force the expiry.
+    t.begin(0);
+    assert(t.expire());
+    assert(t.timedOut());
+    assert(!t.expire());
+}
+
+int main()
+{
+    testTransportFromString();
+    testUnregistered();
+    testRegistered();
+    testTimedOutPinsDemo();
+    testLowBatteryWarnsOncePerDrop();
+    testConnectTimeoutWithVirtualClock();
+    return 0;
+}

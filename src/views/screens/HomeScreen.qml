@@ -345,85 +345,92 @@ FocusScope {
                 height: parent.height * homeScope.projectsHeightPercent
                 clip: true
 
-                // Same idea as the games row: the icons are spread evenly over
-                // the whole width (equal-width columns, each icon centred in its
-                // column) and their size follows the column width (55 %, at most
-                // 90 px), so they grow and shrink with the window. The number of
-                // columns is the fewest rows that fit at `minColumnWidth`, with
-                // the icons shared evenly between rows (no lonely last icon).
-                Grid {
+                // Always two rows, centred. The first row takes ceil(n/2) icons,
+                // the second the rest (centred under it). Columns are equal
+                // width (window width / icons in the first row) and the icon
+                // size follows the column width (55 %, at most 90 px), so the
+                // icons grow and shrink with the window, like the games row.
+                Column {
                     id: projectsGrid
-                    readonly property real minColumnWidth: 100
-                    readonly property int maxColumns: Math.max(1, Math.floor(width / minColumnWidth))
-                    readonly property int rowCount: Math.ceil(home.projectsData.length / maxColumns)
-                    columns: Math.max(1, Math.ceil(home.projectsData.length / rowCount))
+                    readonly property int columns: Math.max(1, Math.ceil(home.projectsData.length / 2))
                     readonly property real columnWidth: width / columns
                     readonly property real iconSize: Math.min(columnWidth * 0.55, 90)
                     anchors.centerIn: parent
                     width: parent.width
-                    columnSpacing: 0
-                    rowSpacing: Math.min(homeScope.cellSpacing, iconSize * 0.5)
+                    spacing: Math.min(homeScope.cellSpacing, iconSize * 0.5)
 
                     Repeater {
-                        model: home.projectsData
+                        model: 2
 
-                        Rectangle {
-                            width: projectsGrid.columnWidth
-                            height: projectsGrid.iconSize + 28
-                            color: "transparent"
+                        Row {
+                            id: projectsRow
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            spacing: 0
 
-                            MouseArea {
-                                id: projectMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: modelData.enabled ? Qt.PointingHandCursor : Qt.ForbiddenCursor
-                                enabled: modelData.enabled
-                                onClicked: {
-                                    console.log("HomeScreen: project clicked, id:", modelData.id, "enabled:", modelData.enabled)
-                                    homeScope.projectRequested(modelData.id)
-                                }
-                            }
-
-                            Column {
-                                anchors.centerIn: parent
-                                spacing: 4
+                            Repeater {
+                                model: index === 0
+                                       ? home.projectsData.slice(0, projectsGrid.columns)
+                                       : home.projectsData.slice(projectsGrid.columns)
 
                                 Rectangle {
-                                    id: projectRect
-                                    width: projectsGrid.iconSize
-                                    height: projectsGrid.iconSize
-                                    radius: Math.min(projectsGrid.iconSize * 0.2, 16)
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    color: modelData.enabled
-                                           ? (projectMouse.containsMouse ? Config.get("color_bg_hover") || "#e0f0e0" : "#ffffff")
-                                           : (Config.get("color_bg_disabled") || "#e6e6e6")
-                                    border.color: modelData.enabled
-                                                  ? (Config.get("color_accent") || "#21a69b")
-                                                  : (Config.get("color_border_disabled") || "#c8c8c8")
-                                    border.width: 1
-                                    opacity: modelData.enabled ? 1.0 : 0.4
+                                    width: projectsGrid.columnWidth
+                                    height: projectsGrid.iconSize + 28
+                                    color: "transparent"
 
-                                    Image {
-                                        anchors.centerIn: parent
-                                        width: projectsGrid.iconSize * 0.65
-                                        height: projectsGrid.iconSize * 0.65
-                                        source: modelData.icon
-                                        sourceSize: Qt.size(projectsGrid.iconSize * 2, projectsGrid.iconSize * 2)
-                                        fillMode: Image.PreserveAspectFit
-                                        opacity: modelData.enabled ? 1.0 : 0.5
+                                    MouseArea {
+                                        id: projectMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: modelData.enabled ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                                        enabled: modelData.enabled
+                                        onClicked: {
+                                            console.log("HomeScreen: project clicked, id:", modelData.id, "enabled:", modelData.enabled)
+                                            homeScope.projectRequested(modelData.id)
+                                        }
                                     }
-                                }
 
-                                Text {
-                                    text: modelData.name
-                                    color: modelData.enabled
-                                           ? (Config.get("color_primary") || "#2d5a2d")
-                                           : (Config.get("color_fg_disabled") || "#9e9e9e")
-                                    font.pixelSize: Math.max(9, projectsGrid.iconSize * 0.16)
-                                    horizontalAlignment: Text.AlignHCenter
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    width: Math.min(implicitWidth, projectsGrid.columnWidth - 4)
-                                    wrapMode: Text.WordWrap
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 4
+
+                                        Rectangle {
+                                            id: projectRect
+                                            width: projectsGrid.iconSize
+                                            height: projectsGrid.iconSize
+                                            radius: Math.min(projectsGrid.iconSize * 0.2, 16)
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            color: modelData.enabled
+                                                   ? (projectMouse.containsMouse ? Config.get("color_bg_hover") || "#e0f0e0" : "#ffffff")
+                                                   : (Config.get("color_bg_disabled") || "#e6e6e6")
+                                            border.color: modelData.enabled
+                                                          ? (Config.get("color_accent") || "#21a69b")
+                                                          : (Config.get("color_border_disabled") || "#c8c8c8")
+                                            border.width: 1
+                                            opacity: modelData.enabled ? 1.0 : 0.4
+
+                                            Image {
+                                                anchors.centerIn: parent
+                                                width: projectsGrid.iconSize * 0.65
+                                                height: projectsGrid.iconSize * 0.65
+                                                source: modelData.icon
+                                                sourceSize: Qt.size(projectsGrid.iconSize * 2, projectsGrid.iconSize * 2)
+                                                fillMode: Image.PreserveAspectFit
+                                                opacity: modelData.enabled ? 1.0 : 0.5
+                                            }
+                                        }
+
+                                        Text {
+                                            text: modelData.name
+                                            color: modelData.enabled
+                                                   ? (Config.get("color_primary") || "#2d5a2d")
+                                                   : (Config.get("color_fg_disabled") || "#9e9e9e")
+                                            font.pixelSize: Math.max(9, projectsGrid.iconSize * 0.16)
+                                            horizontalAlignment: Text.AlignHCenter
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            width: Math.min(implicitWidth, projectsGrid.columnWidth - 4)
+                                            wrapMode: Text.WordWrap
+                                        }
+                                    }
                                 }
                             }
                         }

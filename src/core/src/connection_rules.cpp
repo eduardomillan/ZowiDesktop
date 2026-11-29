@@ -1,0 +1,78 @@
+#include "zowi/connection_rules.h"
+
+#include <algorithm>
+#include <cctype>
+
+namespace zowi {
+
+TransportKind transportFromString(const std::string &s)
+{
+    size_t b = 0, e = s.size();
+    while (b < e && std::isspace(static_cast<unsigned char>(s[b]))) ++b;
+    while (e > b && std::isspace(static_cast<unsigned char>(s[e - 1]))) --e;
+    std::string v = s.substr(b, e - b);
+    std::transform(v.begin(), v.end(), v.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    if (v == "usb") return TransportKind::Usb;
+    if (v == "bluetooth" || v == "bt") return TransportKind::Bluetooth;
+    return TransportKind::Auto;
+}
+
+Situation computeSituation(const SituationInputs &in)
+{
+    if (!in.registered) {
+        return (in.bluetoothAvailable || in.usbAvailable) ? Situation::Unregistered
+                                                          : Situation::Demo;
+    }
+    // Registered: the transport is tied to the registration.
+    const bool regTransportAvail =
+        in.registeredTransport == TransportKind::Usb       ? in.usbAvailable :
+        in.registeredTransport == TransportKind::Bluetooth ? in.bluetoothAvailable :
+        (in.bluetoothAvailable || in.usbAvailable);   // legacy: unknown reg transport
+
+    if (in.connected) return Situation::Connected;
+    if (in.connecting) return Situation::Connecting;
+    if (!regTransportAvail) return Situation::TransportLost;
+    // The registered transport is there but the robot never answered within
+    // connect_timeout: fall back to Demo instead of a permanent "Connecting".
+    if (in.timedOut) return Situation::Demo;
+    return Situation::Disconnected;
+}
+
+bool LowBatteryRule::update(float level)
+{
+    if (!isLow(level)) {
+        m_warned = false;   // recovered (or unknown): arm the next warning
+        return false;
+    }
+    if (m_warned) return false;
+    m_warned = true;
+    return true;
+}
+
+void ConnectTimeout::begin(std::int64_t nowMs)
+{
+    m_pending = true;
+    m_deadline = nowMs + m_timeoutMs;
+}
+
+void ConnectTimeout::cancel()
+{
+    m_pending = false;
+}
+
+bool ConnectTimeout::poll(std::int64_t nowMs)
+{
+    if (!m_pending || nowMs < m_deadline) return false;
+    return expire();
+}
+
+bool ConnectTimeout::expire()
+{
+    if (!m_pending) return false;
+    m_pending = false;
+    m_timedOut = true;
+    return true;
+}
+
+} // namespace zowi
