@@ -47,7 +47,6 @@
     "timeline_selector_dialog_size_ratio": "0.8",
     "timeline_selectors_as_dialogs": "true",
     "transport": "auto",
-    "transport_timeout": "1500",
     "usb_baud": "115200",
     "usb_bootloader_baud": "115200",
     "welcome_image": "qrc:/images/android/welcome_image.png",

@@ -119,9 +119,25 @@ is registered and the connection state; the registered Zowi's transport
 (`activeZowiTransport`, `usb`/`bt`) wins, and Settings only shows the status and the
 actions that make sense (see `TRANSPORT_HOWTO.md`). Bluetooth availability is probed on
 a background thread so a machine without Bluetooth never stalls the start-up.
-`RobotController` also owns the battery policy: one threshold (`low_battery_threshold`)
-drives `batteryLow`, the one-off `lowBatteryDetected` signal and the confirmation before
-installing firmware.
+The battery policy is one threshold (`low_battery_threshold`) that drives `batteryLow`, the
+one-off `lowBatteryDetected` signal and the confirmation before installing firmware.
+
+`RobotController` is a thin Qt facade (the one `Robot` object QML sees). The connection
+logic is Qt-free and lives in `src/core`, tested with a fake `BluetoothApi` and a virtual
+clock (`src/core/tests/fakes.h`, see [TESTING.md](TESTING.md)):
+
+| Core class | Owns |
+|------------|------|
+| `zowi::computeSituation`, `LowBatteryRule`, `ConnectTimeout` (`connection_rules.h`) | The situation state machine as a pure function, the warn-once low-battery rule, the connect-timeout bookkeeping |
+| `RobotLink` (`robot_link.h`) | Identity polling, parsing what the robot sends, name / appId / battery, the USB identity check |
+| `TransportManager` (`transport_manager.h`) | Bluetooth / USB availability, backend selection, hotplug, reconnect and recovery rules |
+| `UsbProbe` (`usb_probe.h`) | Non-blocking identification of the robot on the USB ports |
+| `FirmwareRestore` (`firmware_restore.h`) | The restore / install sequence: battery check and confirmation, bootloader entry, upload, reconnection |
+| `Scheduler` (`scheduler.h`) | The injected clock and timers (`QtScheduler` in the GUI) |
+
+What stays in the facade is what needs Qt or the OS: properties and signals for QML, the
+Bluetooth and serial backends, the Bluetooth-adapter probe thread, the qrc -> temporary
+file copy and the blocking STK500 upload call.
 
 ### src/cli/ (terminal tool)
 

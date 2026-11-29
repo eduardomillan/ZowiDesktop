@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`zowi_cli`) uses the same level.
 
 ### Changed
+- **Unused connection setting removed.** The `transport_timeout` setting is gone from the
+  configuration: nothing used it any more since the connection type stopped being chosen by hand.
 - **The project star can only be switched on by passing the quiz.** Until then it is
   greyed out, and a tip says you need to complete the project quiz. Once it is on,
   pressing it asks for confirmation before it clears the project's completed status.

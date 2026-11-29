@@ -105,7 +105,7 @@ and `diagonal`, which produce their expected shapes under this mapping.
    forms, partial frames and noise, with a 4 KB resync valve against broken
    streams. Unit-tested in `src/core/tests/test_message_parser.cpp`.
 2. **Unify consumers** — ✅ Done. `cli_state.cpp` and
-   `RobotController::parseIncoming` feed the shared parser instead of
+   `RobotLink` (used by `RobotController`) feed the shared parser instead of
    hand-rolling two; the GUI now receives the same coverage (acks, distance,
    noise) and the parser resets when the backend is rebuilt. STK500 upload
    buffering stays outside the parser.

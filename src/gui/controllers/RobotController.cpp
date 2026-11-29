@@ -95,10 +95,6 @@ RobotController::RobotController(QObject *parent)
         if (!b.empty()) m_usbBootloaderBaud = std::stoi(b);
     } catch (...) {}
     try {
-        std::string t = cfg.get("transport_timeout");
-        if (!t.empty()) m_transportTimeoutMs = std::stoi(t);
-    } catch (...) {}
-    try {
         std::string t = cfg.get("connect_timeout");
         if (!t.empty()) m_connectTimeoutMs = std::stoi(t);
     } catch (...) {}
@@ -402,11 +398,6 @@ void RobotController::wireLink()
     m_link->setCallbacks(std::move(cb));
 }
 
-void RobotController::requestRobotData()
-{
-    m_link->requestData();
-}
-
 void RobotController::setDataPollingEnabled(bool enabled)
 {
     m_link->setPollingEnabled(enabled);
@@ -552,11 +543,6 @@ void RobotController::setDeviceName(const QString &name)
 
 // --- Transport selection ----------------------------------------------------
 
-void RobotController::setTransport(int transport)
-{
-    switchTransport(transport);
-}
-
 void RobotController::setTransportPreference(int transport)
 {
     Transport t = static_cast<Transport>(transport);
@@ -571,102 +557,6 @@ void RobotController::setTransportPreference(int transport)
     // blocking connect attempt. Used when (re)starting the pairing wizard,
     // where the wizard drives the connection itself.
     refreshTransports();
-}
-
-bool RobotController::switchTransport(int transport)
-{
-    Transport t = static_cast<Transport>(transport);
-    if (t != Auto && t != Bluetooth && t != Usb) return false;
-    if (static_cast<Transport>(m_transports.preference()) == t) return true;
-
-    const Transport prev = static_cast<Transport>(m_transports.preference());
-
-    // Tear down any live link before switching the backend (changing the
-    // backend under a live link is a no-op and would leak the old connection).
-    if (isConnected()) {
-        m_backend->setAutoReconnect(false);
-        m_backend->disconnect();
-    }
-
-    // Select the target backend; if the chosen transport is unavailable we
-    // cannot proceed, so report the error and stay on the current transport.
-    if (t == Usb) {
-        if (!m_transports.usbAvailable()) {
-            emit errorOccurred(tr("No USB robot detected"));
-            return false;
-        }
-        useSerialBackend();
-    } else if (t == Bluetooth) {
-        if (!m_transports.bluetoothAvailable()) {
-            emit errorOccurred(tr("Bluetooth is not available"));
-            return false;
-        }
-        useBluetoothBackend();
-    }
-
-    // Persist the choice so it is honoured next launch. Use the shared session
-    // controller (not a throwaway store) so the UI/DEV view sees the update.
-    m_transports.setPreference(static_cast<zowi::TransportKind>(t));
-    emit transportChanged();
-    if (m_session) {
-        const char *s = (t == Usb) ? zowi::kTransportUsb : (t == Bluetooth ? zowi::kTransportBt : "auto");
-        m_session->saveString("transport", s);
-    }
-
-    // Kick off the connection for the chosen transport.
-    if (t == Usb) {
-        connectUsb();
-    } else if (t == Bluetooth) {
-        zowi::SessionStore session;
-        QString addr = QString::fromStdString(session.getString("activeZowiDeviceAddress"));
-        if (addr.isEmpty()) {
-            // No known robot: revert and report; Auto would just keep scanning.
-            emit errorOccurred(tr("No paired Zowi found to connect over Bluetooth"));
-            revertTransport(prev);
-            return false;
-        }
-        connectToDevice(addr);
-    } else {
-        // Auto: let availability + auto-connect logic pick a transport.
-        refreshTransports();
-    }
-
-    // Block (pumping the event loop so backend callbacks fire) until connected
-    // or the configured timeout elapses. The UI is disabled by the caller while
-    // this runs, so the user is effectively "quiet" during the attempt.
-    bool ok = false;
-    QElapsedTimer timer;
-    timer.start();
-    while (timer.elapsed() < m_transportTimeoutMs) {
-        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
-        if (isConnected()) { ok = true; break; }
-    }
-
-    if (!ok) {
-        emit errorOccurred(tr("Could not connect using the selected transport"));
-        revertTransport(prev);
-        return false;
-    }
-    return true;
-}
-
-void RobotController::revertTransport(Transport prev)
-{
-    if (isConnected()) {
-        m_backend->setAutoReconnect(false);
-        m_backend->disconnect();
-    }
-    if (prev == Usb && m_transports.usbAvailable()) useSerialBackend();
-    else if (prev == Bluetooth && m_transports.bluetoothAvailable()) useBluetoothBackend();
-    m_transports.setPreference(static_cast<zowi::TransportKind>(prev));
-    emit transportChanged();
-    if (m_session) {
-        const char *s = (prev == Usb) ? zowi::kTransportUsb : (prev == Bluetooth ? zowi::kTransportBt : "auto");
-        m_session->saveString("transport", s);
-    }
-    if (prev == Usb) connectUsb();
-    else if (prev == Bluetooth) refreshTransports();
-    else refreshTransports();
 }
 
 // --- Situation state machine ------------------------------------------------

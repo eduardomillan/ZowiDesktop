@@ -187,8 +187,9 @@ below is reused instead):
 | `src/gui`, `src/views` | **Rewritten** | The QML screens become Vue components, with `SCREEN_*.md` as the spec. |
 | `src/cli` | **Not used in the browser** | A native program (Qt, system backends). It stays as it is. Indirectly it is the base of the local Bluetooth bridge (see Phase 3): the shell's command execution is extracted and exposed over WebSocket. |
 
-The delicate part is `src/gui/controllers`. They are Qt/C++ and **not in core**, but
-`RobotController` (about 1,400 lines) holds logic the web needs just as much: the
+The delicate part was `src/gui/controllers`. They are Qt/C++ and **not in core**, and
+`RobotController` held (about 1,400 lines) logic the web needs just as much (this logic has
+now been moved into core, see Phase 0 below): the
 situation state machine (Demo / Unregistered / Connecting / Connected /
 Disconnected / TransportLost), the identity polling, the connect timeout and the
 USB identity check, the low-battery rule, the transport switching and the firmware
@@ -208,6 +209,12 @@ before sending an order to the robot (`waitForRobotReady`).
 ## Roadmap
 
 ### Phase 0 — Move the controller logic into core
+
+> **Status: done on the desktop side.** `connection_rules`, `RobotLink`, `TransportManager`,
+> `UsbProbe`, `FirmwareRestore` and the injected `Scheduler` are in `src/core` with unit tests
+> (fake backend + virtual clock); `RobotController` is a thin Qt facade. Still open: the
+> validation pass with a real robot over Bluetooth and USB. The text below is the original
+> plan.
 
 Prerequisite for any web frontend (and a benefit on its own: more of the logic
 becomes testable without Qt or hardware). The goal is a behaviour-preserving

@@ -9,9 +9,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <mutex>
-#include <condition_variable>
-#include <thread>
 #include <atomic>
 #include <zowi/bluetooth_api.h>
 #include <zowi/connection_rules.h>
@@ -24,14 +21,24 @@
 class SessionController;
 class QtScheduler;
 
-// Robot connection controller. Despite its historical name it is transport
-// agnostic: it can talk to the robot either over Bluetooth SPP (the Qt/BlueZ
-// backend) or over a USB/serial TTY (the serial backend). The active transport
-// is selected automatically (Bluetooth preferred when available; USB is only
-// used as fallback when no Bluetooth adapter is present). Once a Zowi is
-// registered, its registered transport (`activeZowiTransport`) is honoured —
-// changing it requires forgetting the Zowi. See docs/project/TRANSPORT_HOWTO.md
-// for the design.
+// Robot connection controller: the Qt facade that QML sees as `Robot`. Despite its
+// historical name it is transport agnostic (Bluetooth SPP or a USB/serial TTY).
+//
+// The connection logic itself is Qt-free and lives in src/core, unit-tested with
+// fakes and a virtual clock (see docs/project/TESTING.md):
+//   - zowi::RobotLink        identity polling, parsing, name/appId/battery, low battery,
+//                            USB identity check
+//   - zowi::TransportManager availability, selection, hotplug and recovery rules
+//   - zowi::UsbProbe         non-blocking USB identification of the robot
+//   - zowi::FirmwareRestore  restore / install sequence
+//   - zowi::computeSituation, LowBatteryRule, ConnectTimeout (connection_rules.h)
+// This class only keeps what needs Qt or the OS: the properties and signals QML
+// binds to, the QTimer-backed Scheduler, the Bluetooth / serial backends, the
+// Bluetooth-adapter probe thread, the qrc -> temp-file copy and the blocking
+// STK500 upload call. The transport is not chosen by the user: the registered
+// Zowi's transport (`activeZowiTransport`) wins and changing it requires
+// forgetting the Zowi. See docs/project/TRANSPORT_HOWTO.md for the design and
+// .local/ROBOT_CONTROLLER_REFACTOR.md for the refactor.
 
 // Result carrier for the background Bluetooth-adapter probe (see
 // RobotController::pollTransports). Shared with the worker thread so a probe
@@ -75,7 +82,7 @@ private:
     // right now (as opposed to usbAvailable, which is true for any serial port
     // even before it is confirmed to be a Zowi).
     Q_PROPERTY(bool usbZowiConfirmed READ isUsbZowiConfirmed NOTIFY transportsChanged)
-    Q_PROPERTY(int transport READ transport WRITE setTransport NOTIFY transportChanged)
+    Q_PROPERTY(int transport READ transport NOTIFY transportChanged)
     Q_PROPERTY(int activeTransport READ activeTransport NOTIFY activeTransportChanged)
     Q_PROPERTY(bool connected READ isConnected NOTIFY connectionChanged)
     Q_PROPERTY(bool connecting READ isConnecting NOTIFY connectingChanged)
@@ -140,8 +147,6 @@ public:
     bool isRestoring() const { return m_restoring; }
     bool isAwaitingBatteryConfirm() const { return m_restore && m_restore->awaitingConfirm(); }
 
-    void setTransport(int transport);
-    Q_INVOKABLE bool switchTransport(int transport);
     Q_INVOKABLE void setTransportPreference(int transport);
 
     Q_INVOKABLE void setDeviceName(const QString &name);
@@ -204,7 +209,6 @@ signals:
     void situationChanged();
 
 private:
-    void requestRobotData();
     void wireLink();
     void setConnecting(bool value);
     // Fired when a connection attempt outlives connect_timeout (config.json):
@@ -217,7 +221,6 @@ private:
     void useSerialBackend();
     void wireBackend();
     void setActiveTransport(Transport t);
-    void revertTransport(Transport prev);
 
     // Situation state machine helpers. computeSituation() derives the current
     // Situation from availability + registration + connection; maybeEmitSituation()
@@ -291,7 +294,6 @@ private:
     QTimer m_pollTimer;
     int m_usbBaud = 9600;
     int m_usbBootloaderBaud = 115200;
-    int m_transportTimeoutMs = 1500;
     // Max time (ms) for any connection attempt before falling back to Demo.
     QTimer m_connectTimer;             // single-shot, armed by setConnecting(true)
     QElapsedTimer m_clock;              // monotonic ms fed to the core rules

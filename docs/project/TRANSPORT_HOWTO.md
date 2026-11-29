@@ -281,8 +281,11 @@ zowi_cli restore       # Flashes over registered transport
 
 | Component | File |
 |-----------|------|
-| Situation enum & state machine | `src/core/include/zowi/robot_state.h` / `.cpp` |
-| RobotController (state resolution) | `src/gui/controllers/RobotController.h` / `.cpp` |
+| Situation enum & state machine (`computeSituation`) | `src/core/include/zowi/connection_rules.h` / `.cpp` |
+| Availability, selection, hotplug and recovery rules | `src/core/include/zowi/transport_manager.h` / `.cpp` |
+| USB identification probe | `src/core/include/zowi/usb_probe.h` / `.cpp` |
+| Link, identity and low-battery logic | `src/core/include/zowi/robot_link.h` / `.cpp` |
+| RobotController (Qt facade over the core classes) | `src/gui/controllers/RobotController.h` / `.cpp` |
 | Bluetooth backend (Qt/BlueZ) | `src/backends/bt_qt/` |
 | USB serial backend (POSIX) | `src/backends/bt_serial/` |
 | USB serial backend (Win32) | `src/backends/bt_serial_win/` |

@@ -213,7 +213,6 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | `transport` | `auto` | Not read at the moment: the transport preference (`auto`, `bt`, `usb`) is stored in the session file. |
 | `usb_baud` | `115200` | Serial speed used to talk to the robot over USB. Integer. |
 | `usb_bootloader_baud` | `115200` | Serial speed used when flashing over USB. Integer. |
-| `transport_timeout` | `1500` | Milliseconds to wait for a transport (Bluetooth / USB) to respond while detecting it. |
 | `connect_timeout` | `10000` | Milliseconds to wait for a connection before giving up. |
 | `zowi_mac_prefix` | `B4:9D:0B:3` | Start of the Bluetooth address of Zowi robots; the scan screen and `zowi_cli scan` use it to show only Zowis. |
 | `zowi_default_name` | `Zowi` | Name proposed for a robot and used as the factory name when forgetting one. A robot name is letters only and at most 10 bytes (an accented letter counts as 2): the firmware cannot store more. |

@@ -251,7 +251,7 @@ src/
 
 - [ ] Games in CLI
 
-- [ ] Refactor `RobotController`: move its connection, transport and restore logic into Qt-free core classes, keeping a thin `Robot` facade for QML.
+- [x] Refactor `RobotController`: its connection, transport and restore logic moved into Qt-free core classes (`connection_rules`, `RobotLink`, `TransportManager`, `UsbProbe`, `FirmwareRestore`), keeping a thin `Robot` facade for QML. Pending: the manual pass with a real robot over Bluetooth and USB (see `.local/ROBOT_CONTROLLER_REFACTOR.md`).
 
 
 

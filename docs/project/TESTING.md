@@ -347,9 +347,9 @@ made a sound, only that the command was sent. Also:
 ## Known gaps
 
 - The GUI has no automated tests; layout and the status bar are checked by hand.
-- `RobotController` still holds the blocking `switchTransport` wait (a leftover of
-  step 3 of `.local/ROBOT_CONTROLLER_REFACTOR.md`), the blocking STK500 upload call and
-  the Qt backend glue: those can only be checked with a robot.
+- `RobotController` (the Qt facade) is not covered by automated tests: the Qt backends, the
+  Bluetooth-adapter probe thread, the temporary-file copy and the blocking STK500 upload call
+  can only be checked with a robot. Everything decided in core is unit-tested.
 - Hardware tests are not in CI and need a robot, a free serial port or a paired
   Bluetooth device, and the `cap_net_admin` capability for Bluetooth flashing.
 - Windows hardware paths (`bt_native`, `bt_serial_win`) are only built in CI, not tested
