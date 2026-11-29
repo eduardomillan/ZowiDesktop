@@ -72,6 +72,7 @@ RobotController::RobotController(QObject *parent)
     m_link = std::make_unique<zowi::RobotLink>(*m_scheduler);
     m_link->setPausePredicate([this]() { return m_firmwareInstaller.isEnabled(); });
     wireLink();
+    setupRestore();
 
     // The user's transport preference is persisted in the session store; the
     // USB operating baud rate default comes from the bundled config.json.
@@ -1007,6 +1008,11 @@ void RobotController::restoreFirmware(const QString &firmwarePath)
         emit firmwareRestoreFinished(false, msg);
     };
 
+    if (m_restore->active()) {
+        qWarning() << "[restore] a restore is already running; ignoring the request";
+        return;
+    }
+
     if (firmwarePath.isEmpty()) {
         failEarly(tr("Firmware path is empty"));
         return;
@@ -1066,157 +1072,79 @@ void RobotController::restoreFirmware(const QString &firmwarePath)
     setRestoring(true);
     emit firmwareRestoreStarted();
 
-    // Carry the context to the post-upload continuation (runs on the GUI thread).
+    // Keep the paths for the upload and the temp-file cleanup.
     m_restoreLocalPath = localPath;
     m_restoreOriginalPath = firmwarePath;
-    m_restoreTarget = QString::fromStdString(targetAddress);
-    m_restoreIsUsb = (m_backendKind == Usb);
 
-    // Phase 3: battery check BEFORE the upload, mirroring the CLI flow. The
-    // running firmware reports its level via &&B; wait briefly for it, then if
-    // it is below the (configurable) threshold, ask the user to confirm before
-    // touching the robot. The confirmation is asynchronous (we cannot block the
-    // GUI thread): we defer the actual restore to proceedWithRestore(), which is
-    // called either immediately (battery ok) or from confirmRestoreBattery()
-    // once the user decides.
-    float battery = -1.0f;
-    {
-        QElapsedTimer batteryTimer;
-        batteryTimer.start();
-        while (batteryTimer.elapsed() < 2000) {
-            QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
-            if (m_link->battery() >= 0.0f) { battery = m_link->battery(); break; }
-        }
-    }
-
-    const bool batteryLow = m_simulateLowBattery ||
-                            m_link->isLow(battery);
-    if (batteryLow) {
-        m_batteryPending = true;
+    // The sequence itself (battery check and confirmation, bootloader entry,
+    // upload, reconnection) runs in core; it calls back for the user's
+    // confirmation, the progress and the result.
+    zowi::FirmwareRestore::Callbacks cb;
+    cb.batteryLow = [this](float level) {
         emit awaitingBatteryConfirmChanged();
-        emit firmwareRestoreBatteryLow(m_simulateLowBattery ? 20.0f : battery);
-        // Defer: confirmRestoreBattery() will call proceedWithRestore() or abort.
-        return;
-    }
-
-    proceedWithRestore();
+        emit firmwareRestoreBatteryLow(level);
+    };
+    cb.progress = [this](int percent, std::size_t written, std::size_t total) {
+        emit firmwareRestoreProgress(percent, static_cast<int>(written), static_cast<int>(total));
+    };
+    cb.finished = [this](bool success) {
+        emit awaitingBatteryConfirmChanged();
+        finishRestore(success);
+    };
+    m_restore->start(targetAddress, m_backendKind == Usb, std::move(cb));
 }
 
-void RobotController::proceedWithRestore()
+void RobotController::setupRestore()
 {
-    const bool isUsb = m_restoreIsUsb;
-    const QString target = m_restoreTarget;
-    bool stable = false;
-
-    // Arm firmware-upload routing BEFORE any reconnect/reset work so we do not
-    // send control polling frames (&&N/&&A/&&B) into the bootloader window.
-    // This also captures any early bootloader bytes emitted right after reset.
-    m_firmwareInstaller.enable();
-
-    if (isUsb) {
-        m_backend->disconnect();
-        m_backend->setAutoReconnect(false);
+    zowi::FirmwareRestore::Env env;
+    env.batteryLevel = [this]() { return m_link->battery(); };
+    env.isLowBattery = [this](float level) { return m_link->isLow(level); };
+    env.simulateLowBattery = [this]() { return m_simulateLowBattery; };
+    // Route incoming bytes to the installer (and stop identity polling) before
+    // any reconnect/reset work, so no control polling frames reach the
+    // bootloader window.
+    env.armInstaller = [this]() { m_firmwareInstaller.enable(); };
+    env.releaseInstaller = [this]() { m_firmwareInstaller.clear(); };
+    env.disconnect = [this]() { m_backend->disconnect(); };
+    env.setAutoReconnect = [this](bool on, int intervalMs) {
+        if (on) m_backend->setAutoReconnect(true, intervalMs);
+        else m_backend->setAutoReconnect(false);
+    };
+    env.connect = [this](const std::string &target) { return m_backend->connect(target); };
+    env.isConnected = [this]() { return m_backend->isConnected(); };
 #ifdef ZOWI_HAVE_SERIAL
-        // The Optiboot USB bootloader runs at a different baud than the running
-        // firmware (usb_baud); switch to the bootloader baud before the reset so
-        // the reopened link is already at the speed the bootloader expects.
+    env.setBootloaderLink = [this]() {
         if (auto *serial = dynamic_cast<SerialBackend *>(m_backend.get())) {
             serial->setBaudRate(m_usbBootloaderBaud);
             // Flashing drives the bootloader explicitly via pulseReset(); do not
             // add the control-connection boot delay.
             serial->setBootDelayMs(0);
         }
-        const bool connectOk = m_backend->connect(target.toStdString());
-        // The serial backend opens synchronously. Pulse DTR AFTER the port is
-        // open to force the MCU into the bootloader: the implicit auto-reset on
-        // (re)open is not reliable (DTR is usually already high from the previous
-        // session, so there is no edge through the coupling capacitor), and
-        // calling pulseReset() before connect() is a no-op (the fd is closed).
-        // A fresh reset right before the sync maximizes the bootloader window.
-        if (connectOk && m_backend->isConnected()) {
-            if (auto *serial = dynamic_cast<SerialBackend *>(m_backend.get()))
-                serial->pulseReset();
-        }
-        // Match the CLI timing: give the MCU a brief moment to land in the
-        // bootloader before sending the first STK_GET_SYNC. If we send too
-        // early (while reset is still in progress), the first sync attempt can
-        // burn most of the bootloader window waiting for a reply timeout.
-        {
-            QElapsedTimer settle;
-            settle.start();
-            while (settle.elapsed() < 300)
-                QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
-        }
-        // The serial backend opens synchronously; upload immediately to catch
-        // the short post-reset bootloader window.
-        stable = connectOk && m_backend->isConnected();
-#else
-        const bool connectOk = m_backend->connect(target.toStdString());
-        stable = connectOk && m_backend->isConnected();
+    };
+    env.setRunningBaud = [this]() {
+        if (auto *serial = dynamic_cast<SerialBackend *>(m_backend.get()))
+            serial->setBaudRate(m_usbBaud);
+    };
+    env.pulseReset = [this]() {
+        if (auto *serial = dynamic_cast<SerialBackend *>(m_backend.get()))
+            serial->pulseReset();
+    };
 #endif
-    } else {
-        // First tear down the existing SPP link cleanly. Reconnecting on top of
-        // a socket that is still closing triggers BlueZ "Cannot connect to
-        // profile/service". disconnect() blocks until the socket reaches the
-        // Unconnected state (up to 2 s) and clears the cached address.
-        m_backend->setAutoReconnect(false);
-        m_backend->disconnect();
-
-        // Give BlueZ a moment to fully release the RFCOMM channel and let the
-        // robot notice the drop before we reconnect to trigger the reset.
-        {
-            QElapsedTimer settle;
-            settle.start();
-            while (settle.elapsed() < 800)
-                QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
-        }
-
-        m_backend->setAutoReconnect(true, 100);
-        m_backend->connect(target.toStdString());
-
-        // Wait for a stable connection after the reset cycle (up to ~10 s). The
-        // link may briefly drop while the robot reboots; the backend reconnects.
-        QElapsedTimer timer;
-        timer.start();
-        while (timer.elapsed() < 10000) {
-            QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
-            if (m_backend->isConnected()) {
-                // Give the link a moment to settle past the reset cycle.
-                QElapsedTimer settle;
-                settle.start();
-                while (settle.elapsed() < 300)
-                    QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
-                if (m_backend->isConnected()) { stable = true; break; }
-            }
-        }
-    }
-
-    if (!stable) {
-        // Could not reach the bootloader; finish now.
-        m_firmwareInstaller.clear();
-        finishRestore(false);
-        return;
-    }
-
-    // The STK500 upload runs HERE, on the GUI thread. The backend's socket is
-    // not thread-safe (it owns a QSocketNotifier bound to the GUI thread), so we
-    // must not call send/receive from a worker thread. The progress callback
-    // emits between pages and the pump pumps the event loop, so the progress
-    // bar keeps updating and the UI stays responsive for the duration of the
-    // upload (this is the same approach that already worked in Phase 2).
-    const bool ok = m_firmwareInstaller.upload(
-        m_restoreLocalPath.toStdString(),
-        "stk",
-        [this](const std::vector<uint8_t> &data) -> bool {
-            return m_backend && m_backend->send(std::string(data.begin(), data.end()));
-        },
-        []() { QCoreApplication::processEvents(QEventLoop::AllEvents, 5); },
-        [this](int percent, std::size_t written, std::size_t total) {
-            emit firmwareRestoreProgress(percent, static_cast<int>(written), static_cast<int>(total));
-        }
-    );
-
-    continueAfterUpload(ok);
+    env.upload = [this](const std::function<void(int, std::size_t, std::size_t)> &progress) {
+        return m_firmwareInstaller.upload(
+            m_restoreLocalPath.toStdString(),
+            "stk",
+            [this](const std::vector<uint8_t> &data) -> bool {
+                return m_backend && m_backend->send(std::string(data.begin(), data.end()));
+            },
+            []() { QCoreApplication::processEvents(QEventLoop::AllEvents, 5); },
+            progress);
+    };
+    env.reconnectRunning = [this](const std::string &target) {
+        m_deviceAddress = QString::fromStdString(target);
+        connectUsb(m_deviceAddress);
+    };
+    m_restore = std::make_unique<zowi::FirmwareRestore>(*m_scheduler, std::move(env));
 }
 
 void RobotController::setRestoring(bool value)
@@ -1226,42 +1154,13 @@ void RobotController::setRestoring(bool value)
     emit restoringChanged();
 }
 
-void RobotController::continueAfterUpload(bool ok)
-{
-    const bool isUsb = m_restoreIsUsb;
-    const QString target = m_restoreTarget;
-
-    m_backend->setAutoReconnect(false);
-
-    // For USB, the link was reopened at the bootloader baud; restore the normal
-    // operating baud and reconnect to the running firmware so the app regains a
-    // usable session after the upload.
-    if (isUsb) {
-        m_backend->disconnect();
-#ifdef ZOWI_HAVE_SERIAL
-        if (auto *serial = dynamic_cast<SerialBackend *>(m_backend.get()))
-            serial->setBaudRate(m_usbBaud);
-#endif
-        m_deviceAddress = target;
-        connectUsb(target);
-    }
-
-    const bool uploadOk = ok;
-
-    // (The low-battery confirmation now happens BEFORE the upload, in
-    // restoreFirmware(), mirroring the CLI's pre-upload battery check.)
-    finishRestore(uploadOk);
-}
-
 void RobotController::confirmRestoreBattery(bool proceed)
 {
-    if (!m_batteryPending) return;
-    m_batteryPending = false;
+    if (!m_restore->awaitingConfirm()) return;
+    // The core clears its "awaiting" flag first, so the property is already
+    // false when the signal goes out.
+    m_restore->confirmBattery(proceed);
     emit awaitingBatteryConfirmChanged();
-    if (proceed)
-        proceedWithRestore();
-    else
-        finishRestore(false);
 }
 
 void RobotController::finishRestore(bool success)

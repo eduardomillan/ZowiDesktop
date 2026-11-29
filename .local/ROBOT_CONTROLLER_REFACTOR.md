@@ -1,6 +1,6 @@
 # RobotController refactor — move its logic into core
 
-> Status: **in progress — steps 1-3 done (step 3 not yet committed; `switchTransport`/`revertTransport` still in the facade), steps 4-5 pending.** Decision taken: split the logic of
+> Status: **in progress — steps 1-4 done (step 4 not yet committed; `switchTransport`/`revertTransport` still in the facade), step 5 pending.** Decision taken: split the logic of
 > `RobotController` into several Qt-free classes in `src/core`, and keep **one**
 > `Robot` object (a thin facade) for QML.
 
@@ -88,7 +88,7 @@ Small steps; each one must build, pass `ctest` and leave the app working.
    "warn once" low-battery state move to `RobotLink`.
 3. **[DONE, see note] Transports and USB** (`zowi/transport_manager.h`, `zowi/usb_probe.h`, `test_transport_manager`, `test_usb_probe`). Note: `TransportManager` holds availability, preference and the selection/hotplug/recovery rules; `UsbProbe` is the probe sequencing. The blocking wait in `switchTransport` (pumps the Qt event loop) and `revertTransport` stay in the facade for now, and the Bluetooth adapter probe thread stays outside by design. Original text: availability tracking, USB probe sequencing, identity
    check, preference and switching move to `TransportManager`.
-4. **Firmware restore**: the sequence moves to `FirmwareRestore`.
+4. **[DONE] Firmware restore** (`zowi/firmware_restore.h`, `test_firmware_restore`): the sequence moved to `FirmwareRestore`, event-driven through the `Scheduler` (the old `processEvents` waits are timers now). The host supplies the actions through an `Env` of callbacks; the blocking STK500 upload and the qrc -> temp file copy stay in the facade. A second `restoreFirmware` while one runs is now ignored.
 5. Reduce `RobotController` to the facade and delete what became dead code.
 
 Estimate: several sessions in total.

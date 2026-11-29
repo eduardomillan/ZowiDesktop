@@ -22,6 +22,7 @@ add_library(zowi_core STATIC
     src/robot_link.cpp
     src/transport_manager.cpp
     src/usb_probe.cpp
+    src/firmware_restore.cpp
 )
 
 target_include_directories(zowi_core

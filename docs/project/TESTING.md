@@ -66,6 +66,9 @@ Notes:
   build them with `cmake --build build` (everything) or `--target test_<name>`.
 - Tests are built when the CMake option `BUILD_TESTS` is `ON` (the default).
 - Hardware tests are never part of `ctest`; see [Hardware tests](#hardware-tests-real-robot).
+- With a robot plugged in over USB the no-hardware CLI tests still pass: the two USB
+  "no port" cases are skipped with a warning (see
+  [CLI black-box tests](#cli-black-box-tests-no-robot)). Unplug it to run them.
 
 ## Unit tests (core)
 
@@ -86,6 +89,7 @@ One executable per file in `src/core/tests/`, registered in
 | `test_robot_link` | `RobotLink`: identity polling, parsing, low battery, USB identity check, pause, disconnect, with a fake backend and a virtual clock |
 | `test_transport_manager` | Transport availability, Auto/registered/explicit selection, hotplug (port vanishes / returns), recovery after a connect timeout, the registered transport never migrating |
 | `test_usb_probe` | USB identity probe with fake serial backends and a virtual clock: request cadence, per-port timeout, next port, legacy reply, unopenable ports, cancel |
+| `test_firmware_restore` | The restore sequence with a virtual clock: battery wait (2 s), low-battery confirm / cancel, USB bootloader entry (+300 ms) and Bluetooth reconnect (800 ms, up to 10 s, 300 ms settle), failed upload, one restore at a time, cancel |
 | `test_movement_sequencer` | Movement sequences |
 | `test_calibration_session` | Calibration session state |
 | `test_timeline_command`, `test_timeline_player`, `test_timeline_score` | Timeline commands, playback and scoring |
@@ -162,6 +166,17 @@ Environment: `ZOWI_CLI` (path to the binary, default `build/src/cli/zowi_cli`) a
 (`APPDATA` on Windows) to a throwaway directory, so these tests never touch your real
 session data, and run from the repository root so `translate` and `config` find
 `i18n/` and `src/config.json`.
+
+**A robot plugged in over USB does not break them.** `test_failure_paths.sh` checks, among
+other things, that `control` and `calibrate` over USB fail cleanly when there is no serial
+port (steps 3 and 6). With a Zowi connected (a port such as `/dev/ttyUSB0` exists) those
+commands would succeed, so the script detects a port with `zowi_cli ports`, prints
+`WARN: a USB serial port is present … will be skipped` and marks both steps `skip`
+instead of failing. `usb/test_control.sh` (also part of the no-hardware orchestrator) does the
+same for its "non-existent port" case. To run them, unplug the USB cable (or any USB serial device); check
+with `zowi_cli ports` or `ls /dev/ttyUSB* /dev/ttyACM*`. Other cases that expect an empty
+session or no Bluetooth robot in range already use isolated state and unreachable
+addresses, so they are not affected.
 
 Add a case by dropping a `test_<topic>.sh` in `blackbox/` and adding a `run` line to
 the orchestrator. See `src/cli/tests/README.md` for the details.
@@ -332,9 +347,9 @@ made a sound, only that the command was sent. Also:
 ## Known gaps
 
 - The GUI has no automated tests; layout and the status bar are checked by hand.
-- `RobotController` still holds the firmware restore logic and the blocking
-  `switchTransport` wait (steps 3 leftovers and 4 of `.local/ROBOT_CONTROLLER_REFACTOR.md`);
-  until they move to core they can only be checked with a robot.
+- `RobotController` still holds the blocking `switchTransport` wait (a leftover of
+  step 3 of `.local/ROBOT_CONTROLLER_REFACTOR.md`), the blocking STK500 upload call and
+  the Qt backend glue: those can only be checked with a robot.
 - Hardware tests are not in CI and need a robot, a free serial port or a paired
   Bluetooth device, and the `cap_net_admin` capability for Bluetooth flashing.
 - Windows hardware paths (`bt_native`, `bt_serial_win`) are only built in CI, not tested

@@ -90,3 +90,7 @@ add_test(NAME test_transport_manager COMMAND test_transport_manager)
 add_executable(test_usb_probe test_usb_probe.cpp)
 target_link_libraries(test_usb_probe PRIVATE Zowi::core)
 add_test(NAME test_usb_probe COMMAND test_usb_probe)
+
+add_executable(test_firmware_restore test_firmware_restore.cpp)
+target_link_libraries(test_firmware_restore PRIVATE Zowi::core)
+add_test(NAME test_firmware_restore COMMAND test_firmware_restore)

@@ -15,6 +15,7 @@
 #include <atomic>
 #include <zowi/bluetooth_api.h>
 #include <zowi/connection_rules.h>
+#include <zowi/firmware_restore.h>
 #include <zowi/robot_link.h>
 #include <zowi/transport_manager.h>
 #include <zowi/usb_probe.h>
@@ -137,7 +138,7 @@ public:
     // True when the robot reported a level and it is below the threshold.
     bool isBatteryLow() const { return m_link->isBatteryLow(); }
     bool isRestoring() const { return m_restoring; }
-    bool isAwaitingBatteryConfirm() const { return m_batteryPending; }
+    bool isAwaitingBatteryConfirm() const { return m_restore && m_restore->awaitingConfirm(); }
 
     void setTransport(int transport);
     Q_INVOKABLE bool switchTransport(int transport);
@@ -246,29 +247,23 @@ private:
     // which the implementation destroys before the port is used.
     void finishUsbProbe(QString port);
 
-    // Firmware restore. The reset/reconnect and the post-upload battery check
-    // run on the GUI thread (they touch the backend's QSocketNotifier, which is
-    // not thread-safe). Only the blocking STK500 upload itself runs on a
-    // dedicated worker thread (runUpload) so the UI stays responsive.
-    Q_INVOKABLE void continueAfterUpload(bool ok);
-    void proceedWithRestore();
+    // Firmware restore. The sequence (battery check + confirmation, bootloader
+    // entry, reconnection, result) lives in core (zowi::FirmwareRestore) and is
+    // driven by the scheduler; this class does the Qt/OS parts: the qrc -> temp
+    // file copy, the backend actions and the blocking STK500 upload (the
+    // backend's socket is bound to the GUI thread, so it cannot run elsewhere).
+    void setupRestore();
     void finishRestore(bool success);
     void setRestoring(bool value);
 
     // Firmware upload orchestrator (shared with CLI and future hosts).
     zowi::FirmwareInstaller m_firmwareInstaller;
 
-    // Battery-confirmation handshake (Phase 3): after a successful upload the
-    // GUI checks the reported battery; if it is low it asks the user to confirm
-    // via the UI and defers finishing until confirmRestoreBattery() is called.
-    bool m_batteryPending = false;
-
     // Restore context carried from restoreFirmware() (GUI thread) to the
     // post-upload continuation.
     QString m_restoreLocalPath;
     QString m_restoreOriginalPath;
-    QString m_restoreTarget;
-    bool m_restoreIsUsb = false;
+    std::unique_ptr<zowi::FirmwareRestore> m_restore;
 
     std::unique_ptr<zowi::BluetoothApi> m_backend;
     Transport m_backendKind = Bluetooth;   // which backend is currently built

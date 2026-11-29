@@ -17,6 +17,19 @@ fail() { echo "FAIL: $1" >&2; exit 1; }
 
 command -v "$CLI" >/dev/null 2>&1 || fail "zowi_cli not found at $CLI (build it first: ./build.sh --cli)"
 
+# The USB cases need a machine WITHOUT any USB serial port: with a robot plugged
+# in, `--backend usb` finds a real port and the command succeeds. Detect it and
+# skip those cases (with a warning) instead of failing.
+usb_port_present() {
+    "$CLI" ports 2>/dev/null | grep -Eq '^[[:space:]]+(/dev/|COM[0-9])'
+}
+if usb_port_present; then
+    SKIP_USB=1
+    echo "WARN: a USB serial port is present (robot plugged in?): the USB 'no port' cases will be skipped. Unplug it to run them." >&2
+else
+    SKIP_USB=0
+fi
+
 echo "=== Step 1: rename with no paired device fails cleanly ==="
 if "$CLI" rename "TestName" >/tmp/rename_out.log 2>&1; then
     fail "rename with an empty session unexpectedly succeeded"
@@ -30,12 +43,15 @@ grep -qi "No Zowi connected" <<<"$STATUS" || fail "status did not report 'No Zow
 echo "ok: status reports no robot when the session is empty"
 
 echo "=== Step 3: control over USB without a present port fails cleanly ==="
-if "$CLI" control --backend usb --address /dev/ttyUSB99 -t 1 >/tmp/control_usb.log 2>&1; then
+if [ "$SKIP_USB" = 1 ]; then
+    echo "skip: a USB serial port is present"
+elif "$CLI" control --backend usb --address /dev/ttyUSB99 -t 1 >/tmp/control_usb.log 2>&1; then
     fail "control over USB unexpectedly succeeded with no port"
+else
+    grep -qi "No USB serial ports found\|Plug in the robot\|not available" /tmp/control_usb.log \
+        || fail "control did not report the missing USB port"
+    echo "ok: control fails cleanly over USB when no port is present"
 fi
-grep -qi "No USB serial ports found\|Plug in the robot\|not available" /tmp/control_usb.log \
-    || fail "control did not report the missing USB port"
-echo "ok: control fails cleanly over USB when no port is present"
 
 echo "=== Step 4: control over Bluetooth with an unreachable address fails cleanly ==="
 if "$CLI" control --backend bluetooth --address 00:00:00:00:00:00 -t 1 >/tmp/control_bt.log 2>&1; then
@@ -53,11 +69,14 @@ grep -qi "No paired device" /tmp/calib_out.log || fail "calibrate did not report
 echo "ok: calibrate fails cleanly with no paired device"
 
 echo "=== Step 6: calibrate over USB without a present port fails cleanly ==="
-if "$CLI" calibrate --backend usb --address /dev/ttyUSB99 --yl 10 -t 1 >/tmp/calib_usb.log 2>&1; then
+if [ "$SKIP_USB" = 1 ]; then
+    echo "skip: a USB serial port is present"
+elif "$CLI" calibrate --backend usb --address /dev/ttyUSB99 --yl 10 -t 1 >/tmp/calib_usb.log 2>&1; then
     fail "calibrate over USB unexpectedly succeeded with no port"
+else
+    grep -qi "No USB serial ports found\|Plug in the robot\|not available" /tmp/calib_usb.log \
+        || fail "calibrate did not report the missing USB port"
+    echo "ok: calibrate fails cleanly over USB when no port is present"
 fi
-grep -qi "No USB serial ports found\|Plug in the robot\|not available" /tmp/calib_usb.log \
-    || fail "calibrate did not report the missing USB port"
-echo "ok: calibrate fails cleanly over USB when no port is present"
 
 echo "All clean-failure-path tests passed."
