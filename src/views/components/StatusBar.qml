@@ -34,6 +34,11 @@ StatusBarView {
         : (savedTransport === "usb" ? "usb" : "bt")
     appId: connected ? (Robot.appId || "") : ""
 
+    // Optional configuration files (see CONFIG_HOWTO.md).
+    systemConfig: Config.systemConfigFound
+    userConfig: Config.userConfigFound
+    userConfigIgnored: Config.userConfigFound && !Config.userConfigActive
+
     onReconnectClicked: Robot.connectToDevice(savedAddress)
 
     Connections {

@@ -15,6 +15,17 @@ struct ConfigLayers {
     std::function<std::string(const std::string &name)> getEnv;
 };
 
+// Which optional configuration files exist (for the status bar). A layer counts
+// as found when its file opens and holds a JSON object.
+struct ConfigLayerStatus {
+    std::string systemPath;
+    bool systemFound = false;
+    std::string userPath;
+    bool userFound = false;
+    // The user file is honoured: the final `allow_user_config` is true.
+    bool userAllowed = false;
+};
+
 class ConfigStore {
 public:
     explicit ConfigStore(const std::string &jsonPath);
@@ -45,6 +56,11 @@ public:
     // leaves the value of the layer below. The allow_* switches are read only
     // from the system file or the compiled config, never from user/environment.
     void applyOverrides(const ConfigLayers &layers = {});
+
+    // Which layer files exist. Call it on the store after applyOverrides(): the
+    // allow_user_config switch is read from the final values (the system file
+    // wins), which is what decides whether the user file is in effect.
+    ConfigLayerStatus layerStatus(const ConfigLayers &layers = {}) const;
 
     static std::string defaultSystemConfigPath();  // /etc/ZowiDesktop/config.json
     static std::string defaultUserConfigPath();    // <config dir>/ZowiDesktop/config.json

@@ -81,13 +81,29 @@ In this order, each shown only when it has data:
 5. **Reconnect** — bordered button, only when a Zowi is saved, the robot is not
    connected/connecting and the transport is not lost.
 
+6. **Configuration layers** — one small round chip per optional configuration file found,
+   lowest priority, shown whether or not a Zowi is connected (see
+   [CONFIG_HOWTO.md](CONFIG_HOWTO.md)):
+   - 🖥️ — the **system** file exists (`/etc/ZowiDesktop/config.json`, or
+     `%PROGRAMDATA%\ZowiDesktop\config.json` on Windows).
+   - 👤 — the **user** file exists (`~/.config/ZowiDesktop/config.json`, or the Windows
+     equivalent). It is shown dimmed when the system does not allow user files
+     (`allow_user_config` is not `true`): the file exists but is being ignored.
+
+   Hovering a chip shows a short tooltip (no file paths: that is technical information). A file counts when it opens and
+   holds a JSON object; the state is read once at start (the layers are applied at start
+   too, so a change needs a restart). The emoticons are drawn by the system emoji font.
+   They come from the `Config` object (`systemConfigFound`, `userConfigFound`,
+   `userConfigActive`), backed by
+   `ConfigStore::layerStatus()` in core.
+
 Battery, transport and firmware only appear while connected.
 
 ## Responsive behaviour
 
 The group is centred horizontally and its parts are vertically centred. When the
 whole group does not fit in the window width (minus a 12 px margin on each side),
-chips are kept by priority — Reconnect, battery, MAC, transport, firmware — and the first one that
+chips are kept by priority — Reconnect, battery, MAC, transport, firmware, system config, user config — and the first one that
 does not fit hides itself **and every lower-priority one** (so no lonely chip is
 left). In the narrowest case only the face, the name and the state remain.
 

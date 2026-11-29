@@ -34,6 +34,18 @@ nlohmann::json readObject(const std::string &path)
     return nlohmann::json::object();
 }
 
+// True when the file opens and holds a JSON object (no log noise).
+bool hasObjectFile(const std::string &path)
+{
+    std::ifstream file(path);
+    if (!file.is_open()) return false;
+    try {
+        return nlohmann::json::parse(file).is_object();
+    } catch (...) {
+        return false;
+    }
+}
+
 // Text form of a value (config values are strings; booleans and numbers from
 // override files are converted). Other types are skipped.
 bool toText(const nlohmann::json &value, std::string &out)
@@ -145,6 +157,16 @@ bool ConfigStore::mergeFromFile(const std::string &path) {
     } catch (...) {
         return false;
     }
+}
+
+ConfigLayerStatus ConfigStore::layerStatus(const ConfigLayers &layers) const {
+    ConfigLayerStatus status;
+    status.systemPath = layers.systemPath.empty() ? defaultSystemConfigPath() : layers.systemPath;
+    status.userPath = layers.userPath.empty() ? defaultUserConfigPath() : layers.userPath;
+    status.systemFound = hasObjectFile(status.systemPath);
+    status.userFound = hasObjectFile(status.userPath);
+    status.userAllowed = parseBool(get(kAllowUserKey), false);
+    return status;
 }
 
 std::string ConfigStore::defaultSystemConfigPath() {

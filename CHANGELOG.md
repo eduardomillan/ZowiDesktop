@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **The status bar shows which configuration files are in use.** A computer emoticon
+  appears when there is a system configuration file and a person emoticon when there is a
+  user one (dimmed when the system does not allow user files); hover it for a short explanation.
 - **Zowi moves on the start screen.** A second after opening the app, the Zowi
   picture does a short random move (jump, sway, heartbeat, spin, dance or surprise).
   Click it to see another one; clicks are ignored for a few seconds after each move.

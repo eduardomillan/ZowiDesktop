@@ -7,6 +7,12 @@ class ConfigController : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool devMode READ devMode CONSTANT)
+    // Which optional configuration files exist (status bar indicators). Read once at
+    // start: the layers are applied at start too, so a change needs a restart.
+    Q_PROPERTY(bool systemConfigFound READ systemConfigFound CONSTANT)
+    Q_PROPERTY(bool userConfigFound READ userConfigFound CONSTANT)
+    // The user file exists and the system allows it (allow_user_config).
+    Q_PROPERTY(bool userConfigActive READ userConfigActive CONSTANT)
     Q_PROPERTY(bool devOverlayVisible READ devOverlayVisible WRITE setDevOverlayVisible NOTIFY devOverlayVisibleChanged)
 
 public:
@@ -14,6 +20,10 @@ public:
 
     Q_INVOKABLE QString get(const QString &key) const;
     bool devMode() const;
+
+    bool systemConfigFound() const { return m_layers.systemFound; }
+    bool userConfigFound() const { return m_layers.userFound; }
+    bool userConfigActive() const { return m_layers.userFound && m_layers.userAllowed; }
 
     bool devOverlayVisible() const;
     void setDevOverlayVisible(bool visible);
@@ -23,5 +33,6 @@ signals:
 
 private:
     zowi::ConfigStore m_store;
+    zowi::ConfigLayerStatus m_layers;
     bool m_devOverlayVisible;
 };

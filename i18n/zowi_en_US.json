@@ -97,7 +97,10 @@
     "detail_firmware_base": "%1 (base)",
     "detail_firmware_custom": "%1 (not the base firmware)",
     "detail_battery": "Battery",
-    "detail_battery_value": "%1% (warning below %2%)"
+    "detail_battery_value": "%1% (warning below %2%)",
+    "config_system_tooltip": "System configuration in use",
+    "config_user_tooltip": "User configuration in use",
+    "config_user_ignored_tooltip": "User configuration found but ignored: the system does not allow it"
   },
   "WizardRenameScreen.qml": {
     "title": "Name your Zowi!",

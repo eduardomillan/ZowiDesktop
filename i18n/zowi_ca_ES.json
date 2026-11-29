@@ -96,7 +96,10 @@
     "detail_firmware_base": "%1 (base)",
     "detail_firmware_custom": "%1 (no és el firmware base)",
     "detail_battery": "Bateria",
-    "detail_battery_value": "%1% (avís per sota del %2%)"
+    "detail_battery_value": "%1% (avís per sota del %2%)",
+    "config_system_tooltip": "Configuració del sistema en ús",
+    "config_user_tooltip": "Configuració d'usuari en ús",
+    "config_user_ignored_tooltip": "Configuració d'usuari trobada però ignorada: el sistema no ho permet"
   },
   "WizardRenameScreen.qml": {
     "title": "Posa nom al teu Zowi!",

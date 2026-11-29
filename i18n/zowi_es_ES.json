@@ -87,7 +87,10 @@
     "detail_firmware_base": "%1 (base)",
     "detail_firmware_custom": "%1 (no es el firmware base)",
     "detail_battery": "Batería",
-    "detail_battery_value": "%1% (aviso por debajo del %2%)"
+    "detail_battery_value": "%1% (aviso por debajo del %2%)",
+    "config_system_tooltip": "Configuración del sistema en uso",
+    "config_user_tooltip": "Configuración de usuario en uso",
+    "config_user_ignored_tooltip": "Configuración de usuario encontrada pero ignorada: el sistema no lo permite"
   },
   "WizardRenameScreen.qml": {
     "title": "¡Dale un nombre!",

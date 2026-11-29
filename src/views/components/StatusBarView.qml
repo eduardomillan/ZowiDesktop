@@ -30,6 +30,11 @@ Rectangle {
     property int lowBatteryThreshold: 50
     property string transport: "bt"      // "bt" | "usb"
     property string appId: ""
+    // Configuration layers in use (indicators at the end of the chips): the system
+    // file in /etc, and the user file (greyed out when the system does not allow it).
+    property bool systemConfig: false
+    property bool userConfig: false
+    property bool userConfigIgnored: false
     readonly property string baseAppId: "ZOWI_BASE_v2"
 
     signal reconnectClicked()
@@ -115,6 +120,16 @@ Rectangle {
     readonly property real usedAfterTransport: usedAfterMac + (showTransport ? transportChip.width + 6 : 0)
     readonly property bool showFirmware: fwChip.wanted && !cutAfterTransport
         && usedAfterTransport + fwChip.width <= availableForChips
+    readonly property bool cutAfterFirmware: cutAfterTransport || (fwChip.wanted && !showFirmware)
+    readonly property real usedAfterFirmware: usedAfterTransport + (showFirmware ? fwChip.width + 6 : 0)
+    // Configuration indicators: lowest priority, and shown whether or not a Zowi
+    // is connected.
+    readonly property bool showSystemCfg: sysCfgChip.wanted && !cutAfterFirmware
+        && usedAfterFirmware + sysCfgChip.width <= availableForChips
+    readonly property bool cutAfterSystemCfg: cutAfterFirmware || (sysCfgChip.wanted && !showSystemCfg)
+    readonly property real usedAfterSystemCfg: usedAfterFirmware + (showSystemCfg ? sysCfgChip.width + 6 : 0)
+    readonly property bool showUserCfg: userCfgChip.wanted && !cutAfterSystemCfg
+        && usedAfterSystemCfg + userCfgChip.width <= availableForChips
 
     // Click anywhere on the bar -> detail panel (declared first so the
     // Reconnect button, on top, keeps its own clicks).
@@ -375,6 +390,64 @@ Rectangle {
                 font.pixelSize: Math.round(11 * root.k)
                 font.bold: true
                 color: root.cBlue
+            }
+        }
+
+        // Configuration layers: a small emoticon per optional file found. Hover for
+        // a short explanation (no paths: technical). The user one is dimmed when the system does not allow it.
+        Rectangle {
+            id: sysCfgChip
+            readonly property bool wanted: root.systemConfig
+            visible: root.showSystemCfg
+            height: Math.round(24 * root.k)
+            width: height
+            radius: height / 2
+            color: "#ffffff"
+            border.width: 1
+            border.color: root.cBlue
+
+            Text {
+                anchors.centerIn: parent
+                text: "\uD83D\uDDA5\uFE0F"   // desktop computer
+                font.pixelSize: Math.round(13 * root.k)
+            }
+            MouseArea {
+                id: sysCfgHover
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                ToolTip.visible: containsMouse
+                ToolTip.delay: 300
+                ToolTip.text: root.tr("config_system_tooltip")
+            }
+        }
+
+        Rectangle {
+            id: userCfgChip
+            readonly property bool wanted: root.userConfig
+            visible: root.showUserCfg
+            height: Math.round(24 * root.k)
+            width: height
+            radius: height / 2
+            color: "#ffffff"
+            border.width: 1
+            border.color: root.cBlue
+            opacity: root.userConfigIgnored ? 0.45 : 1.0
+
+            Text {
+                anchors.centerIn: parent
+                text: "\uD83D\uDC64"   // bust in silhouette
+                font.pixelSize: Math.round(13 * root.k)
+            }
+            MouseArea {
+                id: userCfgHover
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                ToolTip.visible: containsMouse
+                ToolTip.delay: 300
+                ToolTip.text: root.userConfigIgnored ? root.tr("config_user_ignored_tooltip")
+                                                     : root.tr("config_user_tooltip")
             }
         }
 

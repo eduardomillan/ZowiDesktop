@@ -61,6 +61,9 @@ edits it.
 | User | `~/.config/ZowiDesktop/config.json` (or `$XDG_CONFIG_HOME/ZowiDesktop/config.json`) | `%APPDATA%\ZowiDesktop\config.json` |
 
 The user file lives in the same folder as the session file `ZowiApp.json`.
+The status bar shows an emoticon for each of these files that exists: 🖥️ for the system file and
+👤 for the user file (dimmed when the user file is ignored because `allow_user_config` is not
+`true`); hover it for a short explanation. See [STATUSBAR_HOWTO.md](STATUSBAR_HOWTO.md).
 A file that does not exist, is not valid JSON or is not a JSON object is ignored
 (with a warning on stderr). Files only need the keys they change.
 

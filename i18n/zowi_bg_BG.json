@@ -96,7 +96,10 @@
     "detail_firmware_base": "%1 (основен)",
     "detail_firmware_custom": "%1 (не е основният фърмуер)",
     "detail_battery": "Батерия",
-    "detail_battery_value": "%1 % (предупреждение под %2 %)"
+    "detail_battery_value": "%1 % (предупреждение под %2 %)",
+    "config_system_tooltip": "Използва се системна конфигурация",
+    "config_user_tooltip": "Използва се потребителска конфигурация",
+    "config_user_ignored_tooltip": "Намерена е потребителска конфигурация, но се игнорира: системата не я разрешава"
   },
   "WizardRenameScreen.qml": {
     "title": "Наречете вашия Zowi!",

@@ -228,6 +228,65 @@ void test_default_paths() {
     std::cout << "OK" << std::endl;
 }
 
+void test_layer_status() {
+    std::cout << "test_layer_status: " << std::flush;
+    const std::string base = std::tmpnam(nullptr);
+    const std::string sysPath = base + "_sys.json";
+    const std::string userPath = base + "_user.json";
+    auto write = [](const std::string &p, const std::string &text) { std::ofstream f(p); f << text; };
+
+    zowi::ConfigLayers layers;
+    layers.systemPath = sysPath;
+    layers.userPath = userPath;
+    layers.getEnv = [](const std::string &) { return std::string(); };
+
+    // No files at all.
+    {
+        zowi::ConfigStore s; s.loadFromString(R"({"allow_user_config": "false"})");
+        s.applyOverrides(layers);
+        auto st = s.layerStatus(layers);
+        assert(!st.systemFound && !st.userFound && !st.userAllowed);
+        assert(st.systemPath == sysPath && st.userPath == userPath);
+    }
+    // User file present but not allowed: found, yet not in effect.
+    write(userPath, R"({"ranking_enabled": "false"})");
+    {
+        zowi::ConfigStore s; s.loadFromString(R"({"allow_user_config": "false"})");
+        s.applyOverrides(layers);
+        auto st = s.layerStatus(layers);
+        assert(!st.systemFound && st.userFound && !st.userAllowed);
+        assert(s.get("ranking_enabled") == "");   // ignored
+    }
+    // The system file enables it.
+    write(sysPath, R"({"allow_user_config": "true"})");
+    {
+        zowi::ConfigStore s; s.loadFromString(R"({"allow_user_config": "false"})");
+        s.applyOverrides(layers);
+        auto st = s.layerStatus(layers);
+        assert(st.systemFound && st.userFound && st.userAllowed);
+        assert(s.get("ranking_enabled") == "false");
+    }
+    // Invalid JSON or a non-object does not count as a layer.
+    write(sysPath, "{ nope");
+    write(userPath, "[1, 2]");
+    {
+        zowi::ConfigStore s; s.loadFromString("{}");
+        s.applyOverrides(layers);
+        auto st = s.layerStatus(layers);
+        assert(!st.systemFound && !st.userFound);
+    }
+    // An empty object is still a configuration file.
+    write(sysPath, "{}");
+    {
+        zowi::ConfigStore s; s.loadFromString("{}");
+        s.applyOverrides(layers);
+        assert(s.layerStatus(layers).systemFound);
+    }
+    std::remove(sysPath.c_str());
+    std::remove(userPath.c_str());
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
     test_config_load();
     test_config_empty_file();
@@ -241,6 +300,7 @@ int main() {
     test_allow_switches_only_from_system();
     test_corrupt_and_non_object_layers();
     test_default_paths();
+    test_layer_status();
 
     std::cout << "\nAll ConfigStore tests passed!" << std::endl;
     return 0;

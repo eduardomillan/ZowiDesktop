@@ -80,7 +80,7 @@ One executable per file in `src/core/tests/`, registered in
 | Test | Covers |
 |------|--------|
 | `test_session_store` | Saved session values (active Zowi address, name, appId, transport, battery) |
-| `test_config_store` | Config loading, merging and the override layers (system file, environment, user file) |
+| `test_config_store` | Config loading, merging and the override layers (system file, environment, user file), and which layer files exist (`layerStatus`, for the status bar emoticons) |
 | `test_translation_engine` | Locale loading, context lookups and the `en_US` fallback |
 | `test_robot_commands` | Command catalog: moves, gestures, melodies, mouth patterns |
 | `test_message_parser` | Robot → host frame reassembly (prefixed `&&…%%` and legacy lines, split chunks) |
