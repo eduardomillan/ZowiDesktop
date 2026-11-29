@@ -82,3 +82,11 @@ add_test(NAME test_connection_rules COMMAND test_connection_rules)
 add_executable(test_robot_link test_robot_link.cpp)
 target_link_libraries(test_robot_link PRIVATE Zowi::core)
 add_test(NAME test_robot_link COMMAND test_robot_link)
+
+add_executable(test_transport_manager test_transport_manager.cpp)
+target_link_libraries(test_transport_manager PRIVATE Zowi::core)
+add_test(NAME test_transport_manager COMMAND test_transport_manager)
+
+add_executable(test_usb_probe test_usb_probe.cpp)
+target_link_libraries(test_usb_probe PRIVATE Zowi::core)
+add_test(NAME test_usb_probe COMMAND test_usb_probe)

@@ -53,9 +53,6 @@ namespace {
 constexpr int kPollIntervalMs = 2500;
 // How long (ms) to wait for a Zowi to answer the identification handshake.
 constexpr int kProbeTimeoutMs = 6000;
-// Tick rate of the non-blocking USB identity probe (startUsbProbe): granular
-// enough for the 500 ms GetProgramId cadence and the per-port timeout.
-constexpr int kUsbProbeTickMs = 100;
 // Max time (ms) to wait at startup for the first Bluetooth-adapter probe
 // (runs before the window is shown; the cap covers hung platform queries).
 constexpr int kBtProbeWaitMs = 1000;
@@ -68,23 +65,6 @@ RobotController::Transport transportFromString(const QString &s)
 }
 } // namespace
 
-#ifdef ZOWI_HAVE_SERIAL
-// State for the non-blocking USB identification probe (see
-// RobotController::startUsbProbe). Driven by m_usbProbeTimer on the GUI
-// thread: the serial backend's QSocketNotifier dispatches incoming bytes
-// through the event loop, so the probe never pumps processEvents itself.
-// Lives at global scope so the header's forward declaration matches.
-struct UsbProbeSession {
-    std::string rx;
-    QStringList pendingPorts;
-    QString currentPort;
-    std::unique_ptr<SerialBackend> backend;
-    QElapsedTimer timer;
-    bool identified = false;
-    int lastSendMs = 0;
-};
-#endif
-
 RobotController::RobotController(QObject *parent)
     : QObject(parent)
 {
@@ -96,8 +76,7 @@ RobotController::RobotController(QObject *parent)
     // The user's transport preference is persisted in the session store; the
     // USB operating baud rate default comes from the bundled config.json.
     zowi::SessionStore session;
-    m_transport = transportFromString(
-        QString::fromStdString(session.getString("transport", "auto")));
+    m_transports.setPreference(zowi::transportFromString(session.getString("transport", "auto")));
 
     zowi::ConfigStore cfg;
     QFile cfgFile(":/src/config.json");
@@ -151,12 +130,27 @@ RobotController::RobotController(QObject *parent)
     m_connectRule.setTimeoutMs(m_connectTimeoutMs);
     connect(&m_connectTimer, &QTimer::timeout, this, &RobotController::onConnectTimeout);
 
-    // USB identity probe driver (see startUsbProbe). Ticks while a probe is
-    // in flight so the 500 ms GetProgramId cadence and the per-port
-    // kProbeTimeoutMs deadline stay accurate; the GUI thread never blocks.
-    m_usbProbeTimer.setInterval(kUsbProbeTickMs);
-    connect(&m_usbProbeTimer, &QTimer::timeout,
-            this, &RobotController::usbProbeTick);
+    // USB identity probe (core): the serial backend it opens is built here
+    // (baud, DTR off so the robot is not reset, no boot delay).
+    m_usbProbe = std::make_unique<zowi::UsbProbe>(
+        *m_scheduler,
+        [this]() -> std::unique_ptr<zowi::BluetoothApi> {
+#ifdef ZOWI_HAVE_SERIAL
+            auto backend = std::make_unique<SerialBackend>();
+            backend->setBaudRate(m_usbBaud);
+            // Disable DTR so opening the port does not reset the robot (on
+            // Windows the port default asserts DTR, which triggers the Arduino
+            // auto-reset). The running firmware answers commands right away.
+#ifdef _WIN32
+            backend->setDtrEnabled(false);
+#endif
+            backend->setBootDelayMs(0);
+            return backend;
+#else
+            return nullptr;
+#endif
+        },
+        kProbeTimeoutMs);
 
     // Initial availability snapshot + auto-detection.
     refreshTransports();
@@ -174,7 +168,8 @@ RobotController::RobotController(QObject *parent)
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
         if (m_btCheckState->done.load())
-            m_bluetoothAvailable = m_btAvailLast = m_btCheckState->result.load();
+            m_btAvailLast = m_btCheckState->result.load();
+            m_transports.commitAvailability(false, m_btAvailLast);
     }
 
     // refreshTransports() above ran its selection while the Bluetooth probe
@@ -191,7 +186,6 @@ RobotController::~RobotController()
     m_pollTimer.stop();
     // Abort an in-flight USB identity probe: stop the driver timer and close
     // the probe port before the backends are torn down.
-    m_usbProbeTimer.stop();
     m_usbProbe.reset();
     // m_btCheckState is intentionally left untouched: dropping our shared_ptr
     // reference lets a still-running (detached) probe own its state and finish
@@ -253,17 +247,17 @@ void RobotController::wireBackend()
             m_connected = connected;
             emit connectionChanged();
             qInfo() << "[conn] connected=" << connected << "kind=" << m_backendKind
-                    << "usbPort=" << m_usbPort << "deviceAddress=" << m_deviceAddress
-                    << "known=" << m_knownUsbPorts;
+                    << "usbPort=" << usbPort() << "deviceAddress=" << m_deviceAddress
+                    << "known=" << knownUsbPorts();
             if (connected) {
                 setConnecting(false);
                 // A landed attempt clears the demo-after-timeout pin.
                 m_connectRule.clearTimedOut();
                 if (m_backendKind == Usb && m_deviceAddress.isEmpty()) {
-                    if (!m_usbPort.isEmpty())
-                        m_deviceAddress = m_usbPort;
-                    else if (!m_knownUsbPorts.isEmpty())
-                        m_deviceAddress = m_knownUsbPorts.value(0);
+                    if (!usbPort().isEmpty())
+                        m_deviceAddress = usbPort();
+                    else if (!knownUsbPorts().isEmpty())
+                        m_deviceAddress = knownUsbPorts().value(0);
                     if (!m_deviceAddress.isEmpty())
                         emit deviceChanged();
                 }
@@ -421,29 +415,54 @@ void RobotController::setDataPollingEnabled(bool enabled)
 
 bool RobotController::isBluetoothAvailable() const
 {
-    return m_bluetoothAvailable;
+    return m_transports.bluetoothAvailable();
 }
 
 bool RobotController::isUsbAvailable() const
 {
-    return m_usbAvailable;
+    return m_transports.usbAvailable();
 }
 
 bool RobotController::isUsbZowiConfirmed() const
 {
+    return m_transports.usbZowiConfirmed(registration());
+}
+
+QStringList RobotController::knownUsbPorts() const
+{
+    QStringList out;
+    for (const auto &p : m_transports.knownUsbPorts())
+        out << QString::fromStdString(p);
+    return out;
+}
+
+// The saved Zowi (address + the transport it was registered with).
+zowi::Registration RobotController::registration() const
+{
     zowi::SessionStore session;
-    const QString regAddr = QString::fromStdString(
-        session.getString("activeZowiDeviceAddress"));
-    if (regAddr.isEmpty()) return false;
-    const Transport regT = transportFromString(
-        QString::fromStdString(session.getString("activeZowiTransport")));
-    if (regT != Usb) return false;
-    return m_knownUsbPorts.contains(regAddr);
+    zowi::Registration reg;
+    reg.address = session.getString("activeZowiDeviceAddress");
+    reg.transport = zowi::transportFromString(session.getString("activeZowiTransport", ""));
+    return reg;
+}
+
+// Connection facts for the transport rules. `cachedConnected` uses the last
+// connection callback instead of asking the backend (as the hotplug checks did).
+zowi::LinkFlags RobotController::linkFlags() const
+{
+    zowi::LinkFlags f;
+    f.connected = isConnected();
+    f.connecting = m_connecting;
+    f.timedOut = m_connectRule.timedOut();
+    f.verifyPending = m_link->verifyPending();
+    f.backendIsBluetooth = (m_backendKind == Bluetooth);
+    f.backendIsUsb = (m_backendKind == Usb);
+    return f;
 }
 
 int RobotController::transport() const
 {
-    return static_cast<int>(m_transport);
+    return static_cast<int>(m_transports.preference());
 }
 
 int RobotController::activeTransport() const
@@ -541,8 +560,7 @@ void RobotController::setTransportPreference(int transport)
 {
     Transport t = static_cast<Transport>(transport);
     if (t != Auto && t != Bluetooth && t != Usb) return;
-    if (m_transport == t) return;
-    m_transport = t;
+    if (!m_transports.setPreference(static_cast<zowi::TransportKind>(t))) return;
     emit transportChanged();
     if (m_session) {
         const char *s = (t == Usb) ? zowi::kTransportUsb : (t == Bluetooth ? zowi::kTransportBt : "auto");
@@ -558,9 +576,9 @@ bool RobotController::switchTransport(int transport)
 {
     Transport t = static_cast<Transport>(transport);
     if (t != Auto && t != Bluetooth && t != Usb) return false;
-    if (m_transport == t) return true;
+    if (static_cast<Transport>(m_transports.preference()) == t) return true;
 
-    const Transport prev = m_transport;
+    const Transport prev = static_cast<Transport>(m_transports.preference());
 
     // Tear down any live link before switching the backend (changing the
     // backend under a live link is a no-op and would leak the old connection).
@@ -572,13 +590,13 @@ bool RobotController::switchTransport(int transport)
     // Select the target backend; if the chosen transport is unavailable we
     // cannot proceed, so report the error and stay on the current transport.
     if (t == Usb) {
-        if (!m_usbAvailable) {
+        if (!m_transports.usbAvailable()) {
             emit errorOccurred(tr("No USB robot detected"));
             return false;
         }
         useSerialBackend();
     } else if (t == Bluetooth) {
-        if (!m_bluetoothAvailable) {
+        if (!m_transports.bluetoothAvailable()) {
             emit errorOccurred(tr("Bluetooth is not available"));
             return false;
         }
@@ -587,7 +605,7 @@ bool RobotController::switchTransport(int transport)
 
     // Persist the choice so it is honoured next launch. Use the shared session
     // controller (not a throwaway store) so the UI/DEV view sees the update.
-    m_transport = t;
+    m_transports.setPreference(static_cast<zowi::TransportKind>(t));
     emit transportChanged();
     if (m_session) {
         const char *s = (t == Usb) ? zowi::kTransportUsb : (t == Bluetooth ? zowi::kTransportBt : "auto");
@@ -637,9 +655,9 @@ void RobotController::revertTransport(Transport prev)
         m_backend->setAutoReconnect(false);
         m_backend->disconnect();
     }
-    if (prev == Usb && m_usbAvailable) useSerialBackend();
-    else if (prev == Bluetooth && m_bluetoothAvailable) useBluetoothBackend();
-    m_transport = prev;
+    if (prev == Usb && m_transports.usbAvailable()) useSerialBackend();
+    else if (prev == Bluetooth && m_transports.bluetoothAvailable()) useBluetoothBackend();
+    m_transports.setPreference(static_cast<zowi::TransportKind>(prev));
     emit transportChanged();
     if (m_session) {
         const char *s = (prev == Usb) ? zowi::kTransportUsb : (prev == Bluetooth ? zowi::kTransportBt : "auto");
@@ -664,13 +682,13 @@ RobotController::Situation RobotController::computeSituation() const
     in.registered = !session.getString("activeZowiDeviceAddress").empty();
     in.registeredTransport =
         zowi::transportFromString(session.getString("activeZowiTransport", ""));
-    in.bluetoothAvailable = m_bluetoothAvailable;
-    in.usbAvailable = m_usbAvailable;
+    in.bluetoothAvailable = m_transports.bluetoothAvailable();
+    in.usbAvailable = m_transports.usbAvailable();
     in.connected = isConnected();
     in.connecting = m_connecting;
     in.timedOut = m_connectRule.timedOut();
     qDebug() << "[situation] registered=" << in.registered
-             << "usb=" << m_usbAvailable << "bt=" << m_bluetoothAvailable
+             << "usb=" << m_transports.usbAvailable() << "bt=" << m_transports.bluetoothAvailable()
              << "connected=" << in.connected << "connecting=" << m_connecting
              << "timedOut=" << in.timedOut
              << "regTransport=" << QString::fromStdString(session.getString("activeZowiTransport"));
@@ -694,8 +712,10 @@ void RobotController::persistRegistrationTransport(Transport t)
     // silently migrated by a reconnect on the other transport (the USB
     // identity check or a transient link). Only write when there is no
     // registered transport yet (legacy session) or the value already matches.
-    const Transport stored = transportFromString(m_session->loadActiveZowiTransport());
-    if (stored != Auto && stored != t) return;
+    if (!zowi::shouldPersistRegistrationTransport(
+            zowi::transportFromString(m_session->loadActiveZowiTransport().toStdString()),
+            static_cast<zowi::TransportKind>(t)))
+        return;
     m_session->saveActiveZowiTransport(t == Usb ? zowi::kTransportUsb : zowi::kTransportBt);
     maybeEmitSituation();
 }
@@ -718,52 +738,20 @@ void RobotController::refreshTransports()
 
 void RobotController::applyTransportSelection()
 {
-    // Auto mode: Bluetooth is preferred. USB is only used as fallback when
-    // no Bluetooth adapter is present.  However, if a Zowi is already
-    // registered, honour its registered transport so we don't switch away
-    // from it just because a Bluetooth adapter appeared.
-    if (m_transport == Auto && !isConnected() && !m_connecting) {
-        zowi::SessionStore session;
-        const QString regAddr = QString::fromStdString(
-            session.getString("activeZowiDeviceAddress"));
-        if (!regAddr.isEmpty()) {
-            const Transport regT = transportFromString(
-                QString::fromStdString(session.getString("activeZowiTransport", "")));
-            if (regT == Usb && m_usbAvailable) {
-                if (m_knownUsbPorts.contains(regAddr))
-                    m_usbPort = regAddr;
-                useSerialBackend();
-                return;
-            }
-            if (regT == Bluetooth && m_bluetoothAvailable) {
-                useBluetoothBackend();
-                return;
-            }
-        }
-        // No registered Zowi (or its transport unavailable): Auto logic.
-        if (m_bluetoothAvailable) {
-            useBluetoothBackend();
-            return;
-        }
-        if (m_usbAvailable) {
-            // Remember a previously registered USB port so connectUsb() can
-            // use it directly. Do NOT open any port here — on Windows the
-            // port open asserts DTR and resets the robot, even when we
-            // disable DTR immediately after.
-            if (!regAddr.isEmpty() && m_knownUsbPorts.contains(regAddr))
-                m_usbPort = regAddr;
-            useSerialBackend();
-            return;
-        }
-    } else if (m_transport == Usb && m_usbAvailable && !isConnected()) {
-        useSerialBackend();
-    } else if (m_transport == Bluetooth && !isConnected()) {
-        useBluetoothBackend();
+    // The decision lives in core (TransportManager::select): Auto prefers
+    // Bluetooth and uses USB only as the fallback when there is no adapter, but
+    // a registered Zowi's own transport wins so we never switch away from it
+    // just because a Bluetooth adapter appeared.
+    const zowi::TransportSelection sel = m_transports.select(registration(), linkFlags());
+    if (sel.usbPort)
+        m_transports.setUsbPort(*sel.usbPort);
+    if (sel.useBackend) {
+        if (*sel.useBackend == zowi::TransportKind::Usb) useSerialBackend();
+        else useBluetoothBackend();
     }
-
     // Notify the UI when both transports are available so it can advise the
     // user to disconnect the USB cable for greater freedom of movement.
-    if (m_bluetoothAvailable && m_usbAvailable)
+    if (sel.bothAvailable)
         emit bothTransportsAvailable();
 }
 
@@ -771,27 +759,29 @@ void RobotController::pollTransports()
 {
     // 1) USB port presence (cheap: does not open the port).
     QStringList ports = listUsbPorts();
-    bool usbChanged = (ports != m_knownUsbPorts);
-    m_knownUsbPorts = ports;
+    std::vector<std::string> stdPorts;
+    for (const auto &p : ports) stdPorts.push_back(p.toStdString());
+    const bool usbChanged = m_transports.updatePorts(stdPorts);
 
-    if (m_backendKind == Usb && m_connected && !m_usbPort.isEmpty()
-        && !ports.contains(m_usbPort)) {
-        qInfo() << "[conn] USB port vanished while connected, forcing disconnect";
-        m_backend->disconnect();
+    {
+        zowi::LinkFlags f = linkFlags();
+        f.connected = m_connected;   // the hotplug checks use the last callback
+        if (m_transports.shouldForceUsbDisconnect(f)) {
+            qInfo() << "[conn] USB port vanished while connected, forcing disconnect";
+            m_backend->disconnect();
+        }
+        if (m_transports.shouldAutoReconnectUsb(usbChanged, f)) {
+            qInfo() << "[conn] USB port reappeared, auto-reconnecting";
+            connectUsb(usbPort());
+        }
     }
 
-    if (usbChanged && m_backendKind == Usb && !m_connected && !m_connecting 
-        && !m_connectRule.timedOut() && !m_usbPort.isEmpty() && ports.contains(m_usbPort)) {
-        qInfo() << "[conn] USB port reappeared, auto-reconnecting";
-        connectUsb(m_usbPort);
-    }
-
-    bool usbAvail = !ports.isEmpty();
+    const bool usbAvail = !ports.isEmpty();
 
     // Bluetooth presence is probed on a detached background thread: the
-    // platform query (BlueZ via D-Bus on Linux, WinRT on Windows) can block
-    // for many seconds on machines without Bluetooth, so it must never run on
-    // the GUI thread. A fresh probe is started only when the previous one has
+    // platform query (BlueZ via D-Bus on Linux, WinRT on Windows) can block for
+    // many seconds on machines without Bluetooth, so it must never run on the
+    // GUI thread. A fresh probe is started only when the previous one has
     // finished; while one is still in flight we keep the last known value so
     // the UI never stalls waiting for the check.
     bool btAvail = m_btAvailLast;
@@ -813,9 +803,7 @@ void RobotController::pollTransports()
         }).detach();
     }
 
-    bool changed = usbChanged || (usbAvail != m_usbAvailable) || (btAvail != m_bluetoothAvailable);
-    m_usbAvailable = usbAvail;
-    m_bluetoothAvailable = btAvail;
+    const bool changed = m_transports.commitAvailability(usbChanged, btAvail);
     if (changed) {
         qInfo() << "transports:" << "usb=" << usbAvail << "bt=" << btAvail
                 << "ports=" << ports;
@@ -829,7 +817,7 @@ void RobotController::pollTransports()
         // one a startup race happened to pick. Skipped while connecting,
         // connecting-verified, or in the post-timeout recovery below so the
         // selection never yanks a live attempt.
-        if (!m_connecting && !isConnected() && !m_link->verifyPending() && !m_connectRule.timedOut())
+        if (zowi::TransportManager::shouldReapplySelection(linkFlags()))
             applyTransportSelection();
     }
 
@@ -838,16 +826,19 @@ void RobotController::pollTransports()
     // onConnectionChanged(true) clears the demo pin and resumes normally.
     // USB: the serial backend cannot reconnect on its own, so a newly seen
     // port triggers a fresh (visible) attempt.
-    if (m_connectRule.timedOut() && !isConnected() && !m_connecting) {
-        if (m_backendKind == Bluetooth && m_bluetoothAvailable
-            && !m_deviceAddress.isEmpty() && !m_silentRetryPending) {
-            m_silentRetryPending = true;
-            qDebug() << "[conn] demo-mode silent retry ->" << m_deviceAddress;
-            m_backend->connect(m_deviceAddress.toStdString());
-        } else if (m_backendKind == Usb && usbChanged && usbAvail) {
-            qDebug() << "[conn] demo-mode USB re-plug -> reconnect";
-            connectUsb();
-        }
+    switch (m_transports.postTimeoutRecovery(usbChanged, m_deviceAddress.isEmpty(),
+                                             m_silentRetryPending, linkFlags())) {
+    case zowi::RecoveryAction::SilentBluetoothRetry:
+        m_silentRetryPending = true;
+        qDebug() << "[conn] demo-mode silent retry ->" << m_deviceAddress;
+        m_backend->connect(m_deviceAddress.toStdString());
+        break;
+    case zowi::RecoveryAction::ReconnectUsb:
+        qDebug() << "[conn] demo-mode USB re-plug -> reconnect";
+        connectUsb();
+        break;
+    case zowi::RecoveryAction::None:
+        break;
     }
 
     maybeEmitSituation();
@@ -863,106 +854,27 @@ void RobotController::startUsbProbe(const QStringList &ports)
 #else
     // One in-flight probe at a time: repeat calls (e.g. a wizard retry) are
     // no-ops while the previous attempt is still identifying the robot.
-    if (m_usbProbe) return;
+    if (m_usbProbe->active()) return;
     if (ports.isEmpty()) {
-        // No USB ports at all: fail immediately instead of spinning the timer.
+        // No USB ports at all: fail immediately instead of probing.
         setConnecting(false);
         emit errorOccurred(tr("No USB robot detected"));
         return;
     }
-    m_usbProbe = std::make_unique<UsbProbeSession>();
-    m_usbProbe->pendingPorts = ports;
-    m_usbProbeTimer.start();
-    probeNextUsbPort();
-#endif
-}
-
-void RobotController::probeNextUsbPort()
-{
-#ifndef ZOWI_HAVE_SERIAL
-    return;
-#else
-    if (!m_usbProbe) return;
-    // Close the previous port (if any) and reset the receive state.
-    m_usbProbe->backend.reset();
-    m_usbProbe->rx.clear();
-    m_usbProbe->identified = false;
-    m_usbProbe->lastSendMs = 0;
-
-    if (m_usbProbe->pendingPorts.isEmpty()) {
-        m_usbProbeTimer.stop();
-        finishUsbProbe(QString());
-        return;
-    }
-
-    m_usbProbe->currentPort = m_usbProbe->pendingPorts.takeFirst();
-    auto backend = std::make_unique<SerialBackend>();
-    backend->setBaudRate(m_usbBaud);
-    // Disable DTR so opening the port does not reset the robot (on Windows
-    // the port default asserts DTR, which triggers the Arduino auto-reset).
-    // The running firmware stays available and responds to commands right away.
-#ifdef _WIN32
-    backend->setDtrEnabled(false);
-#endif
-    backend->setBootDelayMs(0);
-    backend->onDataReceived([this](const std::string &data) {
-        // The session may be torn down right after the notifier fires; guard
-        // against it (callbacks fire on the GUI thread, never concurrently).
-        if (!m_usbProbe) return;
-        m_usbProbe->rx += data;
-        // Accept the &&I <appId>%% framed reply or the legacy "U " line form.
-        if (m_usbProbe->rx.find("&&I ") != std::string::npos ||
-            m_usbProbe->rx.find("\nU ") != std::string::npos ||
-            m_usbProbe->rx.rfind("U ", 0) == 0) {
-            m_usbProbe->identified = true;
-        }
+    std::vector<std::string> list;
+    for (const auto &p : ports) list.push_back(p.toStdString());
+    // The probe runs on the scheduler's ticks (GUI thread): the serial
+    // backend's QSocketNotifier delivers bytes through the event loop, so
+    // probing never blocks the UI.
+    m_usbProbe->start(std::move(list), [this](const std::string &port) {
+        finishUsbProbe(QString::fromStdString(port));
     });
-
-    if (!backend->connect(m_usbProbe->currentPort.toStdString())) {
-        // Port could not be opened: move straight to the next candidate.
-        probeNextUsbPort();
-        return;
-    }
-    m_usbProbe->backend = std::move(backend);
-    m_usbProbe->timer.restart();
-#endif
-}
-
-void RobotController::usbProbeTick()
-{
-#ifndef ZOWI_HAVE_SERIAL
-    return;
-#else
-    if (!m_usbProbe || !m_usbProbe->backend) return;
-    UsbProbeSession &s = *m_usbProbe;
-
-    // Request the program id. DTR is disabled so the robot stays running, but
-    // retry periodically in case the port was just opened and the firmware
-    // hasn't finished its startup sequence yet.
-    const int elapsed = static_cast<int>(s.timer.elapsed());
-    if (!s.identified && elapsed > 300 && elapsed - s.lastSendMs >= 500) {
-        s.backend->send(zowi::makeCommand(zowi::Command::GetProgramId));
-        s.lastSendMs = elapsed;
-    }
-
-    if (s.identified) {
-        m_usbProbeTimer.stop();
-        finishUsbProbe(s.currentPort);
-    } else if (elapsed >= kProbeTimeoutMs) {
-        probeNextUsbPort();
-    }
 #endif
 }
 
 void RobotController::finishUsbProbe(QString port)
 {
-    m_usbProbeTimer.stop();
-    // Close the probe port before routing the result so a late callback can
-    // never observe state that is being torn down. `port` is deliberately a
-    // by-value copy: when called from usbProbeTick it aliases the session's
-    // currentPort, which reset() would free before the port is used below.
-    m_usbProbe.reset();
-
+    // The core probe has already closed its port before calling back.
     if (port.isEmpty()) {
         if (m_connecting) {
             setConnecting(false);
@@ -977,7 +889,7 @@ void RobotController::finishUsbProbe(QString port)
 
     m_connectRule.clearTimedOut();
     if (m_backendKind != Usb) useSerialBackend();
-    m_usbPort = port;
+    setUsbPort(port);
     m_deviceAddress = port;
     // The serial backend opens the TTY synchronously and reports failure by
     // return value only (no callback), so handle it here: otherwise
@@ -1030,16 +942,16 @@ void RobotController::connectUsb(const QString &port)
     // already be true so the UI shows the wait cursor during that window.
     setConnecting(true);
     QString target = port;
-    if (target.isEmpty()) target = m_usbPort;
+    if (target.isEmpty()) target = usbPort();
     if (target.isEmpty()) {
         // Snapshot to guard against reentrancy (same reason as refreshTransports).
-        startUsbProbe(m_knownUsbPorts);
+        startUsbProbe(knownUsbPorts());
         return;
     }
     // A fresh attempt leaves demo-after-timeout and re-arms the watchdog.
     m_connectRule.clearTimedOut();
     if (m_backendKind != Usb) useSerialBackend();
-    m_usbPort = target;
+    setUsbPort(target);
     m_deviceAddress = target;
     // connecting was set at the top; the setter is guarded so this is a no-op.
     // The serial backend opens the TTY synchronously and reports failure by
@@ -1112,9 +1024,9 @@ void RobotController::restoreFirmware(const QString &firmwarePath)
     // be empty after a reconnect even though the link is up).
     std::string targetAddress = m_deviceAddress.toStdString();
     if (targetAddress.empty() && m_backendKind == Usb) {
-        targetAddress = m_usbPort.toStdString();
-        if (targetAddress.empty() && !m_knownUsbPorts.isEmpty())
-            targetAddress = m_knownUsbPorts.value(0).toStdString();
+        targetAddress = usbPort().toStdString();
+        if (targetAddress.empty() && !knownUsbPorts().isEmpty())
+            targetAddress = knownUsbPorts().value(0).toStdString();
     }
     if (targetAddress.empty()) {
         failEarly(tr("Firmware restore failed"));

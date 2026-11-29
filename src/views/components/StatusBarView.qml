@@ -136,7 +136,9 @@ Rectangle {
             visible: !root.demo
             anchors.fill: parent
             // Demo draws its own outline face (no PNG shipped): load nothing.
-            source: root.demo ? "" : "qrc:/images/android/zowi_" + root.face + "_icon.png"
+            // `face` can still read "demo" for an instant when `demo` flips back
+            // to false (bindings update one after the other), so guard on it too.
+            source: (root.demo || root.face === "demo") ? "" : "qrc:/images/android/zowi_" + root.face + "_icon.png"
             sourceSize.width: 96
             sourceSize.height: 96
             fillMode: Image.PreserveAspectFit

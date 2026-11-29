@@ -84,6 +84,8 @@ One executable per file in `src/core/tests/`, registered in
 | `test_robot_state` | Applying parsed messages to name / appId / battery |
 | `test_connection_rules` | `computeSituation()` (all six situations), the low-battery warn-once rule, the connect timeout with a virtual clock |
 | `test_robot_link` | `RobotLink`: identity polling, parsing, low battery, USB identity check, pause, disconnect, with a fake backend and a virtual clock |
+| `test_transport_manager` | Transport availability, Auto/registered/explicit selection, hotplug (port vanishes / returns), recovery after a connect timeout, the registered transport never migrating |
+| `test_usb_probe` | USB identity probe with fake serial backends and a virtual clock: request cadence, per-port timeout, next port, legacy reply, unopenable ports, cancel |
 | `test_movement_sequencer` | Movement sequences |
 | `test_calibration_session` | Calibration session state |
 | `test_timeline_command`, `test_timeline_player`, `test_timeline_score` | Timeline commands, playback and scoring |
@@ -109,10 +111,12 @@ The connection logic receives its dependencies by injection, so tests control th
   `QtScheduler` (QTimer). `test_robot_link.cpp` has `FakeScheduler`, a virtual clock:
   nothing fires until the test calls `advance(ms)`, so "after 1200 ms the poll
   repeats" or "after the timeout it falls back to Demo" are instant and exact.
-- **`zowi::BluetoothApi`** (`zowi/bluetooth_api.h`): the transport. `FakeBackend` in
-  `test_robot_link.cpp` records every `send()`, and the test injects incoming data and
-  connection changes by calling the link's `onData()` / `onConnected()` /
-  `onDisconnected()`.
+- **`zowi::BluetoothApi`** (`zowi/bluetooth_api.h`): the transport. `FakeBackend` records
+  every `send()`; tests inject incoming data with `inject()` or by calling the link's
+  `onData()` / `onConnected()` / `onDisconnected()`.
+
+Both fakes live in `src/core/tests/fakes.h` and are shared by `test_robot_link`,
+`test_usb_probe` and any new connection test.
 
 When writing tests for the connection logic, cover the cases that are hard to check
 with a real robot: frames split in two chunks (as seen on real Bluetooth links:
@@ -328,9 +332,9 @@ made a sound, only that the command was sent. Also:
 ## Known gaps
 
 - The GUI has no automated tests; layout and the status bar are checked by hand.
-- `RobotController` still holds the transport/USB probing and the firmware restore
-  logic (steps 3 and 4 of `.local/ROBOT_CONTROLLER_REFACTOR.md`); until they move to
-  core they can only be checked with a robot.
+- `RobotController` still holds the firmware restore logic and the blocking
+  `switchTransport` wait (steps 3 leftovers and 4 of `.local/ROBOT_CONTROLLER_REFACTOR.md`);
+  until they move to core they can only be checked with a robot.
 - Hardware tests are not in CI and need a robot, a free serial port or a paired
   Bluetooth device, and the `cap_net_admin` capability for Bluetooth flashing.
 - Windows hardware paths (`bt_native`, `bt_serial_win`) are only built in CI, not tested

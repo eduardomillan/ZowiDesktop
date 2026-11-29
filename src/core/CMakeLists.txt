@@ -20,6 +20,8 @@ add_library(zowi_core STATIC
     src/achievements.cpp
     src/connection_rules.cpp
     src/robot_link.cpp
+    src/transport_manager.cpp
+    src/usb_probe.cpp
 )
 
 target_include_directories(zowi_core

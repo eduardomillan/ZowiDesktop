@@ -16,14 +16,12 @@
 #include <zowi/bluetooth_api.h>
 #include <zowi/connection_rules.h>
 #include <zowi/robot_link.h>
+#include <zowi/transport_manager.h>
+#include <zowi/usb_probe.h>
 #include <zowi/firmware_installer.h>
 
 class SessionController;
 class QtScheduler;
-
-// State of the in-flight USB identification probe (see startUsbProbe).
-// Defined in the .cpp so the backend alias stays private.
-struct UsbProbeSession;
 
 // Robot connection controller. Despite its historical name it is transport
 // agnostic: it can talk to the robot either over Bluetooth SPP (the Qt/BlueZ
@@ -239,13 +237,11 @@ private:
     void applyTransportSelection();
     // Non-blocking USB identification probe (see connectUsb). When no port is
     // known, the candidate ports are probed one by one on the GUI thread,
-    // driven by m_usbProbeTimer: the serial backend's QSocketNotifier delivers
+    // driven by the core UsbProbe: the serial backend's QSocketNotifier delivers
     // bytes through the event loop, so probing never blocks the GUI. It used
     // to spin synchronously for up to kProbeTimeoutMs per port, which froze
     // the splash→home transition for USB-registered devices.
     void startUsbProbe(const QStringList &ports);
-    void probeNextUsbPort();
-    void usbProbeTick();
     // The port is taken by value: it may alias the in-flight probe session,
     // which the implementation destroys before the port is used.
     void finishUsbProbe(QString port);
@@ -276,26 +272,27 @@ private:
 
     std::unique_ptr<zowi::BluetoothApi> m_backend;
     Transport m_backendKind = Bluetooth;   // which backend is currently built
-    Transport m_transport = Auto;          // user/persisted preference
     Transport m_activeTransport = Bluetooth; // transport actually in use
 
     bool m_connected = false;
     bool m_connecting = false;
     bool m_scanning = false;
     QString m_deviceAddress;
-    QString m_usbPort;
     // Link + identity logic (name/appId/battery, poll, parsing, low battery,
     // USB identity check) lives in core; this class forwards to it.
     QtScheduler *m_scheduler = nullptr;
     std::unique_ptr<zowi::RobotLink> m_link;
 
-    QStringList m_knownUsbPorts;   // ports currently present
-    // In-flight USB identification probe (see startUsbProbe). Owned as a
-    // unique_ptr so tearing the controller down stops the timer and closes the
-    // probe port before the backends are destroyed.
-    std::unique_ptr<UsbProbeSession> m_usbProbe;
-    bool m_bluetoothAvailable = false;
-    bool m_usbAvailable = false;
+    // Transport rules and availability (core). The facade owns the backends
+    // and the OS queries (serial ports, the Bluetooth adapter probe).
+    zowi::TransportManager m_transports;
+    // Non-blocking USB identity probe (core); destroyed before the backends.
+    std::unique_ptr<zowi::UsbProbe> m_usbProbe;
+    QString usbPort() const { return QString::fromStdString(m_transports.usbPort()); }
+    void setUsbPort(const QString &p) { m_transports.setUsbPort(p.toStdString()); }
+    QStringList knownUsbPorts() const;
+    zowi::LinkFlags linkFlags() const;
+    zowi::Registration registration() const;
     QTimer m_pollTimer;
     int m_usbBaud = 9600;
     int m_usbBootloaderBaud = 115200;
@@ -304,7 +301,6 @@ private:
     QTimer m_connectTimer;             // single-shot, armed by setConnecting(true)
     QElapsedTimer m_clock;              // monotonic ms fed to the core rules
     zowi::ConnectTimeout m_connectRule; // core bookkeeping; timedOut() pins the situation to Demo
-    QTimer m_usbProbeTimer;            // repeating: drives the USB identity probe
     int m_connectTimeoutMs = 10000;
     // True while a background demo-mode retry is in flight (no UI state).
     bool m_silentRetryPending = false;
