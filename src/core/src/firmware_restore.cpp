@@ -31,7 +31,8 @@ void FirmwareRestore::cancel()
     m_cb = Callbacks{};
 }
 
-bool FirmwareRestore::start(const std::string &target, bool isUsb, Callbacks callbacks)
+bool FirmwareRestore::start(const std::string &target, bool isUsb, Callbacks callbacks,
+                            bool batteryAcknowledged)
 {
     if (m_active) return false;
     m_active = true;
@@ -40,7 +41,8 @@ bool FirmwareRestore::start(const std::string &target, bool isUsb, Callbacks cal
     m_isUsb = isUsb;
     m_cb = std::move(callbacks);
     m_waitStartMs = m_scheduler.nowMs();
-    pollBattery();
+    if (batteryAcknowledged) enterBootloader();
+    else pollBattery();
     return true;
 }
 

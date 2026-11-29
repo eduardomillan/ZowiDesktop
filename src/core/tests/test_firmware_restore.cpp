@@ -250,6 +250,27 @@ static void testOnlyOneRestoreAtATime()
     assert(h.start(true));                // free again afterwards
 }
 
+static void testAcknowledgedBatteryGoesStraightToTheBootloader()
+{
+    // The Settings confirmation already warned about the low battery: no wait for
+    // the level and no second question.
+    Host h; h.battery = 30.0f;
+    FirmwareRestore::Callbacks cb;
+    cb.batteryLow = [&](float l) { h.lowReports.push_back(l); };
+    cb.finished = [&](bool ok) { h.results.push_back(ok); };
+    assert(h.restore->start("/dev/ttyUSB0", true, cb, true));
+    assert(h.lowReports.empty());
+    assert(h.index("arm") == 0);            // armed right away, no 2 s wait
+    h.clock.advance(300);
+    assert(h.has("upload"));
+    assert(h.results == std::vector<bool>{true});
+
+    // Without the acknowledgement the same low battery still asks.
+    Host h2; h2.battery = 30.0f;
+    assert(h2.start(true));
+    assert(h2.lowReports == std::vector<float>{30.0f} && !h2.has("arm"));
+}
+
 static void testCancelIsSilent()
 {
     Host h; h.battery = 90.0f;
@@ -275,6 +296,7 @@ int main()
     testBluetoothLinkDroppingDuringSettleKeepsWaiting();
     testFailedUploadStillReturnsToRunningFirmware();
     testOnlyOneRestoreAtATime();
+    testAcknowledgedBatteryGoesStraightToTheBootloader();
     testCancelIsSilent();
     return 0;
 }

@@ -174,13 +174,22 @@ ScreenTemplate {
             msgBar.show(tr("restore_already_base"))
             return
         }
+        // One confirmation for everything: it says what will happen and, when the
+        // battery is already known to be low, warns about it in the same dialog.
+        restoreConfirm.lowBattery = Robot.batteryLow
+        restoreConfirm.active = true
+    }
+
+    // The user confirmed: run the restore.
+    function startRestore(batteryAcknowledged) {
+        if (settings.restoring || !Robot.connected) return
         settings.restoring = true
         restoreProgress = 0
         msgBar.show(tr("restore_started"))
-        // Phase 2: restoreFirmware() runs synchronously on the GUI thread and
-        // reports progress and outcome via dedicated signals
-        // (onFirmwareRestoreStarted / Progress / Finished).
-        Robot.restoreFirmware(Config.get("factory_firmware_path"))
+        // Phase 2: restoreFirmware() reports progress and outcome via dedicated
+        // signals (onFirmwareRestoreStarted / Progress / Finished). When the
+        // dialog already warned about a low battery, the restore does not ask again.
+        Robot.restoreFirmware(Config.get("factory_firmware_path"), batteryAcknowledged)
     }
 
     function forgetZowi() {
@@ -501,6 +510,20 @@ ScreenTemplate {
     MessageBar {
         id: msgBar
         duration: parseInt(Config.get("message_duration")) || 2000
+    }
+
+    // Confirmation before restoring the original firmware (also warns about a low
+    // battery in the same dialog). Whole screen, so the back button is covered too.
+    ConfirmOverlay {
+        id: restoreConfirm
+        parent: settings
+        anchors.fill: parent
+        property bool lowBattery: false
+        titleText: lowBattery ? tr("restore_confirm_low_battery").arg(Robot.lowBatteryThreshold)
+                              : tr("restore_confirm")
+        confirmText: tr("confirm")
+        cancelText: tr("cancel")
+        onConfirmed: settings.startRestore(lowBattery)
     }
 
     // Restore progress (Phase 2) + low-battery confirmation (Phase 3) rendered

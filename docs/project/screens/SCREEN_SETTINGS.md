@@ -26,7 +26,7 @@
   TransportBluetooth), `connected`, `usbAvailable`, `appId`,
   `connectUsb()`, `connectToDevice(addr)`, `refreshTransports()`,
   `setTransportPreference(Robot.TransportAuto)`,
-  `restoreFirmware(Config.get("factory_firmware_path"))`,
+  `restoreFirmware(Config.get("factory_firmware_path"), batteryAcknowledged)`,
   `confirmRestoreBattery(bool)`; connections `onFirmwareRestoreStarted`,
   `onFirmwareRestoreProgress`, `onFirmwareRestoreFinished`,
   `onFirmwareRestoreBatteryLow`, `onUsbIdentityMismatch`, `onSituationChanged`,
@@ -52,7 +52,14 @@
 - Options are gated: `connGated` (restore/rename/calibrate need `Robot.connected`),
   `needsRegistration` (forget), and `enabledWhen` predicates (restore disabled on
   base firmware; calibrate enabled only on base firmware).
-- Restore shows a live progress bar and a low-battery confirmation dialog
+- Restore first asks for confirmation in an in-window modal (`ConfirmOverlay`, whole screen):
+  "This will replace the robot's current firmware with the original BASE firmware. Do you want to
+  continue?" (`restore_confirm`). When the battery is already known to be below the threshold the
+  same dialog also warns about it (`restore_confirm_low_battery`), so the user confirms once and
+  the restore is started with `Robot.restoreFirmware(path, true)` (battery acknowledged: no second
+  question). If the level was not known yet, the restore still checks it and may ask the
+  low-battery question afterwards. Cancel does nothing. Then it shows a live progress bar and a
+  low-battery confirmation dialog
   (`onFirmwareRestoreBatteryLow` → `confirmRestoreBattery`). The dialog text quotes
   the real threshold (`Robot.lowBatteryThreshold`, config key
   `low_battery_threshold`, default 50 %).

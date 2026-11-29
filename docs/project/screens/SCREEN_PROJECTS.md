@@ -177,9 +177,12 @@ HomeScreen (Projects page, tile "XXX") ──projectRequested("xxx")──▶ Pr
      `"calibration"`; the other projects have no action button yet.
 - **Install firmware** — implemented (see decision 3). Only in projects with
   `project_hex != ""` (Reprogram → Alarm, Adivinawi → Adivinawi); conn-gated,
-  50 % battery check → `Robot.restoreFirmware(hex)`. Button label is the
-  generic `install_firmware` i18n key; progress and the battery dialog come
-  from the shared `FirmwareInstallOverlay`.
+  asks first with a `ConfirmOverlay` ("Continue" / "Cancel"); if the battery is
+  already known to be low the same dialog warns about it and the install does
+  not ask again (`Robot.restoreFirmware(hex, batteryAcknowledged)`). Otherwise
+  the 50 % battery check may still ask later. Button label is the project's own
+  `install_firmware` text (generic key as fallback); progress and that later
+  battery dialog come from the shared `FirmwareInstallOverlay`.
 - **Result handling** — all correct → `<id>_project_completeness = true` + done
   icon; wrong answer → blockade + failure feedback.
   Passing also awards the project's achievement (decision 2), which opens the global

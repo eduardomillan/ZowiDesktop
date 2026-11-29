@@ -71,8 +71,12 @@ public:
     bool awaitingConfirm() const { return m_awaiting; }
 
     // Starts the sequence for `target` (BT address or USB port). False (and
-    // nothing happens) when one is already running.
-    bool start(const std::string &target, bool isUsb, Callbacks callbacks);
+    // nothing happens) when one is already running. With `batteryAcknowledged`
+    // the user has already been warned about a low battery and confirmed (the
+    // Settings confirmation does it in one dialog), so the battery wait and
+    // the second confirmation are skipped.
+    bool start(const std::string &target, bool isUsb, Callbacks callbacks,
+               bool batteryAcknowledged = false);
     // The user's answer to batteryLow(). Ignored when nothing is pending.
     void confirmBattery(bool proceed);
     // Drops everything quietly (no callbacks).

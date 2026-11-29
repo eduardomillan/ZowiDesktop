@@ -888,7 +888,7 @@ void RobotController::sendData(const QString &data)
     m_backend->send(data.toStdString());
 }
 
-void RobotController::restoreFirmware(const QString &firmwarePath)
+void RobotController::restoreFirmware(const QString &firmwarePath, bool batteryAcknowledged)
 {
     // Early-failure helper: report through the dedicated restore signals so the
     // UI leaves the "restoring" state even when we never reach the upload.
@@ -981,7 +981,7 @@ void RobotController::restoreFirmware(const QString &firmwarePath)
         emit awaitingBatteryConfirmChanged();
         finishRestore(success);
     };
-    m_restore->start(targetAddress, m_backendKind == Usb, std::move(cb));
+    m_restore->start(targetAddress, m_backendKind == Usb, std::move(cb), batteryAcknowledged);
 }
 
 void RobotController::setupRestore()

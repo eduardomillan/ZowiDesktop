@@ -44,6 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`zowi_cli`) uses the same level.
 
 ### Changed
+- **Restoring the original firmware now asks first.** A confirmation says that the robot's
+  current firmware will be replaced by the original one, and, if the battery is low, warns about
+  it in the same window, so you confirm only once. Installing the Alarm or Adivinawi
+  firmware from a project asks the same way, and the warning buttons now say "Continue" and
+  "Cancel" instead of "Yes" and "No".
 - **Unused connection setting removed.** The `transport_timeout` setting is gone from the
   configuration: nothing used it any more since the connection type stopped being chosen by hand.
 - **The project star can only be switched on by passing the quiz.** Until then it is

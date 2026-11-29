@@ -159,7 +159,9 @@ public:
     Q_INVOKABLE QStringList listUsbPorts() const;
     Q_INVOKABLE void refreshTransports();
     Q_INVOKABLE void connectUsb(const QString &port = QString());
-    Q_INVOKABLE void restoreFirmware(const QString &firmwarePath);
+    // `batteryAcknowledged`: the user was already warned about a low battery and
+    // confirmed (so the restore does not ask a second time).
+    Q_INVOKABLE void restoreFirmware(const QString &firmwarePath, bool batteryAcknowledged = false);
 
     // Share the session controller so transport persistence goes through the
     // same store the UI reads (and that emits sessionChanged for the DEV view).

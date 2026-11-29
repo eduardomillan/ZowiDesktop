@@ -23,6 +23,8 @@
     "restore_already_base": "Zowi ja disposa del firmware BASE instal·lat.",
     "restore_progress": "Restaurant… %1%",
     "restore_battery_low": "La bateria està per sota del %1%. Continuar igualment?",
+    "restore_confirm": "Se substituirà el firmware actual del robot pel firmware BASE original. Vols continuar?",
+    "restore_confirm_low_battery": "Se substituirà el firmware actual del robot pel firmware BASE original. La bateria està per sota del %1%. Vols continuar igualment?",
     "confirm": "Continuar",
     "cancel": "Cancel·lar",
     "rename": "Anomena",
@@ -97,8 +99,8 @@
     "detail_firmware_custom": "%1 (no és el firmware base)",
     "detail_battery": "Bateria",
     "detail_battery_value": "%1% (avís per sota del %2%)",
-    "config_system_tooltip": "Configuració del sistema en ús",
-    "config_user_tooltip": "Configuració d'usuari en ús",
+    "config_system_tooltip": "Configuració de sistema activa",
+    "config_user_tooltip": "Configuració d'usuari activa",
     "config_user_ignored_tooltip": "Configuració d'usuari trobada però ignorada: el sistema no ho permet"
   },
   "WizardRenameScreen.qml": {
@@ -329,9 +331,11 @@
     "firmware_progress": "Firmware %1%",
     "firmware_success": "Firmware instal·lat",
     "firmware_failed": "No s'ha pogut instal·lar el firmware",
+    "install_confirm": "S'instal·larà el firmware al robot, substituint l'actual. Vols continuar?",
+    "install_confirm_low_battery": "S'instal·larà el firmware al robot, substituint l'actual. La bateria està per sota del %1%. Vols continuar igualment?",
     "firmware_battery_low": "La bateria està per sota del nivell segur. Continuar amb la instal·lació?",
-    "confirm": "Sí",
-    "cancel": "No",
+    "confirm": "Continuar",
+    "cancel": "Cancel·lar",
     "star_locked_tooltip": "Completa el test del projecte per activar aquesta estrella.",
     "reset_completed_confirm": "Això esborrarà l'estat completat del projecte. Vols continuar?"
   },

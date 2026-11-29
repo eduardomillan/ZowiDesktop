@@ -23,6 +23,8 @@
     "restore_already_base": "Zowi ya tiene el firmware BASE instalado.",
     "restore_progress": "Restaurando… %1%",
     "restore_battery_low": "La batería está por debajo del %1%. ¿Continuar de todos modos?",
+    "restore_confirm": "Se sustituirá el firmware actual del robot por el firmware BASE original. ¿Quieres continuar?",
+    "restore_confirm_low_battery": "Se sustituirá el firmware actual del robot por el firmware BASE original. La batería está por debajo del %1%. ¿Quieres continuar de todos modos?",
     "confirm": "Continuar",
     "cancel": "Cancelar",
     "rename": "Renombrar",
@@ -88,8 +90,8 @@
     "detail_firmware_custom": "%1 (no es el firmware base)",
     "detail_battery": "Batería",
     "detail_battery_value": "%1% (aviso por debajo del %2%)",
-    "config_system_tooltip": "Configuración del sistema en uso",
-    "config_user_tooltip": "Configuración de usuario en uso",
+    "config_system_tooltip": "Configuración de sistema activa",
+    "config_user_tooltip": "Configuración de usuario activa",
     "config_user_ignored_tooltip": "Configuración de usuario encontrada pero ignorada: el sistema no lo permite"
   },
   "WizardRenameScreen.qml": {
@@ -320,9 +322,11 @@
     "firmware_progress": "Firmware %1%",
     "firmware_success": "Firmware instalado",
     "firmware_failed": "No se pudo instalar el firmware",
+    "install_confirm": "Se instalará el firmware en el robot, sustituyendo el actual. ¿Quieres continuar?",
+    "install_confirm_low_battery": "Se instalará el firmware en el robot, sustituyendo el actual. La batería está por debajo del %1%. ¿Quieres continuar de todos modos?",
     "firmware_battery_low": "La batería está por debajo del nivel seguro. ¿Continuar con la instalación?",
-    "confirm": "Sí",
-    "cancel": "No",
+    "confirm": "Continuar",
+    "cancel": "Cancelar",
     "star_locked_tooltip": "Completa el test del proyecto para activar esta estrella.",
     "reset_completed_confirm": "Esto borrará el estado completado del proyecto. ¿Quieres continuar?"
   },

@@ -23,6 +23,8 @@
     "restore_already_base": "Zowi already has the BASE firmware installed.",
     "restore_progress": "Restoring… %1%",
     "restore_battery_low": "Battery is below %1%. Continue anyway?",
+    "restore_confirm": "This will replace the robot's current firmware with the original BASE firmware. Do you want to continue?",
+    "restore_confirm_low_battery": "This will replace the robot's current firmware with the original BASE firmware. The battery is below %1%. Do you want to continue anyway?",
     "confirm": "Continue",
     "cancel": "Cancel",
     "rename": "Rename",
@@ -98,8 +100,8 @@
     "detail_firmware_custom": "%1 (not the base firmware)",
     "detail_battery": "Battery",
     "detail_battery_value": "%1% (warning below %2%)",
-    "config_system_tooltip": "System configuration in use",
-    "config_user_tooltip": "User configuration in use",
+    "config_system_tooltip": "System configuration active",
+    "config_user_tooltip": "User configuration active",
     "config_user_ignored_tooltip": "User configuration found but ignored: the system does not allow it"
   },
   "WizardRenameScreen.qml": {
@@ -330,9 +332,11 @@
     "firmware_progress": "Firmware %1%",
     "firmware_success": "Firmware installed",
     "firmware_failed": "Could not install the firmware",
+    "install_confirm": "The firmware will be installed on the robot, replacing the current one. Do you want to continue?",
+    "install_confirm_low_battery": "The firmware will be installed on the robot, replacing the current one. The battery is below %1%. Do you want to continue anyway?",
     "firmware_battery_low": "The battery is below the safe level. Continue with the install?",
-    "confirm": "Yes",
-    "cancel": "No",
+    "confirm": "Continue",
+    "cancel": "Cancel",
     "star_locked_tooltip": "Complete the project quiz to unlock this star.",
     "reset_completed_confirm": "This will clear the project's completed status. Do you want to continue?"
   },

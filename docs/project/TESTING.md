@@ -89,7 +89,7 @@ One executable per file in `src/core/tests/`, registered in
 | `test_robot_link` | `RobotLink`: identity polling, parsing, low battery, USB identity check, pause, disconnect, with a fake backend and a virtual clock |
 | `test_transport_manager` | Transport availability, Auto/registered/explicit selection, hotplug (port vanishes / returns), recovery after a connect timeout, the registered transport never migrating |
 | `test_usb_probe` | USB identity probe with fake serial backends and a virtual clock: request cadence, per-port timeout, next port, legacy reply, unopenable ports, cancel |
-| `test_firmware_restore` | The restore sequence with a virtual clock: battery wait (2 s), low-battery confirm / cancel, USB bootloader entry (+300 ms) and Bluetooth reconnect (800 ms, up to 10 s, 300 ms settle), failed upload, one restore at a time, cancel |
+| `test_firmware_restore` | The restore sequence with a virtual clock: battery wait (2 s), low-battery confirm / cancel, a battery already acknowledged by the Settings dialog skipping both, USB bootloader entry (+300 ms) and Bluetooth reconnect (800 ms, up to 10 s, 300 ms settle), failed upload, one restore at a time, cancel |
 | `test_movement_sequencer` | Movement sequences |
 | `test_calibration_session` | Calibration session state |
 | `test_timeline_command`, `test_timeline_player`, `test_timeline_score` | Timeline: names <-> enums, durations and directions, every chip name resolving to its wire command (movements with direction, 13 gestures, 22 mouths, unknown names), expansion of repetitions with chip indexes, the host's next action after each `&&F`, playback and scoring |
@@ -313,7 +313,9 @@ robot are marked **(changes the robot)**.
 
 **Firmware** (all **change the robot**)
 
-- [ ] Restore factory firmware from Settings: progress, success message, reconnection.
+- [ ] Restore factory firmware from Settings: a confirmation modal appears first (Cancel does
+      nothing); with the battery below the threshold the same modal warns about it and, after
+      Continue, there is no second question; then progress, success message, reconnection.
 - [ ] Install the alarm firmware from the "Robot alarm" project.
 - [ ] After a non-base firmware: the status bar shows "Reprogrammed".
 

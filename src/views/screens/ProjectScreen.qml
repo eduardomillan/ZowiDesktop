@@ -114,6 +114,13 @@ ScreenTemplate {
         }
     }
 
+    function startInstall(batteryAcknowledged) {
+        projectScreen.installing = true
+        installProgress = 0
+        msgBar.show(fwText("firmware_started"))
+        Robot.restoreFirmware(project.firmwarePath, batteryAcknowledged)
+    }
+
     function openLink() {
         Qt.openUrlExternally(project.url || tr("url"))
     }
@@ -309,10 +316,8 @@ ScreenTemplate {
                     verticalAlignment: Text.AlignVCenter
                 }
                 onClicked: {
-                    projectScreen.installing = true
-                    installProgress = 0
-                    msgBar.show(fwText("firmware_started"))
-                    Robot.restoreFirmware(project.firmwarePath)
+                    installConfirm.lowBattery = Robot.batteryLow
+                    installConfirm.active = true
                 }
             }
         }
@@ -342,6 +347,20 @@ ScreenTemplate {
         titleText: tr("firmware_battery_low")
         confirmText: tr("confirm")
         cancelText: tr("cancel")
+    }
+
+    // Asks once before flashing; when the battery is already known to be low the
+    // same dialog warns about it and the install does not ask again.
+    ConfirmOverlay {
+        id: installConfirm
+        parent: projectScreen
+        anchors.fill: parent
+        property bool lowBattery: false
+        titleText: lowBattery ? tr("install_confirm_low_battery").arg(Robot.lowBatteryThreshold)
+                              : tr("install_confirm")
+        confirmText: tr("confirm")
+        cancelText: tr("cancel")
+        onConfirmed: projectScreen.startInstall(lowBattery)
     }
 
     ConfirmOverlay {
