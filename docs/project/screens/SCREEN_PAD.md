@@ -8,6 +8,14 @@
 - **i18n context:** `"PadScreen.qml"`
 - Pushed by `HomeScreen.gamepadClicked`.
 
+## Table of contents
+
+- [Signals](#signals)
+- [QML context used](#qml-context-used)
+- [Commands sent](#commands-sent)
+- [Implementation notes](#implementation-notes)
+- [Related pickers](#related-pickers)
+
 ## Signals
 
 | Signal | Emitted by | Consumed in |

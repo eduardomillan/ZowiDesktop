@@ -10,6 +10,13 @@
 - **i18n context:** `"SettingsScreen.qml"`
 - Pushed by `HomeScreen.settingsClicked`.
 
+## Table of contents
+
+- [Signals](#signals)
+- [QML context used](#qml-context-used)
+- [Commands sent](#commands-sent)
+- [Implementation notes](#implementation-notes)
+
 ## Signals
 
 | Signal | Emitted by | Consumed in |

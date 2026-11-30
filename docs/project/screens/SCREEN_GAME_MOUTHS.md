@@ -38,6 +38,19 @@
 - Reached from Home *Pintabocas* tile → `main.qml` `pushMouths()` → push;
   back → pop.
 
+## Table of contents
+
+- [Architecture](#architecture)
+- [QML context used](#qml-context-used)
+- [Commands sent](#commands-sent)
+- [Gameplay](#gameplay)
+- [UI layout](#ui-layout)
+- [Persistence](#persistence)
+- [i18n](#i18n)
+- [Tests](#tests)
+- [Known deviations from the Android original](#known-deviations-from-the-android-original)
+- [Planned work](#planned-work)
+
 ## Architecture
 
 State machine lives in core (`zowi::MouthsGame`), fully Qt-free:

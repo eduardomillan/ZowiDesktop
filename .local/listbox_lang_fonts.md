@@ -3,6 +3,15 @@
 **Estado: resuelto** (commits `b940a7f` y `5682d44`, 27-nov-2026). Pendiente solo de
 publicar en la 0.9.7.
 
+## Índice
+
+- [Síntoma](#síntoma)
+- [Causas](#causas)
+- [Correcciones](#correcciones)
+- [Verificación](#verificación)
+- [Cómo reproducir problemas parecidos sin tocar el escritorio](#cómo-reproducir-problemas-parecidos-sin-tocar-el-escritorio)
+- [Archivos](#archivos)
+
 ## Síntoma
 En LliureX 25 (Ubuntu Noble, Plasma 6.3.5 en Wayland, Qt 6.9.0 de KDE neon) el
 selector de idioma de `src/views/screens/SplashScreen.qml`:

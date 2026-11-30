@@ -6,6 +6,16 @@ Decisions taken: (1) history in memory, per session (no persistence);
 (2) Windows is planned for v2 — the POSIX-only v1 ships a graceful fallback,
 and the Win32 branch will be implemented/tested from a Windows machine.
 
+## Table of contents
+
+- [Current state (as of commit bd57d35)](#current-state-as-of-commit-bd57d35)
+- [Key finding: most of the terminal infrastructure already exists](#key-finding-most-of-the-terminal-infrastructure-already-exists)
+- [Design](#design)
+- [Alternatives considered and discarded](#alternatives-considered-and-discarded)
+- [Test strategy](#test-strategy)
+- [Effort estimate](#effort-estimate)
+- [Follow-ups (v2, out of scope)](#follow-ups-v2-out-of-scope)
+
 ## Current state (as of commit bd57d35)
 
 The shell loop lives in `runShell` (`src/cli/cli_commands.cpp:1772`):

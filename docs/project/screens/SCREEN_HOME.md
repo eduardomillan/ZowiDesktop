@@ -9,6 +9,15 @@
 - **i18n context:** `"HomeScreen.qml"`
 - Reached from Splash (`replace`) and after registration/wizard dismissal.
 
+## Table of contents
+
+- [Signals](#signals)
+- [QML context used](#qml-context-used)
+- [Commands sent](#commands-sent)
+- [Implementation notes](#implementation-notes)
+- [Editable layout properties](#editable-layout-properties)
+- [Project grid ordering](#project-grid-ordering)
+
 ## Signals
 
 | Signal | Emitted by | Consumed in |

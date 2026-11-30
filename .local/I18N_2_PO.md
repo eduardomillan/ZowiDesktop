@@ -4,6 +4,18 @@ Status: **proposal, not started**. Goal: use the same translation workflow as
 [eduwifi-watchdog](https://github.com/eduardomillan/eduwifi-watchdog)
 (`po/LINGUAS`, `po/<prog>.pot`, `po/<lang>.po`, `update.sh` / `compile.sh`).
 
+## Table of contents
+
+- [Current system](#current-system)
+- [JSON (current) vs `.po`: pros and cons](#json-current-vs-po-pros-and-cons)
+- [Proposed design](#proposed-design)
+- [Per-project content (`projects/<id>/`)](#per-project-content-projectsid)
+- [Migration steps](#migration-steps)
+- [Affected files](#affected-files)
+- [Open decisions](#open-decisions)
+- [Risks](#risks)
+- [Benefits](#benefits)
+
 ## Current system
 
 - 5 files `i18n/zowi_<locale>.json` (`en_US`, `es_ES`, `ca_ES`, `fr_FR`,

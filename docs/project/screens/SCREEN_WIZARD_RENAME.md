@@ -9,6 +9,14 @@
 - Pushed by `main.qml` `_routeAfterNameCheck()` (wizard) or by
   `SettingsScreen.renameRequested`.
 
+## Índice
+
+- [Signals](#signals)
+- [Properties](#properties)
+- [QML context used](#qml-context-used)
+- [Commands sent](#commands-sent)
+- [Implementation notes](#implementation-notes)
+
 ## Signals
 
 | Signal | Emitted by | Consumed in |

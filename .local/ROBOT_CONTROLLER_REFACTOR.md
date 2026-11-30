@@ -4,6 +4,18 @@
 > `RobotController` into several Qt-free classes in `src/core`, and keep **one**
 > `Robot` object (a thin facade) for QML.
 
+## Table of contents
+
+- [Why](#why)
+- [What `RobotController` does today](#what-robotcontroller-does-today)
+- [Target design](#target-design)
+- [Steps](#steps)
+- [Tests](#tests)
+- [Risks and how to cover them](#risks-and-how-to-cover-them)
+- [Out of scope](#out-of-scope)
+- [Outcome](#outcome)
+- [Review of the other controllers](#review-of-the-other-controllers)
+
 ## Why
 
 - `src/gui/controllers/RobotController.cpp` (~1,430 lines) holds most of the

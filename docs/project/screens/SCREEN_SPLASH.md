@@ -10,6 +10,14 @@
   **Settings → Language** (the whole stack is replaced with it); picking a language
   there and pressing Continue goes back to Home.
 
+## Índice
+
+- [Signals](#signals)
+- [QML context used](#qml-context-used)
+- [Commands sent](#commands-sent)
+- [Layout and resizing](#layout-and-resizing)
+- [Implementation notes](#implementation-notes)
+
 ## Signals
 
 | Signal | Emitted by | Consumed in |

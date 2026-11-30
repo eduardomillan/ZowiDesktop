@@ -20,6 +20,23 @@
 **Última actualización:** [FECHA] · **Responsable:** [NOMBRE / ENTIDAD] ·
 **Contacto:** [CORREO]
 
+## Índice
+
+- [1. Resumen](#1-resumen)
+- [2. Qué se guarda en tu equipo](#2-qué-se-guarda-en-tu-equipo)
+- [3. Qué no hace la aplicación](#3-qué-no-hace-la-aplicación)
+- [4. Menores y centros educativos](#4-menores-y-centros-educativos)
+- [5. Cómo borrar tus datos](#5-cómo-borrar-tus-datos)
+- [6. Ranking online (*todavía no activo; texto preparado*)](#6-ranking-online-todavía-no-activo-texto-preparado)
+- [7. Cambios](#7-cambios)
+- [1. Summary](#1-summary)
+- [2. What is stored on your computer](#2-what-is-stored-on-your-computer)
+- [3. What the app does not do](#3-what-the-app-does-not-do)
+- [4. Children and schools](#4-children-and-schools)
+- [5. How to delete your data](#5-how-to-delete-your-data)
+- [6. Online ranking (*not active yet; text prepared*)](#6-online-ranking-not-active-yet-text-prepared)
+- [7. Changes](#7-changes)
+
 ## 1. Resumen
 
 Zowi Desktop funciona **en tu ordenador**. No tiene cuentas de usuario, ni

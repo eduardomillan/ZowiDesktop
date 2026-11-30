@@ -1,5 +1,14 @@
 # Analysis: Building a ZowiWebApp on top of bq/web2boardjs
 
+## Table of contents
+
+- [Summary of findings](#summary-of-findings)
+- [Decision: native bridge (fork web2boardjs), not pure Web Serial](#decision-native-bridge-fork-web2boardjs-not-pure-web-serial)
+- [Architecture](#architecture)
+- [Plan](#plan)
+- [Risks / caveats](#risks--caveats)
+- [Assumptions](#assumptions)
+
 ## Summary of findings
 
 - `avrgirl-arduino` (current v5.x) **still supports `bqZum`**, the ZUM board used by Zowi,

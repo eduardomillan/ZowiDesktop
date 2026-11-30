@@ -29,6 +29,21 @@
   `10_project_gravity.json`, `app/src/main/java/com/bq/zowi/views/interactive/projects/`
   and `docs/project/VIEWS.md` (§ProjectViewActivity / ProjectQuizViewActivity).
 
+## Table of contents
+
+- [Design decisions (agreed, subject to review)](#design-decisions-agreed-subject-to-review)
+- [What a Zowi project is](#what-a-zowi-project-is)
+- [Navigation](#navigation)
+- [ProjectScreen.qml — contents](#projectscreenqml--contents)
+- [Signals](#signals)
+- [QML context used](#qml-context-used)
+- [Commands sent](#commands-sent)
+- [projects.qrc](#projectsqrc)
+- [Persistence](#persistence)
+- [i18n](#i18n)
+- [Open questions (for review)](#open-questions-for-review)
+- [Explanatory text width](#explanatory-text-width)
+
 ## Design decisions (agreed, subject to review)
 
 1. **One generic screen for all projects.** Launching a project pushes the same

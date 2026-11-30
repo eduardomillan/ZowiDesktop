@@ -1,5 +1,13 @@
 # AI Integration with Zowi — HowTO
 
+## Table of contents
+
+- [Zowi Capabilities Reference](#zowi-capabilities-reference)
+- [AI Integration Ideas](#ai-integration-ideas)
+- [Implementation Starting Points](#implementation-starting-points)
+- [Protocol Quick Reference](#protocol-quick-reference)
+- [Local Whisper Model — What & How](#local-whisper-model--what--how)
+
 ## Zowi Capabilities Reference
 
 Zowi communicates via a serial protocol (`&&cmd args%%`) over Bluetooth/USB. These are its built-in capabilities:

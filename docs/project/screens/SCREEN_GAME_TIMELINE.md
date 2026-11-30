@@ -38,6 +38,17 @@
 - Reached from Home *Timeline* tile → `main.qml` `pushTimeline()` → push; back →
   saves the sequence and pops.
 
+## Índice
+
+- [Signals (implemented)](#signals-implemented)
+- [QML context used (implemented)](#qml-context-used-implemented)
+- [Commands sent (implemented)](#commands-sent-implemented)
+- [Gameplay (GUI complete; backend deferred)](#gameplay-gui-complete-backend-deferred)
+- [Ranking (implemented)](#ranking-implemented)
+- [Persistence (implemented)](#persistence-implemented)
+- [i18n (implemented)](#i18n-implemented)
+- [Deferred](#deferred)
+
 ## Signals (implemented)
 
 | Signal | Emitted by | Consumed in |

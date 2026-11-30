@@ -1,5 +1,13 @@
 # GitHub How-To
 
+## Table of contents
+
+- [Repository context](#repository-context)
+- [Quick explanation](#quick-explanation)
+- [Repo-specific release flow](#repo-specific-release-flow)
+- [Installation options mentioned in the repo](#installation-options-mentioned-in-the-repo)
+- [Relevant documentation](#relevant-documentation)
+
 ## Repository context
 
 - Repository: [eduardomillan/ZowiDesktop](https://github.com/eduardomillan/ZowiDesktop)

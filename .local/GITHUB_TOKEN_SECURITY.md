@@ -2,6 +2,13 @@
 
 > Fecha: 2026-09-08. Nota creada a raíz de la revisión del remote de este repo.
 
+## Índice
+
+- [Qué pasó](#qué-pasó)
+- [Por qué es un riesgo](#por-qué-es-un-riesgo)
+- [Qué hacer (orden recomendado)](#qué-hacer-orden-recomendado)
+- [Referencia de qué es un credential helper (para tontos)](#referencia-de-qué-es-un-credential-helper-para-tontos)
+
 ## Qué pasó
 
 El remote `origin` de este repositorio usaba una URL con un token de acceso

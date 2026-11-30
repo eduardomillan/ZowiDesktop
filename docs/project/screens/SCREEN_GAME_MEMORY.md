@@ -30,6 +30,20 @@
 - Reached from Home *Zowi dice* tile → `main.qml` `pushZowiDice()` → push;
   back → pop.
 
+## Table of contents
+
+- [Architecture](#architecture)
+- [QML context used](#qml-context-used)
+- [Commands sent](#commands-sent)
+- [Gameplay](#gameplay)
+- [UI layout](#ui-layout)
+- [Persistence](#persistence)
+- [i18n](#i18n)
+- [Tests](#tests)
+- [Reliability](#reliability)
+- [Known deviations from the Android original](#known-deviations-from-the-android-original)
+- [Planned work](#planned-work)
+
 ## Architecture
 
 State machine lives in core (`zowi::ZowiDiceGame`), fully Qt-free:

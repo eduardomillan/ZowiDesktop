@@ -3,6 +3,17 @@
 > Documento de planificación (histórico). El funcionamiento real y actualizado está en `docs/project/RANKING_HOWTO.md`.
 
 
+## Índice
+
+- [Context](#context)
+- [Hallazgos clave](#hallazgos-clave)
+- [Diseño propuesto](#diseño-propuesto)
+- [Política de borrado (decidida por el usuario)](#política-de-borrado-decidida-por-el-usuario)
+- [Fases y orden de implementación](#fases-y-orden-de-implementación)
+- [Archivos críticos](#archivos-críticos)
+- [Riesgos / decisiones abiertas](#riesgos--decisiones-abiertas)
+- [Verificación](#verificación)
+
 ## Context
 
 El ranking no existe todavía en ZowiDesktop. Hay botones de ranking deshabilitados (`GameTimelineScreen.qml`, `GameMouthsScreen.qml`, `GameMemoryScreen.qml`), umbrales sin usar (`rankThreshold=3` en `zowi_dice.h`, `rankScoreThreshold=2` en `mouths_game.h`), y solo se guarda la última puntuación (`zowi_says_last_score`, `mouths_last_score`). El Android original (`~/ZowiAppReborn`) tiene ranking local top-10 solo para Zowi Says y Mouths, sin backend alguno. Se quiere: (1) completar la lógica local, (2) definir un ranking para juegos que no lo tenían (Timeline), (3) una opción online usando la infraestructura GitHub existente.
