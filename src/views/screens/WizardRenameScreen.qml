@@ -39,22 +39,32 @@ ScreenTemplate {
     function tr(source) { return Translator.translate("WizardRenameScreen.qml", source) }
 
     // The firmware rename command is space-delimited and the name ends up in
-    // EEPROM: letters only (ASCII plus Latin-1 accented letters, excluding the
-    // × and ÷ signs). Mirrors zowi::isValidRobotName() in the core, which is
+    // EEPROM: plain ASCII letters only (no accents or ñ). Mirrors zowi::isValidRobotName() in the core, which is
     // the source of truth; this mirror only keeps the field clean while
     // typing (a RegExpValidator would need different type names on Qt 5/6).
-    // The firmware keeps the name in 11 bytes (10 usable); accented letters take
-    // two bytes in UTF-8 (zowi::kMaxRobotNameBytes in the core).
+    // The firmware keeps the name in 11 bytes (10 usable): zowi::kMaxRobotNameBytes.
     readonly property int maxNameBytes: 10
-    function nameBytes(name) {
-        var n = 0
-        for (var i = 0; i < name.length; ++i)
-            n += name.charCodeAt(i) > 0x7F ? 2 : 1
-        return n
-    }
+    function nameBytes(name) { return name.length }
+    // "#" (not baptized) and "$" (factory name) are the firmware's start-up names;
+    // they are valid only as the whole name.
+    function isSpecialName(name) { return name === "#" || name === "$" }
     function isValidName(name) {
-        return /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF]+$/.test(name)
+        if (isSpecialName(name)) return true
+        return /^[A-Za-z]+$/.test(name)
                && nameBytes(name) <= maxNameBytes
+    }
+
+    // Sends the rename command and starts the ack/retry timers.
+    function sendRename(name) {
+        wizardRename.renaming = true
+        wizardRename._retried = false
+        statusText.text = tr("sending")
+        statusText.color = Config.get("color_primary") || "#2d5a2d"
+        statusText.visible = true
+        renameTimer.restart()
+        retryTimer.restart()
+        // Firmware command: "R <name>\r"
+        Robot.sendData("R " + name + "\r")
     }
 
     Column {
@@ -64,7 +74,7 @@ ScreenTemplate {
         Image {
             anchors.horizontalCenter: parent.horizontalCenter
             source: Config.get("zowi_found_image")
-            sourceSize.height: 160
+            sourceSize.height: 130
             fillMode: Image.PreserveAspectFit
         }
 
@@ -81,7 +91,8 @@ ScreenTemplate {
             enabled: Robot.connected && !wizardRename.renaming && !wizardRename.locked
             // Strip anything that is not a letter while typing/pasting.
             onTextChanged: {
-                var cleaned = text.replace(/[^A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF]/g, "")
+                if (wizardRename.isSpecialName(text)) return
+                var cleaned = text.replace(/[^A-Za-z]/g, "")
                 // ...and stop at the firmware's 10-byte limit.
                 while (cleaned.length > 0 && wizardRename.nameBytes(cleaned) > wizardRename.maxNameBytes)
                     cleaned = cleaned.slice(0, -1)
@@ -92,6 +103,18 @@ ScreenTemplate {
                 }
             }
             onAccepted: renameButton.clicked()
+        }
+
+        // Rules for the name, with examples (kept short: the field also enforces them).
+        Text {
+            id: nameHint
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 340
+            text: tr("name_hint")
+            font.pixelSize: 13
+            color: "#555555"
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
         }
 
         HandButton {
@@ -130,15 +153,12 @@ ScreenTemplate {
                     wizardRename.renamed(name)
                     return
                 }
-                wizardRename.renaming = true
-                wizardRename._retried = false
-                statusText.text = tr("sending")
-                statusText.color = Config.get("color_primary") || "#2d5a2d"
-                statusText.visible = true
-                renameTimer.restart()
-                retryTimer.restart()
-                // Firmware command: "R <name>\r"
-                Robot.sendData("R " + name + "\r")
+                // "$" leaves the robot still on its next start: ask first.
+                if (name === "$") {
+                    factoryNameConfirm.active = true
+                    return
+                }
+                wizardRename.sendRename(name)
             }
         }
 
@@ -271,5 +291,15 @@ ScreenTemplate {
                     && Robot.deviceName.toLowerCase() === nameField.text.trim().toLowerCase())
                 wizardRename.completeRename()
         }
+    }
+
+    ConfirmOverlay {
+        id: factoryNameConfirm
+        parent: wizardRename
+        anchors.fill: parent
+        titleText: tr("factory_name_confirm")
+        confirmText: tr("confirm")
+        cancelText: tr("cancel")
+        onConfirmed: wizardRename.sendRename(nameField.text.trim())
     }
 }

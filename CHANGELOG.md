@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
+### Added
+- **Zowi can be renamed to the start-up names `#` and `$`.** `#` makes the robot do its longer
+  "not baptized" greeting every time it starts; `$` is the factory name (the robot only
+  "is born" on its next start). They work only as the whole name, in the rename screen and in
+  `zowi_cli rename`. The rename screen asks for confirmation before using `$`, and now shows under the
+  name box what a name must look like, with examples such as Zowi or Rebecowi.
+
+### Changed
+- **Robot names no longer accept accents or ñ.** Only the letters A to Z are allowed (up to 10),
+  in the rename screen and in `zowi_cli rename`; the rename screen says so under the name box.
+  A name the robot already has with an accent is not touched.
+
 ## [0.10.5] - 2026-11-30
 
 ### Added

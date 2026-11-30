@@ -107,6 +107,10 @@
   "WizardRenameScreen.qml": {
     "title": "Posa nom al teu Zowi!",
     "subtitle": "Escriu un nom per al teu Zowi i prem Reanomenar.",
+    "factory_name_confirm": "Amb el nom «$» el robot només «neix» en la propera arrencada i es queda quiet fins que el reinicies. Vols continuar?",
+    "confirm": "Continuar",
+    "cancel": "Cancel·lar",
+    "name_hint": "Només lletres de la A a la Z, sense accents ni ç, números, espais ni símbols; fins a 10. Suggeriment: majúscula inicial i acabar en «wi»: Zowi, Rebecowi, Pablowi.",
     "name_placeholder": "Nom del robot",
     "rename": "Reanomenar",
     "renaming": "Reanomenant...",

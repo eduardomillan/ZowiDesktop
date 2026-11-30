@@ -383,13 +383,13 @@ int runRename(int argc, char **argv, const RenameArgs &a)
     // only letters are accepted (no digits, spaces or symbols).
     if (a.name.size() > zowi::kMaxRobotNameBytes) {
         std::cerr << "Invalid name '" << a.name << "': at most " << zowi::kMaxRobotNameBytes
-                  << " characters (the robot's memory is that small; accented letters count as 2)."
+                  << " characters (the robot's memory is that small)."
                   << std::endl;
         return 1;
     }
     if (!zowi::isValidRobotName(a.name)) {
         std::cerr << "Invalid name '" << a.name
-                  << "': use letters only (no digits, spaces or symbols)." << std::endl;
+                  << "': use letters A-Z only (no accents, ñ, digits, spaces or symbols), or the start-up names # and $." << std::endl;
         return 1;
     }
 

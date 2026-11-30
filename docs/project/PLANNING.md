@@ -17,7 +17,7 @@
   - [M8 — Basic projects ✅](#m8--basic-projects-)
   - [M9 — Advanced projects ✅](#m9--advanced-projects-)
   - [M10 — Games ✅](#m10--games-)
-  - [M11 — Ranking 🚧](#m11--ranking-)
+  - [M11 — Ranking ✅](#m11--ranking-)
   - [M12 — Achievements 🚧](#m12--achievements-)
   - [Future milestones 🕒](#future-milestones-)
   - [Application new features 🕒](#application-new-features-)
@@ -46,7 +46,7 @@ Status:
 | **0.8.0** | M8 | Basic projects | ✅ |
 | **0.9.0** | M9 | Advanced projects | ✅ |
 | **0.10.0** | M10–M11 | Games; ranking (local global ranking, optional world ranking), per-installation configuration | ✅ |
-| **0.10.5** | M12 | Achievements layer (collection, unlock rules, locked content, on/off switches), renaming improvements | 🚧 |
+| **0.11.0** | M12 | Achievements layer (collection, unlock rules, locked content, on/off switches), renaming improvements | 🚧 |
 
 
 ## Architecture
@@ -207,6 +207,8 @@ src/
 
 - [x] Arrange the projects logically
 
+- [x] Add a sounds screen (like mouths screen)
+
 ### M10 — Games ✅
 
 - [x] Game: Memory — Local ranking implemented (see `RANKING_HOWTO.md`)
@@ -215,7 +217,7 @@ src/
 
 - [x] Game: Timeline — Persistence is deferred to a future phase
 
-### M11 — Ranking 🚧
+### M11 — Ranking ✅
 
 - [x] Single local global ranking (Memory, Draw the mouth, Timeline; players `Player-NNN`) — see `RANKING_HOWTO.md`
 
@@ -235,7 +237,9 @@ src/
 
 - [x] Enhance renaming, max. length, chars allowed — letters only, at most 10 bytes (firmware buffer), validated in core, CLI and the pairing screen
 
-- [ ] Allow renaming with startup names $ and #
+- [x] Allow renaming with startup names $ and #
+
+- [x] Refactor: `RobotController` and `TimelineController` logic moved to Qt-free core, validated with a real robot
 
 ### Future milestones 🕒
 
@@ -251,10 +255,6 @@ src/
 
 - [ ] Games in CLI
 
-- [x] Refactor `RobotController`: its connection, transport and restore logic moved into Qt-free core classes (`connection_rules`, `RobotLink`, `TransportManager`, `UsbProbe`, `FirmwareRestore`), keeping a thin `Robot` facade for QML. The manual pass with a real robot over Bluetooth and USB passed; later problems are tracked as GitHub issues (see `.local/ROBOT_CONTROLLER_REFACTOR.md`). `TimelineController`'s logic moved to core too (TM1).
-
-
-
 ### Application new features 🕒
 
 - [ ] Implement the new firmware ZOWI_DESKTOP_FW (base firmware refactoring)
@@ -264,8 +264,6 @@ src/
 - [ ] Implement button reading in the core
 
 - [ ] Add more projects (inside Zowi, buttons, etc.)
-
-- [x] Add a sounds screen (like mouths screen)
 
 - [ ] Design/create extra games
 

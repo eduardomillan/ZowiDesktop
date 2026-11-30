@@ -34,12 +34,18 @@
 
 ## Implementation notes
 
-- `isValidName()` mirrors the core `zowi::isValidRobotName()` (ASCII + Latin-1
-  accented letters, excludes `×`/`÷`); invalid chars are stripped while typing.
-- **At most 10 bytes** (`zowi::kMaxRobotNameBytes`): the firmware keeps the name in
+- A hint under the field (`name_hint`) states the rules (plain letters only — no accents or ñ —
+  up to 10) and suggests a capital first letter and an ending in "wi", with
+  examples (Zowi, Rebecowi, Pablowi).
+- `isValidName()` mirrors the core `zowi::isValidRobotName()` (ASCII letters only); invalid chars,
+  accents and ñ included, are stripped while typing.
+  The start-up names `#` (not baptized) and `$` (factory) are also valid, but only as the
+  whole name (`isSpecialName()`; the field keeps a lone `#`/`$` and strips them next to letters).
+  Choosing `$` first asks for confirmation (`ConfirmOverlay`, key `factory_name_confirm`): on its
+  next start the robot only "is born" and stays still until restarted. Cancel sends nothing.
+- **At most 10 characters** (`zowi::kMaxRobotNameBytes`): the firmware keeps the name in
   an 11-byte buffer with no room for the terminator after the tenth byte (zowiLibs
-  `receiveName`). Accented letters take two bytes in UTF-8, so the field counts
-  them as 2 (`nameBytes()`), stops accepting characters at 10 and the button stays
+  `receiveName`). The field stops accepting characters at 10 and the button stays
   disabled for a longer name. `zowi_cli rename` applies the same rule.
 - `dataReady` gate: waits for `deviceName !== "" && appId !== "" &&
   battery >= 0` before sending (mirrors the CLI `waitForRobotData`), because the

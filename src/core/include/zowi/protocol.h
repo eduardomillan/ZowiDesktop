@@ -77,36 +77,36 @@ inline char prefixedCommandChar(const std::string &token)
 // Longest robot name the firmware stores, in BYTES. zowiLibs (ZOWI_BASE_v2,
 // receiveName) keeps the name in `char newZowiName[11]` and copies it with
 // `while (*arg && k < 11)`, which leaves no room for the string terminator at
-// 11, so 10 is the longest safe name. Accented letters are two bytes in UTF-8,
-// so "Pequeñito" (9 letters) already uses 10 and one more letter would not fit.
+// 11, so 10 is the longest safe name. Names are plain ASCII letters (one byte each).
 inline constexpr size_t kMaxRobotNameBytes = 10;
 
+// Special names the firmware reads at start-up (ZOWI_BASE_v2): "$" is the factory
+// name (the robot only "is born", then stores "#") and "#" means "not baptized yet"
+// (a longer greeting). They are valid only as the whole name.
+inline constexpr const char *kNameFactory = "$";
+inline constexpr const char *kNameUnbaptized = "#";
+
 // True when the name is safe to send as a SetName (R) argument: letters only —
-// ASCII plus the Latin-1 accented letters (á é í ó ú ü ñ ç ...) as UTF-8 —
-// with no digits, spaces, symbols or other scripts. The firmware command is
+// ASCII A-Z / a-z only — no accents or ñ (the firmware and its font handle plain
+// ASCII), no digits, spaces, symbols or other scripts. The firmware command is
 // space-delimited, so anything beyond a plain name (spaces included) risks
 // being truncated or mangled by the ZowiSerialCommand parser. At most
 // kMaxRobotNameBytes bytes (10): the firmware buffer is that small.
+// The firmware's start-up names "$" and "#" are also accepted, alone.
 //   isValidRobotName("Rebecowi")    → true
-//   isValidRobotName("Árbol-2")     → false (digit and symbol)
-//   isValidRobotName("Abcdefghijk") → false (11 bytes)
+//   isValidRobotName("#")           → true (not baptized)
+//   isValidRobotName("Árbol")       → false (accent)
+//   isValidRobotName("Zowi-2")      → false (digit and symbol)
+//   isValidRobotName("Abcdefghijk") → false (11 characters)
 inline bool isValidRobotName(const std::string &name)
 {
     if (name.empty() || name.size() > kMaxRobotNameBytes) return false;
+    if (name == kNameFactory || name == kNameUnbaptized) return true;
     for (size_t i = 0; i < name.size();) {
         const unsigned char c = static_cast<unsigned char>(name[i]);
         if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
             ++i;
             continue;
-        }
-        // UTF-8 two-byte sequence for the Latin-1 letter range U+00C0..U+00FF,
-        // excluding × (U+00D7) and ÷ (U+00F7) which are signs, not letters.
-        if (c == 0xC3 && i + 1 < name.size()) {
-            const unsigned char c2 = static_cast<unsigned char>(name[i + 1]);
-            if (c2 >= 0x80 && c2 <= 0xBF && c2 != 0x97 && c2 != 0xB7) {
-                i += 2;
-                continue;
-            }
         }
         return false;
     }

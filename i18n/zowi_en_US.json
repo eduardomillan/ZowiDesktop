@@ -108,6 +108,10 @@
   "WizardRenameScreen.qml": {
     "title": "Name your Zowi!",
     "subtitle": "Type a name for your Zowi and press Rename.",
+    "factory_name_confirm": "With the name \"$\" the robot only \"is born\" on its next start and stays still until you restart it. Do you want to continue?",
+    "confirm": "Continue",
+    "cancel": "Cancel",
+    "name_hint": "Letters A to Z only, no accents, ñ, digits, spaces or symbols; up to 10. Suggestion: capital first letter and end in \"wi\": Zowi, Rebecowi, Pablowi.",
     "name_placeholder": "Zowi name",
     "rename": "Rename",
     "renaming": "Renaming...",

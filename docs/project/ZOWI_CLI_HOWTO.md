@@ -366,7 +366,7 @@ zowi_cli connect B4:9D:0B:32:41:0E
 
 Rename a paired Zowi robot. Connects to the saved device, sends the rename command, and updates the session with the new name.
 
-The name must be **letters only** (no digits, spaces or symbols) and **at most 10 characters**: the firmware (zowiLibs `receiveName`) keeps it in an 11-byte buffer and has no room for the terminator after the tenth byte. Accented letters (á, ñ, ç…) take two bytes each, so they count as 2. A longer or invalid name is rejected before connecting.
+The name must be **plain letters only** (A–Z, a–z: no accents, no ñ, no digits, spaces or symbols) and **at most 10 characters**: the firmware (zowiLibs `receiveName`) keeps it in an 11-byte buffer and has no room for the terminator after the tenth byte. A longer or invalid name is rejected before connecting. The only exceptions are the firmware's start-up names, accepted only as the whole name: `#` (not baptized: the robot does its longer greeting on every start) and `$` (factory name: on its next start the robot only "is born", stores `#` and stays still until it is restarted).
 
 The robot reboots and plays its connection animation right after the link
 opens, so the rename is sent only once the robot has answered a request (the

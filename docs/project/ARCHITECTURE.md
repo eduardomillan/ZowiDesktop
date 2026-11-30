@@ -63,7 +63,7 @@ Core business logic. Zero Qt dependency. Testable on any platform.
 | `SessionStore` | JSON key-value persistence (read/write/get/set); config directory injectable |
 | `ConfigStore` | JSON config reader (file or string) plus the override layers (`applyOverrides()`: system file > `ZOWI_<KEY>` environment > user file > compiled defaults; see `CONFIG_HOWTO.md`) |
 | `TranslationEngine` | JSON-file i18n engine; loader + log callback injectable (Qt-free) |
-| `protocol.h` | Firmware framing (`&&cmd value%%`), `makeCommand()`, `isValidRobotName()` / `kMaxRobotNameBytes` (letters only, 10 bytes) |
+| `protocol.h` | Firmware framing (`&&cmd value%%`), `makeCommand()`, `isValidRobotName()` / `kMaxRobotNameBytes` (plain ASCII letters only, 10 characters, plus the start-up names `#` and `$`) |
 | `RobotCommands` | Firmware command builder (movements, gestures, mouths, sounds, trims) |
 | `RobotState` | Cached robot identity/battery state |
 | `MessageParser` | Parses incoming robot stream messages |

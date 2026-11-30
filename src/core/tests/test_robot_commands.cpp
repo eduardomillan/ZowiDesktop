@@ -113,14 +113,19 @@ int main()
     // Robot name validation (SetName argument): letters only
     checkBool(isValidRobotName("Rebecowi"), true, "name plain ascii");
     checkBool(isValidRobotName("zowi"), true, "name lowercase");
-    checkBool(isValidRobotName("\xC3\x81\x72\x62\x6F\x6C"), true, "name accented (Árbol)");
-    checkBool(isValidRobotName("Pe\xC3\xB1\xC3\xB3n"), true, "name ñ and ó");
-    checkBool(isValidRobotName("\xC3\x87" "eca"), true, "name ç");
+    checkBool(isValidRobotName("\xC3\x81\x72\x62\x6F\x6C"), false, "name with accent (Árbol)");
+    checkBool(isValidRobotName("Pe\xC3\xB1\xC3\xB3n"), false, "name with ñ and ó");
+    checkBool(isValidRobotName("\xC3\x87" "eca"), false, "name with ç");
     checkBool(isValidRobotName(""), false, "name empty");
     checkBool(isValidRobotName("Zowi 2"), false, "name with space");
     checkBool(isValidRobotName("Zowi2"), false, "name with digit");
     checkBool(isValidRobotName("Zowi!"), false, "name with symbol");
     checkBool(isValidRobotName("Abcdefghij"), true, "name of 10 bytes");
+    checkBool(isValidRobotName("#"), true, "name # (not baptized)");
+    checkBool(isValidRobotName("$"), true, "name $ (factory)");
+    checkBool(isValidRobotName("#a"), false, "name # followed by a letter");
+    checkBool(isValidRobotName("a$"), false, "name with $ after a letter");
+    checkBool(isValidRobotName("##"), false, "name ## (only a lone special name)");
     checkBool(isValidRobotName("Abcdefghijk"), false, "name of 11 bytes (firmware buffer)");
     checkBool(isValidRobotName("Pe" "\xC3\xB1" "ito"), true, "name with n-tilde, 7 bytes");
     checkBool(isValidRobotName("Peque" "\xC3\xB1" "ito"), true, "name with n-tilde, 10 bytes");
