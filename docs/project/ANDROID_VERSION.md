@@ -38,7 +38,7 @@ logic:
 
 | Module | Responsibility | Portability |
 |---|---|---|
-| `protocol` | Firmware framing (`&&cmd value%%`), `makeCommand()`, robot-name validation (letters only, 10 bytes) | ✅ std C++ |
+| `protocol` | Firmware framing (`&&cmd value%%`), `makeCommand()`, robot-name validation (letters A-Z only, max 10 bytes; the start-up names `#` and `$` are valid alone) | ✅ std C++ |
 | `robot_commands` | Builds firmware command strings (`M`, `K`, `L`, `S`, `C`, `G`, melodies, mouths) | ✅ std C++ |
 | `message_parser` | Tokenises the robot stream (ACK `A`, battery `B`, alarms `E/I`) | ✅ std C++ |
 | `movement_sequencer` | State machine that times multi-command sequences | ✅ std C++ |
@@ -49,9 +49,21 @@ logic:
 | `translation_engine` | i18n loading/translation | ✅ std C++ (see loader below) |
 | `projects_store`, `projects_preferences_store`, `project_model` | Discover projects (metadata, pages, quizzes) and their preferences | ✅ std C++ (resource loader injectable) |
 | `zowi_dice`, `mouths_game` | Game logic: Memory ("Zowi says") and Draw the mouths | ✅ std C++ |
-| `timeline_command`, `timeline_player`, `timeline_score` | Timeline chips, playback paced by the robot's acks, score of a completed sequence | ✅ std C++ |
+| `timeline_command`, `timeline_player`, `timeline_score` | Timeline chips and their resolution to commands, step expansion, playback paced by the robot's acks (next action after each ack), score of a completed sequence | ✅ std C++ |
 | `achievements` | The 17 achievements, their store and the pure unlock rules (second launch, days of use, first visits, Timeline chips, game thresholds) | ✅ std C++ |
 | `ranking_store`, `ranking_online` | Local `Player-NNN` ranking; parsing/validation of the optional world ranking (no network code: the host owns the transport) | ✅ std C++ |
+| `scheduler` | `Scheduler` interface: injected clock and one-shot timers (`QtScheduler` in the GUI; a mobile host supplies its own, e.g. `Handler`/`Timer`) | ✅ std C++ |
+| `connection_rules` | Situation state machine (`computeSituation`), warn-once low-battery rule, connect-timeout bookkeeping | ✅ std C++ |
+| `robot_link` | Identity polling, parsing what the robot sends, name / appId / battery, USB identity check | ✅ std C++ |
+| `transport_manager` | Bluetooth / USB availability, backend selection, hotplug, reconnect and recovery rules (drives the injected `BluetoothApi` backends) | ✅ std C++ |
+| `usb_probe` | Non-blocking identification of the robot on the USB ports | ✅ std C++ |
+| `firmware_restore` | Restore / install sequence: battery check and confirmation, bootloader entry, upload, reconnection | ✅ std C++ |
+
+The connection, transport and firmware-restore logic used to live in the Qt
+`RobotController`; it was moved to core (refactor steps 1-5), which now leaves
+`RobotController` as a thin Qt facade. A mobile host therefore gets the whole
+connection flow for free and only supplies a `Scheduler`, a `BluetoothApi`
+backend and, for flashing, a `BootloaderTransport`.
 
 External dependencies: **none beyond `nlohmann_json`** (header-only) and
 `cxx_std_20`. In particular `src/core` has **no Qt linkage**, no QObject, no
@@ -61,7 +73,7 @@ The full test suite lives in `src/core/tests/` and only links `Zowi::core`.
 
 ## What is NOT in core (stays host-specific)
 
-- **Bluetooth**: `src/backends/bt_qt` (BlueZ/D-Bus, Linux), `bt_native` (WinRT),
+- **Bluetooth / USB backends**: `src/backends/bt_qt` (BlueZ/D-Bus, Linux), `bt_native` (WinRT),
   `bt_serial` (POSIX TTY), `bt_serial_win` (Win32). None are portable to
   Android/iOS. The core only defines the interface `zowi::BluetoothApi`
   (`src/core/include/zowi/bluetooth_api.h`) with `std::function` callbacks, so a
@@ -143,7 +155,7 @@ ctest --test-dir build --output-on-failure
 
 - Core-only build (`-DZOWI_BUILD_GUI=OFF -DZOWI_BUILD_CLI=OFF`) on a machine
   **without Qt available**: all the core tests pass ("100 % tests passed"; there
-  were 8 at the time of the refactor, 17 today — see
+  were 8 at the time of the refactor, 22 today — see
   [ARCHITECTURE.md](ARCHITECTURE.md#testing)).
 - Full build (GUI + CLI, Qt 6): compiles clean; all tests pass including the
   CLI black-box suite; `zowi_cli translate` still resolves es_ES/en_US/ca_ES via

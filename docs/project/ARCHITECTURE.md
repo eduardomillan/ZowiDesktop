@@ -323,12 +323,13 @@ cmake --build build
 ctest --test-dir build
 ```
 
-17 tests, all Qt-free (`ctest --test-dir build -N` lists them): `test_session_store`,
+22 tests, all Qt-free (`ctest --test-dir build -N` lists them): `test_session_store`,
 `test_config_store`, `test_translation_engine`, `test_robot_commands`,
 `test_calibration_session`, `test_message_parser`, `test_movement_sequencer`,
 `test_robot_state`, `test_projects_store`, `test_zowi_dice`, `test_mouths_game`,
 `test_timeline_command`, `test_timeline_player`, `test_timeline_score`,
-`test_ranking_store`, `test_ranking_online` and `test_achievements`. The CLI also ships a black-box test
+`test_ranking_store`, `test_ranking_online`, `test_achievements`, `test_connection_rules`,
+`test_robot_link`, `test_transport_manager`, `test_usb_probe` and `test_firmware_restore`. The CLI also ships a black-box test
 (`cli_blackbox`). The Cloudflare Worker has its own tests:
 `node --test server/ranking-worker/test/ranking.test.js`.
 

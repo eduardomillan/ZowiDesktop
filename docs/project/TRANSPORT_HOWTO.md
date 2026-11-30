@@ -53,7 +53,7 @@ alternative for machines without Bluetooth.
 
 ## 2. Situation State Machine
 
-The `RobotController` computes a `situation` enum on every relevant event:
+The situation is computed by the pure core function `zowi::computeSituation()` (`connection_rules.h`); `RobotController` calls it on every relevant event and exposes the result as the `situation` enum:
 
 | Situation | Meaning |
 |-----------|---------|
@@ -109,7 +109,7 @@ START
 
 ## 3. State Resolution Logic
 
-The `RobotController` re-evaluates the situation on these signals:
+`RobotController` re-evaluates the situation (through `computeSituation()`) on these signals:
 
 - `btAvail` / `usbAvail` — transport availability (hotplug)
 - `registered` — `activeZowiDeviceAddress` exists
@@ -302,9 +302,9 @@ To add a transport (e.g., Wi-Fi, BLE):
 
 1. Implement `BluetoothApi` in `src/backends/<new>/`
 2. Add to `src/backends/CMakeLists.txt` and GUI target link libraries
-3. Extend `RobotController::Transport` enum (`TransportWifi`, etc.)
-4. Update `RobotController::refreshTransports()` to detect availability
-5. Update situation logic for new transport priority
+3. Extend the `RobotController::Transport` enum (`TransportWifi`, etc.) as the Qt-facing mirror
+4. Teach `TransportManager` (`transport_manager.h`, core) to detect its availability and select it
+5. Update `computeSituation()` (`connection_rules.h`) for the new transport priority
 6. Add transport-specific UI strings to i18n files
 
 ---

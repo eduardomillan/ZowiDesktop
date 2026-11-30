@@ -111,7 +111,7 @@ S\r              # stop / home
 
 | Command            | Description                          |
 |--------------------|--------------------------------------|
-| `R <name>\r`       | Set robot name (saved to EEPROM)     |
+| `R <name>\r`       | Set robot name (saved to EEPROM). At most 10 bytes, letters A-Z only; `#` (not baptized) and `$` (factory name) are valid start-up names, alone |
 | `E\r`              | Request name → `&&E ...%%`           |
 | `I\r`              | Request program id → `&&I ...%%`     |
 | `B\r`              | Request battery → `&&B ...%%`        |

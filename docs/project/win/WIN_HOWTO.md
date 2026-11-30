@@ -54,7 +54,7 @@ src/backends/
 └── bt_serial_win/      # Windows:    Serial COM (CreateFile/ReadFile/WriteFile, Win32 API)
 ```
 
-**No business logic duplication** — `RobotController`, `SessionStore`, `ConfigStore`, firmware upload, protocol parsing, CLI commands all live in shared code and call `BluetoothApi` polymorphically.
+**No business logic duplication** — the connection, transport and firmware-restore logic (core: `RobotLink`, `TransportManager`, `FirmwareRestore`), `SessionStore`, `ConfigStore`, firmware upload, protocol parsing and CLI commands all live in shared code and call `BluetoothApi` polymorphically.
 
 ---
 
@@ -84,7 +84,7 @@ endif()
 
 ## Runtime Backend Selection
 
-`src/gui/controllers/RobotController.cpp` (lines 118–145):
+`src/gui/controllers/RobotController.cpp` (`useBluetoothBackend()` / `useSerialBackend()`, abridged):
 
 ```cpp
 void RobotController::useBluetoothBackend()
@@ -129,7 +129,7 @@ CLI uses the same pattern in `src/cli/cli_util.cpp` (lines 21–28, 374–378).
 | **Firmware upload** (`src/firmware/`) | **None** — pure C++, STK500v1/Optiboot logic shared. |
 | **Bluetooth backend Linux** (`bt_qt/`) | **Unaffected** — still uses Qt Bluetooth + BlueZ D-Bus agent (PIN 1234). |
 | **Serial backend Linux** (`bt_serial/`) | **Unaffected** — still uses `termios` + `rfcomm bind` (needs `CAP_NET_ADMIN`). |
-| **RobotController** (state machine, transport selection, firmware restore) | **Unified** — same `Situation` enum, same auto-detection, same `switchTransport()`. Only `#ifdef` chooses backend concrete type. |
+| **Connection logic** (state machine, transport selection, firmware restore: Qt-free core, behind the thin `RobotController` facade) | **Unified** — same `Situation` enum, same auto-detection. Only `#ifdef` chooses backend concrete type. |
 | **CLI commands** (`connect`, `flash`, `control`, `monitor`) | **Unified** — same argument parsing, same flows. `#ifdef _WIN32` only for raw console mode + backend instantiation. |
 | **Build system (Linux)** | **No changes** — `./build.sh` (or `cmake -DZOWI_BUILD_GUI=ON -DZOWI_BUILD_CLI=ON`) ignores Windows subdirs automatically. |
 | **Packaging (Linux)** | **Unaffected** — `.deb`, AppImage, apt repo built and published manually via `packaging/create-gh-release.sh` (no Linux CI job). |

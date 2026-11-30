@@ -41,7 +41,7 @@ Numeración de los elementos: **TB** = bug, **TN** = nueva funcionalidad, **TC**
 - [X] **TN2.** Al conectar con un Zowi nuevo, es posible que tenga almacenado un nombre distinto al default, por una conexión anterior. En ese caso, el wizard no pedirá renombrarlo y saltará a la homescreen directamente.
 - [X] **TN3.** Añadir un comando en `zowi_cli session` llamado `clear` que borre todos los valores de sesión almacenados.
 - [X] **TN4.** La ventana DEV se puede mostrar/ocultar con Ctrl+D en cualquier screen. Es un panel contenido dentro de la ventana principal, movible y redimensionable en 4 lados/esquinas, con geometría persistente (se centraliza en main.qml, no por pantalla).
-- [ ] **TN5.** Añadir dos funciones de renombrado, según las zowiLibs, que permita indicar el nombre de fábrica ($) o robot sin bautizar (#). Probar si funciona.
+- [X] **TN5.** Añadir dos funciones de renombrado, según las zowiLibs, que permita indicar el nombre de fábrica ($) o robot sin bautizar (#). Probar si funciona.
 - [X] **TN6.** Revisar que, en el comando de 'rename', el máximo de caracteres es de 10, según se ha comprobado en zowiLibs. (Firmware: buffer de 11 bytes sin sitio para el terminador → 10 bytes; las tildes cuentan 2. Validado en core, CLI y asistente.)
 - [X] **TN7.** El "action" del proyecto "Robot alarma" reprograma el robot con el firmware de alarma (`ZOWI_Alarm_v2.hex`) desde la propia ventana del proyecto (`ProjectScreen`), con progreso y confirmación de batería baja (mismo `FirmwareInstallOverlay` que el restore de Settings).
 - [ ] **TN8.** Cuando se progame el nuevo firmware, reducir al 20% de batería el proceso con el que el robot se pone en estado de alarma (ahora es al 50%).

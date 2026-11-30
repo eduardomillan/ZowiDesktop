@@ -57,8 +57,8 @@ State machine lives in core (`zowi::ZowiDiceGame`), fully Qt-free:
 
 Command strings are built by core (`robot_commands.h`) and sent by the
 controller through `RobotController::sendData()`. ACK sequencing is driven by
-`RobotController::softwareAckReceived` (`&&A`) + `finalAckReceived` (`&&F`)
-and implemented in core by a per-action machine built on the shared
+the `softwareAckReceived` (`&&A`) + `finalAckReceived` (`&&F`) signals that
+`RobotController` forwards from the core link, and implemented in core by a per-action machine built on the shared
 `zowi::MovementSequencer` (the same component the CLI uses for its
 `runMovementCycles`).
 
