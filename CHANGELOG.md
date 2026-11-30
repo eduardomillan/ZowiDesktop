@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.5] - 2026-11-30
+
 ### Added
 - **The status bar shows which configuration files are in use.** A computer emoticon
   appears when there is a system configuration file and a person emoticon when there is a
