@@ -32,6 +32,7 @@ public:
     Q_INVOKABLE QStringList keys() const;
     Q_INVOKABLE QString getRaw(const QString &key) const;
     Q_INVOKABLE void clearActive();
+    Q_INVOKABLE void clearActiveWithContent();
 
     // Generic key access for non-Zowi-specific session values (e.g. "transport").
     Q_INVOKABLE void saveString(const QString &key, const QString &value);

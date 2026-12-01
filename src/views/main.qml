@@ -203,6 +203,9 @@ ApplicationWindow {
 
     function connectWelcome(welcome) {
         welcome.startWizard.connect(function() {
+            if (Robot.connected || Robot.connecting)
+                Robot.disconnectFromDevice()
+            Session.clearActiveWithContent()
             var wizard = stack.push("qrc:/src/views/screens/WizardScreen.qml")
             wizard.startClicked.connect(function() {
                 // Respect the transport chosen in the wizard when both Bluetooth

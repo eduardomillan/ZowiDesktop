@@ -83,6 +83,14 @@ void SessionController::clearActive()
     }
 }
 
+void SessionController::clearActiveWithContent()
+{
+    for (const auto &key : m_store.keys()) {
+        if (key.rfind("active", 0) == 0 && !m_store.getRaw(key).empty())
+            m_store.removeKey(key);
+    }
+}
+
 void SessionController::saveString(const QString &key, const QString &value)
 {
     m_store.setString(key.toStdString(), value.toStdString());

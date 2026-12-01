@@ -56,6 +56,18 @@ public:
                 toRemove.append(key);
         for (const auto &key : toRemove)
             m_values.remove(key);
+        m_address.clear();
+        m_name.clear();
+    }
+    Q_INVOKABLE void clearActiveWithContent() {
+        QStringList toRemove;
+        for (const auto &key : m_values.keys())
+            if (key.startsWith("active") && !m_values.value(key).toString().isEmpty())
+                toRemove.append(key);
+        for (const auto &key : toRemove)
+            m_values.remove(key);
+        m_address.clear();
+        m_name.clear();
     }
 
 private:

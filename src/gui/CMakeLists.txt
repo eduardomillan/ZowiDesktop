@@ -143,6 +143,16 @@ target_link_libraries(zowi_screen_preview PRIVATE
     Qt${ZOWI_QT_VERSION}::Network
 )
 
+if(BUILD_TESTS)
+    add_executable(test_session_controller
+        tests/test_session_controller.cpp
+        controllers/SessionController.cpp
+    )
+    target_include_directories(test_session_controller PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(test_session_controller PRIVATE Zowi::core Qt${ZOWI_QT_VERSION}::Core)
+    add_test(NAME test_session_controller COMMAND test_session_controller)
+endif()
+
 # Qt Bluetooth backend (Linux/macOS only)
 if(NOT WIN32)
     target_link_libraries(zowi_screen_preview PRIVATE Zowi::bt_qt)
