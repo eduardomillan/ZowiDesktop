@@ -121,7 +121,20 @@
     "found_devices": "%1 dispositivos encontrados",
     "no_devices_hint": "Todavía no se encontraron dispositivos",
     "back": "Atrás",
-    "no_devices_item": "No se encontraron robots alrededor por Bluetooth"
+    "no_devices_item": "No se encontraron robots alrededor por Bluetooth",
+    "choose_title": "Elige tu Zowi",
+    "choose_subtitle": "Elige el robot al que quieres conectarte.",
+    "empty_title": "No encuentro ningún Zowi",
+    "empty_hint": "Comprueba que está encendido y cerca.",
+    "search_error_title": "No puedo buscar Zowis",
+    "search_error_hint": "Comprueba el Bluetooth y vuelve a intentarlo.",
+    "hero_found": "¡Aquí estamos!",
+    "hero_found_hint": "Elige tu Zowi para continuar.",
+    "hero_searching": "¡Estoy buscando!",
+    "hero_searching_hint": "Un momento, por favor.",
+    "hero_retry": "¡Probemos otra vez!",
+    "search_again": "Buscar otra vez",
+    "stop_search": "Detener búsqueda"
   },
   "HomeScreen.qml": {
     "zowi_apps": "Juegos",

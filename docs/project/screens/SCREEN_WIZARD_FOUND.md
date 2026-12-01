@@ -25,8 +25,7 @@
 - `Robot`: `connected`, `connectToDevice(addr)`, `connectUsb()`,
   `disconnectFromDevice()`; connections `onConnectionChanged`,
   `onErrorOccurred`.
-- `Session`: `loadActiveZowiDeviceAddress()` (still paired device during a BT
-  coming-back flow).
+- `Session`: `loadActiveZowiDeviceAddress()` and `loadActiveZowiName()`.
 - `Config.get(...)`: `pairing_code`, `zowi_found_image`, `color_danger`, theme
   colors.
 
@@ -37,6 +36,8 @@
 ## Implementation notes
 
 - `pairingTimer` (10 s) times out the pairing attempt and shows `connect_error`.
+- Bluetooth shows the selected name and the final three address bytes as `MAC`.
+  USB does not show a Bluetooth identity.
 - If the robot is already `Robot.connected`, the Pair button emits `paired()`
   immediately.
 - `showBackButton` is disabled while a pairing attempt is in flight.

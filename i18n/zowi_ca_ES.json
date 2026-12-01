@@ -130,7 +130,20 @@
     "found_devices": "%1 dispositius trobats",
     "no_devices_hint": "No s'han trobat dispositius encara.",
     "back": "Enrere",
-    "no_devices_item": "No s'han trobat robots a prop per Bluetooth"
+    "no_devices_item": "No s'han trobat robots a prop per Bluetooth",
+    "choose_title": "Tria el teu Zowi",
+    "choose_subtitle": "Tria el robot al qual vols connectar-te.",
+    "empty_title": "No trobe cap Zowi",
+    "empty_hint": "Comprova que està encés i a prop.",
+    "search_error_title": "No puc buscar Zowis",
+    "search_error_hint": "Comprova el Bluetooth i torna-ho a provar.",
+    "hero_found": "Ací estem!",
+    "hero_found_hint": "Tria el teu Zowi per continuar.",
+    "hero_searching": "Estic buscant!",
+    "hero_searching_hint": "Un moment, per favor.",
+    "hero_retry": "Tornem-ho a provar!",
+    "search_again": "Torna a buscar",
+    "stop_search": "Atura la cerca"
   },
   "HomeScreen.qml": {
     "zowi_apps": "Jocs",

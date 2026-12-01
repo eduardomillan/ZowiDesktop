@@ -191,7 +191,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | `status_bar_height` | `64` | Integer, in logical pixels. Height of the status bar at the top of the screens; the face, texts and labels inside scale with it. Values outside 36–96 are clamped; an invalid value falls back to `64`. |
 | `message_duration` | `2000` | Milliseconds a transient message bar stays visible (Settings, Splash, Timeline). Invalid values fall back to `2000`. |
 | `button_quit_visible` | `false` | `true` shows a **Quit** button on the start screen. |
-| `button_scan_visible` | `false` | `true` shows the **Scan** button on the scan screen. |
+| `button_scan_visible` | `false` | `true` also shows the scan/stop button while searching or when results are present. Retry is always available when a search finishes without results. |
 
 ### Help dialogs and games
 

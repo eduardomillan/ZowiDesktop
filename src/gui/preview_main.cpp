@@ -9,6 +9,7 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickView>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QUrl>
 
@@ -289,6 +290,21 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    const QString screenName = QFileInfo(options.screenPath).fileName();
+    const bool scanPreview = screenName == QLatin1String("ScanConceptPreviewScreen.qml")
+                          || screenName == QLatin1String("ScanScreen.qml");
+    QTemporaryDir previewConfig;
+    if (scanPreview) {
+        if (!previewConfig.isValid()) {
+            qCritical("Could not create an isolated preview configuration directory");
+            return 1;
+        }
+        const QByteArray path = previewConfig.path().toUtf8();
+        qputenv("XDG_CONFIG_HOME", path);
+        qputenv("APPDATA", path);
+        qputenv("HOME", path);
+    }
+
     TranslatorController translator;
     translator.load(options.locale);
 
@@ -305,7 +321,7 @@ int main(int argc, char *argv[])
     AchievementsController achievements(AchievementsController::settingsFrom(config));
     OnlineRankingClient onlineRanking(
         &ranking,
-        zowi::ConfigStore::parseBool(config.get("ranking_online_allowed").toStdString(), true),
+        !scanPreview && zowi::ConfigStore::parseBool(config.get("ranking_online_allowed").toStdString(), true),
         config.get("ranking_online_read_url"), config.get("ranking_online_submit_url"));
     onlineRanking.setSession(&sessionStore);
 

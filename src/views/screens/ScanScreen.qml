@@ -1,17 +1,25 @@
-// ScanScreen: Bluetooth device discovery and connection screen.
-// Scans for nearby Zowi devices, lists them, and allows the user
-// to select and connect to one via Bluetooth SPP.
+// Bluetooth discovery during registration.
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
 import "../components"
 
 ScreenTemplate {
     id: scan
     screenName: "ScanScreen"
 
-    title: tr("searching_title")
-    subtitle: tr("searching_subtitle")
-
+    title: Robot.scanning ? tr("searching_title")
+           : devicesModel.count > 0 ? tr("choose_title")
+           : searchError ? tr("search_error_title") : tr("empty_title")
+    subtitle: Robot.scanning ? tr("searching_subtitle")
+              : devicesModel.count > 0 ? tr("choose_subtitle")
+              : searchError ? tr("search_error_hint") : tr("empty_hint")
+    titleLabel.width: Math.max(180, scan.width - 210)
+    titleLabel.anchors.horizontalCenter: titleLabel.parent.horizontalCenter
+    titleLabel.fontSizeMode: Text.Fit
+    titleLabel.minimumPixelSize: 18
+    subtitleLabel.width: Math.max(180, scan.width - 40)
+    contentTopMargin: 16
     showBackButton: true
     showDisconnectButton: true
     showStatusBar: false
@@ -25,112 +33,136 @@ ScreenTemplate {
     property bool scanOnStart: true
     property string macPrefix: Config.get("zowi_mac_prefix")
     property bool searchStarted: false
+    property bool searchError: false
 
     function tr(source) { return Translator.translate("ScanScreen.qml", source) }
 
-    Item {
+    function startSearch() {
+        devicesModel.clear()
+        searchError = false
+        searchStarted = true
+        Robot.startScan()
+    }
+
+    ListModel { id: devicesModel }
+
+    ColumnLayout {
         anchors.fill: parent
+        anchors.leftMargin: 20
+        anchors.rightMargin: 20
+        anchors.bottomMargin: 12
+        spacing: 12
 
         Rectangle {
-            id: listBox
-            anchors {
-                top: parent.top
-                bottom: buttonRow.top
-                bottomMargin: 20
-                horizontalCenter: parent.horizontalCenter
-            }
-            width: parent.width * 0.5
-            color: "#ffffff"
-            radius: 12
-            clip: true
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: Math.min(parent.width, 700)
+            Layout.preferredHeight: Math.min(142, Math.max(100, parent.height * 0.32))
+            radius: 18
+            color: "#dff3ea"
 
-            ListView {
-                id: deviceList
+            RowLayout {
                 anchors.fill: parent
-                anchors.margins: 1
-                visible: devicesModel.count > 0
-                model: ListModel { id: devicesModel }
-                delegate: deviceDelegate
-                spacing: 2
+                anchors.margins: 12
+                spacing: 18
 
-                ScrollBar.vertical: ScrollBar {
-                    active: true
-                    width: 8
-                    policy: ScrollBar.AlwaysOn
+                Rectangle {
+                    Layout.preferredWidth: Math.min(145, parent.width * 0.3)
+                    Layout.fillHeight: true
+                    radius: 14
+                    color: "#ffda00"
+                    clip: true
 
-                    contentItem: Rectangle {
-                        radius: 4
-                        color: Config.get("color_accent") || "#21a69b"
-                        opacity: 0.6
+                    Image {
+                        anchors.fill: parent
+                        source: Config.get("zowi_found_image")
+                        fillMode: Image.PreserveAspectCrop
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 5
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: devicesModel.count > 0 ? tr("hero_found")
+                              : Robot.scanning ? tr("hero_searching") : tr("hero_retry")
+                        color: Config.get("color_primary") || "#2d5a2d"
+                        font.pixelSize: 20
+                        font.bold: true
+                        wrapMode: Text.WordWrap
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: devicesModel.count > 0 ? tr("hero_found_hint")
+                              : Robot.scanning ? tr("hero_searching_hint")
+                              : searchError ? tr("search_error_hint") : tr("empty_hint")
+                        color: Config.get("color_primary") || "#2d5a2d"
+                        opacity: 0.75
+                        font.pixelSize: 13
+                        wrapMode: Text.WordWrap
                     }
                 }
             }
-
-            Text {
-                anchors.centerIn: parent
-                text: Robot.scanning ? tr("no_devices_hint") : tr("no_devices_item")
-                color: Robot.scanning ? Config.get("color_primary") || "#2d5a2d" : Config.get("color_error") || "#c0392b"
-                font.pixelSize: 14
-                opacity: 0.8
-                horizontalAlignment: Text.AlignHCenter
-                visible: scan.searchStarted && devicesModel.count === 0
-            }
         }
 
-        Row {
-            id: buttonRow
-            anchors {
-                bottom: parent.bottom
-                horizontalCenter: parent.horizontalCenter
-            }
-            spacing: 20
+        ListView {
+            id: deviceList
+            objectName: "scanDeviceList"
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: Math.min(parent.width, 700)
+            Layout.fillHeight: true
+            visible: devicesModel.count > 0
+            clip: true
+            model: devicesModel
+            spacing: 6
 
-            HandButton {
-                id: scanButton
-                implicitWidth: 160
-                height: 44
-                visible: Config.get("button_scan_visible") === "true"
-                text: Robot.scanning
-                      ? tr("scanning")
-                      : tr("scan")
-
-                contentItem: Text {
-                    text: parent.text
-                    color: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 14
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
+            delegate: HandButton {
+                id: deviceButton
+                width: deviceList.width
+                height: 54
+                Accessible.name: deviceName + " " + address
+                ToolTip.visible: hovered && !!address
+                ToolTip.text: address || ""
+                ToolTip.delay: 500
 
                 background: Rectangle {
-                    radius: 22
-                    color: Robot.scanning ? "#999999" : (scanButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b")
+                    radius: 15
+                    color: deviceButton.down ? "#d9eee8"
+                           : deviceButton.hovered ? "#eaf5ea" : "#ffffff"
+                    border.color: "#dcebe1"
                 }
 
-                onClicked: {
-                    if (Robot.scanning)
-                        Robot.stopScan()
-                    else
-                        Robot.startScan()
+                contentItem: RowLayout {
+                    spacing: 12
+                    Image {
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 34
+                        source: "qrc:/images/android/zowi_connected_icon.png"
+                        fillMode: Image.PreserveAspectFit
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: deviceName
+                        color: Config.get("color_primary") || "#2d5a2d"
+                        font.pixelSize: 15
+                        font.bold: true
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        text: address ? "MAC: " + address.slice(-8) : ""
+                        color: Config.get("color_primary") || "#2d5a2d"
+                        opacity: 0.7
+                        font.pixelSize: 12
+                    }
+                    Text {
+                        text: "\u203a"
+                        color: Config.get("color_accent") || "#21a69b"
+                        font.pixelSize: 22
+                    }
                 }
-            }
-        }
-    }
 
-    Component {
-        id: deviceDelegate
-
-        Rectangle {
-            width: deviceList.width
-            height: 56
-            color: mouse.containsMouse ? "#eaf5ea" : "transparent"
-
-            MouseArea {
-                id: mouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     Robot.stopScan()
                     Session.saveActiveZowiDeviceAddress(address)
@@ -139,66 +171,54 @@ ScreenTemplate {
                 }
             }
 
-            Row {
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    verticalCenter: parent.verticalCenter
-                    margins: 15
-                }
-                spacing: 12
+            ScrollBar.vertical: ScrollBar {
+                policy: ScrollBar.AsNeeded
+            }
+        }
 
-                Rectangle {
-                    width: 36
-                    height: 36
-                    radius: 18
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Config.get("color_accent") || "#21a69b"
+        Item {
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            visible: devicesModel.count === 0
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Z"
-                        color: "#ffffff"
-                        font.bold: true
-                        font.pixelSize: 18
-                    }
-                }
+            BusyIndicator {
+                anchors.centerIn: parent
+                running: Robot.scanning
+                visible: running
+            }
+        }
 
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
+        HandButton {
+            id: scanButton
+            objectName: "scanAgainButton"
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: Math.max(160, buttonLabel.implicitWidth + 32)
+            implicitHeight: 44
+            visible: scan.searchStarted && ((!Robot.scanning && devicesModel.count === 0)
+                     || Config.get("button_scan_visible") === "true")
+            text: Robot.scanning ? tr("stop_search") : tr("search_again")
 
-                    Text {
-                        text: deviceName
-                        color: Config.get("color_primary") || "#2d5a2d"
-                        font.pixelSize: 14
-                        font.bold: true
-                        elide: Text.ElideRight
-                        width: deviceList.width - 130
-                    }
-
-                    Text {
-                        text: address
-                        color: Config.get("color_primary") || "#2d5a2d"
-                        font.pixelSize: 11
-                        opacity: 0.5
-                    }
-                }
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "\u203A"
-                    color: Config.get("color_accent") || "#21a69b"
-                    font.pixelSize: 22
-                    font.bold: true
-                }
+            contentItem: Text {
+                id: buttonLabel
+                text: scanButton.text
+                color: "#ffffff"
+                font.bold: true
+                font.pixelSize: 14
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
             }
 
-            Rectangle {
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: 1
-                color: "#e0e0e0"
+            background: Rectangle {
+                radius: 22
+                color: scanButton.pressed ? Config.get("color_accent_pressed") || "#17736c"
+                                         : Config.get("color_accent") || "#21a69b"
+            }
+
+            onClicked: {
+                if (Robot.scanning)
+                    Robot.stopScan()
+                else
+                    scan.startSearch()
             }
         }
     }
@@ -207,38 +227,31 @@ ScreenTemplate {
         target: Robot
 
         function onDeviceDiscovered(name, address) {
+            if (!scan.searchStarted) return
             for (var i = 0; i < devicesModel.count; i++) {
                 if (devicesModel.get(i).address === address)
-                    return;
+                    return
             }
 
             var nameMatch = name.toLowerCase().indexOf("zowi") !== -1
             var macMatch = macPrefix !== "" &&
                            address.toUpperCase().indexOf(macPrefix.toUpperCase()) === 0
-
-            if (nameMatch || macMatch) {
+            if (nameMatch || macMatch)
                 devicesModel.append({ deviceName: name, address: address })
-            }
         }
 
-        function onScanFinished() {
+        function onErrorOccurred(message) {
+            if (scan.searchStarted && Robot.scanning)
+                scan.searchError = true
         }
 
         function onConnectionChanged() {
-            if (Robot.connected) {
+            if (Robot.connected)
                 Session.saveActiveZowiDeviceAddress(Robot.deviceAddress)
-            }
         }
     }
 
-
-
-    StackView.onActivated: {
-        devicesModel.clear()
-        searchStarted = true
-        Robot.startScan()
-    }
-
+    StackView.onActivated: scan.startSearch()
     StackView.onDeactivated: {
         searchStarted = false
         Robot.stopScan()

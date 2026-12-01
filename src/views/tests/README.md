@@ -38,7 +38,13 @@ The main entry point is `preview-screen.sh`, which can preview any screen:
 ./preview-screen.sh SplashScreen
 ./preview-screen.sh HomeScreen --connected
 ./preview-screen.sh PadScreen --connected --locale es_ES
+./preview-screen.sh ScanConceptPreviewScreen
 ```
+
+`ScanConceptPreviewScreen` compares three Bluetooth discovery concepts using
+simulated robots. Its controls switch the design and the search/result state;
+it uses an isolated temporary configuration and never scans, connects to a real
+robot or accesses the online ranking.
 
 ### Screen-Specific Shortcuts
 

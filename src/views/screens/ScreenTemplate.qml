@@ -14,6 +14,8 @@ Rectangle {
 
     property alias title: titleText.text
     property alias subtitle: subtitleText.text
+    property alias titleLabel: titleText
+    property alias subtitleLabel: subtitleText
     property bool showBackButton: false
     property bool showRightButton: false
     property bool showDisconnectButton: false

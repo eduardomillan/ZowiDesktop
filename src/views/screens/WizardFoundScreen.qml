@@ -14,6 +14,8 @@ ScreenTemplate {
     property string pairingCode: Config.get("pairing_code") || "1234"
     property bool pairingAttempt: false
     property bool pairingDone: false
+    readonly property string selectedAddress: Session.loadActiveZowiDeviceAddress()
+    readonly property string selectedName: Session.loadActiveZowiName()
     // When true the pair button connects over USB instead of Bluetooth SPP,
     // skipping the Bluetooth pairing step (used when only USB is available).
     property bool usbMode: false
@@ -38,16 +40,52 @@ ScreenTemplate {
 
     Column {
         anchors.centerIn: parent
-        spacing: 25
+        width: Math.min(parent.width - 32, 600)
+        spacing: 12
 
         Image {
             anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width
+            height: Math.max(50, Math.min(180, parent.parent.height - (deviceIdentity.visible ? 155 : 100)))
             source: Config.get("zowi_found_image")
-            sourceSize.height: 200
             fillMode: Image.PreserveAspectFit
         }
 
-        Item { width: 1; height: 10 }
+        Rectangle {
+            id: deviceIdentity
+            objectName: "selectedBluetoothDevice"
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(parent.width, 360)
+            height: 56
+            radius: 14
+            color: "#dff3ea"
+            visible: !wizardFound.usbMode && wizardFound.selectedAddress !== ""
+
+            Column {
+                anchors.centerIn: parent
+                width: parent.width - 20
+                spacing: 2
+                Text {
+                    objectName: "selectedBluetoothName"
+                    width: parent.width
+                    text: wizardFound.selectedName
+                    color: Config.get("color_primary") || "#2d5a2d"
+                    font.pixelSize: 16
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                }
+                Text {
+                    objectName: "selectedBluetoothMac"
+                    width: parent.width
+                    text: "MAC: " + wizardFound.selectedAddress.slice(-8)
+                    color: Config.get("color_primary") || "#2d5a2d"
+                    opacity: 0.75
+                    font.pixelSize: 12
+                    horizontalAlignment: Text.AlignHCenter
+                }
+            }
+        }
 
         HandButton {
             id: pairButton

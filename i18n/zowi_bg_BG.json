@@ -130,7 +130,20 @@
     "found_devices": "Намерени %1 устройства",
     "no_devices_hint": "Все още няма намерени устройства.",
     "back": "Назад",
-    "no_devices_item": "Не са намерени роботи наблизо по Bluetooth"
+    "no_devices_item": "Не са намерени роботи наблизо по Bluetooth",
+    "choose_title": "Избери своя Zowi",
+    "choose_subtitle": "Избери робота, с който искаш да се свържеш.",
+    "empty_title": "Не намирам Zowi",
+    "empty_hint": "Провери дали е включен и наблизо.",
+    "search_error_title": "Не мога да търся Zowi",
+    "search_error_hint": "Провери Bluetooth и опитай отново.",
+    "hero_found": "Ето ни!",
+    "hero_found_hint": "Избери своя Zowi, за да продължиш.",
+    "hero_searching": "Търся!",
+    "hero_searching_hint": "Само миг, моля.",
+    "hero_retry": "Нека опитаме пак!",
+    "search_again": "Търси отново",
+    "stop_search": "Спри търсенето"
   },
   "HomeScreen.qml": {
     "zowi_apps": "Игри",

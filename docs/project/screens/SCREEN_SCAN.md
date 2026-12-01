@@ -35,4 +35,10 @@
   CLI counterpart (`zowi_cli scan`).
 - `StackView.onActivated` clears the list and calls `Robot.startScan()`;
   `onDeactivated` stops it.
-- Manual "Scan again" button only shown when `button_scan_visible == "true"`.
+- The Zowi illustration and text reflect searching, results, no results and
+  discovery errors. Each selectable row shows the name and the final three
+  bytes of the address as `MAC`; hovering shows the full address.
+- A finished search with no results always offers "Search again". The
+  `button_scan_visible` option also shows scan/stop when searching or when
+  results are present. Retrying clears the previous results and starts a fresh
+  scan.
