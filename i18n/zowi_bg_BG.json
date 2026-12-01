@@ -195,7 +195,11 @@
     "turn_on_hint": "За да управлявате Zowi, първо го включете.",
     "already_on": "Вече е включен",
     "no_zowi": "Нямам Zowi",
-    "usb_recommend_disconnect": "Zowi е открит и чрез USB. Изключете кабела за по-голяма свобода на движение.",
+    "transport_choice_title": "Виждам Bluetooth и USB. Избери как да свържеш Zowi.",
+    "transport_bt": "Bluetooth",
+    "transport_usb": "USB",
+    "cancel": "Отказ",
+    "usb_recommend_disconnect": "Виждам и Zowi с кабела. Изключи го, за да е по-лесно.",
     "no_transport_error": "Не е открито Bluetooth или USB. Стартиране в демо режим."
   },
   "DesktopEntry": {

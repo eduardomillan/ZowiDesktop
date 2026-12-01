@@ -203,13 +203,10 @@ ApplicationWindow {
 
     function connectWelcome(welcome) {
         welcome.startWizard.connect(function() {
-            // Starting (or restarting) the pairing wizard from scratch: fall back
-            // to Automatic transport so the wizard can drive the connection.
-            Robot.setTransportPreference(Robot.TransportAuto)
             var wizard = stack.push("qrc:/src/views/screens/WizardScreen.qml")
             wizard.startClicked.connect(function() {
-                // Only USB available (no Bluetooth): skip the Bluetooth scan and
-                // go straight to a USB connection (no pairing concept).
+                // Respect the transport chosen in the wizard when both Bluetooth
+                // and USB are present. Otherwise use the default path.
                 if (Robot.usbAvailable && !Robot.bluetoothAvailable) {
                     var usbFound = stack.push("qrc:/src/views/screens/WizardFoundScreen.qml")
                     usbFound.usbMode = true
@@ -222,8 +219,18 @@ ApplicationWindow {
                     })
                     return
                 }
-                // Bluetooth available (alone or with USB): Bluetooth is the
-                // priority transport, drive the scan/pairing flow.
+                if (Robot.bluetoothAvailable && Robot.usbAvailable && wizard.chosenTransport === Robot.TransportUsb) {
+                    var usbFound = stack.push("qrc:/src/views/screens/WizardFoundScreen.qml")
+                    usbFound.usbMode = true
+                    usbFound.pairingAttemptChanged.connect(function() {
+                        wizardBusy = usbFound.pairingAttempt
+                    })
+                    usbFound.backClicked.connect(function() { wizardBusy = false; stack.pop() })
+                    usbFound.paired.connect(function() {
+                        finishRegistration()
+                    })
+                    return
+                }
                 var scan = stack.push("qrc:/src/views/screens/ScanScreen.qml")
                 scan.back.connect(function() { stack.pop() })
                 scan.deviceSelected.connect(function() {

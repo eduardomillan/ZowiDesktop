@@ -31,22 +31,28 @@ alternative for machines without Bluetooth.
 
 **Key design principles:**
 
-1. **Transport is not a user preference** — it is a *consequence* of
-   (available transports + registration + connection result). The code resolves
-   the situation and offers only **contextual actions** (see state machine).
+1. **Transport is a user-visible choice when multiple transports are available** —
+   the app may ask the user to choose between Bluetooth and USB when both are
+   available and no Zowi is registered yet. `Auto` still follows the default
+   policy, but an explicit choice must be respected.
 
 2. **Registration binds the transport** — `activeZowiTransport` (bt/usb) is
    persisted with the device address. Changing transport requires *forgetting*
    the Zowi; there is no live transport switch.
 
-3. **Priority (no registration)** — If both Bt and USB are present and no
-   Zowi is registered, **Bluetooth is preferred**. If the same robot appears on
-   both, warn the user to unplug the USB cable.
+3. **Auto default (no registration)** — If both Bt and USB are present and no
+   Zowi is registered, **Auto defaults to Bluetooth**. If the same robot appears
+   on both, warn the user that USB is redundant and to unplug the cable if they
+   want a single clean path.
 
-4. **No pairing on USB** — USB registration is direct: detect the serial port,
+4. **User choice overrides Auto** — If the user explicitly picks Bluetooth or
+   USB while both are available, that selection wins for the current
+   registration flow and must remain stable until the robot is forgotten.
+
+5. **No pairing on USB** — USB registration is direct: detect the serial port,
    confirm connection, done.
 
-5. **Forgot = app-side only** — "Forget Zowi" clears app data and unpairs at
+6. **Forgot = app-side only** — "Forget Zowi" clears app data and unpairs at
    the OS level. It **never rewrites the robot's EEPROM** (name or firmware).
 
 ---
@@ -95,13 +101,13 @@ START
 | `CONNECTING` | Cancel |
 | `DISCONNECTED` | Retry; Forget Zowi; suggest other transport if available |
 | `TRANSPORT_LOST` | Retry when transport returns; Forget & re-register on available transport; Demo |
-| `UNREGISTERED` | Start registration (Bt=pairing / USB=direct) per availability |
+| `UNREGISTERED` | Start registration; if both transports are available, follow Auto default or the user-selected transport |
 | `DEMO` | On Bt/USB appear → exit demo → start registration |
 
 ### Invariant Rules
 
 - **Registered transport is fixed** — changing it requires *Forget Zowi*.
-- **Bt priority when both present without registration** — warn if same robot on both.
+- **Auto defaults to Bluetooth** when both transports are present and there is no registration, but a user choice wins if explicitly selected.
 - **Hotplug awareness** — any change in `btAvail`/`usbAvail`/`connected` re-evaluates state and updates UI without app restart.
 - **No silent migration** — a transient link on the other transport (e.g. USB while registered to BT) never rewrites `activeZowiTransport`; a hotplug change while idle re-selects the backend so the connection returns to the registered transport.
 
@@ -118,31 +124,51 @@ START
 
 **Resolution order:**
 
-1. If not registered → `Unregistered` (if any transport) or `Demo` (none)
-2. If registered & `regTransport` available → `Connecting`
-3. If registered & `regTransport` NOT available → `TransportLost`
-4. While `Connecting`:
+1. If no registration and both transports are available:
+   - use the user-selected transport if one was explicitly chosen
+   - otherwise use the `Auto` default (Bluetooth)
+2. If not registered and only one transport exists → `Unregistered` on that transport
+3. If registered & `regTransport` available → `Connecting`
+4. If registered & `regTransport` NOT available → `TransportLost`
+5. While `Connecting`:
    - Success → `Connected`
    - Fail → `Disconnected` (auto-retry)
-5. If `Connected` drops → `Disconnected` (auto-retry)
+6. If `Connected` drops → `Disconnected` (auto-retry)
 
 ---
 
 ## 4. Registration Flows
 
+When both Bluetooth and USB are available, the wizard may first ask the user
+which transport to use, unless the app is already in `Auto` mode. This is a
+pure UI choice for the registration flow; once the Zowi is saved, the selected
+transport is persisted as the robot's bound registration transport.
+
 ### Bluetooth (pairing)
 
 1. Scan → select device → pair (PIN 1234)
 2. Connect → read name, `appId`, battery
-4. Persist: `activeZowiDeviceAddress`, `activeZowiTransport="bt"`,
+3. Persist: `activeZowiDeviceAddress`, `activeZowiTransport="bt"`,
    `activeZowiName`, `activeZowiAppId`, `wizardDismissed=true`
-5. If name ≠ default → show `WizardRenameScreen` (pre-filled)
+4. If name ≠ default → show `WizardRenameScreen` (pre-filled)
 
 ### USB (direct)
 
 1. Enumerate serial ports → user selects / auto-detects
 2. Connect → read name, `appId`, battery
 3. Persist same keys, `activeZowiTransport="usb"`
+
+### Explicit transport selection before registration
+
+1. If both BT and USB are visible, the app may display a choice prompt:
+   - `Auto` (default: Bluetooth)
+   - `Bluetooth`
+   - `USB`
+2. `Auto` keeps the current default behavior: Bluetooth wins when both are
+   present.
+3. The explicit choice is stored in the session or in the temporary selection
+   state for the current registration flow, and then it becomes the persistent
+   `activeZowiTransport` once registration completes.
 
 ---
 
@@ -169,8 +195,9 @@ When a previously renamed / re-flashed robot is registered again:
 |----|----------|--------|
 | A1 | Only Bluetooth available | `[x]` |
 | A2 | Only USB available | `[x]` |
-| A3 | Both available (Bt priority, USB warning) | `[x]` |
-| A4 | Neither available (Demo mode) | `[x]` |
+| A3 | Both available, Auto default = Bluetooth | `[ ]` |
+| A4 | Both available, user selects USB | `[ ]` |
+| A5 | Neither available (Demo mode) | `[x]` |
 
 ### B. Previous registration
 
@@ -200,6 +227,9 @@ When a previously renamed / re-flashed robot is registered again:
 | D2 | Different robot on USB vs registered Bt | `[x]` |
 | D3 | Hotplug transport appear/disappear | `[x]` |
 | D4 | Demo → transport appears | `[x]` |
+| D5 | Both transports visible, user chooses USB explicitly | `[ ]` |
+| D6 | Both transports visible, user chooses BT explicitly | `[ ]` |
+| D7 | Registered to BT, USB is also present but user selects USB without forgetting | `[ ]` |
 
 ### E. Re-registration of renamed / re-flashed robot
 
@@ -236,7 +266,10 @@ Both GUI and CLI share these keys (namespace `ZowiDesktop` / `ZowiApp`):
 ## 8. UI Integration
 
 - **SettingsScreen** — shows current `situation` + contextual actions
-  (retry, forget, connect USB, register). No transport picker.
+  (retry, forget, connect USB, register). When both Bluetooth and USB are
+  available, it may surface a transport-choice prompt before the registration
+  flow begins. Once the robot is registered, the form no longer exposes a live
+  transport picker.
 - **StatusBar** — Zowi face + name + state, and chips for battery (red below
   `low_battery_threshold`, 50 % by default), MAC, active transport (BT/USB) and
   firmware `appId`. See [STATUSBAR_HOWTO.md](STATUSBAR_HOWTO.md). A one-off notice

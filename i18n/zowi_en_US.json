@@ -196,7 +196,11 @@
     "turn_on_hint": "To control Zowi, first turn it on.",
     "already_on": "It's already on",
     "no_zowi": "I don't have a Zowi",
-    "usb_recommend_disconnect": "Zowi also detected via USB. Disconnect the cable for greater freedom of movement.",
+    "transport_choice_title": "I found Bluetooth and USB. Pick how you want to connect Zowi.",
+    "transport_bt": "Bluetooth",
+    "transport_usb": "USB",
+    "cancel": "Cancel",
+    "usb_recommend_disconnect": "I also see Zowi with the cable. Unplug it to keep things simple.",
     "no_transport_error": "No Bluetooth or USB detected. Starting in demo mode."
   },
   "DesktopEntry": {
