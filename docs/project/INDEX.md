@@ -38,6 +38,7 @@ in English.
 | [CONFIG_HOWTO.md](CONFIG_HOWTO.md) | **Configuration**: the compiled `config.json`, the optional override layers (system file `/etc/ZowiDesktop/config.json`, environment variables, user file), the `allow_*` switches, and every key with its function and possible values. |
 | [ZOWILIBS.md](ZOWILIBS.md) | Relationship with the external **zowiLibs** repo: which components come from it (firmware HEX files, protocol, libraries), the sync script, the simulator and privileges. |
 | [PLANNING.md](PLANNING.md) | Living roadmap: release plan, current architecture thumbnail, implemented milestones (M1–M11), the current one (M12, achievements and renaming) and future ideas, plus testing strategy and technical notes. |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Dated review of milestones, differences from ZowiAppReborn, outstanding risks and documentation discrepancies. |
 | [BUILD.md](BUILD.md) | Building from source on Linux and Windows: prerequisites, Git settings, quick start, build targets, CMake options, platform builds (AppImage, `.deb`), CI workflows, `windeployqt`, Qt 5 vs Qt 6 notes. |
 | [RELEASE.md](RELEASE.md) | End-to-end release guide: manual CI workflows (Linux CI, Windows CI), artifact production (local or CI), `create-gh-release.sh`, and publishing the signed apt repository to `gh-pages`. |
 | [WORKFLOWS_HOWTO.md](WORKFLOWS_HOWTO.md) | Usage guide for every GitHub Actions workflow in the repository (Linux CI, Windows CI, Tests, Tests (Windows), Release): how to run each one, the inputs it accepts, what it does, and usage examples. |

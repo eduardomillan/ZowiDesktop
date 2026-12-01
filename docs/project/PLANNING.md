@@ -1,6 +1,8 @@
 # Development Plan — Zowi Desktop
 
 > This is a living document. Edit it to reflect the actual roadmap and priorities.
+> For the dated implementation review and Android comparison, see
+> [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Table of contents
 
@@ -241,9 +243,13 @@ src/
 
 - [x] Refactor: `RobotController` and `TimelineController` logic moved to Qt-free core, validated with a real robot
 
-### Future milestones 🕒
+- [x] Wizard transport choice when both Bluetooth and USB are detected — the user can choose which connection path to use
+
+- [x] Review transport and connection scenarios; see [test checklist](TRANSPORT_HOWTO.md#6-test-checklist-casuistics)
 
 - [ ] Configure an APT repository
+
+### Future milestones 🕒
 
 - [ ] Review the privacy policy (`PRIVACY.md`, draft) with the Generalitat's data protection office
 
@@ -254,6 +260,12 @@ src/
 - [ ] Projects in CLI. List, show, reset, prefs, etc.
 
 - [ ] Games in CLI
+
+
+### Other robots
+
+- [ ] Adapt the software to other robots (Otto with Arduino or ESP32)
+
 
 ### Application new features 🕒
 
@@ -270,8 +282,6 @@ src/
 - [ ] Design/create extra sounds
 
 - [ ] Testing, validating and improving
-
-- [ ] Adapt the software to other robots (Otto with Arduino or ESP32)
 
 
 ## Testing
