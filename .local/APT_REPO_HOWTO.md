@@ -1,9 +1,13 @@
 # APT_REPO_HOWTO.md — A generic apt repository (ZowiDesktop and future projects)
 
-> Notes on how to build one apt repository that serves the ZowiDesktop `.deb`
-> packages and any future project. Today the repo lives on the `gh-pages` branch of
-> this project, under `docs/`, next to the website; this note describes the generic
-> alternative. Nothing here is implemented yet.
+> Historical proposal for a generic apt repository. A separate signed
+> [EduTicTac repository](https://edutictac.es/repositoris.html) now distributes
+> ZowiDesktop and other projects, synchronizing stable GitHub Releases daily.
+> Its actual design and operation are documented in
+> [edutictac-packages](https://git.edutictac.es/Edutictac/edutictac-packages).
+> The proposal below does not describe that implementation. The project's
+> original `gh-pages` repository remains separate and can still be published
+> optionally.
 
 ## Table of contents
 

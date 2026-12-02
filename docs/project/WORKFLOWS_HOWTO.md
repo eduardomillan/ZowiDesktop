@@ -184,6 +184,11 @@ End-to-end, one-button release. Builds all selected platform artifacts, creates
 the GitHub Release (tag + notes + assets), and optionally publishes the signed
 apt repository to `gh-pages`.
 
+EduTicTac separately synchronizes stable GitHub Releases daily into its own
+[APT repository](https://edutictac.es/repositoris.html). The optional
+`publish_apt` input publishes the project's independent `gh-pages` repository;
+it does not control EduTicTac.
+
 ### How to run
 
 **Actions → Release → Run workflow**

@@ -98,8 +98,9 @@ These are observations from this review, not changes to the roadmap:
   from the registered transport, which remains bound until the robot is forgotten.
 - M10 says Timeline persistence is deferred, but the sequence is saved and
   loaded by [TimelineController.cpp](../../src/gui/controllers/TimelineController.cpp).
-- M2 marks the signed APT repository as done while M12 also has an open item to
-  configure one; clarify whether the latter means a different repository.
+- M2's signed APT repository is complete. A separate EduTicTac repository now
+  also distributes the stable packages; M12's open APT item in
+  [PLANNING.md](PLANNING.md) should be reconciled with that status.
 - [PROJECTS_HOWTO.md](PROJECTS_HOWTO.md) and
   [SCREEN_PROJECTS.md](screens/SCREEN_PROJECTS.md) contain outdated statements
   that project firmware installation is pending, although it is wired in

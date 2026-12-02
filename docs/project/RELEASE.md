@@ -1,7 +1,7 @@
 # Releasing Zowi Desktop
 
-Releases are **manual by design**: there is no automated release workflow, but
-the artifact-building **CI workflows run manually on request** — `linux.yml`
+Releases are **manual by design**: workflows run only on request, not
+automatically on a push or tag. The artifact-building CI workflows — `linux.yml`
 ("Linux CI") produces the Linux artifacts on GitHub runners and `windows.yml`
 ("Windows CI") produces the Windows artifacts. Both can be run from
 **Actions → <workflow> → Run workflow** and their outputs are downloaded into
@@ -10,6 +10,9 @@ the artifact-building **CI workflows run manually on request** — `linux.yml`
 A release bundles artifacts built on two platforms — **Linux** (AppImage +
 Debian packages) and **Windows** (portable zip + Inno Setup installer) — and
 uploads them to a GitHub Release, optionally publishing a signed apt repository.
+EduTicTac independently synchronizes stable releases daily into its own signed
+[APT repository](https://edutictac.es/repositoris.html); `--with-apt` instead
+publishes this project's separate repository on `gh-pages`.
 
 This document is the end-to-end guide. For low-level build details (toolchains,
 `bt_native`, QML deployment) see [docs/project/BUILD.md](BUILD.md).
@@ -304,6 +307,10 @@ bash packaging/create-gh-release.sh --release --dry-run
 
 ## Publish the signed apt repository (`--with-apt`)
 
+This optional `gh-pages` repository is separate from EduTicTac. Publishing a
+stable GitHub Release is enough for EduTicTac's daily synchronization; enabling
+`--with-apt` does not publish to or trigger EduTicTac.
+
 Only run this from a machine holding the repo's **GPG signing key**:
 
 - Install `aptly` and `gnupg`: `sudo apt-get install aptly gnupg`.
@@ -330,8 +337,9 @@ finishes. Treat these secrets with the same care as the local key file.
    `gh-pages` branch **under `docs/`**, preserving everything else (`keep_files`
    semantics). The project website lives on the same branch and must not be
    deleted.
-3. Installs point users at the apt repository hosted on
-   `https://eduardomillan.github.io/ZowiDesktop/docs/`.
+3. This separate repository is served at
+   `https://eduardomillan.github.io/ZowiDesktop/`. The recommended installation
+   instructions use EduTicTac instead; see [INSTALL.md](../../INSTALL.md).
 
 ## Verify the release
 
