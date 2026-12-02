@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-02
+
+### Added
+- **Settings can check for a new version of the app.** "Search for updates" in Settings
+  tells you whether a newer stable version is available and how to get it. It only checks
+  and explains; it never installs anything. If the check cannot be made, the window says so.
+
 ## [0.11.0] - 2026-12-02
 
 ### Added
