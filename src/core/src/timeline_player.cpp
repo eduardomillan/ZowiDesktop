@@ -99,8 +99,9 @@ TimelineNext TimelinePlayer::onFinalAck() {
     }
 
     // After a finished movement the host sends whatever comes next; after a
-    // confirmed animation/mouth it shows it for a while first. When the sequence
-    // is over (Finished) there is nothing to do here.
+    // confirmed animation/mouth it shows it for a while first. When that movement
+    // was the last step, the host must send the final Stop and complete the sequence.
+    if (finished()) return TimelineNext::Finished;
     if (!isPlaying()) return TimelineNext::Nothing;
     return wasMovement ? TimelineNext::SendNext : TimelineNext::StartDisplayTimer;
 }

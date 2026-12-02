@@ -287,7 +287,7 @@ int main() {
         // Step 2 (last movement): once it ends the sequence is over, nothing to send.
         p.nextRobotCommand();
         p.onSoftwareAck();
-        checkBool("ack_last_movement_is_nothing", p.onFinalAck() == TimelineNext::Nothing);
+        checkBool("ack_last_movement_finishes", p.onFinalAck() == TimelineNext::Finished);
         checkBool("ack_last_movement_finished", p.finished());
         // Acks when not playing do nothing.
         checkBool("ack_when_finished_is_nothing", p.onFinalAck() == TimelineNext::Nothing);

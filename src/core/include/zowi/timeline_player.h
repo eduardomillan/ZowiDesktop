@@ -23,9 +23,10 @@ enum class TimelinePlayerState {
 
 // What the host does after a final ack (&&F) was fed to the player.
 enum class TimelineNext {
-    Nothing,            // not playing any more
+    Nothing,            // the ack was ignored (not playing)
     SendNext,           // a movement finished: send whatever comes next
-    StartDisplayTimer   // an animation/mouth was confirmed: show it for currentSpeed() ms, then advanceNonmovement()
+    StartDisplayTimer,  // an animation/mouth was confirmed: show it for currentSpeed() ms, then advanceNonmovement()
+    Finished            // a movement finished the sequence: send the final Stop and complete it
 };
 
 // The chips of a sequence expanded into the steps the player runs: one step per

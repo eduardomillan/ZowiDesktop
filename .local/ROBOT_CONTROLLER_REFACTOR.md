@@ -185,9 +185,8 @@ Two findings while moving it:
   `"Tiptoе Swing"` written with a **Cyrillic "е"** (U+0435), so it could never match; the
   Timeline selector does not offer Tiptoe Swing or Jump, so nobody noticed. Core uses the Latin
   `"Tiptoe Swing"`.
-- **Behaviour kept on purpose, looks like a bug:** after the *last* step of a sequence that ends
-  in a **movement**, the host does nothing (`TimelineNext::Nothing`): the final Stop and the
-  `sequenceCompleted` signal (score / ranking) only happen when the sequence ends in an
-  animation or a mouth, because only the display-timer path reaches the completion code. A
-  test (`ack_last_movement_is_nothing`) records the current behaviour. To be checked with a
-  real robot and, if confirmed, fixed in a separate change.
+- **Fixed (TB12):** after the *last* step of a sequence that ends in a **movement**, the player
+  returns `TimelineNext::Finished` and the controller sends the final Stop and emits
+  `sequenceCompleted` (score / ranking), as it already did when the sequence ended in an
+  animation or a mouth. `TimelineNext::Nothing` now only means the ack was ignored. Covered by
+  `ack_last_movement_finishes` in `test_timeline_player`.

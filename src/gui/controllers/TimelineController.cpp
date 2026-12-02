@@ -182,6 +182,10 @@ void TimelineController::onRobotFinalAck() {
         m_motionlessDisplay.setInterval(m_player->currentSpeed());
         m_motionlessDisplay.start();
         break;
+    case zowi::TimelineNext::Finished:
+        // The last step was a movement: complete the sequence (final Stop, score).
+        sendNextCommand();
+        break;
     case zowi::TimelineNext::Nothing:
         break;
     }
