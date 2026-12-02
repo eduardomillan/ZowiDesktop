@@ -1,92 +1,96 @@
-# Selector de idioma (SplashScreen): causas y correcciones
+# Language selector (SplashScreen): causes and fixes
 
-**Estado: resuelto** (commits `b940a7f` y `5682d44`, 27-nov-2026). Pendiente solo de
-publicar en la 0.9.7.
+**Status: resolved** (commits `b940a7f` and `5682d44`, 27-Nov-2026). Only
+publication in 0.9.7 remains.
 
-## Índice
+## Contents
 
-- [Síntoma](#síntoma)
-- [Causas](#causas)
-- [Correcciones](#correcciones)
-- [Verificación](#verificación)
-- [Cómo reproducir problemas parecidos sin tocar el escritorio](#cómo-reproducir-problemas-parecidos-sin-tocar-el-escritorio)
-- [Archivos](#archivos)
+- [Symptoms](#symptoms)
+- [Causes](#causes)
+- [Fixes](#fixes)
+- [Verification](#verification)
+- [How to reproduce similar problems without interacting with the desktop](#how-to-reproduce-similar-problems-without-interacting-with-the-desktop)
+- [Files](#files)
 
-## Síntoma
-En LliureX 25 (Ubuntu Noble, Plasma 6.3.5 en Wayland, Qt 6.9.0 de KDE neon) el
-selector de idioma de `src/views/screens/SplashScreen.qml`:
-- mostraba en negro solo el idioma seleccionado;
-- al desplegar, el resto de idiomas no se veía;
-- al navegar con el teclado, cada fila aparecía (en negro) al quedar resaltada.
+## Symptoms
+On LliureX 25 (Ubuntu Noble, Plasma 6.3.5 on Wayland, KDE neon's Qt 6.9.0), the
+language selector in `src/views/screens/SplashScreen.qml`:
+- displayed only the selected language in black;
+- did not display the other languages when opened;
+- displayed each row in black when highlighted by keyboard navigation.
 
-No ocurría en LliureX 23 (Jammy) ni en el entorno de desarrollo (Qt 6.5.2, X11).
+This did not happen on LliureX 23 (Jammy) or in the development environment
+(Qt 6.5.2, X11).
 
-## Causas
+## Causes
 
-### 1. Hipótesis inicial (descartada como causa principal): fuente `monospace`
-El selector usaba `font.family: "monospace"`. En LliureX la monospace es Hack, que
-puede no cubrir bien acentos o cirílico. Fue un problema real pero secundario: no
-explica que solo se viera una fila.
+### 1. Initial hypothesis (ruled out as the main cause): `monospace` font
+The selector used `font.family: "monospace"`. On LliureX the monospace font is
+Hack, which may not cover accents or Cyrillic well. This was a real but secondary
+problem: it does not explain why only one row was visible.
 
-### 2. Causa real: el `ListView` del desplegable no maqueta sus filas en Qt 6.9
-El desplegable usaba el patrón habitual (`popup.contentItem: ListView` con
-`model: langCombo.delegateModel`). Con Qt 6.9 las cinco filas se crean pero **todas
-quedan en `y=0`**, una encima de otra. `ListView` pone la fila actual con `z=1`, así
-que solo se ve esa (la resaltada). Por eso el teclado "descubría" cada idioma.
+### 2. Actual cause: the dropdown's `ListView` does not lay out its rows on Qt 6.9
+The dropdown used the usual pattern (`popup.contentItem: ListView` with
+`model: langCombo.delegateModel`). With Qt 6.9 all five rows are created, but
+**all remain at `y=0`**, on top of one another. `ListView` gives the current row
+`z=1`, so only that row (the highlighted one) is visible. This is why the
+keyboard "revealed" each language.
 
-Se descartó, probando variantes con un QML mínimo ejecutado con `qml6` en la propia
-máquina: la paleta de Plasma, el recorte (`clip`), el renderer (`QT_QUICK_BACKEND=software`),
-la altura fija del popup, `required property` en el delegado, `z` en las filas, enlazar
-el modelo solo al abrir, y `forceLayout()` al abrir. Solo funcionó sustituir el
-`ListView`.
+Variants of a minimal QML example run with `qml6` on the machine ruled out the
+Plasma palette, clipping (`clip`), the renderer (`QT_QUICK_BACKEND=software`),
+fixed popup height, `required property` in the delegate, row `z`, binding the
+model only on opening, and calling `forceLayout()` on opening. Only replacing the
+`ListView` worked.
 
-### 3. Por qué las pruebas en LliureX "seguían igual": caché de QML obsoleta
-Se instalaron varias compilaciones con el **mismo número de versión (0.9.6)**. Los
-binarios del paquete llevan siempre la misma fecha (la del changelog, por la
-compilación reproducible) y Qt valida la caché `~/.cache/ZowiDesktop/ZowiDesktop/qmlcache`
-por esa fecha, así que siguió ejecutando el QML antiguo. Con una caché vacía se vio el
-QML nuevo. Con una versión nueva (0.9.7) la caché se invalida sola.
+### 3. Why LliureX tests "stayed the same": stale QML cache
+Several builds with the **same version number (0.9.6)** were installed. The
+package binaries always have the same date (the changelog date, for reproducible
+builds), and Qt validates `~/.cache/ZowiDesktop/ZowiDesktop/qmlcache` against that
+date, so it kept running the old QML. The new QML appeared with an empty cache.
+With a new version (0.9.7), the cache invalidates itself.
 
-Para probar compilaciones de la misma versión: `rm -rf ~/.cache/ZowiDesktop`
-(o `XDG_CACHE_HOME=/tmp/cache-limpia ZowiDesktop`).
+To test builds of the same version: `rm -rf ~/.cache/ZowiDesktop`
+(or `XDG_CACHE_HOME=/tmp/cache-limpia ZowiDesktop`).
 
-### 4. Aparte: arranque de ~25 s sin ventana sin Bluetooth
-No tiene que ver con el selector, pero salió en la misma sesión. El constructor de
-`QtBluetoothBackend` creaba un `QBluetoothLocalDevice`, que consulta BlueZ por D-Bus de
-forma síncrona; sin BlueZ en marcha esperaba al timeout de D-Bus (~25 s) en el hilo de
-la GUI, antes de crear la ventana.
+### 4. Separately: ~25 s startup without a window when Bluetooth is unavailable
+This is unrelated to the selector but came up in the same session. The
+`QtBluetoothBackend` constructor created a `QBluetoothLocalDevice`, which
+queries BlueZ synchronously over D-Bus; without BlueZ running, it waited for the
+D-Bus timeout (~25 s) on the GUI thread before creating the window.
 
-## Correcciones
-- **Selector** (`SplashScreen.qml`): el `ListView` se sustituye por `Column` +
-  `Repeater` dentro del `Popup`. Hover, clic y teclado (↑ ↓ Intro Espacio) se
-  implementan a mano (`navIndex`, `commit()`). Se mantienen la apertura hacia arriba y
-  el borde. Las paletas del `ComboBox` y del `Popup` se fijan con los colores de la app
-  como precaución (no dependen del tema de Plasma).
-- **Fuente**: Noto Sans (OFL 1.1), `NotoSans-Regular.ttf` y `NotoSans-Bold.ttf` en
-  `fonts/` con `OFL.txt`. `fonts.qrc` se genera con `zowi_generate_qrc` en
-  `src/gui/CMakeLists.txt`. Se carga en `src/gui/main.cpp` y `src/gui/preview_main.cpp`
-  con `QFontDatabase::addApplicationFont` y `app.setFont("Noto Sans")`.
-  Se quitó `font.family: "monospace"` de `SplashScreen`, `WelcomeScreen`, `ScanScreen` y
-  `ScreenTemplate`; se mantiene en `DevOverlay` y en el patrón de bits de
-  `MouthEditorScreen`.
-- **Bluetooth** (`qt_bluetooth_backend.{h,cpp}`): `QBluetoothLocalDevice` pasa a ser un
-  `std::unique_ptr` creado bajo demanda en `localDevice()`, solo al hacer `unpair()`.
-- **CHANGELOG**: dos entradas en *Fixed* bajo `[Unreleased]`.
+## Fixes
+- **Selector** (`SplashScreen.qml`): replace the `ListView` with a `Column` +
+  `Repeater` inside the `Popup`. Hover, click and keyboard (↑ ↓ Enter Space) are
+  implemented manually (`navIndex`, `commit()`). Upward opening and the border
+  remain. The `ComboBox` and `Popup` palettes are set to app colors as a
+  precaution (they do not depend on the Plasma theme).
+- **Font**: Noto Sans (OFL 1.1), `NotoSans-Regular.ttf` and `NotoSans-Bold.ttf`
+  in `fonts/` with `OFL.txt`. `fonts.qrc` is generated with
+  `zowi_generate_qrc` in `src/gui/CMakeLists.txt`. It is loaded in
+  `src/gui/main.cpp` and `src/gui/preview_main.cpp` using
+  `QFontDatabase::addApplicationFont` and `app.setFont("Noto Sans")`.
+  Removed `font.family: "monospace"` from `SplashScreen`, `WelcomeScreen`,
+  `ScanScreen` and `ScreenTemplate`; it remains in `DevOverlay` and in the bit
+  pattern in `MouthEditorScreen`.
+- **Bluetooth** (`qt_bluetooth_backend.{h,cpp}`): `QBluetoothLocalDevice` is now
+  a `std::unique_ptr` created on demand in `localDevice()`, only for `unpair()`.
+- **CHANGELOG**: two entries under *Fixed* in `[Unreleased]`.
 
-## Verificación
-- Con una caché vacía, en LliureX 25 (Qt 6.9.0, Wayland) se vieron las cinco filas con
-  su resaltado, y elegir "Français" por código cambió el selector.
-- No se probaron en esa máquina las teclas ni el ratón reales (sin forma de inyectarlos
-  por `ssh`): conviene una prueba manual.
-- No se reprodujo el caso sin Bluetooth (el adaptador de la máquina estaba activo).
+## Verification
+- With an empty cache, all five rows and their highlights appeared on LliureX 25
+  (Qt 6.9.0, Wayland), and choosing "Français" programmatically changed the selector.
+- The actual keyboard and mouse were not tested on that machine (there was no
+  way to inject input over `ssh`): a manual test is advisable.
+- The no-Bluetooth case was not reproduced (the machine's adapter was active).
 
-## Cómo reproducir problemas parecidos sin tocar el escritorio
-`qml6` está instalado en LliureX 25. Un QML mínimo con un `Timer` que llame a
-`langCombo.popup.open()` y una captura con `spectacle -b -n -f` evita necesitar clics.
-Ojo: `spectacle -a` captura la ventana activa, que puede ser ajena a la app, y
-`pkill -f` desde un `ssh` coincide con su propia línea de comandos.
+## How to reproduce similar problems without interacting with the desktop
+`qml6` is installed on LliureX 25. Minimal QML with a `Timer` calling
+`langCombo.popup.open()` and a screenshot with `spectacle -b -n -f` avoids the
+need for clicks. Note: `spectacle -a` captures the active window, which may
+belong to another application, and `pkill -f` from an `ssh` session matches its
+own command line.
 
-## Archivos
+## Files
 - `src/views/screens/SplashScreen.qml`
 - `src/gui/main.cpp`, `src/gui/preview_main.cpp`, `src/gui/CMakeLists.txt`
 - `fonts/` (`NotoSans-Regular.ttf`, `NotoSans-Bold.ttf`, `OFL.txt`)

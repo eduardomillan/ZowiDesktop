@@ -1,124 +1,124 @@
-# Seguridad del token de GitHub en el remote `origin`
+# GitHub token security in the `origin` remote
 
-> Fecha: 2026-09-08. Nota creada a raíz de la revisión del remote de este repo.
+> Date: 2026-09-08. Note created after reviewing this repository's remote.
 
-## Índice
+## Contents
 
-- [Qué pasó](#qué-pasó)
-- [Por qué es un riesgo](#por-qué-es-un-riesgo)
-- [Qué hacer (orden recomendado)](#qué-hacer-orden-recomendado)
-- [Referencia de qué es un credential helper (para tontos)](#referencia-de-qué-es-un-credential-helper-para-tontos)
+- [What happened](#what-happened)
+- [Why this is a risk](#why-this-is-a-risk)
+- [What to do (recommended order)](#what-to-do-recommended-order)
+- [Credential helper reference (for beginners)](#credential-helper-reference-for-beginners)
 
-## Qué pasó
+## What happened
 
-El remote `origin` de este repositorio usaba una URL con un token de acceso
-de GitHub incrustado:
+This repository's `origin` remote used a URL containing an embedded GitHub
+access token:
 
 ```
-https://<usuario>:<token-ghp_...>@github.com/eduardomillan/ZowiDesktop.git
+https://<username>:<token-ghp_...>@github.com/eduardomillan/ZowiDesktop.git
 ```
 
-Ese token es una llave maestra de la cuenta: quien lo tenga puede hacer push a
-los repos, leerlos, borrarlos, etc.
+That token is a master key to the account: anyone who has it can push to,
+read, delete, etc. the repositories.
 
-## Por qué es un riesgo
+## Why this is a risk
 
-1. **No se ha commiteado ni subido a GitHub** — el token no está en los commits
-   del repositorio, así que no está publicado allí. Esto es lo bueno.
-2. **Pero sí queda expuesto localmente**:
-   - Aparece con `git remote -v` (quedó además impreso en outputs de sesiones
-     anteriores, por lo que debe considerarse *filtrado*).
-   - Cualquiera que copie la carpeta del proyecto, lea `.git/config` o recopile
-     el historial de comandos se lleva la llave.
-   - Vive en texto plano, incrustado en la URL, en lugar de en un almacén
-     seguro de credenciales.
+1. **It has not been committed or pushed to GitHub** — the token is not in the
+   repository commits, so it is not published there. This is the good news.
+2. **But it is exposed locally**:
+   - It appears in `git remote -v` (it was also printed in previous session
+     outputs, so it must be considered *leaked*).
+   - Anyone who copies the project folder, reads `.git/config` or collects the
+     command history gets the key.
+   - It lives in plain text, embedded in the URL, instead of in a secure
+     credential store.
 
-Regla práctica: cuando un token aparece en un log, un chat o un archivo, se
-considera **filtrado**, y lo correcto es **anularlo** y regenerarlo.
+Rule of thumb: when a token appears in a log, chat or file, consider it
+**leaked**, and **revoke** and regenerate it.
 
-## Qué hacer (orden recomendado)
+## What to do (recommended order)
 
-1. **Revocar/regenerar el token en GitHub**: Configuración de GitHub →
-   *Developer settings* → *Personal access tokens* → revoke o regenerate el
-   token expuesto. Esto deja inservible el que quedó en configs/logs.
-2. **Quitar el token de la URL** (hecho en este repo):
+1. **Revoke/regenerate the token on GitHub**: GitHub Settings →
+   *Developer settings* → *Personal access tokens* → revoke or regenerate the
+   exposed token. This immediately makes it unusable.
+2. **Remove the token from the URL** (done in this repository):
    ```
    git remote set-url origin https://github.com/eduardomillan/ZowiDesktop.git
    ```
-3. **Autenticarse sin escribir tokens**: usar `gh auth login` (GitHub CLI) o el
-   credential helper del sistema (`git config --global credential.helper`, por
-   ejemplo `libsecret` en Linux). Git pide credenciales una vez y las guarda en
-   el llavero del sistema.
+3. **Authenticate without typing tokens**: use `gh auth login` (GitHub CLI) or
+   the system credential helper (`git config --global credential.helper`, for
+   example `libsecret` on Linux). Git asks for credentials once and stores them
+   in the system keyring.
 
-## Referencia de qué es un credential helper (para tontos)
+## Credential helper reference (for beginners)
 
-### La idea en una frase
+### The idea in one sentence
 
-Git necesita una "contraseña" cada vez que interactúa con GitHub (fetch, push,
-clone…) para demostrar quién eres. Un *credential helper* es el encargado de
-**guardar y facilitar esa contraseña en una caja fuerte segura**, para que tú no
-tengas que escribirla en cada comando ni (mucho menos) dejarla escrita en
-archivos o URLs.
+Git needs a "password" whenever it interacts with GitHub (fetch, push, clone…)
+to prove who you are. A *credential helper* is responsible for **storing and
+providing that password in a secure safe**, so you do not have to type it for
+every command or (much less) leave it written in files or URLs.
 
-### La analogía del portero
+### The doorman analogy
 
-Piensa en tu cuenta de GitHub como un edificio con un portero
-(Git). Antes de dejarte subir, el portero te pide el carné:
+Think of your GitHub account as a building with a doorman (Git). Before letting
+you in, the doorman asks for your ID:
 
-- **Sin helper**: tienes que sacar el carné cada vez. Además, a la gente "lista"
-  se le ocurrió dejar el carné escrito en la puerta (URL con el token) — justo lo
-  que pasó en este repo. Pésima idea: cualquiera que pase lo ve.
-- **Con helper**: el carné está guardado en la caja fuerte del edificio (el
-  llavero del sistema operativo). El portero lo coge por ti la primera vez que
-  lo necesitas, lo guarda en la caja fuerte, y a partir de entonces ya no tienes
-  que volver a enseñarlo. Tú solo verificas una vez (como firmar al recibir un
-  paquete) y listo.
+- **Without a helper**: you have to take out your ID every time. Some "clever"
+  people also decided to leave the ID written on the door (a URL containing the
+  token) — exactly what happened in this repository. A terrible idea: anyone
+  passing by can see it.
+- **With a helper**: the ID is stored in the building's safe (the operating
+  system keyring). The doorman gets it for you the first time you need it, puts
+  it in the safe, and from then on you do not have to show it again. You verify
+  yourself once (like signing for a package) and that is it.
 
-### Qué hace exactamente y cuándo
+### Exactly what it does and when
 
-1. La primera vez que haces `git push` (o clone/fetch), Git necesita credenciales.
-2. Git pregunta al credential helper: "¿tienes guardadas credenciales para
+1. The first time you run `git push` (or clone/fetch), Git needs credentials.
+2. Git asks the credential helper: "Do you have credentials stored for
    github.com?".
-   - **Sí** → el helper las entrega, Git las usa y sigue su camino. Nunca las ves.
-   - **No** → Git te las pide en la terminal (a veces con una ventanita del
-     sistema: "Introduce tu usuario y contraseña"), y **el helper se encarga de
-     guardarlas** en la caja fuerte para la próxima vez.
-3. A partir de ese momento, el flujo es automático: las credenciales viven en el
-   llavero del sistema **cifradas**, no en el `.git/config` ni en el historial.
+   - **Yes** → the helper provides them, Git uses them and continues. You never
+     see them.
+   - **No** → Git asks for them in the terminal (sometimes in a system dialog:
+     "Enter your username and password"), and **the helper stores them** in the
+     safe for next time.
+3. From then on, the flow is automatic: credentials live **encrypted** in the
+   system keyring, not in `.git/config` or the command history.
 
-### Tipos de helper (de peor a mejor)
+### Types of helper (worst to best)
 
-| Helper | Cómo guarda | ¿Seguro? | ¿Para qué sirve? |
+| Helper | How it stores credentials | Secure? | Purpose |
 |---|---|---|---|
-| `store` | Fichero de texto plano en `~/.git-credentials` | 🔴 NO — es justo lo que queremos evitar | Solo para entornos temporales/sin interfaz |
-| `cache` | En memoria (RAM) durante un tiempo limitado | 🟡 Media — desaparece al apagar | Para no escribir cada vez durante una sesión larga |
-| `libsecret` / `secret-service` | En el llavero de GNOME/KDE (Keyring) | 🟢 Sí — cifrado por el sistema | **Recomendado** en Linux de escritorio |
-| `osxkeychain` | En el llavero de macOS (Keychain) | 🟢 Sí | **Recomendado** en macOS |
-| Git Credential Manager | En el almacén seguro de Windows / winget | 🟢 Sí | **Recomendado** en Windows (viene por defecto) |
+| `store` | Plain-text file at `~/.git-credentials` | 🔴 NO — exactly what we want to avoid | Only for temporary/headless environments |
+| `cache` | In memory (RAM) for a limited time | 🟡 Medium — disappears on shutdown | Avoid retyping during a long session |
+| `libsecret` / `secret-service` | In the GNOME/KDE keyring | 🟢 Yes — encrypted by the system | **Recommended** on desktop Linux |
+| `osxkeychain` | In the macOS Keychain | 🟢 Yes | **Recommended** on macOS |
+| Git Credential Manager | In the Windows secure store / winget | 🟢 Yes | **Recommended** on Windows (included by default) |
 
-### Cómo ver qué helper tienes ahora
+### How to see your current helper
 
 ```bash
-git config --global --get credential.helper   # muestra el helper global (si existe)
-git config --get credential.helper           # el del repo actual
+git config --global --get credential.helper   # show the global helper, if any
+git config --get credential.helper           # helper for the current repository
 ```
 
-Si no sale nada, no tienes ninguno configurado: Git te pedirá credenciales en
-cada operación (y con una URL sin token, esto es lo que verás al hacer push).
+If nothing appears, none is configured: Git will ask for credentials on every
+operation (and with a token-free URL, this is what you will see when pushing).
 
-### Cómo configurarlo
+### How to configure it
 
-**Linux (GNOME/KDE)**, usa el llavero con `libsecret`:
+**Linux (GNOME/KDE)**, use the keyring with `libsecret`:
 
 ```bash
 sudo apt install libsecret-1-0 libsecret-1-dev
 git config --global credential.helper libsecret
 ```
 
-**Alternativa simple** (guarda en texto plano, solo si aceptas el riesgo):
+**Simple alternative** (stores plain text; only if you accept the risk):
 
 ```bash
-git config --global credential.helper store      # ⚠️ texto plano en ~/.git-credentials
+git config --global credential.helper store      # ⚠️ plain text in ~/.git-credentials
 ```
 
 **macOS**:
@@ -127,43 +127,43 @@ git config --global credential.helper store      # ⚠️ texto plano en ~/.git-
 git config --global credential.helper osxkeychain
 ```
 
-**Windows**: Git for Windows ya trae *Git Credential Manager* configurado por
-defecto; no hay que hacer nada.
+**Windows**: Git for Windows already has *Git Credential Manager* configured by
+default; nothing needs to be done.
 
-### La alternativa más cómoda: GitHub CLI (`gh`)
+### The most convenient alternative: GitHub CLI (`gh`)
 
-Instala `gh` (GitHub CLI) y autentícate una vez:
+Install `gh` (GitHub CLI) and authenticate once:
 
 ```bash
 sudo apt install gh        # Linux
 brew install gh            # macOS
-# o descargarlo desde https://cli.github.com
+# or download it from https://cli.github.com
 
-gh auth login              # te abre el navegador, inicias sesión una vez
-gh auth setup-git          # hace que Git use las credenciales de gh
+gh auth login              # opens the browser; sign in once
+gh auth setup-git          # makes Git use gh credentials
 ```
 
-A partir de ahí, `git push`, `git fetch`, etc. funcionan sin escribir nada:
-Git delega en `gh` la identificación. Además `gh` te permite revocar fácilmente
-el logueo (`gh auth logout`) si un día dejas de usar la máquina.
+After that, `git push`, `git fetch`, etc. work without typing anything: Git
+delegates authentication to `gh`. In addition, `gh` lets you easily revoke the
+login (`gh auth logout`) if you stop using the machine.
 
-### Qué verás al hacer push después de limpiar la URL
+### What you will see when pushing after cleaning the URL
 
-1. Si tienes helper o `gh` configurado → funciona igual que siempre (pide
-   credenciales la primera vez, luego ya no).
-2. Si no tienes nada → Git imprimirá un error pidiendo credenciales o bien te las
-   pedirá en la terminal:
+1. If a helper or `gh` is configured → it works as usual (asks for credentials
+   the first time, then not again).
+2. If neither is configured → Git will print an error asking for credentials or
+   ask for them in the terminal:
    ```
    Username for 'https://github.com': …
    Password for 'https://eduardo@github.com': …
    ```
-   En "Password" se introduce **el token** (no la contraseña de la cuenta) — y si
-   el helper está bien configurado, quedará guardado en el llavero, no en URLs.
+   Enter **the token** for "Password" (not the account password) — and if the
+   helper is properly configured, it will be stored in the keyring, not in URLs.
 
-### Resumen para el día a día
+### Everyday summary
 
-- El token **nunca** debe ir dentro de una URL de remote, ni en un commit, ni en
-  un README. Si aparece en cualquier log/chat/archivo → **revócalo ya**.
-- Configura una vez el credential helper del sistema (o `gh auth login`).
-- Las credenciales se quedan cifradas en el llavero y tú no vuelves a pensar en
-  ello.
+- The token must **never** appear in a remote URL, a commit or a README. If it
+  appears in any log/chat/file → **revoke it immediately**.
+- Configure the system credential helper once (or use `gh auth login`).
+- Credentials stay encrypted in the keyring and you do not need to think about
+  them again.

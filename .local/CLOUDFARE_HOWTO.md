@@ -1,217 +1,221 @@
-# Cloudflare + token de GitHub — guía paso a paso (para dummies)
+# Cloudflare + GitHub token — step-by-step guide (for beginners)
 
-> **Actualización:** el nuevo Worker sirve el ranking directamente desde D1 y ya
-> no necesita un token de GitHub. Las instrucciones sobre crear o renovar el token
-> y publicar en GitHub que aparecen más abajo son históricas; no las sigas para
-> el nuevo despliegue. Consulta `server/ranking-worker/README.md`. Conserva la
-> base D1 existente y despliega con `npx wrangler deploy`; después de comprobar
-> el nuevo endpoint, se puede revocar el antiguo token y eliminar el secreto del
-> Worker. Las versiones antiguas de la app seguirán viendo la última copia de
-> GitHub hasta que se actualicen o se reconfigure su URL.
+> **Update:** the new Worker serves the ranking directly from D1 and no longer
+> needs a GitHub token. The instructions below about creating or renewing the
+> token and publishing to GitHub are historical; do not follow them for the new
+> deployment. See `server/ranking-worker/README.md`. Keep the existing D1
+> database and deploy with `npx wrangler deploy`; after checking the new
+> endpoint, the old token can be revoked and the Worker's secret removed.
+> Older app versions will continue to see the last GitHub copy until they are
+> updated or their URL is reconfigured.
 
-> Para qué sirve: el **ranking mundial** necesita un pequeño "intermediario" en
-> Internet que reciba las puntuaciones, compruebe que son razonables y las publique.
-> Ese intermediario es un **Cloudflare Worker** (gratis). Para publicar el ranking
-> en tu página de GitHub necesita una **llave** (un *token* de GitHub) que se guarda
-> **solo en Cloudflare**, nunca en la aplicación ni en el repositorio.
+> What this is for: the **world ranking** needs a small "intermediary" on the
+> Internet to receive scores, check that they are reasonable and publish them.
+> That intermediary is a **Cloudflare Worker** (free). To publish the ranking
+> on your GitHub page it needs a **key** (a GitHub *token*) that is stored
+> **only in Cloudflare**, never in the application or repository.
 >
-> Qué tienes que hacer tú: las partes **A** (cuenta de Cloudflare) y **B** (token
-> de GitHub). Qué hago yo: el código del Worker y de la app. Las partes **C** y **D**
-> (crear la base de datos y desplegar) las haremos juntos cuando el código esté listo.
+> What you need to do: parts **A** (Cloudflare account) and **B** (GitHub token).
+> What I do: the Worker and app code. We will do parts **C** and **D** (create
+> the database and deploy) together when the code is ready.
 >
-> Regla de oro: **el token es como una contraseña. No lo pegues nunca en un chat
-> (tampoco conmigo), ni en un commit, ni en un documento.** Si se te escapa, ve a la
-> sección "Si algo sale mal".
+> Golden rule: **the token is like a password. Never paste it in a chat
+> (including with me), a commit or a document.** If it leaks, see
+> "If something goes wrong".
 
-## Índice
+## Contents
 
-- [A. Cuenta de Cloudflare](#a-cuenta-de-cloudflare)
-- [B. Token de GitHub](#b-token-de-github)
-- [C. Herramientas en tu ordenador](#c-herramientas-en-tu-ordenador)
-- [D. Preparar y desplegar el Worker (lo haremos juntos)](#d-preparar-y-desplegar-el-worker-lo-haremos-juntos)
-- [Qué me tienes que pasar y qué NO](#qué-me-tienes-que-pasar-y-qué-no)
-- [Si algo sale mal](#si-algo-sale-mal)
-- [Límites del plan gratuito](#límites-del-plan-gratuito)
+- [A. Cloudflare account](#a-cloudflare-account)
+- [B. GitHub token](#b-github-token)
+- [C. Tools on your computer](#c-tools-on-your-computer)
+- [D. Prepare and deploy the Worker (we will do this together)](#d-prepare-and-deploy-the-worker-we-will-do-this-together)
+- [What you need to share with me and what NOT to share](#what-you-need-to-share-with-me-and-what-not-to-share)
+- [If something goes wrong](#if-something-goes-wrong)
+- [Free plan limits](#free-plan-limits)
 
 ---
 
-## A. Cuenta de Cloudflare
+## A. Cloudflare account
 
-No necesitas dominio propio ni tarjeta para el plan gratuito de Workers (si en algún
-momento te la pidieran, para este uso **no** hace falta; puedes parar ahí y avisarme).
+You do not need your own domain or a card for the free Workers plan (if you are
+ever asked for one, it is **not** necessary for this use; you can stop and let
+me know).
 
-1. Abre <https://dash.cloudflare.com/sign-up> en el navegador.
-2. Escribe tu **correo** y una **contraseña larga** (mejor con un gestor de contraseñas).
-   Pulsa *Sign up*.
-3. Cloudflare te envía un **correo de verificación**. Ábrelo y pulsa el enlace de
-   confirmación.
-4. Inicia sesión en <https://dash.cloudflare.com>. Si te ofrece "añadir un sitio/dominio",
-   **sáltatelo** (*Skip* / *Go to dashboard*): no hace falta.
-5. **Activa la verificación en dos pasos (2FA)**: arriba a la derecha, tu perfil →
-   *My Profile* → *Authentication* → *Two-Factor Authentication* → sigue los pasos con tu
-   app de autenticación (por ejemplo, la del móvil). Guarda los **códigos de recuperación**.
-6. En el menú lateral busca **Workers & Pages** (según la versión del panel puede estar
-   dentro de "Compute" o "Build"). Verás que está en el **plan gratuito (Free)**.
+1. Open <https://dash.cloudflare.com/sign-up> in your browser.
+2. Enter your **email** and a **long password** (preferably with a password
+   manager). Click *Sign up*.
+3. Cloudflare sends a **verification email**. Open it and click the confirmation
+   link.
+4. Sign in at <https://dash.cloudflare.com>. If offered "add a site/domain",
+   **skip it** (*Skip* / *Go to dashboard*): it is not needed.
+5. **Enable two-factor authentication (2FA)**: at the top right, your profile →
+   *My Profile* → *Authentication* → *Two-Factor Authentication* → follow the
+   steps with your authenticator app (for example on your phone). Save the
+   **recovery codes**.
+6. Find **Workers & Pages** in the sidebar (depending on the dashboard version,
+   it may be under "Compute" or "Build"). You will see that it is on the
+   **free plan (Free)**.
 
-Qué deberías ver al terminar: el panel de Cloudflare con *Workers & Pages* disponible y
-tu cuenta con 2FA activado.
+What you should see when finished: the Cloudflare dashboard with *Workers &
+Pages* available and 2FA enabled on your account.
 
-## B. Token de GitHub
+## B. GitHub token
 
-Vamos a crear un token **con los permisos mínimos**: solo para este repositorio y solo
-para escribir contenido. Así, aunque se filtrara, no podría tocar tus otros
-repositorios ni tu cuenta.
+We will create a token **with the minimum permissions**: only for this
+repository and only to write content. Even if it leaked, it could not affect
+your other repositories or your account.
 
-1. Entra en <https://github.com> con tu cuenta (`eduardomillan`).
-2. Arriba a la derecha pulsa tu **foto de perfil** → **Settings**.
-3. En la barra izquierda, abajo del todo: **Developer settings**.
-4. **Personal access tokens** → **Fine-grained tokens** → botón **Generate new token**.
-   (Si GitHub te pide la contraseña o un código, introdúcelo.)
-5. Rellena el formulario:
+1. Sign in to <https://github.com> with your account (`eduardomillan`).
+2. At the top right, click your **profile picture** → **Settings**.
+3. At the bottom of the left sidebar: **Developer settings**.
+4. **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+   (If GitHub asks for your password or a code, enter it.)
+5. Fill in the form:
    - **Token name:** `zowi-ranking-worker`
-   - **Expiration:** elige una fecha (por ejemplo **1 año**). Apunta en tu calendario
-     un aviso unos días antes para renovarlo.
-   - **Description:** `Worker que publica el ranking mundial de Zowi Desktop`
+   - **Expiration:** choose a date (for example **1 year**). Put a reminder in
+     your calendar a few days before it expires to renew it.
+   - **Description:** `Worker that publishes the Zowi Desktop world ranking`
    - **Resource owner:** `eduardomillan`
-   - **Repository access:** marca **Only select repositories** y elige
-     **`eduardomillan/ZowiDesktop`** (solo ese).
-   - **Permissions → Repository permissions:** busca **Contents** y cámbialo a
-     **Read and write**. **No marques nada más.** (*Metadata: Read-only* se añade solo y
-     está bien.)
-6. Abajo, **Generate token**.
-7. GitHub te muestra el token **una sola vez** (empieza por `github_pat_...`).
-   **Cópialo ahora** y guárdalo en tu gestor de contraseñas con el nombre
-   "Token GitHub - zowi-ranking-worker". **No lo pegues en ningún chat.**
+   - **Repository access:** select **Only select repositories** and choose
+     **`eduardomillan/ZowiDesktop`** (only that one).
+   - **Permissions → Repository permissions:** find **Contents** and change it
+     to **Read and write**. **Do not select anything else.** (*Metadata:
+     Read-only* is added automatically and is fine.)
+6. At the bottom, click **Generate token**.
+7. GitHub shows the token **only once** (it begins with `github_pat_...`).
+   **Copy it now** and save it in your password manager as
+   "Token GitHub - zowi-ranking-worker". **Do not paste it in any chat.**
 
-Qué deberías ver al terminar: en *Fine-grained tokens* aparece `zowi-ranking-worker`
-con "Repository access: 1 repository" y la fecha de caducidad.
+What you should see when finished: `zowi-ranking-worker` under *Fine-grained
+tokens*, with "Repository access: 1 repository" and its expiration date.
 
-## C. Herramientas en tu ordenador
+## C. Tools on your computer
 
-Necesitas **Node.js** (ya lo tienes: tu equipo tiene `v20.20.2`; sirve cualquier
-versión 18 o superior). Comprueba:
+You need **Node.js** (you already have it: your computer has `v20.20.2`; any
+version 18 or later will do). Check:
 
 ```bash
-node -v      # debe mostrar v18.x o superior
+node -v      # should show v18.x or later
 npm -v
 ```
 
-**Wrangler** es la herramienta de línea de comandos de Cloudflare. No hace falta
-instalarla globalmente: se usa con `npx`:
+**Wrangler** is Cloudflare's command-line tool. There is no need to install it
+globally: use it with `npx`:
 
 ```bash
 npx wrangler --version
 ```
 
-(La primera vez descarga el programa y puede tardar un poco.)
+(The first time, it downloads the program and may take a little while.)
 
-Ahora **conecta Wrangler con tu cuenta** (se hace una sola vez por ordenador):
+Now **connect Wrangler to your account** (once per computer):
 
 ```bash
 npx wrangler login
 ```
 
-Se abre el navegador con una pantalla de Cloudflare que pide permiso (*Allow*). Pulsa
-**Allow**. Al volver a la terminal verás algo como `Successfully logged in`.
-Comprueba con:
+A browser opens with a Cloudflare screen asking for permission (*Allow*). Click
+**Allow**. Back in the terminal you will see something like `Successfully logged in`.
+Check with:
 
 ```bash
 npx wrangler whoami
 ```
 
-Debe mostrar tu correo y el nombre de tu cuenta.
+It should show your email and account name.
 
-## D. Preparar y desplegar el Worker (lo haremos juntos)
+## D. Prepare and deploy the Worker (we will do this together)
 
-Cuando el código del Worker esté en el repositorio (`server/ranking-worker/`), los
-pasos serán estos. **No tienes que hacerlos todavía**; los dejo aquí para que sepas
-qué va a pasar.
+When the Worker code is in the repository (`server/ranking-worker/`), the steps
+will be as follows. **You do not need to do them yet**; they are here so you
+know what will happen.
 
-1. **Crear la base de datos** (D1, es como una pequeña base SQLite en Cloudflare):
+1. **Create the database** (D1, like a small SQLite database in Cloudflare):
 
    ```bash
    cd server/ranking-worker
    npx wrangler d1 create zowi-ranking
    ```
 
-   Te muestra un `database_id`. Ese identificador **no es secreto**: lo copio yo al
-   archivo `wrangler.toml`.
-2. **Crear las tablas** (el archivo `schema.sql` lo preparo yo):
+   It shows a `database_id`. That identifier **is not secret**: I copy it into
+   `wrangler.toml`.
+2. **Create the tables** (I prepare the `schema.sql` file):
 
    ```bash
    npx wrangler d1 execute zowi-ranking --remote --file=schema.sql
    ```
-3. **Guardar el token de GitHub como secreto del Worker**:
+3. **Save the GitHub token as a Worker secret**:
 
    ```bash
    npx wrangler secret put GITHUB_TOKEN
    ```
 
-   Wrangler te pide el valor: **pega el token** (no se ve mientras lo pegas) y pulsa
-   Intro. Se guarda cifrado en Cloudflare; no queda en ningún archivo.
-4. **Desplegar**:
+   Wrangler asks for the value: **paste the token** (it is not visible while
+   pasting) and press Enter. It is stored encrypted in Cloudflare; it is not
+   saved in any file.
+4. **Deploy**:
 
    ```bash
    npx wrangler deploy
    ```
 
-   Te devuelve una dirección del tipo `https://zowi-ranking.<tu-subdominio>.workers.dev`.
-   La primera vez, Wrangler puede preguntarte qué **subdominio** quieres para tus
-   Workers (`<tu-subdominio>.workers.dev`): elige uno corto y fácil, por ejemplo
+   It returns an address like `https://zowi-ranking.<your-subdomain>.workers.dev`.
+   The first time, Wrangler may ask which **subdomain** you want for your
+   Workers (`<your-subdomain>.workers.dev`): choose a short, easy one, for example
    `zowi`.
-5. **Probar** que responde (sustituye la dirección por la tuya):
+5. **Test** that it responds (replace the address with yours):
 
    ```bash
-   curl -s https://zowi-ranking.<tu-subdominio>.workers.dev/health
+   curl -s https://zowi-ranking.<your-subdomain>.workers.dev/health
    ```
 
-   Debe contestar algo como `{"ok":true}`.
-6. **Apuntar la app al Worker**: pones la dirección en la configuración de la
-   instalación (clave `ranking_online_submit_url`, la dirección base del Worker sin
-   `/submit`) y la del JSON público en `ranking_online_read_url`
-   (`https://eduardomillan.github.io/ZowiDesktop/ranking/ranking.json`). Te lo indico yo en su momento.
+   It should answer something like `{"ok":true}`.
+6. **Point the app at the Worker**: put the address in the installation
+   configuration (key `ranking_online_submit_url`, the Worker's base address
+   without `/submit`) and the public JSON address in `ranking_online_read_url`
+   (`https://eduardomillan.github.io/ZowiDesktop/ranking/ranking.json`). I will
+   tell you when the time comes.
 
-## Qué me tienes que pasar y qué NO
+## What you need to share with me and what NOT to share
 
-**Sí** (no son secretos):
-- La **dirección del Worker** (`https://...workers.dev`) cuando esté desplegado.
-- El **nombre de tu subdominio** de Workers si lo eliges tú.
-- Cualquier **mensaje de error** de la terminal (revisa antes que no contenga el token).
+**Yes** (not secrets):
+- The **Worker address** (`https://...workers.dev`) once deployed.
+- Your Workers **subdomain name** if you choose it yourself.
+- Any **terminal error messages** (first check they do not contain the token).
 
-**NO** (nunca):
-- El **token de GitHub** (`github_pat_...`).
-- Tu contraseña o códigos de Cloudflare/GitHub.
-- Capturas de pantalla donde se vea el token.
+**NO** (never):
+- The **GitHub token** (`github_pat_...`).
+- Your Cloudflare/GitHub password or codes.
+- Screenshots showing the token.
 
-## Si algo sale mal
+## If something goes wrong
 
-- **Se me ha escapado el token** (lo pegué en un chat, en un archivo, etc.):
+- **My token leaked** (I pasted it in a chat, file, etc.):
   1. GitHub → Settings → Developer settings → Fine-grained tokens → `zowi-ranking-worker`
-     → **Delete** (o *Revoke*). Queda inutilizado al momento.
-  2. Crea otro siguiendo la parte B.
-  3. Guárdalo en el Worker: `npx wrangler secret put GITHUB_TOKEN`.
-  4. Más contexto sobre este tipo de incidentes en `.local/GITHUB_TOKEN_SECURITY.md`.
-- **El token ha caducado** (el ranking mundial deja de actualizarse): repite la parte B
-  y el paso 3 de D.
-- **`wrangler login` no abre el navegador:** copia la dirección que muestra la terminal
-  y ábrela a mano.
-- **`wrangler deploy` dice que falta algo de D1 o de `wrangler.toml`:** avísame con el
-  mensaje exacto; lo arreglo en el repositorio.
-- **Quiero parar el ranking mundial ya:** en la configuración de sistema de los equipos
-  se pone `ranking_online_allowed` a `false`, o se borra el Worker desde el panel de
-  Cloudflare (*Workers & Pages* → tu Worker → *Settings* → *Delete*).
+     → **Delete** (or *Revoke*). It is immediately invalidated.
+  2. Create another one by following part B.
+  3. Save it in the Worker: `npx wrangler secret put GITHUB_TOKEN`.
+  4. More context on this type of incident in `.local/GITHUB_TOKEN_SECURITY.md`.
+- **The token has expired** (the world ranking stops updating): repeat part B
+  and step 3 of D.
+- **`wrangler login` does not open the browser:** copy the address shown in the
+  terminal and open it manually.
+- **`wrangler deploy` says something is missing from D1 or `wrangler.toml`:**
+  send me the exact message; I will fix it in the repository.
+- **I want to stop the world ranking now:** set `ranking_online_allowed` to
+  `false` in the computers' system configuration, or delete the Worker from the
+  Cloudflare dashboard (*Workers & Pages* → your Worker → *Settings* → *Delete*).
 
-## Límites del plan gratuito
+## Free plan limits
 
-Para este uso sobra:
+More than enough for this use:
 
-- **Workers:** 100 000 peticiones al día.
-- **Cron (tareas programadas):** hasta 5 por cuenta (usaremos 1 o 2).
-- **D1 (base de datos):** 5 millones de filas leídas al día, 100 000 escritas al día y
-  5 GB en total. El ranking tiene como mucho 100 filas.
-- Los límites se reinician cada día a las 00:00 UTC. Si algún día se superaran, el
-  Worker empezaría a rechazar peticiones hasta el reinicio (la app seguiría
-  funcionando en local).
+- **Workers:** 100,000 requests per day.
+- **Cron (scheduled tasks):** up to 5 per account (we will use 1 or 2).
+- **D1 (database):** 5 million rows read per day, 100,000 written per day, and
+  5 GB total. The ranking has at most 100 rows.
+- Limits reset daily at 00:00 UTC. If they were exceeded, the Worker would
+  start rejecting requests until reset (the app would continue to work locally).
 
-Fuentes: documentación de Cloudflare (Workers y D1) y de GitHub (tokens de acceso
-personal *fine-grained*).
+Sources: Cloudflare documentation (Workers and D1) and GitHub documentation
+(*fine-grained* personal access tokens).
