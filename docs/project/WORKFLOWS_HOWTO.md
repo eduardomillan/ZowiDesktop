@@ -180,14 +180,10 @@ output than Linux/BlueZ.
 
 **File:** `.github/workflows/release.yml`
 
-End-to-end, one-button release. Builds all selected platform artifacts, creates
-the GitHub Release (tag + notes + assets), and optionally publishes the signed
-apt repository to `gh-pages`.
-
-EduTicTac separately synchronizes stable GitHub Releases daily into its own
-[APT repository](https://edutictac.es/repositoris.html). The optional
-`publish_apt` input publishes the project's independent `gh-pages` repository;
-it does not control EduTicTac.
+End-to-end, one-button release. Builds all selected platform artifacts and
+creates the GitHub Release (tag + notes + assets). EduTicTac separately
+synchronizes stable GitHub Releases daily into its own
+[APT repository](https://edutictac.es/repositoris.html).
 
 ### How to run
 
@@ -202,7 +198,6 @@ it does not control EduTicTac.
 | `include_deb_noble` | boolean | `true` | Linux: include Ubuntu 24.04 Noble `.deb` |
 | `include_windows_zip` | boolean | `true` | Windows: include portable `.zip` |
 | `include_windows_installer` | boolean | `true` | Windows: include setup `.exe` installer |
-| `publish_apt` | boolean | `false` | Publish signed apt repo (jammy + noble) to `gh-pages` |
 | `overwrite` | boolean | `false` | Overwrite existing release and tag if they exist |
 | `prerelease` | boolean | `false` | Mark the GitHub Release as a pre-release (not *latest*) |
 
@@ -218,7 +213,7 @@ run until it finishes, printing the failed-step logs if it fails.
 bash packaging/create-gh-release.sh --release --watch
 
 # Same, but do not wait (track it later with --watch)
-bash packaging/create-gh-release.sh --release --with-apt
+bash packaging/create-gh-release.sh --release
 
 # Follow the most recent run of the Release workflow
 bash packaging/create-gh-release.sh --watch
@@ -241,12 +236,10 @@ Script flag → workflow input mapping (inputs not listed keep their defaults):
 | `--skip-deb-noble` | `include_deb_noble=false` |
 | `--skip-windows-zip` | `include_windows_zip=false` |
 | `--skip-windows-installer` | `include_windows_installer=false` |
-| `--with-apt` | `publish_apt=true` |
 | `--overwrite` | `overwrite=true` |
 | `--prerelease` | `prerelease=true` |
 
-The flag/input semantics (e.g. `--prerelease` cannot be combined with
-`--with-apt`) are identical to the manual/UI path described below.
+The flag/input semantics are identical to the manual/UI path described below.
 
 ### What it does
 
@@ -265,23 +258,10 @@ When `prerelease` is enabled:
 - The release is created with `gh release create --prerelease`: GitHub shows
   it as a **pre-release** and does **not** mark it as *latest* (a normal run
   is marked *latest* automatically).
-- Cannot be combined with `publish_apt`: the signed apt repo is the stable
-  channel and must not carry pre-release packages (the script fails with an
-  error if both are requested).
-
-When `publish_apt` is enabled:
-
-- Requires repository secrets `APT_GPG_PRIVATE_KEY` (base64-encoded) and
-  `APT_GPG_PASSPHRASE`.
-- Both `include_deb_jammy` and `include_deb_noble` must be enabled.
-- The GPG key is imported into the runner's ephemeral keyring, used for
-  signing, and deleted at the end.
-- Runs `packaging/publish-apt-repo.sh` to publish the signed apt repository
-  under `docs/` on `gh-pages`.
 
 ### Example usage
 
-Full release with apt repo publishing:
+Full release:
 
 ```
 Actions → Release → Run workflow
@@ -290,7 +270,6 @@ Actions → Release → Run workflow
   include_deb_noble:       ✓
   include_windows_zip:     ✓
   include_windows_installer: ✓
-  publish_apt:             ✓
   overwrite:               ✗
 ```
 
@@ -303,7 +282,6 @@ Actions → Release → Run workflow
   include_deb_noble:       ✓
   include_windows_zip:     ✗
   include_windows_installer: ✗
-  publish_apt:             ✗
   overwrite:               ✗
 ```
 
@@ -315,20 +293,15 @@ Actions → Release → Run workflow
   overwrite:               ✓
 ```
 
-Test release that must not become *latest* (no apt publishing):
+Test release that must not become *latest*:
 
 ```
 Actions → Release → Run workflow
   (artifact inputs as needed)
-  publish_apt:             ✗
   prerelease:              ✓
 ```
 
 ### Prerequisites
 
-- Repository secrets must be configured (Settings → Secrets and variables →
-  Actions) if using `publish_apt`:
-  - `APT_GPG_PRIVATE_KEY` — base64-encoded exported private key
-  - `APT_GPG_PASSPHRASE` — passphrase for the key
 - The `GITHUB_TOKEN` (automatically available) is used for creating the release
   and pushing the tag.

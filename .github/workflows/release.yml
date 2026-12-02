@@ -10,11 +10,6 @@
 #      packaging/create-gh-release.sh with corresponding flags, which reads
 #      the version from the VERSION file, extracts notes from CHANGELOG.md,
 #      tags, and creates the GitHub Release with the selected assets.
-#
-# Publishing the signed apt repository (--with-apt) is opt-in via the
-# `publish_apt` input and requires the `APT_GPG_PRIVATE_KEY` and
-# `APT_GPG_PASSPHRASE` secrets to be configured on the repository — see
-# docs/project/RELEASE.md for details.
 
 name: Release
 
@@ -41,10 +36,6 @@ on:
         description: 'Windows: Setup installer (.exe)'
         type: boolean
         default: true
-      publish_apt:
-        description: 'Also publish the signed apt repo (jammy+noble) to gh-pages'
-        type: boolean
-        default: false
       overwrite:
         description: 'Overwrite existing release and tag if they already exist'
         type: boolean
@@ -114,23 +105,9 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Import apt signing key
-        if: ${{ inputs.publish_apt }}
-        env:
-          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
-        run: |
-          if [ -z "$APT_GPG_PRIVATE_KEY" ]; then
-            echo "ERROR: publish_apt was requested but APT_GPG_PRIVATE_KEY secret is not set." >&2
-            exit 1
-          fi
-          sudo apt-get update
-          sudo apt-get install -y aptly gnupg
-          echo "$APT_GPG_PRIVATE_KEY" | base64 -d | gpg --batch --import
-
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
         run: |
           ARGS=()
           if [ "${{ inputs.include_appimage }}" = "false" ]; then
@@ -148,13 +125,6 @@ jobs:
           if [ "${{ inputs.include_windows_installer }}" = "false" ] || [ "${{ needs.build-windows.result }}" != "success" ]; then
             ARGS+=(--skip-windows-installer)
           fi
-          if [ "${{ inputs.publish_apt }}" = "true" ]; then
-            if [ "${{ inputs.include_deb_jammy }}" = "false" ] || [ "${{ inputs.include_deb_noble }}" = "false" ]; then
-              echo "ERROR: publish_apt requires both jammy and noble .deb packages to be included." >&2
-              exit 1
-            fi
-            ARGS+=(--with-apt)
-          fi
           if [ "${{ inputs.overwrite }}" = "true" ]; then
             ARGS+=(--overwrite)
           fi
@@ -163,9 +133,3 @@ jobs:
           fi
           bash packaging/create-gh-release.sh "${ARGS[@]}"
 
-      - name: Remove imported apt signing key
-        if: ${{ always() && inputs.publish_apt }}
-        run: |
-          for fpr in $(gpg --list-secret-keys --with-colons 2>/dev/null | awk -F: '/^fpr:/ {print $10}' | sort -u); do
-            gpg --batch --yes --delete-secret-and-public-keys "$fpr" || true
-          done

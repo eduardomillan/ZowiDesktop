@@ -342,8 +342,7 @@ CI considerations:
   Node/headless browser; fail the pipeline on regression.
 - Static deploy job (Phase 2+) publishing the frontend artifact.
 - The web layer is additive: it must never affect existing Linux/Windows builds
-  or the manual release flow (`packaging/create-gh-release.sh`,
-  `publish-apt-repo.sh`).
+  or the manual release flow (`packaging/create-gh-release.sh`).
 
 ## Relationship with the repository strategy
 

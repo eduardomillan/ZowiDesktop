@@ -9,10 +9,9 @@ automatically on a push or tag. The artifact-building CI workflows — `linux.ym
 
 A release bundles artifacts built on two platforms — **Linux** (AppImage +
 Debian packages) and **Windows** (portable zip + Inno Setup installer) — and
-uploads them to a GitHub Release, optionally publishing a signed apt repository.
-EduTicTac independently synchronizes stable releases daily into its own signed
-[APT repository](https://edutictac.es/repositoris.html); `--with-apt` instead
-publishes this project's separate repository on `gh-pages`.
+uploads them to a GitHub Release. EduTicTac independently synchronizes stable
+releases daily into its own signed [APT repository](https://edutictac.es/repositoris.html),
+so this process does not publish to apt.
 
 This document is the end-to-end guide. For low-level build details (toolchains,
 `bt_native`, QML deployment) see [docs/project/BUILD.md](BUILD.md).
@@ -37,7 +36,6 @@ This document is the end-to-end guide. For low-level build details (toolchains,
   - [Prerequisites](#prerequisites-1)
   - [Release notes](#release-notes)
   - [Create the release](#create-the-release)
-- [Publish the signed apt repository (`--with-apt`)](#publish-the-signed-apt-repository--with-apt)
 - [Verify the release](#verify-the-release)
 
 ## One-button release (recommended)
@@ -132,7 +130,7 @@ The version lives in a single source of truth, the root `VERSION` file:
      1. Build the **Linux** artifacts (AppImage + jammy/noble `.deb`) — locally or via the **Linux CI** workflow.
      2. Build or download the **Windows** artifacts (zip + installer) — via the **Windows CI** workflow, or locally.
       3. `gh auth login`.
-      4. Run `packaging/create-gh-release.sh` (or with `--with-apt`).
+      4. Run `packaging/create-gh-release.sh`.
 
 ## Linux artifacts
 
@@ -250,16 +248,9 @@ If no matching entry is present, the script falls back to the note
 # Linux artifacts only (+ Windows artifacts if present)
 bash packaging/create-gh-release.sh
 
-# Same, and also publish the signed apt repo (jammy + noble) to gh-pages
-bash packaging/create-gh-release.sh --with-apt
-
 # Same, but marked as a GitHub pre-release (not set as "latest")
 bash packaging/create-gh-release.sh --prerelease
 ```
-
-`--prerelease` cannot be combined with `--with-apt`: the signed apt repo is
-the stable channel and must not carry pre-release packages (the script fails
-with an error).
 
 The script:
 
@@ -272,8 +263,6 @@ The script:
 6. Creates the GitHub Release (`gh release create`) with the notes and the
    artifacts attached; with `--prerelease`, adds the `--prerelease` flag so
    GitHub does not mark it as *latest*.
-7. With `--with-apt`, runs `packaging/publish-apt-repo.sh` to publish the
-   signed apt repository.
 
 The script prints the release URL when it finishes:
 
@@ -291,7 +280,7 @@ workflow from the CLI and let CI build them and publish the release:
 bash packaging/create-gh-release.sh --release --watch
 
 # Dispatch without waiting (track it later with --watch)
-bash packaging/create-gh-release.sh --release --with-apt
+bash packaging/create-gh-release.sh --release
 
 # Print the dispatch command without launching the workflow
 bash packaging/create-gh-release.sh --release --dry-run
@@ -305,42 +294,6 @@ bash packaging/create-gh-release.sh --release --dry-run
   the workflow checks out that branch, so CI builds the version and release
   notes that are on the remote (the script warns otherwise).
 
-## Publish the signed apt repository (`--with-apt`)
-
-This optional `gh-pages` repository is separate from EduTicTac. Publishing a
-stable GitHub Release is enough for EduTicTac's daily synchronization; enabling
-`--with-apt` does not publish to or trigger EduTicTac.
-
-Only run this from a machine holding the repo's **GPG signing key**:
-
-- Install `aptly` and `gnupg`: `sudo apt-get install aptly gnupg`.
-- Import the GPG signing key into your local keyring and unlock it by setting
-  `GPG_PASSPHRASE` (or `APTLY_GPG_PASSPHRASE`).
-
-To run it from the **Release** workflow instead (`publish_apt: true`), first
-configure two repository secrets (**Settings → Secrets and variables →
-Actions**):
-
-- `APT_GPG_PRIVATE_KEY` — the exported private signing key, armored and then
-  base64-encoded (`gpg --export-secret-keys --armor <key-id> | base64 -w0`).
-- `APT_GPG_PASSPHRASE` — the passphrase that unlocks it.
-
-The workflow imports the key into the runner's ephemeral keyring before
-calling `create-gh-release.sh --with-apt`; nothing is persisted once the job
-finishes. Treat these secrets with the same care as the local key file.
-
-`packaging/publish-apt-repo.sh <version> dist/`:
-
-1. Recreates the `zowi-jammy` and `zowi-noble` aptly repos with the new `.deb`s
-   and re-publishes them (publish output goes to `~/.aptly/public`).
-2. Stages `docs/{dists,pool,keyring.gpg,.nojekyll}` and pushes them to the
-   `gh-pages` branch **under `docs/`**, preserving everything else (`keep_files`
-   semantics). The project website lives on the same branch and must not be
-   deleted.
-3. This separate repository is served at
-   `https://eduardomillan.github.io/ZowiDesktop/`. The recommended installation
-   instructions use EduTicTac instead; see [INSTALL.md](../../INSTALL.md).
-
 ## Verify the release
 
 - Install the `.deb` on a clean Ubuntu 22.04 and 24.04 (`sudo apt install
@@ -349,5 +302,4 @@ finishes. Treat these secrets with the same care as the local key file.
 - On Windows, unzip the portable build and run `ZowiDesktop.exe`; run the
   installer on a clean machine and check the Start Menu / desktop shortcuts.
 - Open the release URL printed above and confirm all five artifacts and the
-  notes are present; with `--with-apt`, confirm `apt-get update` against the
-  published repo works and is GPG-signed.
+  notes are present.

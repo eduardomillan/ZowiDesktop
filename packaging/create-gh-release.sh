@@ -9,7 +9,6 @@ DIST_DIR="$PROJECT_ROOT/dist"
 WIN_DIST_DIR="$DIST_DIR"
 
 # Release flags and artifact selection
-PUBLISH_APT=0
 OVERWRITE=0
 PRERELEASE=0
 INCLUDE_APPIMAGE=1
@@ -29,10 +28,9 @@ Usage: $(basename "$0") [options]
 
 Create a GitHub Release for the current VERSION and attach the artifacts
 found in dist/ (Linux AppImage, jammy/noble .deb, Windows portable zip and
-installer). Optionally publishes the signed apt repo to gh-pages.
+installer).
 
 Options:
-  --with-apt                  Publish signed apt repo to gh-pages
   --overwrite                 Delete and recreate existing release and tag
   --prerelease                Mark the GitHub Release as a pre-release (not latest)
   --skip-appimage             Do not include Linux AppImage
@@ -54,13 +52,12 @@ Options:
 Requirements:
   gh CLI installed and authenticated (https://cli.github.com/)
   Local mode: release artifacts present in dist/ (see packaging/linux and the
-  Windows CI workflow); --with-apt additionally needs aptly + the GPG key
+  Windows CI workflow)
   Workflow mode (--release/--watch): VERSION and CHANGELOG.md must be committed
   and pushed to the default branch first: CI builds whatever is on that branch
 
 Examples:
   bash packaging/create-gh-release.sh                  # all artifacts (local dist/)
-  bash packaging/create-gh-release.sh --with-apt       # also publish apt repo
   bash packaging/create-gh-release.sh --prerelease --skip-windows-installer
   bash packaging/create-gh-release.sh --release        # build + release entirely in CI
   bash packaging/create-gh-release.sh --release --watch   # same, wait for the result
@@ -72,9 +69,6 @@ EOF
 
 for arg in "$@"; do
     case "$arg" in
-        --with-apt)
-            PUBLISH_APT=1
-            ;;
         --overwrite)
             OVERWRITE=1
             ;;
@@ -113,17 +107,6 @@ for arg in "$@"; do
             ;;
     esac
 done
-
-if [ "$PUBLISH_APT" -eq 1 ]; then
-    if [ "$INCLUDE_DEB_JAMMY" -eq 0 ] || [ "$INCLUDE_DEB_NOBLE" -eq 0 ]; then
-        echo "ERROR: --with-apt requires both jammy and noble .deb packages to be included." >&2
-        exit 1
-    fi
-    if [ "$PRERELEASE" -eq 1 ]; then
-        echo "ERROR: --prerelease cannot be combined with --with-apt: the signed apt repo is the stable channel and must not carry pre-release packages." >&2
-        exit 1
-    fi
-fi
 
 if ! command -v gh &>/dev/null; then
     echo "ERROR: gh CLI is required. Install it from https://cli.github.com/" >&2
@@ -240,7 +223,6 @@ if [ "$RELEASE" -eq 1 ]; then
     [ "$INCLUDE_DEB_NOBLE" -eq 0 ] && WF_ARGS+=(-F include_deb_noble=false)
     [ "$INCLUDE_WIN_ZIP" -eq 0 ] && WF_ARGS+=(-F include_windows_zip=false)
     [ "$INCLUDE_WIN_INSTALLER" -eq 0 ] && WF_ARGS+=(-F include_windows_installer=false)
-    [ "$PUBLISH_APT" -eq 1 ] && WF_ARGS+=(-F publish_apt=true)
     [ "$OVERWRITE" -eq 1 ] && WF_ARGS+=(-F overwrite=true)
     [ "$PRERELEASE" -eq 1 ] && WF_ARGS+=(-F prerelease=true)
 
@@ -447,9 +429,6 @@ done
 if [ "$PRERELEASE" -eq 1 ]; then
     echo "  (marked as pre-release; GitHub will NOT set it as latest)"
 fi
-if [ "$PUBLISH_APT" -eq 1 ]; then
-    echo "  (+ signed apt repo jammy+noble published to gh-pages/docs)"
-fi
 if [ -t 0 ]; then
     read -rp "Continue? [y/N] " confirm
     if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
@@ -482,11 +461,6 @@ if [ "$PRERELEASE" -eq 1 ]; then
 fi
 GH_RELEASE_ARGS+=("${RELEASE_FILES[@]}")
 (cd "$PROJECT_ROOT" && gh "${GH_RELEASE_ARGS[@]}")
-
-REPO="$PROJECT_ROOT"
-if [ "$PUBLISH_APT" -eq 1 ]; then
-    bash "$PROJECT_ROOT/packaging/publish-apt-repo.sh" "$VERSION" "$DIST_DIR"
-fi
 
 echo ""
 echo "=== Done ==="

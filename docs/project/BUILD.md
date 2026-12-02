@@ -326,7 +326,6 @@ You can also create releases locally:
 
 ```bash
 ./packaging/create-gh-release.sh            # GitHub Release with artifacts in dist/
-./packaging/create-gh-release.sh --with-apt # same + publish signed apt repo
 ```
 
 Requires the `gh` CLI authenticated (`gh auth login`). Publishing the apt repo
