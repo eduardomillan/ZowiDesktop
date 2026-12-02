@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-02
+
+### Changed
+- **"Hospital" is now "Help" in Settings.** It still opens the same page.
+- **Window titles are shorter.** The word "Screen" no longer appears in the window title.
+
+### Fixed
+- **Timeline sequences that end with a movement now count.** The robot stops at the end,
+  and the score and the ranking are recorded, as already happened when the sequence ended
+  with an animation or a mouth.
+
 ## [0.11.1] - 2026-12-02
 
 ### Added
