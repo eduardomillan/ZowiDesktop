@@ -34,7 +34,7 @@
     "mouths_target_onscreen": "always",
     "ranking_enabled": "true",
     "ranking_online_allowed": "true",
-    "ranking_online_read_url": "https://eduardomillan.github.io/ZowiDesktop/ranking/ranking.json",
+    "ranking_online_read_url": "https://zowi-ranking.eduardo-millan.workers.dev/ranking.json",
     "ranking_online_submit_url": "https://zowi-ranking.eduardo-millan.workers.dev",
     "restore_simulate_low_battery": "false",
     "splash_anim_cooldown": 5000,

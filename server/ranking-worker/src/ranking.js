@@ -45,7 +45,7 @@ export function validateDelete(body) {
 
 // Public document: best first (total desc, earlier update first, number asc).
 export function buildPublicDocument(rows, nowSeconds) {
-  const sorted = [...rows].sort(
+  const sorted = rows.filter((r) => r.updated_at >= nowSeconds - EXPIRY_SECONDS).sort(
     (a, b) => b.total - a.total || a.updated_at - b.updated_at || a.number - b.number
   );
   const players = sorted.slice(0, MAX_ENTRIES).map((r) => ({

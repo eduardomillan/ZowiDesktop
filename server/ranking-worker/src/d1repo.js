@@ -1,3 +1,5 @@
+import { EXPIRY_SECONDS } from "./ranking.js";
+
 // Repository over Cloudflare D1. The primary key makes "first wins" atomic.
 export class D1Repo {
   constructor(db) { this.db = db; }
@@ -7,6 +9,11 @@ export class D1Repo {
   }
   async allPlayers() {
     return (await this.db.prepare("SELECT * FROM players").all()).results;
+  }
+  async publicPlayers(now) {
+    return (await this.db.prepare(
+      "SELECT number, zowi_says, mouths, timeline, total, updated_at FROM players WHERE updated_at >= ?"
+    ).bind(now - EXPIRY_SECONDS).all()).results;
   }
   async insertPlayer(p) {
     const r = await this.db.prepare(
@@ -37,14 +44,5 @@ export class D1Repo {
   }
   async purgeRate(beforeDay) {
     await this.db.prepare("DELETE FROM rate_limit WHERE day < ?").bind(beforeDay).run();
-  }
-  async getMeta(key) {
-    const row = await this.db.prepare("SELECT value FROM meta WHERE key = ?").bind(key).first();
-    return row ? row.value : null;
-  }
-  async setMeta(key, value) {
-    await this.db.prepare(
-      "INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
-    ).bind(key, value).run();
   }
 }

@@ -5,7 +5,7 @@ import { allowRequest, remove, submit } from "../src/service.js";
 import {
   DAILY_LIMIT, EXPIRY_SECONDS, buildPublicDocument, points, totalFor, validateDelete, validateSubmit,
 } from "../src/ranking.js";
-import { publish } from "../src/github.js";
+import worker from "../src/index.js";
 
 const NOW = 1_800_000_000;
 const sub = (number, zs = 0, mo = 0, tl = 0, token) => ({
@@ -125,7 +125,7 @@ test("rate limit applies per IP and day", async () => {
 
 test("public document: sorted, capped at 100, without secrets", () => {
   const rows = Array.from({ length: 120 }, (_, i) => ({
-    number: 100 + i, zowi_says: 1, mouths: 0, timeline: 0, total: 8 + i, updated_at: i, token_hash: "secret",
+    number: 100 + i, zowi_says: 1, mouths: 0, timeline: 0, total: 8 + i, updated_at: NOW - 120 + i, token_hash: "secret",
   }));
   const doc = buildPublicDocument(rows, NOW);
   assert.equal(doc.players.length, 100);
@@ -134,17 +134,37 @@ test("public document: sorted, capped at 100, without secrets", () => {
   assert.ok(!JSON.stringify(doc).includes("secret"));
 });
 
-test("publish updates the single configured path and retries a stale sha", async () => {
-  const env = { GITHUB_REPO: "o/r", GITHUB_BRANCH: "gh-pages", GITHUB_PATH: "docs/ranking/ranking.json", GITHUB_TOKEN: "t" };
-  const calls = [];
-  let puts = 0;
-  const fetchFn = async (url, opts = {}) => {
-    calls.push([opts.method || "GET", url]);
-    if (!opts.method) return new Response(JSON.stringify({ sha: "abc" }), { status: 200 });
-    puts++;
-    return new Response("{}", { status: puts === 1 ? 409 : 200 });
-  };
-  assert.equal(await publish(env, { players: [] }, fetchFn), true);
-  assert.equal(puts, 2);
-  for (const [, url] of calls) assert.ok(url.startsWith("https://api.github.com/repos/o/r/contents/docs/ranking/ranking.json"));
+test("public document excludes expired entries even before scheduled cleanup", () => {
+  const rows = [
+    { number: 100, zowi_says: 12, mouths: 0, timeline: 0, total: 100, updated_at: NOW - EXPIRY_SECONDS },
+    { number: 101, zowi_says: 12, mouths: 0, timeline: 0, total: 100, updated_at: NOW - EXPIRY_SECONDS - 1 },
+  ];
+  assert.deepEqual(buildPublicDocument(rows, NOW).players.map((p) => p.number), [100]);
+});
+
+test("GET ranking serves current public data from D1 without caching or secrets", async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const rows = [
+    { number: 123, zowi_says: 12, mouths: 0, timeline: 0, total: 100, updated_at: now, token_hash: "secret" },
+    { number: 124, zowi_says: 5, mouths: 0, timeline: 0, total: 42, updated_at: now - EXPIRY_SECONDS - 10 },
+  ];
+  let cutoff;
+  const env = { DB: { prepare(sql) {
+    assert.match(sql, /WHERE updated_at >= \?/);
+    assert.doesNotMatch(sql, /token_hash|SELECT \*/);
+    return { bind(value) {
+      cutoff = value;
+      return { async all() { return { results: rows.filter((row) => row.updated_at >= value) }; } };
+    } };
+  } } };
+  const response = await worker.fetch(new Request("https://worker.test/ranking.json"), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.ok(cutoff >= now - EXPIRY_SECONDS && cutoff <= now - EXPIRY_SECONDS + 1);
+  const text = await response.text();
+  const doc = JSON.parse(text);
+  assert.deepEqual(doc.players, [{ number: 123, total: 100, zowi_says: 100, mouths: 0, timeline: 0 }]);
+  assert.ok(!text.includes("secret"));
+  const invalidMethod = await worker.fetch(new Request("https://worker.test/ranking.json", { method: "POST" }), env);
+  assert.equal(invalidMethod.status, 404);
 });

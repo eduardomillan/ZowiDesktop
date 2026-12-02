@@ -12,9 +12,7 @@ function positionOf(rows, number) {
 
 // Deletes entries not improved for 30 days; returns how many were removed.
 export async function expire(repo, now) {
-  const removed = await repo.deleteOlderThan(now - EXPIRY_SECONDS);
-  if (removed > 0) await repo.setMeta("dirty", "1");
-  return removed;
+  return repo.deleteOlderThan(now - EXPIRY_SECONDS);
 }
 
 // Keeps only the best MAX_ENTRIES players.
@@ -49,7 +47,6 @@ export async function submit(repo, v, now) {
     const total = totalFor(merged);
     if (total > existing.total) {  // only an increase renews the 30 days
       await repo.updatePlayer(v.number, { ...merged, total, updated_at: now });
-      await repo.setMeta("dirty", "1");
     }
     const rows = await repo.allPlayers();
     return { status: 200, body: { total: Math.max(total, existing.total), position: positionOf(rows, v.number) } };
@@ -70,7 +67,6 @@ export async function submit(repo, v, now) {
   if (!created) return { status: 409, body: { error: "taken" } };  // lost a race: first wins
 
   await trim(repo);
-  await repo.setMeta("dirty", "1");
   const all = await repo.allPlayers();
   return { status: 200, body: { token, total: v.total, position: positionOf(all, v.number) } };
 }
@@ -82,6 +78,5 @@ export async function remove(repo, v, now) {
   const ok = timingSafeEqual(await sha256Hex(v.token), existing.token_hash);
   if (!ok) return { status: 401, body: { error: "unauthorized" } };
   await repo.deletePlayer(v.number);
-  await repo.setMeta("dirty", "1");
   return { status: 200, body: { deleted: true } };
 }

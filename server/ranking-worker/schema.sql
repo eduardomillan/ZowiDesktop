@@ -15,8 +15,3 @@ CREATE TABLE IF NOT EXISTS rate_limit (
   count   INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (ip_hash, day)
 );
-
-CREATE TABLE IF NOT EXISTS meta (
-  key   TEXT PRIMARY KEY,
-  value TEXT NOT NULL
-);

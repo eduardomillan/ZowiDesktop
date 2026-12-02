@@ -1,5 +1,14 @@
 # Cloudflare + token de GitHub — guía paso a paso (para dummies)
 
+> **Actualización:** el nuevo Worker sirve el ranking directamente desde D1 y ya
+> no necesita un token de GitHub. Las instrucciones sobre crear o renovar el token
+> y publicar en GitHub que aparecen más abajo son históricas; no las sigas para
+> el nuevo despliegue. Consulta `server/ranking-worker/README.md`. Conserva la
+> base D1 existente y despliega con `npx wrangler deploy`; después de comprobar
+> el nuevo endpoint, se puede revocar el antiguo token y eliminar el secreto del
+> Worker. Las versiones antiguas de la app seguirán viendo la última copia de
+> GitHub hasta que se actualicen o se reconfigure su URL.
+
 > Para qué sirve: el **ranking mundial** necesita un pequeño "intermediario" en
 > Internet que reciba las puntuaciones, compruebe que son razonables y las publique.
 > Ese intermediario es un **Cloudflare Worker** (gratis). Para publicar el ranking

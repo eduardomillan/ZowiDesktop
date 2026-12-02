@@ -1,9 +1,8 @@
 # Zowi world-ranking Worker
 
 Cloudflare Worker + D1 behind the optional world ranking of Zowi Desktop. The app
-never holds a GitHub token: it talks to this Worker, which validates scores and
-publishes `docs/ranking/ranking.json` on the `gh-pages` branch (read by the app as a
-static file). Step-by-step setup for non-experts: `.local/CLOUDFARE_HOWTO.md`.
+reads the public ranking directly from the Worker, which validates and stores scores
+in D1. No GitHub token or publication to `gh-pages` is needed.
 
 ## Rules
 
@@ -17,13 +16,14 @@ static file). Step-by-step setup for non-experts: `.local/CLOUDFARE_HOWTO.md`.
   out is removed and the number is freed.
 - Entries expire 30 days after their last **increase** of the total.
 - Rate limit: 60 requests per IP (hashed) per day.
-- Publication: at most once per 60 s after a change; a cron every 5 min publishes
-  pending changes and expires old entries. Only `docs/ranking/ranking.json` is touched.
+- A cron every 5 minutes removes expired entries and old rate-limit counters.
+  The read endpoint excludes expired entries even before the cron runs.
 
-## API (JSON, POST)
+## API (JSON)
 
 | Endpoint | Body | Replies |
 |---|---|---|
+| `GET /ranking.json` | | `200 {generated, players}` · current top 100, without ownership tokens |
 | `/submit` | `{number, zowi_says, mouths, timeline, token?}` | `200 {token?, total, position}` · `409` number taken · `422` not qualified · `401` wrong token · `429` rate limit · `400` invalid |
 | `/delete` | `{number, token}` | `200 {deleted}` · `401` · `429` · `400` |
 | `GET /health` | | `200 {"ok":true}` |
@@ -41,6 +41,12 @@ npx wrangler d1 execute zowi-ranking --local --file=schema.sql
 
 ## Deploy
 
-See `.local/CLOUDFARE_HOWTO.md` (part D): `wrangler d1 create`, put the id in
-`wrangler.toml`, apply `schema.sql` with `--remote`, `wrangler secret put GITHUB_TOKEN`,
-`wrangler deploy`.
+For a new deployment, create the D1 database, put its id in `wrangler.toml` and
+apply `schema.sql` with `--remote`. For this existing deployment, keep its D1
+data: do not recreate or clear the database. Log in with `npx wrangler login`,
+then run `npx wrangler deploy`. After confirming the new endpoint, the old
+GitHub token can be revoked and removed from the Worker.
+
+Deploy the Worker before distributing a build configured with its read URL.
+Existing clients configured for the old GitHub Pages URL will see the last
+published snapshot until they are updated or their configuration is changed.

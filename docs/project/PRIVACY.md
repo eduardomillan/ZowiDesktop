@@ -103,14 +103,14 @@ puedes borrar el archivo `ZowiRanking.json` de tu carpeta de usuario.
 - **Qué se publica:** el `Player-NNN` y el total, en una lista pública de los 100
   mejores.
 - **Cuánto se conserva:** una entrada caduca a los **30 días** sin mejorar la
-  puntuación o si sales del top 100. El historial del repositorio donde se publica
-  puede conservar entradas antiguas (`Player-NNN` y total, sin datos personales).
+  puntuación o si sales del top 100. El historial de `gh-pages` puede conservar
+  entradas publicadas antes del cambio a Cloudflare (`Player-NNN` y puntuaciones).
 - **Base legal:** tu consentimiento. En menores de 14 años lo darían sus padres o
   tutores — *mecanismo por definir*.
-- **Terceros:** la lista se publica en GitHub (GitHub Pages) y las
-  actualizaciones pasan por un servicio intermedio — *proveedor y país por definir*.
-  Ese servicio (Cloudflare) ve tu dirección IP al recibir la petición; solo guarda una
-  huella (hash) de ella en un contador diario para limitar abusos, que se borra a los 2 días.
+- **Terceros:** Cloudflare sirve la lista y recibe las actualizaciones — *país por
+  definir*. Cloudflare ve tu dirección IP al recibir peticiones; la aplicación del
+  ranking guarda una huella (hash) para limitar abusos en las escrituras y la borra
+  a los 2 días.
 - **Tus derechos:** acceder, rectificar o borrar tu entrada escribiendo a
   [CORREO]; también puedes dejar de enviar puntuaciones y la entrada caducará.
 
@@ -192,14 +192,13 @@ administrator can wipe it with `zowi_cli ranking clear`, and you can delete the
 - **What is published:** the `Player-NNN` and the total, in a public list of the top
   100.
 - **Retention:** an entry expires after **30 days** without improving or when you
-  leave the top 100. The history of the repository where it is published may keep
-  old entries (`Player-NNN` and total, no personal data).
+  leave the top 100. The `gh-pages` history may retain entries published before
+  the switch to Cloudflare (`Player-NNN` and scores).
 - **Legal basis:** your consent. For children under 14, their parents or guardians
   would give it — *mechanism to be defined*.
-- **Third parties:** the list is published on GitHub (GitHub Pages) and updates go
-  through an intermediate service — *provider and country to be defined*. That
-  service (Cloudflare) sees your IP address when it receives the request; it only
-  keeps a hash of it in a daily counter to limit abuse, deleted after 2 days.
+- **Third parties:** Cloudflare serves the list and receives updates — *country to
+  be defined*. Cloudflare sees your IP address when receiving requests; the ranking
+  service keeps a hash for write rate limiting and deletes it after 2 days.
 - **Your rights:** access, correct or delete your entry by writing to [EMAIL]; you
   can also stop sending scores and the entry will expire.
 

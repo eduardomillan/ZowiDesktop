@@ -148,28 +148,24 @@ See `CONFIG_HOWTO.md` for the layers and the `allow_*` switches.
 ### World ranking
 
 Deleting the local ranking does **not** remove the online entry (and the other way
-round). The online entries live in the Worker's D1 database; the published
-`ranking.json` is generated from it, so editing that file on `gh-pages` by hand is
-pointless: the next publication overwrites it.
+round). The online entries live in the Worker's D1 database; `GET /ranking.json`
+returns the current public list directly from it. The former file on `gh-pages`
+is a historical snapshot and is no longer updated.
 
 - **The player**, from the app: **Delete my entry now** (World tab, shown once
   registered) removes the entry at once and turns sharing off. Unchecking the box only
   stops sending. Without an improvement of the total the entry expires after 30 days,
   and a player pushed out of the top 100 loses the entry (the number is freed).
-- **The maintainer** (e.g. to free a number or remove an entry): delete the row in D1
-  **and mark the list as changed**, otherwise nothing is republished until another
-  change happens (the Worker only publishes when `dirty` is set; the scheduled task
-  then publishes within about 5 minutes):
+- **The maintainer** (e.g. to free a number or remove an entry): delete the row in D1:
 
   ```bash
   cd server/ranking-worker
   npx wrangler d1 execute zowi-ranking --remote \
-    --command "DELETE FROM players WHERE number = 123; INSERT OR REPLACE INTO meta (key, value) VALUES ('dirty', '1')"
+    --command "DELETE FROM players WHERE number = 123"
   ```
 
-  (Documented from the Worker's schema and code; not run against the production
-  database while writing this.) Old versions of the list stay in the `gh-pages` git
-  history (`Player-NNN` + total, no personal data).
+  Changes are reflected on the next read. Historical versions previously published
+  remain in the `gh-pages` git history.
 
 ## Online ranking
 
@@ -216,24 +212,23 @@ Design notes:
   top 100, expires or the admin frees it.
 - **30-day expiry:** each online entry keeps its last change; with no change in 30
   days it expires and the number is freed. Only an **improvement of the total**
-  counts as a change (playing without improving sends nothing). The static JSON
-  is filtered by the client when read and cleaned by the Worker (on writes and a
-  daily scheduled task). The `gh-pages` git history keeps old entries
-  (`Player-NNN` + total, no personal data); say so in the privacy policy.
+  counts as a change (playing without improving sends nothing). The Worker excludes
+  expired entries from reads and cleans them on writes and its five-minute schedule.
+  Historical entries previously published remain in the `gh-pages` git history.
 - **Abuse:** registering requires a total above the top-100 cut (validated with
   plausible per-game caps) and a per-IP daily limit.
-- **Infrastructure beyond GitHub:** GitHub Pages is read-only and a token cannot
-  ship in the app, so writes go through a small serverless proxy (e.g. a
-  Cloudflare Worker) that holds the GitHub token.
+- **Infrastructure:** the Cloudflare Worker serves reads and writes directly
+  from D1; no GitHub token or ranking commits are needed.
 - Opt-in, only the `Player-NNN` and the normalised totals are sent (no times, no
   history, no other data).
 
 ### Testing the online ranking by hand
 
-Public addresses: Worker `https://zowi-ranking.eduardo-millan.workers.dev`, published
-list `https://eduardomillan.github.io/ZowiDesktop/ranking/ranking.json` (GitHub Pages
-serves `gh-pages/docs/` as its root, so there is no `/docs/` in the URL; Pages can take
-1-2 minutes to reflect a change).
+Public addresses: Worker `https://zowi-ranking.eduardo-millan.workers.dev`, current
+list `https://zowi-ranking.eduardo-millan.workers.dev/ranking.json`. Deploy the new
+Worker before distributing the new read URL. Older builds and installations with
+an override for the former GitHub Pages URL will keep showing the old snapshot
+until updated or reconfigured.
 
 **Setup.** Rebuild (the URLs are compiled in) and, to keep your real ranking untouched,
 run the app with a throw-away configuration folder:
@@ -243,7 +238,7 @@ run the app with a throw-away configuration folder:
 XDG_CONFIG_HOME=/tmp/zowitest ./build/ZowiDesktop
 ```
 
-**1. Register and publish**
+**1. Register and read**
 
 1. Open the ranking: there are two tabs, **Local** and **World** (if not, the read URL
    is not loaded).
@@ -253,9 +248,9 @@ XDG_CONFIG_HOME=/tmp/zowitest ./build/ZowiDesktop
 4. Open **World**: the list loads.
 5. Tick **Share my score in the world ranking**: "Sending…" and then "Sharing as
    Player-996 · position N"; **Delete my entry now** appears.
-6. Check the publication:
-   `curl -s https://eduardomillan.github.io/ZowiDesktop/ranking/ranking.json`
-7. Improve the score in a game: it is resent by itself and the published total goes up.
+6. Check the list:
+   `curl -s https://zowi-ranking.eduardo-millan.workers.dev/ranking.json`
+7. Improve the score in a game: it is resent by itself and the total goes up.
 
 **2. Number already taken**
 
@@ -268,15 +263,14 @@ XDG_CONFIG_HOME=/tmp/zowitest ./build/ZowiDesktop
 **3. Delete**
 
 1. Press **Delete my entry now**: the box is unticked and the button disappears.
-2. The published list drops the player within about 5 minutes (a deletion made less than
-   60 s after a publication waits for the scheduled task).
+2. The list drops the player on the next read.
 
 **Direct checks of the Worker (no app)**
 
 ```bash
 curl -s https://zowi-ranking.eduardo-millan.workers.dev/health          # {"ok":true}
 curl -s -XPOST .../submit -d '{"number":5}'                             # 400 invalid
-npx wrangler tail          # in server/ranking-worker: live Worker logs (GitHub errors show here)
+npx wrangler tail          # in server/ranking-worker: live Worker logs
 ```
 
 **Cleaning up.** Empty the test entries (this clears the whole online ranking, so do it
@@ -285,13 +279,11 @@ only while testing) and remove the throw-away folder:
 ```bash
 cd server/ranking-worker
 npx wrangler d1 execute zowi-ranking --remote \
-  --command "DELETE FROM players; INSERT OR REPLACE INTO meta (key, value) VALUES ('dirty', '1')"
+  --command "DELETE FROM players"
 rm -rf /tmp/zowitest
 ```
 
 The app logs `[RankingOnline]` lines in `~/.local/share/ZowiDesktop/ZowiDesktop-YYYY-MM-DD.log`.
-Changing the stored GitHub token: `npx wrangler secret put GITHUB_TOKEN` (the secret name
-is `GITHUB_TOKEN`; type the token only at the prompt, never on the command line).
 
 ### Privacy and AppsEdu
 
