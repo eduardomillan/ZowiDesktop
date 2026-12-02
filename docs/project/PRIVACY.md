@@ -40,7 +40,7 @@
 ## 1. Resumen
 
 Zowi Desktop funciona **en tu ordenador**. No tiene cuentas de usuario, ni
-publicidad, ni analítica, ni perfiles, y **no envía datos a Internet** (salvo el ranking online opcional de la sección 6, que solo se activa si lo marcas). La
+publicidad, ni analítica, ni perfiles, y **no envía datos a Internet** salvo dos casos que tú inicias: el ranking online opcional (sección 6, solo si lo marcas) y «Buscar actualizaciones» en Ajustes. La
 aplicación no te pide nombre, edad, correo ni ningún otro dato personal.
 
 ## 2. Qué se guarda en tu equipo
@@ -68,7 +68,7 @@ evita usar nombres reales o datos personales.
 
 - No usa cámara, micrófono ni ubicación.
 - No contiene publicidad, compras ni analítica, y no hace seguimiento.
-- No envía datos a Internet (salvo el ranking online opcional, sección 6). La única comunicación es **Bluetooth o USB con tu
+- Solo usa Internet si pulsas «Buscar actualizaciones» en Ajustes, que pide a GitHub o al índice de paquetes de EduTicTac el número de la última versión. No envía datos sobre ti, salvo los que revela cualquier petición web (como tu dirección IP). El ranking online opcional (sección 6) es el otro uso. La única comunicación con el robot es **Bluetooth o USB con tu
   Zowi** (la app busca robots cercanos para emparejarlo).
 - Cuando abres un enlace (web del proyecto, proyectos, ayuda) se abre tu
   **navegador**; el sitio visitado trata tus datos según su propia política.
@@ -129,7 +129,7 @@ documentación del proyecto.
 ## 1. Summary
 
 Zowi Desktop runs **on your computer**. It has no user accounts, no advertising,
-no analytics and no profiling, and it **does not send data to the Internet** (except the optional online ranking in section 6, which only turns on if you tick it). The
+no analytics and no profiling, and it **does not send data to the Internet** except in two cases you start yourself: the optional online ranking (section 6, only if you tick it) and "Search for updates" in Settings. The
 app never asks for your name, age, email or any other personal data.
 
 ## 2. What is stored on your computer
@@ -157,7 +157,7 @@ names or personal data.
 
 - It does not use the camera, microphone or location.
 - It has no advertising, purchases or analytics, and does not track you.
-- It does not send data to the Internet (except the optional online ranking, section 6). The only communication is **Bluetooth or
+- It uses the Internet only if you press "Search for updates" in Settings, which asks GitHub or EduTicTac's package index for the latest version number. It sends no data about you beyond what any web request reveals (such as your IP address). The optional online ranking (section 6) is the other use. The only communication with the robot is **Bluetooth or
   USB with your Zowi** (the app scans for nearby robots to pair with).
 - When you open a link (project website, projects, help) your **browser** opens;
   the visited site handles your data under its own policy.

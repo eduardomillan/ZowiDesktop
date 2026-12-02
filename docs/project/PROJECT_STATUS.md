@@ -100,22 +100,17 @@ These are observations from this review, not changes to the roadmap:
   from the registered transport, which remains bound until the robot is forgotten.
 - M10 says Timeline persistence is deferred, but the sequence is saved and
   loaded by [TimelineController.cpp](../../src/gui/controllers/TimelineController.cpp).
-- M2's signed APT repository is complete. A separate EduTicTac repository now
-  also distributes the stable packages; M12's open APT item in
-  [PLANNING.md](PLANNING.md) should be reconciled with that status.
-- [PROJECTS_HOWTO.md](PROJECTS_HOWTO.md) and
-  [SCREEN_PROJECTS.md](screens/SCREEN_PROJECTS.md) contain outdated statements
-  that project firmware installation is pending, although it is wired in
-  [ProjectScreen.qml](../../src/views/screens/ProjectScreen.qml).
-- [SCREEN_SETTINGS.md](screens/SCREEN_SETTINGS.md) calls achievement deletion
-  a stub, although it is implemented.
+- Resolved after this review: M12's APT item is checked in [PLANNING.md](PLANNING.md),
+  [SCREEN_PROJECTS.md](screens/SCREEN_PROJECTS.md) no longer calls the project firmware
+  install pending, and [SCREEN_SETTINGS.md](screens/SCREEN_SETTINGS.md) no longer calls
+  achievement deletion a stub.
 - The local TODO's TN9 asks for privacy information in the README, which now
   includes information and a link to the policy. Whether that satisfies the
   item still needs a decision.
 
 ## Verification Boundaries
 
-Core and CLI tests exist, but there is no automated GUI suite. Hardware tests
+Core and CLI tests exist; the GUI has controller and update-check unit tests, but no automated suite for the screens. Hardware tests
 are opt-in and not run by CI; the review did not repeat them or validate the
 current deployment of the online ranking. See [TESTING.md](TESTING.md). Existing
 checklist marks were not changed by this review.

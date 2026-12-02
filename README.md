@@ -93,8 +93,9 @@ Timeline sequence and the local ranking (random `Player-NNN` numbers) in files i
 user folder, plus technical logs. The local ranking cannot be deleted from inside the
 app: only an administrator can wipe it (`zowi_cli ranking clear`).
 
-The only thing that uses the Internet is the **optional world ranking**. Opening its
-tab downloads the public top 100. Sharing your score is **off by default**: if you tick
+Apart from that, the app uses the Internet only for the **optional world ranking** and
+for **Search for updates** in Settings (it only asks GitHub or the EduTicTac package index
+for the latest version number). Opening the world ranking tab downloads the public top 100. Sharing your score is **off by default**: if you tick
 the box, only your `Player-NNN` and your points are sent, you can delete your entry at
 any time from the same window, and it expires after 30 days without improvement. An
 administrator can switch the ranking, or just its online part, off for a whole

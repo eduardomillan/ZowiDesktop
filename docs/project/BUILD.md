@@ -75,6 +75,10 @@ To build with **Qt 5** instead of Qt 6:
 
 ## Running
 
+`./dev.sh` is the development loop: it clears the QML disk cache, rebuilds the GUI and
+runs it. Use it after changing QML, because a rebuild with the same version can keep
+running the old QML otherwise.
+
 ### Linux
 
 **GUI (ZowiDesktop)**:
@@ -328,9 +332,7 @@ You can also create releases locally:
 ./packaging/create-gh-release.sh            # GitHub Release with artifacts in dist/
 ```
 
-Requires the `gh` CLI authenticated (`gh auth login`). Publishing the apt repo
-additionally requires `aptly`, `gnupg`, the GPG signing key, and
-`GPG_PASSPHRASE` (or `APTLY_GPG_PASSPHRASE`) set.
+Requires the `gh` CLI authenticated (`gh auth login`).
 
 ## Windows builds
 

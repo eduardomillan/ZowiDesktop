@@ -20,7 +20,7 @@
   - [M9 — Advanced projects ✅](#m9--advanced-projects-)
   - [M10 — Games ✅](#m10--games-)
   - [M11 — Ranking ✅](#m11--ranking-)
-  - [M12 — Achievements 🚧](#m12--achievements-)
+  - [M12 — Achievements ✅](#m12--achievements-)
   - [Future milestones 🕒](#future-milestones-)
   - [Application new features 🕒](#application-new-features-)
 - [Testing](#testing)
@@ -234,7 +234,7 @@ src/
 
 - [x] Low battery management — status bar marker, one-off warning, single configurable threshold (`low_battery_threshold`); the robot-side alarm at 20 % belongs to the new firmware
 
-### M12 — Achievements 🚧
+### M12 — Achievements ✅
 
 - [x] Achievements layer — 17 achievements, unlock rules, collection screen, unlock notice, locked gamepad movements and Mouths Editor, Settings reset, `zowi_cli achievements`, and the `achievements_*` config switches that turn the layer (or only its locking) on or off; see `ACHIEVEMENTS_HOWTO.md`
 
@@ -248,7 +248,7 @@ src/
 
 - [x] Review transport and connection scenarios; see [test checklist](TRANSPORT_HOWTO.md#6-test-checklist-casuistics)
 
-- [ ] Configure an APT repository
+- [x] Configure an APT repository
 
 ### Future milestones 🕒
 

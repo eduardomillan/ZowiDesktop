@@ -233,7 +233,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
 | `know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
-| `hospital_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "hospital" entry in Settings. |
+| `hospital_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. |
 | `splash_image` | `qrc:/images/android/hello_image.png` | Logo on the start screen. |
 | `splash_anim_enabled` | `true` | `false` turns off the logo animation on the start screen. |
 | `splash_anim_delay` | `1000` | Milliseconds between opening the start screen and the first logo animation. |

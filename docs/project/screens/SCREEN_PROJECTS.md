@@ -6,7 +6,7 @@
 > is pushed from the Home *Projects* page and drives any project from its
 > `projectId`. It shows a learning page + external link, offers a "Run Test"
 > quiz, and two of them are planned to flash an alternate firmware from the
-> same window (design, see decision 3). Design derived from **ZowiAppReborn** (`ProjectViewActivity` +
+> same window (see decision 3). Design derived from **ZowiAppReborn** (`ProjectViewActivity` +
 > `ProjectQuizViewActivity` + `assets/projects/*.json`), adapted to the desktop
 > per the decisions below.
 
@@ -139,10 +139,10 @@ and can be reused. Each project awards the achievement of its `achievement_id`
 (decision 2).
 
 
-**Firmware (design, not yet implemented in `ProjectScreen`):** both HEX files are
-already bundled and flashable on desktop (`src/firmware/`, STK500v1 over BT/USB;
-the CLI exposes `zowi_cli alarm` / `zowi_cli adivinawi`). Wiring an in-screen
-"Install" button into the generic `ProjectScreen` is pending — see decision 3.
+**Firmware:** both HEX files are bundled and flashable on desktop (`src/firmware/`,
+STK500v1 over BT/USB; the CLI exposes `zowi_cli alarm` / `zowi_cli adivinawi`).
+`ProjectScreen` shows an install button for projects with a `hex_path`; its texts are
+described in [PROJECTS_HOWTO.md](../PROJECTS_HOWTO.md).
 
 ## Navigation
 

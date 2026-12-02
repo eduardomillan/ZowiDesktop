@@ -3,7 +3,7 @@
 > App configuration hub. Shows the connection status and **situation-based
 > contextual actions** (retry / forget / register / refresh / USB quick-connect)
 > plus an option list: restore firmware, rename Zowi, search updates,
-> **change language**, delete achievements (stub), forget Zowi, calibrate and
+> **change language**, delete achievements, forget Zowi, calibrate and
 > Help (external link, `hospital_url`).
 
 - **File:** `src/views/screens/SettingsScreen.qml`

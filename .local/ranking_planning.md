@@ -50,7 +50,7 @@ New `src/core/include/zowi/ranking_store.h` + `src/core/src/ranking_store.cpp`, 
 - End-of-game flow: if `qualifies` → ask for nickname (dialog with text field) → `submit` → open ranking highlighting the entry; otherwise → "you did not qualify" message.
 - Replace hardcoded `new_best` with `score > RankingController.best(game)`.
 - i18n: add keys (`ranking_title`, `ranking_empty`, `ranking_points` plural, `ranking_enter_name`, `ranking_not_qualified`, `ranking_share_online`, etc.) to all 5 locale JSON files, with a context per screen.
-- Settings: "Delete achievements" (`SettingsScreen.qml:158`, currently a stub) will delete **only achievements**, never the ranking. Until the achievements layer exists, retain the placeholder text, corrected in all 5 languages (`achievements_stub`: "rankings are not affected").
+- Settings: "Delete achievements" (`SettingsScreen.qml`, implemented in 0.11.0) deletes **only achievements**, never the ranking.
 - Zowi Says/Mouths ranking: score = `size-1` / `level-1` (as on Android) via `ZowiDiceController::gameOver` and `MouthsGameController` (existing points, `ZowiDiceController.cpp:118`, `MouthsGameController.cpp:107`).
 
 ### Layer 3 — Timeline ranking (new compared with Android)

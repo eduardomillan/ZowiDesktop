@@ -248,7 +248,9 @@ Firmware HEX files are synced with `scripts/sync_firmware_from_zowiLibs.sh`.
 
 ## GUI testing
 
-There is no automated GUI test suite. What exists:
+There is no automated suite for the screens themselves. The GUI controllers and the update
+check have unit tests in `src/gui/tests/` (`test_session_controller`, `test_online_ranking_client`,
+`test_update_check`). What exists:
 
 - **`zowi_screen_preview`**: renders one QML screen headless (optionally to a PNG with
   `PREVIEW_GRAB_DIR`), useful to check layouts and resizing without a display. See
