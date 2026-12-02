@@ -57,7 +57,7 @@
     "calibrate": "Calibrar Zowi",
     "calibrate_desc": "Ajusta la posició de les potes de Zowi.",
     "calibrate_stub": "Pròximament: ajustarà la posició de les potes i els peus de Zowi (calibració).",
-    "hospital": "Hospital",
+    "hospital": "Ajuda",
     "hospital_desc": "Troba ajuda i solucions per al teu Zowi.",
     "reset_no_zowi": "No hi ha cap Zowi registrat a l'app.",
     "unpair_success": "Dispositiu Zowi eliminat de l'app i del sistema Bluetooth.",

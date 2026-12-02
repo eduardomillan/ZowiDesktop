@@ -4,7 +4,7 @@
 > contextual actions** (retry / forget / register / refresh / USB quick-connect)
 > plus an option list: restore firmware, rename Zowi, search updates,
 > **change language**, delete achievements (stub), forget Zowi, calibrate and
-> Hospital (external link).
+> Help (external link, `hospital_url`).
 
 - **File:** `src/views/screens/SettingsScreen.qml`
 - **i18n context:** `"SettingsScreen.qml"`

@@ -57,7 +57,7 @@
     "calibrate": "Calibrer Zowi",
     "calibrate_desc": "Ajustez la position des pattes de Zowi.",
     "calibrate_stub": "Bientôt disponible : ajustera la position des pattes et des pieds de Zowi (calibration).",
-    "hospital": "Hôpital",
+    "hospital": "Aide",
     "hospital_desc": "Trouvez de l'aide et des solutions pour votre Zowi.",
     "reset_no_zowi": "Aucun Zowi n'est actuellement enregistré dans l'application.",
     "unpair_success": "Appareil Zowi supprimé de l'application et du système Bluetooth.",

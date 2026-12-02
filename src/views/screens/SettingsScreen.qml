@@ -1,7 +1,7 @@
 // SettingsScreen: app configuration hub (mirrors ZowiAppReborn's settings).
 // Options: restore firmware (stub), rename (reuses WizardRenameScreen),
 // search updates, delete achievements, forget Zowi (like
-// SplashScreen reset), calibrate (stub), and Hospital (external link).
+// SplashScreen reset), calibrate (stub), and Help (external link).
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import "../components"
