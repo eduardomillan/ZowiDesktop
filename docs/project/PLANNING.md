@@ -48,7 +48,8 @@ Status:
 | **0.8.0** | M8 | Basic projects | ✅ |
 | **0.9.0** | M9 | Advanced projects | ✅ |
 | **0.10.0** | M10–M11 | Games; ranking (local global ranking, optional world ranking), per-installation configuration | ✅ |
-| **0.11.0** | M12 | Achievements layer (collection, unlock rules, locked content, on/off switches), renaming improvements | 🚧 |
+| **0.11.0** | M12 | Achievements layer (collection, unlock rules, locked content, on/off switches), renaming improvements | ✅ |
+| **0.11.1** | M12 | Manual update check in Settings | ✅ |
 
 
 ## Architecture
