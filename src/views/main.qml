@@ -20,7 +20,7 @@ ApplicationWindow {
     height: Math.max(minimumHeight, Screen.height * windowSizeRatio)
     x: Screen.virtualX + (Screen.width - width) / 2
     y: Screen.virtualY + (Screen.height - height) / 2
-    title: "ZowiDesktop - " + AppVersion + (stack.currentItem && stack.currentItem.screenName ? " - " + stack.currentItem.screenName : "")
+    title: "ZowiDesktop - " + AppVersion + (stack.currentItem && stack.currentItem.screenName ? " - " + stack.currentItem.screenName.replace(/Screen/g, "") : "")
     color: Config.get("color_bg_app") || "#f4f9f4"
 
     property bool paired: false
