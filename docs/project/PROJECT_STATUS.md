@@ -76,8 +76,10 @@ priorities and test status. The following findings give context to that work:
    [TRANSPORT_HOWTO.md](TRANSPORT_HOWTO.md#6-test-checklist-casuistics).
    In particular, D2 describes a pending expected result, not a confirmed
    implementation.
-4. **Update check:** the Settings action currently shows a placeholder message
-   ([SettingsScreen.qml](../../src/views/screens/SettingsScreen.qml)).
+4. **Update check:** Settings checks stable versions manually and provides
+   update instructions. Linux checks read EduTicTac's amd64 Jammy/Noble indices
+   over HTTPS without verifying APT signatures; AppImages on other bases check
+   GitHub instead.
 5. **Current mouth:** the stock firmware cannot report the live LED matrix.
    The planned Desktop firmware and editor integration are described in
    [FW_DESKTOP.md](../firmware/FW_DESKTOP.md), but are not implemented. Opening

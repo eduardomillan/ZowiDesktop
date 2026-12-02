@@ -111,6 +111,7 @@ QString openLogFile()
 #include "controllers/RankingController.h"
 #include "controllers/AchievementsController.h"
 #include "controllers/OnlineRankingClient.h"
+#include "UpdatePlatform.h"
 
 static QQmlApplicationEngine *s_engine = nullptr;
 static QString s_qmlPath;
@@ -245,6 +246,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("Achievements", &achievements);
     engine.rootContext()->setContextProperty("OnlineRanking", &onlineRanking);
     engine.rootContext()->setContextProperty("AppVersion", QString(ZOWI_VERSION));
+    engine.rootContext()->setContextProperty("UpdatePlatform", updatePlatform());
 
     // Live G commands from the calibration screen go through the same write path
     // as everything else the UI sends to the robot.

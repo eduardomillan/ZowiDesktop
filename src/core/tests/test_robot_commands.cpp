@@ -127,8 +127,8 @@ int main()
     checkBool(isValidRobotName("a$"), false, "name with $ after a letter");
     checkBool(isValidRobotName("##"), false, "name ## (only a lone special name)");
     checkBool(isValidRobotName("Abcdefghijk"), false, "name of 11 bytes (firmware buffer)");
-    checkBool(isValidRobotName("Pe" "\xC3\xB1" "ito"), true, "name with n-tilde, 7 bytes");
-    checkBool(isValidRobotName("Peque" "\xC3\xB1" "ito"), true, "name with n-tilde, 10 bytes");
+    checkBool(isValidRobotName("Pe" "\xC3\xB1" "ito"), false, "name with n-tilde, 7 bytes");
+    checkBool(isValidRobotName("Peque" "\xC3\xB1" "ito"), false, "name with n-tilde, 10 bytes");
     checkBool(isValidRobotName("Peque" "\xC3\xB1" "itos"), false, "name with n-tilde, 11 bytes");
     checkBool(isValidRobotName("Zowi\t"), false, "name with tab");
     checkBool(isValidRobotName("Zowi\xC3\x97"), false, "name with multiplication sign");

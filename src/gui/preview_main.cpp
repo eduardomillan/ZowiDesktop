@@ -24,6 +24,7 @@
 #include "controllers/RankingController.h"
 #include "controllers/AchievementsController.h"
 #include "controllers/OnlineRankingClient.h"
+#include "UpdatePlatform.h"
 
 class PreviewSession final : public QObject
 {
@@ -371,6 +372,7 @@ int main(int argc, char *argv[])
     view.rootContext()->setContextProperty(QStringLiteral("Achievements"), &achievements);
     view.rootContext()->setContextProperty(QStringLiteral("OnlineRanking"), &onlineRanking);
     view.rootContext()->setContextProperty(QStringLiteral("AppVersion"), QString(ZOWI_VERSION));
+    view.rootContext()->setContextProperty(QStringLiteral("UpdatePlatform"), updatePlatform());
     // Optional: let a screen open on an internal step (e.g. calibration steps
     // 0..3). Screens read it as `PreviewStep` and fall back to their own default.
     if (options.step >= 0)

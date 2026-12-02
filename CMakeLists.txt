@@ -31,6 +31,7 @@ endif()
 option(ZOWI_BUILD_GUI   "Build Qt${ZOWI_QT_VERSION} GUI application" ON)
 option(ZOWI_BUILD_CLI   "Build command-line tool"                    ON)
 option(BUILD_TESTS      "Build unit tests"                           ON)
+option(ZOWI_DEBIAN_PACKAGE "Build the GUI for a Debian package"       OFF)
 
 # ── Third-party ─────────────────────────────────────────────────
 # Prefer system packages (required for offline Debian packaging);

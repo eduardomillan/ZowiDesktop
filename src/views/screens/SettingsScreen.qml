@@ -1,10 +1,11 @@
 // SettingsScreen: app configuration hub (mirrors ZowiAppReborn's settings).
 // Options: restore firmware (stub), rename (reuses WizardRenameScreen),
-// search updates (stub), delete achievements (stub), forget Zowi (like
+// search updates, delete achievements, forget Zowi (like
 // SplashScreen reset), calibrate (stub), and Hospital (external link).
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import "../components"
+import "../components/UpdateCheck.js" as UpdateCheck
 
 ScreenTemplate {
     
@@ -27,8 +28,166 @@ ScreenTemplate {
     property int restoreProgress: 0
     property string connectionStatus: settings.connectionStatusText()
     property color connectionStatusColor: settings.computeConnectionStatusColor()
+    property var updateRequest: null
+    property string updateMessage: ""
+    property bool updateLinkVisible: false
 
     function tr(source) { return Translator.translate("SettingsScreen.qml", source) }
+
+    function checkUpdates() {
+        updateLinkVisible = false
+        updateDialog.open()
+        if (!UpdatePlatform.source) {
+            updateMessage = tr("update_unsupported")
+            updateLinkVisible = true
+            return
+        }
+        updateMessage = tr("update_checking")
+        var url = UpdatePlatform.source === "github"
+                ? "https://api.github.com/repos/eduardomillan/ZowiDesktop/releases/latest"
+                : "https://packages.edutictac.es/dists/" + UpdatePlatform.source + "/main/binary-amd64/Packages"
+        var request = new XMLHttpRequest()
+        updateRequest = request
+        request.onreadystatechange = function() {
+            if (request.readyState !== XMLHttpRequest.DONE || settings.updateRequest !== request)
+                return
+            updateTimeout.stop()
+            settings.updateRequest = null
+            settings.processUpdateResponse(request.status, request.responseText)
+        }
+        try {
+            request.open("GET", url, true)
+            request.send()
+            updateTimeout.restart()
+        } catch (e) {
+            updateRequest = null
+            updateMessage = tr("update_error")
+        }
+    }
+
+    function processUpdateResponse(status, body) {
+        updateLinkVisible = false
+        if (status !== 200) {
+            updateMessage = tr("update_error")
+            return
+        }
+        var version = UpdatePlatform.source === "github"
+                ? UpdateCheck.releaseVersion(body) : UpdateCheck.packageVersion(body)
+        var comparison = UpdateCheck.compareVersions(version, AppVersion)
+        if (comparison === null) {
+            updateMessage = tr("update_error")
+        } else if (comparison <= 0) {
+            updateMessage = tr("update_current").arg(AppVersion)
+        } else {
+            var guidance = UpdatePlatform.method === "apt" ? tr("update_apt")
+                         : UpdatePlatform.method === "appimage" ? tr("update_appimage")
+                         : UpdatePlatform.method === "windows" ? tr("update_windows")
+                         : tr("update_manual")
+            updateMessage = tr("update_available").arg(version).arg(AppVersion) + "\n\n" + guidance
+            updateLinkVisible = true
+        }
+    }
+
+    function cancelUpdateCheck() {
+        updateTimeout.stop()
+        var request = updateRequest
+        updateRequest = null
+        if (request) request.abort()
+    }
+
+    Component.onDestruction: cancelUpdateCheck()
+
+    Timer {
+        id: updateTimeout
+        interval: 15000
+        onTriggered: {
+            settings.cancelUpdateCheck()
+            settings.updateMessage = settings.tr("update_error")
+        }
+    }
+
+    Dialog {
+        id: updateDialog
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        width: Math.min(parent ? parent.width * 0.9 : 440, 440)
+        onClosed: settings.cancelUpdateCheck()
+        background: Rectangle {
+            radius: 20
+            color: "#ffffff"
+            border.color: Config.get("color_accent") || "#21a69b"
+            border.width: 2
+        }
+        contentItem: Column {
+            spacing: 14
+            Text {
+                width: parent.width
+                text: settings.tr("update")
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                font.pixelSize: 20
+                font.bold: true
+                color: Config.get("color_primary") || "#2d5a2d"
+            }
+            Flickable {
+                width: parent.width
+                height: Math.min(updateText.implicitHeight, Math.max(50, (updateDialog.parent ? updateDialog.parent.height : settings.height) - 230))
+                contentHeight: updateText.implicitHeight
+                clip: true
+                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                Text {
+                    id: updateText
+                    width: parent.width
+                    text: settings.updateMessage
+                    textFormat: Text.PlainText
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: 14
+                    color: Config.get("color_primary") || "#2d5a2d"
+                }
+            }
+            HandButton {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: settings.updateLinkVisible
+                width: Math.min(parent.width, 240)
+                height: 44
+                text: settings.tr("update_downloads")
+                onClicked: Qt.openUrlExternally("https://github.com/eduardomillan/ZowiDesktop/releases/latest")
+                contentItem: Text {
+                    text: parent.text
+                    color: "#ffffff"
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: height / 2
+                    color: Config.get("color_accent") || "#21a69b"
+                }
+            }
+            HandButton {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(parent.width, 240)
+                height: 44
+                text: settings.tr("update_close")
+                onClicked: updateDialog.close()
+                contentItem: Text {
+                    text: parent.text
+                    color: Config.get("color_primary") || "#2d5a2d"
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: height / 2
+                    color: "transparent"
+                    border.color: Config.get("color_accent") || "#21a69b"
+                    border.width: 2
+                }
+            }
+        }
+    }
 
     function transportLabel(t) {
         if (t === Robot.TransportUsb) return tr("via_usb")
@@ -155,7 +314,7 @@ ScreenTemplate {
     property var options: [
         { key: "restore",        desc: "restore_desc",        connGated: true,  action: function() { settings.restoreFirmware() }, enabledWhen: function() { return !settings.isBaseFirmware() } },
         { key: "rename",         desc: "rename_desc",         connGated: true,  action: function() { settings.renameRequested() } },
-        { key: "update",         desc: "update_desc",         connGated: false, action: function() { msgBar.show(tr("update_stub")) } },
+        { key: "update",         desc: "update_desc",         connGated: false, action: function() { settings.checkUpdates() } },
         { key: "language",       desc: "language_desc",       connGated: false, action: function() { settings.languageRequested() } },
         { key: "achievements",   desc: "achievements_desc",   connGated: false, action: function() { deleteAchievementsDialog.open() } },
         { key: "forget",         desc: "forget_desc",         connGated: false, needsRegistration: true, action: function() { settings.forgetZowi() } },

@@ -12,6 +12,7 @@ zowi_generate_qrc(${GENERATED_QRC_DIR}/views.qrc ${CMAKE_SOURCE_DIR} "/"
     ${CMAKE_SOURCE_DIR}/src/views/*.qml
     ${CMAKE_SOURCE_DIR}/src/views/screens/*.qml
     ${CMAKE_SOURCE_DIR}/src/views/components/*.qml
+    ${CMAKE_SOURCE_DIR}/src/views/components/*.js
 )
 
 # Generate images.qrc: image assets under images/ (excludes other formats like .xcf)
@@ -81,6 +82,9 @@ endif()
 
 target_include_directories(ZowiDesktop PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(ZowiDesktop PRIVATE ZOWI_VERSION="${PROJECT_VERSION}")
+if(ZOWI_DEBIAN_PACKAGE)
+    target_compile_definitions(ZowiDesktop PRIVATE ZOWI_DEBIAN_PACKAGE=1)
+endif()
 
 target_link_libraries(ZowiDesktop PRIVATE
     Zowi::core
@@ -144,6 +148,12 @@ target_link_libraries(zowi_screen_preview PRIVATE
 )
 
 if(BUILD_TESTS)
+    add_executable(test_update_check tests/test_update_check.cpp)
+    target_include_directories(test_update_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_definitions(test_update_check PRIVATE UPDATE_SCRIPT_PATH="${CMAKE_SOURCE_DIR}/src/views/components/UpdateCheck.js")
+    target_link_libraries(test_update_check PRIVATE Qt${ZOWI_QT_VERSION}::Core Qt${ZOWI_QT_VERSION}::Qml)
+    add_test(NAME test_update_check COMMAND test_update_check)
+
     add_executable(test_session_controller
         tests/test_session_controller.cpp
         controllers/SessionController.cpp

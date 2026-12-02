@@ -2,7 +2,7 @@
 
 > App configuration hub. Shows the connection status and **situation-based
 > contextual actions** (retry / forget / register / refresh / USB quick-connect)
-> plus an option list: restore firmware, rename Zowi, search updates (stub),
+> plus an option list: restore firmware, rename Zowi, search updates,
 > **change language**, delete achievements (stub), forget Zowi, calibrate and
 > Hospital (external link).
 
@@ -44,6 +44,8 @@
 - `Config.get(...)`: `factory_firmware_path`, `hospital_url`,
   `message_duration`, theme colors.
 - `ForgetController` + `MessageBar` (notifications).
+- `AppVersion` and `UpdatePlatform`: installed version, update source and
+  installation format.
 
 ## Commands sent
 
@@ -74,6 +76,14 @@
   the real threshold (`Robot.lowBatteryThreshold`, config key
   `low_battery_threshold`, default 50 %).
 - The "Language" row is text-only like the others, always enabled (`connGated: false`).
+- **Search updates** is manual and informational. Windows checks the latest
+  stable GitHub release; Linux checks EduTicTac's amd64 package index for the
+  Ubuntu Jammy or Noble base (including LliureX 23/25). Only the application
+  version is compared, not the Debian revision. Unsupported systems and
+  network or data errors are reported. The dialog offers guidance for Debian
+  packages, AppImage, Windows or a manual build; it never installs anything.
+  AppImages on other Linux bases check GitHub instead.
+  The direct HTTPS index check does not verify APT repository signatures.
 - **Delete achievements** (key `achievements`) is hidden when the layer is off
   (`achievements_enabled`). Otherwise it opens a confirmation dialog
   (`delete_achievements_*` keys) and on "Delete" calls `Achievements.resetAll()`:
