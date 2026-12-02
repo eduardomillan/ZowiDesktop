@@ -79,7 +79,12 @@ void OnlineRankingClient::setState(WorldState state)
 
 void OnlineRankingClient::refresh()
 {
-    if (!m_available || m_worldReply) return;
+    if (!m_available) return;
+    if (m_worldReply) {
+        m_refreshPending = true;
+        return;
+    }
+    m_refreshPending = false;
 
     QNetworkRequest request(m_readUrl);
     request.setTransferTimeout(kTimeoutMs);
@@ -103,6 +108,10 @@ void OnlineRankingClient::handleWorldReply(QNetworkReply *reply)
 {
     reply->deleteLater();
     m_worldReply.clear();
+    if (m_refreshPending) {
+        refresh();
+        return;
+    }
 
     const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     if (reply->error() != QNetworkReply::NoError || http != 200) {
@@ -203,7 +212,11 @@ void OnlineRankingClient::submitNow()
 
     auto &store = m_ranking->store();
     const int number = store.activePlayer();
-    if (number == 0) return;
+    if (number == 0) {
+        m_sharePosition = 0;
+        setShareState(NotQualified);
+        return;
+    }
 
     const auto players = store.players();
     const auto it = std::find_if(players.begin(), players.end(),
@@ -246,7 +259,7 @@ void OnlineRankingClient::handleSubmitReply(QNetworkReply *reply, int number, bo
         qInfo() << "[RankingOnline] Shared" << m_ranking->playerName(number) << "total" << response.total
                 << "position" << response.position;
         setShareState(m_sharing ? Shared : ShareIdle);
-        if (m_state == Ready) refresh();
+        if (m_state != Idle) refresh();
         return;
     case zowi::SubmitStatus::Taken:
         m_takenNumber = number;
@@ -335,7 +348,7 @@ void OnlineRankingClient::handleDeleteReply(QNetworkReply *reply)
         m_lastSentTotal = -1;
         setSharing(false);
         setShareState(ShareIdle);
-        if (m_state == Ready) refresh();
+        if (m_state != Idle) refresh();
         return;
     }
     setShareState(ShareError);

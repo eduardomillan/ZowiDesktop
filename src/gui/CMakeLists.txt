@@ -151,6 +151,16 @@ if(BUILD_TESTS)
     target_include_directories(test_session_controller PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(test_session_controller PRIVATE Zowi::core Qt${ZOWI_QT_VERSION}::Core)
     add_test(NAME test_session_controller COMMAND test_session_controller)
+
+    add_executable(test_online_ranking_client
+        tests/test_online_ranking_client.cpp
+        controllers/OnlineRankingClient.cpp
+        controllers/RankingController.cpp
+        controllers/SessionController.cpp
+    )
+    target_include_directories(test_online_ranking_client PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(test_online_ranking_client PRIVATE Zowi::core Qt${ZOWI_QT_VERSION}::Core Qt${ZOWI_QT_VERSION}::Network)
+    add_test(NAME test_online_ranking_client COMMAND test_online_ranking_client)
 endif()
 
 # Qt Bluetooth backend (Linux/macOS only)

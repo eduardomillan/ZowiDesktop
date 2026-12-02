@@ -96,7 +96,21 @@ Dialog {
         border.width: 2
     }
 
-    contentItem: ColumnLayout {
+    contentItem: Flickable {
+        id: dialogScroll
+        clip: true
+        contentWidth: width
+        contentHeight: Math.max(height, dialogContent.implicitHeight)
+        implicitHeight: dialogContent.implicitHeight
+        boundsBehavior: Flickable.StopAtBounds
+        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+    }
+
+    ColumnLayout {
+        id: dialogContent
+        parent: dialogScroll.contentItem
+        width: dialogScroll.width
+        height: Math.max(dialogScroll.height, implicitHeight)
         spacing: 16
 
         Text {

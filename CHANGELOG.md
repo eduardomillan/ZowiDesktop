@@ -29,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in the rename screen and in `zowi_cli rename`; the rename screen says so under the name box.
   A name the robot already has with an accent is not touched.
 
+### Fixed
+- **Sharing your first score now updates the world ranking reliably.** The app also
+  explains when there is no score to share, and the ranking window can be scrolled
+  on smaller screens.
+
 ## [0.10.5] - 2026-11-30
 
 ### Added

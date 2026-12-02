@@ -13,8 +13,7 @@ class QNetworkReply;
 class RankingController;
 class SessionController;
 
-// Optional world ranking. Reads the public ranking JSON (static file on GitHub
-// Pages) and, in the sharing part, talks to the small server that registers
+// Optional world ranking. Reads the public ranking JSON and talks to the server that registers
 // scores. Nothing here makes a request until the user opens the World tab (or,
 // later, turns sharing on), and the feature is unavailable unless the system
 // allows it and the URLs are configured.
@@ -83,7 +82,7 @@ public:
     // Removes the online entry now (needs the secret code) and stops sharing.
     Q_INVOKABLE void deleteEntry();
 
-    // Downloads the world ranking (ignored while a download is running).
+    // Downloads the world ranking; another request during a download is queued.
     Q_INVOKABLE void refresh();
 
     // https, or http only for localhost (development).
@@ -120,4 +119,5 @@ private:
     QString m_generated;
     zowi::WorldRanking m_worldData;
     QPointer<QNetworkReply> m_worldReply;
+    bool m_refreshPending = false;
 };
