@@ -109,7 +109,7 @@ no arms or official firmware.
 - **MouthEditorScreen (8x8)**: Zowi's 6x5 editor parameterized to an 8x8 grid
   (64-bit pattern, live `L` updates).
 - **SoundScreen**: 19 melodies (`K`) + piano via `T` (reuses the
-  `.local/EXTRA_SOUNDS.md` PianoScreen design).
+  `docs/project/EXTRA_SOUNDS.md` PianoScreen design).
 - **CalibrationScreen**: trims for 4 servos (6 with arms), `C`/`G` commands.
 - **SettingsScreen**: connection/transport status, detected firmware +
   capabilities, `hasMouth` / `hasArms` toggles, forget device.
@@ -157,6 +157,6 @@ Roughly **1.5–2 weeks**:
   `src/Otto_gestures.h`, `src/Otto_sounds.h`, `Otto9Humanoid` (arms pins).
 - OttoDIY hardware: Arduino Nano + Nano I/O shield, 4–6 servos, buzzer pin 13,
   MAX7219 8x8 matrix on DIN=A3/CS=A2/CLK=A1, HC-05/HC-06 or BLE serial module.
-- ZowiDesktop repo as architectural template; `.local/MBOT_DESKTOP.md` and
-  `.local/EXTRA_SOUNDS.md` for shared design decisions (BLE backend,
+- ZowiDesktop repo as architectural template; `MBOT_DESKTOP.md` and
+  `docs/project/EXTRA_SOUNDS.md` for shared design decisions (BLE backend,
   PianoScreen).

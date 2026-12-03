@@ -99,7 +99,7 @@ backends + QML adapter) is robot-agnostic except for the protocol layer.
   left/right) via JOYSTICK/MOTOR frames; stop on release.
 - **RgbLedScreen**: color picker applied to left / right / both onboard LEDs.
 - **SoundScreen / PianoScreen**: buzzer tones via TONE frames (reuses the
-  PianoScreen design from `.local/EXTRA_SOUNDS.md`; mBot has no pre-stored
+  PianoScreen design from `docs/project/EXTRA_SOUNDS.md`; mBot has no pre-stored
   melodies, so piano/notes only).
 - **SensorsScreen**: live telemetry — ultrasonic distance (cm), onboard
   light levels, line-follower state, button pressed; round-robin `get`
@@ -170,4 +170,4 @@ Roughly **2 weeks** part-time-equivalent:
   `examples/Firmware_For_mBlock/mbot_factory_firmware/mbot_factory_firmware.ino`
   (device IDs, `runModule()`/`readSensor()` parsers, port defaults).
 - ZowiDesktop repo: `src/backends/bt_serial`, `src/core/`, `src/views/` as
-  the architectural template; `.local/EXTRA_SOUNDS.md` (PianoScreen design).
+  the architectural template; `docs/project/EXTRA_SOUNDS.md` (PianoScreen design).
