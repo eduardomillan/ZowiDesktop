@@ -39,7 +39,7 @@ for the parts that cannot be automated (mostly the GUI).
 
 Core stays Qt-free (see `AGENTS.md`): every test in `src/core/tests/` links only
 `Zowi::core`, so the business logic (including the connection logic being moved out
-of `RobotController`, see `.local/ROBOT_CONTROLLER_REFACTOR.md`) can be tested without
+of `RobotController`, see [ARCHITECTURE.md](ARCHITECTURE.md)) can be tested without
 Qt, without a display and without hardware.
 
 ## Running the tests

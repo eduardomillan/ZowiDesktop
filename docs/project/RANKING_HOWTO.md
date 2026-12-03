@@ -2,7 +2,7 @@
 
 > How the game ranking works today, who can delete it, and what is still
 > pending. Single source of truth; per-game notes live in the
-> `screens/SCREEN_GAME_*.md` files. Planning history: `.local/ranking_planning.md`.
+> `screens/SCREEN_GAME_*.md` files.
 
 ## Table of Contents
 
@@ -14,6 +14,7 @@
 - [Turning the ranking off (per installation)](#turning-the-ranking-off-per-installation)
 - [Deleting rankings (admin only)](#deleting-rankings-admin-only)
 - [Online ranking](#online-ranking)
+  - [Why a server](#why-a-server)
   - [Testing the online ranking by hand](#testing-the-online-ranking-by-hand)
   - [Privacy and AppsEdu](#privacy-and-appsedu)
 - [Known limits](#known-limits)
@@ -29,7 +30,7 @@
 | Local players `Player-NNN` (several per install) | ✅ Implemented |
 | Zowi Says (Memory), Mouths (Pintabocas) and Timeline add to the ranking | ✅ Implemented |
 | World ranking, **read** (Local / World tabs, downloads the public JSON) | ✅ Implemented; hidden until `ranking_online_read_url` is set |
-| World ranking, **sharing** (checkbox, taken-number flow, delete, `server/ranking-worker/`) | ✅ Implemented; Worker deployed (`.local/CLOUDFARE_HOWTO.md`); URLs set in `src/config.json` |
+| World ranking, **sharing** (checkbox, taken-number flow, delete, `server/ranking-worker/`) | ✅ Implemented; Worker deployed (see [server/ranking-worker/README.md](../../server/ranking-worker/README.md)); URLs set in `src/config.json` |
 | Privacy policy (incl. online-ranking text) | 📝 Draft in `PRIVACY.md`, pending review |
 
 Different from the Android original, which kept a free-text top-10 **per game**
@@ -221,6 +222,19 @@ Design notes:
   from D1; no GitHub token or ranking commits are needed.
 - Opt-in, only the `Player-NNN` and the normalised totals are sent (no times, no
   history, no other data).
+
+### Why a server
+
+GitHub Pages only serves static files, so it can be read but not written. Writing
+from GitHub would need a token inside the app, and the app is open source and
+distributed as binaries, so the token would be public. Any write path therefore
+goes through a small service that holds the credentials on its side. The current
+service is a Cloudflare Worker with a D1 database (`server/ranking-worker/`). An
+earlier idea of committing the ranking JSON to `gh-pages` was dropped for this
+reason.
+
+Scores come from the client, so the service can only apply plausibility limits and
+rate limits; it cannot prove that a score was really played (see Known limits).
 
 ### Testing the online ranking by hand
 

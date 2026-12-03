@@ -32,6 +32,8 @@ The `zowi_cli` tool provides terminal access to Zowi Desktop's core functionalit
 - [Test Scripts](#test-scripts)
 - [Examples](#examples)
 - [Building](#building)
+- [GUI and CLI: what each covers](#gui-and-cli-what-each-covers)
+- [Planned diagnostic commands](#planned-diagnostic-commands)
 
 
 ## Quick reference
@@ -1595,7 +1597,63 @@ Welcome
 
 The binary is at `build/src/cli/zowi_cli`.
 
-## Future: Projects CLI commands (planned for M8)
+## GUI and CLI: what each covers
+
+The GUI is for students and classroom use. The CLI is for administrators and
+technicians. The table shows which interface offers each capability.
+
+Both interfaces have specific diagnostic commands. The GUI gathers them into one
+view (the DEV panel, `DEV_MODE=1` or Ctrl+D), with connection, battery, App ID,
+session and a live log. The CLI answers each question with its own command
+(`status`, `session list`, `config list`, `ports`, `ranking list`,
+`achievements list`) and does not gather them into one view or give access to the
+log.
+
+| Area | GUI | CLI |
+|------|-----|-----|
+| Find, pair and forget a robot | Yes (wizard, Settings) | Yes (`scan`, `connect`, `disconnect`) |
+| Connection status | Status bar and Settings, including the internal situation (Demo, Unregistered, Connecting, Connected, Disconnected, TransportLost) | `status` (name, App ID, battery, address) |
+| Registered transport (Bluetooth or USB) | Status bar | Used by default, not shown |
+| Battery and low-battery warning | Yes | Yes (`--force-low-battery`) |
+| USB serial ports | Detected automatically when pairing | `ports` |
+| Movement, gestures, mouths, melodies | Yes (pad) | Yes (`move`, `gesture`, `mouth`, `sing`, `control`) |
+| Servo calibration | Yes | Yes (`calibrate`) |
+| Firmware restore and project firmware (Alarm, Adivinawi) | Yes | Yes (`restore`, `alarm`, `adivinawi`) |
+| Timeline, games, mouth editor | Yes | No (teaching features) |
+| Session data | Read-only, DEV panel | `session list`, `get`, `set`, `clear` |
+| Ranking | Local and world ranking | Local ranking only (`ranking`) |
+| Achievements | Yes | `achievements` |
+| Configuration | Status bar shows which config files are in use | `config list` and `get` (values only) |
+| Check for updates | Yes (Settings) | No (`--version` shows only the version) |
+| Diagnostic panel and log | DEV panel (`DEV_MODE=1` or Ctrl+D), with a live log | No |
+
+## Planned diagnostic commands
+
+These commands are **planned, not implemented**. The CLI already has the specific
+diagnostic commands listed above. What is missing is one command that gathers them,
+a way to read the log, and the origin of each configuration value.
+
+| Command | Purpose | Priority |
+|---------|---------|----------|
+| `doctor` | Read-only checks: BlueZ and `bluetoothd`, serial port permissions (`dialout`, `cap_net_admin`), which config files are active, saved session (paired robot, transport, battery, App ID), readability of the data files. `--network` also checks GitHub and the EduTicTac index. Without it, no network access. | High |
+| `logs` | Log file path (`--path`), last N lines (`--tail N`), a given day (`--day YYYY-MM-DD`), or only warnings and errors (`--errors`). | High |
+| `config sources` | Each key with its value and origin: system file, environment, user file or default. First check whether `ConfigStore::applyOverrides()` already tracks the origin. | High |
+| `status` (extended) | Add the internal situation, the registered transport and the time since the last message from the robot, to tell "no robot" from "robot not responding". | Medium |
+| `version --check` | Same check as Settings > Search for updates. The version comparison currently lives in QML, so it would have to move to core. | Medium |
+
+Out of scope for now: timeline, games, dice and the mouth editor (teaching
+features), and online ranking from the CLI (only `doctor --network` would need it).
+
+Open questions before implementing:
+
+- **Who does support at the school?** Teachers, an administrator or an external
+  technician. This decides how much output must be readable without a terminal.
+- **Should `doctor` repair or only report?** Proposal: only report, and print the
+  exact command to run (for example, adding the user to `dialout`).
+- **Diagnostic bundle?** Export logs, the config without personal data and the
+  `doctor` output in one file, to attach to a bug report.
+
+## Future: Projects CLI commands (planned)
 
 The Projects system (see [PROJECTS_HOWTO.md](PROJECTS_HOWTO.md)) adds educational projects with quizzes and persistence. CLI integration is planned:
 
