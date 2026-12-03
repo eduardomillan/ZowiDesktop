@@ -1,8 +1,6 @@
 # Development Plan — Zowi Desktop
 
 > This is a living document. Edit it to reflect the actual roadmap and priorities.
-> For the dated implementation review and Android comparison, see
-> [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Table of contents
 
@@ -20,7 +18,7 @@
   - [M9 — Advanced projects ✅](#m9--advanced-projects-)
   - [M10 — Games ✅](#m10--games-)
   - [M11 — Ranking ✅](#m11--ranking-)
-  - [M12 — Achievements ✅](#m12--achievements-)
+  - [M12 — Achievements 🚧](#m12--achievements-)
   - [Future milestones 🕒](#future-milestones-)
   - [Application new features 🕒](#application-new-features-)
 - [Testing](#testing)
@@ -234,7 +232,7 @@ src/
 
 - [x] Low battery management — status bar marker, one-off warning, single configurable threshold (`low_battery_threshold`); the robot-side alarm at 20 % belongs to the new firmware
 
-### M12 — Achievements ✅
+### M12 — Achievements 🚧
 
 - [x] Achievements layer — 17 achievements, unlock rules, collection screen, unlock notice, locked gamepad movements and Mouths Editor, Settings reset, `zowi_cli achievements`, and the `achievements_*` config switches that turn the layer (or only its locking) on or off; see `ACHIEVEMENTS_HOWTO.md`
 
@@ -250,15 +248,18 @@ src/
 
 - [x] Configure an APT repository
 
+- [ ] Complete CLI with diagnostic commands
+
+- [ ] Improve the CLI shell with history
+
+- [ ] Projects in CLI. List, show, reset, prefs, etc.
+
+
 ### Future milestones 🕒
 
 - [ ] Review the privacy policy (`PRIVACY.md`, draft) with the Generalitat's data protection office
 
 - [ ] Design improvements
-
-- [ ] Improve the CLI shell with history
-
-- [ ] Projects in CLI. List, show, reset, prefs, etc.
 
 - [ ] Games in CLI
 
