@@ -2,8 +2,19 @@
 
 > Review dated 2026-12-01. This is a snapshot based on the code and
 > documentation, not a new end-to-end hardware verification. The live roadmap
-> is [PLANNING.md](PLANNING.md); connection test status is maintained in
-> [TRANSPORT_HOWTO.md](TRANSPORT_HOWTO.md#6-test-checklist-casuistics).
+> is [PLANNING.md](../docs/project/PLANNING.md); connection test status is maintained in
+> [TRANSPORT_HOWTO.md](../docs/project/TRANSPORT_HOWTO.md#6-test-checklist-casuistics).
+
+## Table of contents
+
+- [Overview](#overview)
+- [Milestones M1–M12](#milestones-m1m12)
+- [Comparison with ZowiAppReborn](#comparison-with-zowiappreborn)
+  - [Desktop additions](#desktop-additions)
+  - [Differences to consider](#differences-to-consider)
+- [Outstanding Work and Risks](#outstanding-work-and-risks)
+- [Documentation and Planning Discrepancies](#documentation-and-planning-discrepancies)
+- [Verification Boundaries](#verification-boundaries)
 
 ## Overview
 
@@ -42,9 +53,9 @@ of complete feature parity.
 - Per-installation configuration layers and switches for achievements and
   content locking. Achievements themselves also exist in Android.
 
-See [RANKING_HOWTO.md](RANKING_HOWTO.md),
-[ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md) and
-[CONFIG_HOWTO.md](CONFIG_HOWTO.md).
+See [RANKING_HOWTO.md](../docs/project/RANKING_HOWTO.md),
+[ACHIEVEMENTS_HOWTO.md](../docs/project/ACHIEVEMENTS_HOWTO.md) and
+[CONFIG_HOWTO.md](../docs/project/CONFIG_HOWTO.md).
 
 ### Differences to consider
 
@@ -54,7 +65,7 @@ See [RANKING_HOWTO.md](RANKING_HOWTO.md),
 - **Memory:** Desktop uses a different movement for one of the four buttons,
   has fixed speed and does not include the robot's name in the help text.
   These are documented differences, not necessarily defects; see
-  [SCREEN_GAME_MEMORY.md](screens/SCREEN_GAME_MEMORY.md).
+  [SCREEN_GAME_MEMORY.md](../docs/project/screens/SCREEN_GAME_MEMORY.md).
 - **Project history:** a global action in Settings to clear all project
   progress is not wired. The completion mark of an individual project can be
   cleared from that project.
@@ -65,15 +76,15 @@ The roadmap and the transport checklist remain the sources of truth for
 priorities and test status. The following findings give context to that work:
 
 1. **Timeline:** a sequence ending in a movement may not finish or record its
-   score. This is recorded as TB12 in the local `.local/TODO.md`; it needs
+   score. This is recorded as TB12 in [TODO.md](TODO.md); it needs
    reproduction with a robot.
 2. **USB registration with both connections available:** the rename screen's
    USB mode is derived from availability rather than the chosen connection
-   ([main.qml](../../src/views/main.qml)). It may therefore use the wrong
+   ([main.qml](../src/views/main.qml)). It may therefore use the wrong
    timeout/fallback if the robot does not acknowledge the rename.
 3. **Connection and forget flows:** cancellation, reconnection, multiple serial
    ports, identity conflicts and failed unpairing need the checks listed in
-   [TRANSPORT_HOWTO.md](TRANSPORT_HOWTO.md#6-test-checklist-casuistics).
+   [TRANSPORT_HOWTO.md](../docs/project/TRANSPORT_HOWTO.md#6-test-checklist-casuistics).
    In particular, D2 describes a pending expected result, not a confirmed
    implementation.
 4. **Update check:** Settings checks stable versions manually and provides
@@ -82,14 +93,13 @@ priorities and test status. The following findings give context to that work:
    GitHub instead.
 5. **Current mouth:** the stock firmware cannot report the live LED matrix.
    The planned Desktop firmware and editor integration are described in
-   [FW_DESKTOP.md](../firmware/FW_DESKTOP.md), but are not implemented. Opening
+   [FW_DESKTOP.md](../docs/firmware/FW_DESKTOP.md), but are not implemented. Opening
    the editor must also avoid sending an empty grid before reading the mouth.
 6. **Other planned work:** robot button reading in core, additional content,
    games and sounds, project and game CLI commands, and a settings editor for
-   the configuration layers. See [PLANNING.md](PLANNING.md) and the local
-   `.local/TODO.md`.
+   the configuration layers. See [PLANNING.md](../docs/project/PLANNING.md) and [TODO.md](TODO.md).
 7. **Privacy:** the policy is drafted but awaits review
-   ([PRIVACY.md](PRIVACY.md)).
+   ([PRIVACY.md](../docs/project/PRIVACY.md)).
 
 ## Documentation and Planning Discrepancies
 
@@ -99,12 +109,12 @@ These are observations from this review, not changes to the roadmap:
   wizard. M6's automatic-switching wording should distinguish backend selection
   from the registered transport, which remains bound until the robot is forgotten.
 - M10 says Timeline persistence is deferred, but the sequence is saved and
-  loaded by [TimelineController.cpp](../../src/gui/controllers/TimelineController.cpp).
-- Resolved after this review: M12's APT item is checked in [PLANNING.md](PLANNING.md),
-  [SCREEN_PROJECTS.md](screens/SCREEN_PROJECTS.md) no longer calls the project firmware
-  install pending, and [SCREEN_SETTINGS.md](screens/SCREEN_SETTINGS.md) no longer calls
+  loaded by [TimelineController.cpp](../src/gui/controllers/TimelineController.cpp).
+- Resolved after this review: M12's APT item is checked in [PLANNING.md](../docs/project/PLANNING.md),
+  [SCREEN_PROJECTS.md](../docs/project/screens/SCREEN_PROJECTS.md) no longer calls the project firmware
+  install pending, and [SCREEN_SETTINGS.md](../docs/project/screens/SCREEN_SETTINGS.md) no longer calls
   achievement deletion a stub.
-- The local TODO's TN9 asks for privacy information in the README, which now
+- [TODO.md](TODO.md) item TN9 asks for privacy information in the README, which now
   includes information and a link to the policy. Whether that satisfies the
   item still needs a decision.
 
@@ -112,5 +122,5 @@ These are observations from this review, not changes to the roadmap:
 
 Core and CLI tests exist; the GUI has controller and update-check unit tests, but no automated suite for the screens. Hardware tests
 are opt-in and not run by CI; the review did not repeat them or validate the
-current deployment of the online ranking. See [TESTING.md](TESTING.md). Existing
+current deployment of the online ranking. See [TESTING.md](../docs/project/TESTING.md). Existing
 checklist marks were not changed by this review.

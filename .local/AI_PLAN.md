@@ -1,4 +1,4 @@
-# AI Integration with Zowi — HowTO
+# AI Integration with Zowi — Plan
 
 ## Table of contents
 

@@ -26,7 +26,7 @@
 ## Contents
 
 - [A. Cloudflare account](#a-cloudflare-account)
-- [B. GitHub token](#b-github-token)
+- [B. GitHub token (historical)](#b-github-token)
 - [C. Tools on your computer](#c-tools-on-your-computer)
 - [D. Prepare and deploy the Worker (we will do this together)](#d-prepare-and-deploy-the-worker-we-will-do-this-together)
 - [What you need to share with me and what NOT to share](#what-you-need-to-share-with-me-and-what-not-to-share)
@@ -59,7 +59,7 @@ me know).
 What you should see when finished: the Cloudflare dashboard with *Workers &
 Pages* available and 2FA enabled on your account.
 
-## B. GitHub token
+## B. GitHub token (historical)
 
 We will create a token **with the minimum permissions**: only for this
 repository and only to write content. Even if it leaked, it could not affect

@@ -1,6 +1,6 @@
 # RobotController refactor — move its logic into core
 
-> Status: **in progress — **done**: the 5 steps are implemented and committed, and the manual pass with a real robot over Bluetooth and USB passed. Problems found from now on are handled as GitHub issues.** Decision taken: split the logic of
+> Status: **done** (checked 2026-12-03). The 5 steps are implemented and tested in core, and the manual pass with a real robot over Bluetooth and USB passed. Problems found from now on are tracked in `.local/TODO.md`. Decision taken: split the logic of
 > `RobotController` into several Qt-free classes in `src/core`, and keep **one**
 > `Robot` object (a thin facade) for QML.
 
@@ -103,7 +103,7 @@ Small steps; each one must build, pass `ctest` and leave the app working.
 4. **[DONE] Firmware restore** (`zowi/firmware_restore.h`, `test_firmware_restore`): the sequence moved to `FirmwareRestore`, event-driven through the `Scheduler` (the old `processEvents` waits are timers now). The host supplies the actions through an `Env` of callbacks; the blocking STK500 upload and the qrc -> temp file copy stay in the facade. A second `restoreFirmware` while one runs is now ignored.
 5. **[DONE]** Reduce `RobotController` to the facade and delete what became dead code: removed the blocking `switchTransport` / `revertTransport` and the writable `transport` property (nothing in QML used them), the `transport_timeout` config key they were the only readers of, and the unused `requestRobotData` wrapper. `RobotController.cpp` went from ~1,430 to ~1,070 lines; what remains needs Qt or the OS.
 
-Estimate: several sessions in total.
+The estimate ("several sessions") is no longer relevant: the refactor is finished.
 
 ## Tests
 
@@ -143,8 +143,8 @@ In `src/core/tests/`, linking only `Zowi::core` (core must stay Qt-free):
   `FirmwareRestore` and the injected `Scheduler` live in `src/core` with unit tests (fake
   backend + virtual clock). `RobotController` is a thin Qt facade (~1,070 lines, was ~1,430).
 - The manual pass with a real robot (wizard, rename, reconnect, forget, transport lost,
-  low battery, restore over Bluetooth and USB) passed. Any problem from now on goes through
-  GitHub issues.
+  low battery, restore over Bluetooth and USB) passed. Any problem from now on is tracked in
+  `.local/TODO.md`.
 - What deliberately stays in the facade, and why, is in
   `docs/project/ARCHITECTURE.md` ("What stays in the facade").
 
@@ -162,9 +162,10 @@ that does not need Qt:
 | Expansion of repetitions into steps, with the chip index | `play()` | Pure. |
 | "After an ack, what next" (movement vs. non-movement, display timer length, start / cycle timeouts) | `onRobotFinalAck`, `onMotionlessDisplayTimeout`, `sendNextCommand` | Decision logic around `TimelinePlayer`, untested. |
 
-Only the `QTimer`s, `sendData` and the signals are Qt. Proposal: move the resolution, the
-conversions, the duration/direction rules and the step expansion to `timeline_command`
-(core), keep a small Qt glue, and add tests. Tracked as TM1 in `.local/TODO.md`. The other
+Only the `QTimer`s, `sendData` and the signals are Qt. The proposal was to move the
+resolution, the conversions, the duration/direction rules and the step expansion to
+`timeline_command` (core), keep a small Qt glue, and add tests. Done: tracked as TM1 in
+`.local/TODO.md`, see below. The other
 controllers were not reviewed in depth: `ProjectsController`, `RankingController`,
 `AchievementsController`, etc. wrap core stores as planned.
 
