@@ -79,18 +79,34 @@ ScreenTemplate {
         send(Calibration.resetToNeutral())
     }
 
-    function testMovement() {
-        cancelPendingServos()
-        send(Calibration.trimsCommand())
-        playVictory()
+    // C makes the firmware home() with the OLD trims, then stores the new ones
+    // without moving. Give it time to finish, park the servos with the new
+    // trims (S), play the gesture and only then (optionally) leave the screen.
+    property bool leaveAfterSave: false
+    Timer {
+        id: afterSaveTimer
+        interval: 800
+        repeat: false
+        onTriggered: {
+            root.send("S\r")
+            root.playVictory()
+            if (root.leaveAfterSave) {
+                root.leaveAfterSave = false
+                root.backClicked()
+            }
+        }
     }
 
-    function confirmSave() {
+    function saveTrims(leave) {
         cancelPendingServos()
+        leaveAfterSave = leave
         send(Calibration.trimsCommand())
-        playVictory()
-        root.backClicked()
+        afterSaveTimer.restart()
     }
+
+    function testMovement() { saveTrims(false) }
+
+    function confirmSave() { saveTrims(true) }
 
     // Leaving without confirming: park the servos (a live G pose may be left).
     function cancelCalibration() {

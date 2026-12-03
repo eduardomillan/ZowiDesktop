@@ -34,7 +34,7 @@
 | Neutral / home | `Calibration.resetToNeutral()` | servo stop (`S`), servos → 90° + detach |
 | Save trims | `Calibration.trimsCommand()` | `C <yl> <yr> <rl> <rr>\r` (persists to EEPROM) |
 | Leave without saving | `Calibration.resetToNeutral()` | `S` (parks the servos). Trims already saved by a test stay on the robot; the firmware cannot read them back |
-| After save | literal | `H 12\r` (VICTORY gesture) |
+| After save | literal | 800 ms after `C`: `S\r` (park with the new trims; `C` itself homes with the old ones), then `H 12\r` (VICTORY gesture); the screen closes after that |
 
 ## Implementation notes
 
