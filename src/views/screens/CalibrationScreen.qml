@@ -2,7 +2,7 @@
 // Mirrors ZowiAppReborn's CalibrationViewActivity (a single 4-step pager):
 //   WARNING → LEGS → FEET → CHECK
 // All calibration state lives in the shared zowi::CalibrationSession (exposed
-// to QML as `Calibration`): the trims, clamps (±60°), the generated G/C
+// to QML as `Calibration`): the trims, clamps (±30°), the generated G/C
 // commands and the "one G in flight" debounce policy. This screen only renders
 // the pager and forwards the user's adjustments; A VICTORY gesture (H 12) plays
 // after saving.
@@ -92,6 +92,13 @@ ScreenTemplate {
         root.backClicked()
     }
 
+    // Leaving without confirming: park the servos (a live G pose may be left).
+    function cancelCalibration() {
+        cancelPendingServos()
+        send(Calibration.resetToNeutral())
+        root.backClicked()
+    }
+
     function showStep(s) { Calibration.jumpToStep(s) }
 
     Component.onCompleted: {
@@ -162,7 +169,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
-                        onClicked: root.backClicked()
+                        onClicked: root.cancelCalibration()
                     }
 
                     HandButton {

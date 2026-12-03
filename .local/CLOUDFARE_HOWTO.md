@@ -61,6 +61,8 @@ Pages* available and 2FA enabled on your account.
 
 ## B. GitHub token (historical)
 
+**HISTORICAL (NOT NEEDED). Created when the ranking was stored in Github.**
+
 We will create a token **with the minimum permissions**: only for this
 repository and only to write content. Even if it leaked, it could not affect
 your other repositories or your account.

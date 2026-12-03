@@ -1259,8 +1259,9 @@ one of two modes:
 - **Direct mode** — pass all four trims (`--yl --yr --rl --rr`) to persist them
   with a single `C` command. Useful for scripting/automation.
 
-Trims are clamped to **±60°**, matching the servo's physical working range around
-the 90° neutral position (the stock Android app only allowed ±30°). In direct
+Trims are clamped to **±30°**, like the stock Android app. The gait swings the legs
+about ±30° around the 90° neutral position, so a larger trim would push it against
+the servos' end stops. In direct
 mode an out-of-range value is clamped with a warning; the interactive wizard
 simply stops at the limit.
 
@@ -1330,7 +1331,7 @@ Trims saved to EEPROM.
 Out-of-range values are clamped:
 
 ```
-Warning: YR trim 75 clamped to 60 (range -60..60).
+Warning: YR trim 75 clamped to 30 (range -30..30).
 ```
 
 ### Requires a connected robot

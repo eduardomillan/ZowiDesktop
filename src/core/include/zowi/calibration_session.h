@@ -15,11 +15,12 @@ namespace zowi {
 // (terminal vs QML) and transport I/O.
 class CalibrationSession {
 public:
-    // Servo model: rest position is 90; trims are clamped to ±60 (the servos' 0-180
-    // physical span is the only hard limit, see robot_commands.h).
+    // Servo model: rest position is 90; trims are clamped to ±30, like the Android app. The
+    // gait swings the legs about ±30 around 90, so a larger trim would push it
+    // against the servos' 0/180 end stops.
     static constexpr int kBaseGrade = 90;
-    static constexpr int kMinTrim = -60;
-    static constexpr int kMaxTrim = 60;
+    static constexpr int kMinTrim = -30;
+    static constexpr int kMaxTrim = 30;
     // The firmware moves each servo for ~200 ms (receiveServo/_moveServos); keep
     // at most one live G in flight and let that much elapse between sends.
     static constexpr int kDebounceMs = 200;

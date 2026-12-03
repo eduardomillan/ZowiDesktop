@@ -56,8 +56,8 @@ std::string commandStop();
 std::string commandTone(int frequencyHz, int durationMs);
 
 // Calibration. The firmware keeps no range enforcement of its own: the only
-// hard limit is the servo's physical span (0-180°), so a trim of +60 produces
-// 90+60=150°. Callers are responsible for keeping values inside +/-60.
+// hard limit is the servo's physical span (0-180°), so a trim of +30 produces
+// 90+30=120°. Callers are responsible for keeping values inside +/-30.
 //
 // commandSetTrims persists the four offsets to EEPROM (survives power cycles).
 std::string commandSetTrims(int yl, int yr, int rl, int rr);

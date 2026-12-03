@@ -33,6 +33,7 @@
 | Live trim move | `Calibration.sendServos()` | `G <yl> <yr> <rl> <rr>\r` (core keeps one `G` in flight) |
 | Neutral / home | `Calibration.resetToNeutral()` | servo stop (`S`), servos → 90° + detach |
 | Save trims | `Calibration.trimsCommand()` | `C <yl> <yr> <rl> <rr>\r` (persists to EEPROM) |
+| Leave without saving | `Calibration.resetToNeutral()` | `S` (parks the servos). Trims already saved by a test stay on the robot; the firmware cannot read them back |
 | After save | literal | `H 12\r` (VICTORY gesture) |
 
 ## Implementation notes
@@ -45,6 +46,6 @@
   destruction.
 - The trim columns reuse the `CalibrationTrimColumn` component
   (`src/views/components/CalibrationTrimColumn.qml`: ±1 fine, ±10 coarse).
-- Trims are clamped to **±60°** by the core `CalibrationSession`.
+- Trims are clamped to **±30°** by the core `CalibrationSession`.
 - CLI counterpart: `zowi_cli calibrate` (interactive wizard or
   `--yl/--yr/--rl/--rr` direct mode).

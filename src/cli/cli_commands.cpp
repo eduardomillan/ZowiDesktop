@@ -957,7 +957,7 @@ int runControl(int argc, char **argv, const ControlArgs &a)
 // Interactive or one-shot servo-trim calibration (protocol commands C/G).
 // Interactive mode walks WARNING → LEGS → FEET → CHECK like the Android app,
 // sending live G commands so the user sees each change on the robot. Trims are
-// clamped to ±60°. Direct mode (all four trims given via --yl/--yr/--rl/--rr)
+// clamped to ±30°. Direct mode (all four trims given via --yl/--yr/--rl/--rr)
 // persists them with a single C command.
 int runCalibrate(int argc, char **argv, const CalibrateArgs &a)
 {
@@ -1225,7 +1225,8 @@ int runCalibrate(int argc, char **argv, const CalibrateArgs &a)
                 } else if (key == "quit") {
                     finished = true;
                     result = 0;
-                    std::cout << "\n\nCalibration cancelled. Trims unchanged.\n";
+                    bt->send(zowi::commandStop());
+                    std::cout << "\n\nCalibration cancelled. Trims saved by an earlier test stay on the robot.\n";
                 }
                 break;
 
@@ -1258,7 +1259,8 @@ int runCalibrate(int argc, char **argv, const CalibrateArgs &a)
                     } else if (key == "quit") {
                         finished = true;
                         result = 0;
-                        std::cout << "\n\nCalibration cancelled. Trims unchanged.\n";
+                        bt->send(zowi::commandStop());
+                    std::cout << "\n\nCalibration cancelled. Trims saved by an earlier test stay on the robot.\n";
                     }
                 }
                 break;
@@ -1295,7 +1297,8 @@ int runCalibrate(int argc, char **argv, const CalibrateArgs &a)
                 } else if (key == "quit") {
                     finished = true;
                     result = 0;
-                    std::cout << "\n\nCalibration cancelled. Trims unchanged.\n";
+                    bt->send(zowi::commandStop());
+                    std::cout << "\n\nCalibration cancelled. Trims saved by an earlier test stay on the robot.\n";
                 }
                 break;
         }

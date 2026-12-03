@@ -169,7 +169,7 @@ int main(int argc, char **argv)
     controlCmd->add_option("--baud", controlArgs.baud, "Serial baud rate (control firmware uses 115200; 57600 is only for the USB bootloader/flashing)")->default_val(115200);
 
     // ── calibrate subcommand ────────────────────────────────
-    auto *calibCmd = app.add_subcommand("calibrate", "Calibrate Zowi servo trims (C/G protocol)\nInteractive wizard by default; pass all four trims to apply them non-interactively.\nTrims are clamped to +/-60 degrees.");
+    auto *calibCmd = app.add_subcommand("calibrate", "Calibrate Zowi servo trims (C/G protocol)\nInteractive wizard by default; pass all four trims to apply them non-interactively.\nTrims are clamped to +/-30 degrees.");
     zowi_cli::CalibrateArgs calibArgs;
     calibCmd->add_option("--address,-a", calibArgs.address, "Robot Bluetooth address (overrides the paired device from the session) or USB TTY path (e.g. /dev/ttyUSB0)")->default_val("");
     calibCmd->add_option("--timeout,-t", calibArgs.timeout, "Timeout waiting for connection (seconds)")->default_val(kDefaultRobotTimeout);
