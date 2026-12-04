@@ -16,6 +16,7 @@
 - [QML context used](#qml-context-used)
 - [Commands sent](#commands-sent)
 - [Layout and resizing](#layout-and-resizing)
+- [Logo animations](#logo-animations)
 - [Implementation notes](#implementation-notes)
 
 ## Signals
@@ -69,6 +70,16 @@ the group (it never covers anything and the group stays centred).
 - `screenName: "SplashScreen"` lives on the root item (the window title in
   `main.qml` reads it).
 - Enter / Return also continues.
+
+## Logo animations
+
+The Zowi image plays one short animation 1 s after the screen opens and again on each click
+(clicks are ignored for `splash_anim_cooldown` ms). There are **15**, picked from a shuffled bag
+(all of them play before any repeats, never the same one twice in a row). While the cool-down lasts
+the cursor over the robot is an arrow, and when it ends the robot flashes (a quick pop and a soft
+halo behind it) to say it can be clicked again. The full list, how they are built, the keys
+(`splash_anim_enabled`, `splash_anim_delay`, `splash_anim_cooldown`) and how to add one are in
+[ANIMATIONS.md](../ANIMATIONS.md#splash-logo-animation).
 
 ## Implementation notes
 

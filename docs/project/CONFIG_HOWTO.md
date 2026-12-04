@@ -249,7 +249,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | <a id="splash_image"></a>`splash_image` | `qrc:/images/android/hello_image.png` | Logo on the start screen. |
 | <a id="splash_anim_enabled"></a>`splash_anim_enabled` | `true` | `false` turns off the logo animation on the start screen. |
 | <a id="splash_anim_delay"></a>`splash_anim_delay` | `1000` | Milliseconds between opening the start screen and the first logo animation. |
-| <a id="splash_anim_cooldown"></a>`splash_anim_cooldown` | `5000` | Milliseconds after an animation starts during which clicks on the logo are ignored. Keep it above ~1000 (the longest animation). |
+| <a id="splash_anim_cooldown"></a>`splash_anim_cooldown` | `3000` | Milliseconds after an animation starts during which clicks on the logo are ignored (the cursor is an arrow meanwhile, and when it ends the robot flashes). Keep it above ~1400 (the longest animation): with a shorter value the flash is skipped while an animation is still running. |
 | <a id="start_image"></a>`start_image` | `qrc:/images/android/pressed_animation_sleppy_button.png` | Image on the welcome screen. |
 | <a id="welcome_image"></a>`welcome_image` | `qrc:/images/android/welcome_image.png` | Image on the first wizard page. |
 | <a id="zowi_found_image"></a>`zowi_found_image` | `qrc:/images/android/zowi_found_image.png` | Image when a Zowi is found (wizard, rename). |

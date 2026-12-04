@@ -64,18 +64,21 @@ FocusScope {
     // One random short animation 1 s after opening, and again on each click,
     // but clicks are ignored for `splash_anim_cooldown` ms after one starts.
     // Every animation starts and ends at the neutral values (rotation 0,
-    // scale 1, shift 0, flip 0, stretch 1). Order is a shuffled bag: all six
-    // play before any repeats, and never the same one twice in a row.
+    // scale 1, opacity 1, shift 0, flip 0, stretch 1/1). Order is a shuffled bag: all
+    // fifteen play before any repeats, and never the same one twice in a row.
+    // When the cool-down ends the robot flashes (see readyFlash).
+    readonly property int animCount: 15
     property bool animBusy: false
     property var _bag: []
     property int _lastAnim: -1
     readonly property int animDelay: { var v = parseInt(Config.get("splash_anim_delay")); return isNaN(v) ? 1000 : Math.max(0, v) }
-    readonly property int animCooldown: { var v = parseInt(Config.get("splash_anim_cooldown")); return isNaN(v) ? 5000 : Math.max(0, v) }
+    readonly property int animCooldown: { var v = parseInt(Config.get("splash_anim_cooldown")); return isNaN(v) ? 3000 : Math.max(0, v) }
     readonly property bool animEnabled: Config.get("splash_anim_enabled") !== "false"
 
     function _nextAnim() {
         if (_bag.length === 0) {
-            var b = [0, 1, 2, 3, 4, 5]
+            var b = []
+            for (var n0 = 0; n0 < splash.animCount; ++n0) b.push(n0)
             for (var i = b.length - 1; i > 0; --i) {
                 var j = Math.floor(Math.random() * (i + 1))
                 var t = b[i]; b[i] = b[j]; b[j] = t
@@ -93,14 +96,34 @@ FocusScope {
 
     function playLogo() {
         if (animBusy || !animEnabled) return
+        if (readyFlash.running) {   // clicked during the flash: drop it cleanly
+            readyFlash.stop()
+            logo.scale = 1
+            halo.opacity = 0
+        }
         animBusy = true
         cooldownTimer.restart()
-        var list = [jumpAnim, wobbleAnim, pulseAnim, spinAnim, danceAnim, surpriseAnim]
-        list[_nextAnim()].restart()
+        _anims()[_nextAnim()].restart()
+    }
+
+    function _anims() {
+        return [jumpAnim, wobbleAnim, pulseAnim, spinAnim, danceAnim, surpriseAnim,
+                nodAnim, shakeNoAnim, hopsAnim, blinkAnim, curiousAnim, squashAnim,
+                mirrorAnim, leapAnim, waddleAnim]
+    }
+
+    // The cool-down is over: the robot flashes (a quick pop and a halo that fades
+    // out) to say it can be clicked again. Skipped if an animation is still
+    // running (a short `splash_anim_cooldown`), so they never fight over the scale.
+    function _cooldownOver() {
+        animBusy = false
+        var list = _anims()
+        for (var i = 0; i < list.length; ++i) if (list[i].running) return
+        readyFlash.restart()
     }
 
     Timer { id: startTimer; interval: splash.animDelay; onTriggered: splash.playLogo() }
-    Timer { id: cooldownTimer; interval: splash.animCooldown; onTriggered: splash.animBusy = false }
+    Timer { id: cooldownTimer; interval: splash.animCooldown; onTriggered: splash._cooldownOver() }
 
     // 1. Jump: crouch, leap, bounce on landing.
     SequentialAnimation {
@@ -180,6 +203,155 @@ FocusScope {
         NumberAnimation { target: stretch; property: "yScale"; to: 1; duration: 260; easing.type: Easing.OutBack }
     }
 
+    // 7. Nod ("yes"): bow twice, squashing from the top.
+    SequentialAnimation {
+        id: nodAnim
+        NumberAnimation { target: stretch; property: "yScale"; to: 0.88; duration: 160; easing.type: Easing.OutQuad }
+        NumberAnimation { target: stretch; property: "yScale"; to: 1; duration: 160; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: stretch; property: "yScale"; to: 0.84; duration: 180; easing.type: Easing.OutQuad }
+        NumberAnimation { target: stretch; property: "yScale"; to: 1; duration: 260; easing.type: Easing.OutBack }
+    }
+
+    // 8. Shake ("no"): quick side to side with a little tilt.
+    SequentialAnimation {
+        id: shakeNoAnim
+        ParallelAnimation {
+            NumberAnimation { target: shift; property: "x"; to: -9; duration: 90; easing.type: Easing.OutQuad }
+            NumberAnimation { target: logo; property: "rotation"; to: -4; duration: 90 }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: shift; property: "x"; to: 9; duration: 160; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: logo; property: "rotation"; to: 4; duration: 160 }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: shift; property: "x"; to: -7; duration: 150; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: logo; property: "rotation"; to: -3; duration: 150 }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: shift; property: "x"; to: 0; duration: 100; easing.type: Easing.OutQuad }
+            NumberAnimation { target: logo; property: "rotation"; to: 0; duration: 100 }
+        }
+    }
+
+    // 9. Three little hops, each lower than the last.
+    SequentialAnimation {
+        id: hopsAnim
+        NumberAnimation { target: shift; property: "y"; to: -logo.height * 0.10; duration: 150; easing.type: Easing.OutQuad }
+        NumberAnimation { target: shift; property: "y"; to: 0; duration: 150; easing.type: Easing.InQuad }
+        NumberAnimation { target: shift; property: "y"; to: -logo.height * 0.065; duration: 130; easing.type: Easing.OutQuad }
+        NumberAnimation { target: shift; property: "y"; to: 0; duration: 130; easing.type: Easing.InQuad }
+        NumberAnimation { target: shift; property: "y"; to: -logo.height * 0.03; duration: 110; easing.type: Easing.OutQuad }
+        NumberAnimation { target: shift; property: "y"; to: 0; duration: 110; easing.type: Easing.InQuad }
+    }
+
+    // 10. Blink: fades out and in twice, like a flickering light.
+    SequentialAnimation {
+        id: blinkAnim
+        NumberAnimation { target: logo; property: "opacity"; to: 0.2; duration: 140 }
+        NumberAnimation { target: logo; property: "opacity"; to: 1; duration: 140 }
+        NumberAnimation { target: logo; property: "opacity"; to: 0.2; duration: 140 }
+        NumberAnimation { target: logo; property: "opacity"; to: 1; duration: 220 }
+    }
+
+    // 11. Curious: tilts one way, holds, then the other, as if asking a question.
+    SequentialAnimation {
+        id: curiousAnim
+        ParallelAnimation {
+            NumberAnimation { target: logo; property: "rotation"; to: -12; duration: 260; easing.type: Easing.OutQuad }
+            NumberAnimation { target: logo; property: "scale"; to: 1.04; duration: 260 }
+        }
+        PauseAnimation { duration: 220 }
+        NumberAnimation { target: logo; property: "rotation"; to: 12; duration: 360; easing.type: Easing.InOutQuad }
+        PauseAnimation { duration: 220 }
+        ParallelAnimation {
+            NumberAnimation { target: logo; property: "rotation"; to: 0; duration: 260; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: logo; property: "scale"; to: 1; duration: 260 }
+        }
+    }
+
+    // 12. Squash: like an accordion, wide and short, then narrow and tall.
+    SequentialAnimation {
+        id: squashAnim
+        ParallelAnimation {
+            NumberAnimation { target: stretch; property: "xScale"; to: 1.14; duration: 150; easing.type: Easing.OutQuad }
+            NumberAnimation { target: stretch; property: "yScale"; to: 0.88; duration: 150; easing.type: Easing.OutQuad }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: stretch; property: "xScale"; to: 0.9; duration: 200; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: stretch; property: "yScale"; to: 1.1; duration: 200; easing.type: Easing.InOutQuad }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: stretch; property: "xScale"; to: 1.08; duration: 180; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: stretch; property: "yScale"; to: 0.94; duration: 180; easing.type: Easing.InOutQuad }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: stretch; property: "xScale"; to: 1; duration: 240; easing.type: Easing.OutBack }
+            NumberAnimation { target: stretch; property: "yScale"; to: 1; duration: 240; easing.type: Easing.OutBack }
+        }
+    }
+
+    // 13. Mirror: turns around to show its back, pauses, and turns back.
+    SequentialAnimation {
+        id: mirrorAnim
+        NumberAnimation { target: flip; property: "angle"; to: 180; duration: 420; easing.type: Easing.InOutCubic }
+        PauseAnimation { duration: 200 }
+        NumberAnimation { target: flip; property: "angle"; to: 0; duration: 420; easing.type: Easing.InOutCubic }
+    }
+
+    // 14. Show-off: a big leap while spinning all the way round.
+    SequentialAnimation {
+        id: leapAnim
+        NumberAnimation { target: stretch; property: "yScale"; to: 0.86; duration: 130; easing.type: Easing.OutQuad }
+        ParallelAnimation {
+            NumberAnimation { target: stretch; property: "yScale"; to: 1.05; duration: 220 }
+            NumberAnimation { target: shift; property: "y"; to: -logo.height * 0.28; duration: 380; easing.type: Easing.OutQuad }
+            NumberAnimation { target: flip; property: "angle"; from: 0; to: 360; duration: 760; easing.type: Easing.InOutCubic }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: shift; property: "y"; to: 0; duration: 380; easing.type: Easing.OutBounce }
+            NumberAnimation { target: stretch; property: "yScale"; to: 1; duration: 380 }
+        }
+        PropertyAction { target: flip; property: "angle"; value: 0 }
+    }
+
+    // 15. Waddle: rocks from foot to foot like a penguin, drifting a little each way.
+    SequentialAnimation {
+        id: waddleAnim
+        ParallelAnimation {
+            NumberAnimation { target: logo; property: "rotation"; to: 10; duration: 200; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: shift; property: "x"; to: logo.width * 0.03; duration: 200; easing.type: Easing.InOutQuad }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: logo; property: "rotation"; to: -10; duration: 360; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: shift; property: "x"; to: -logo.width * 0.03; duration: 360; easing.type: Easing.InOutQuad }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: logo; property: "rotation"; to: 10; duration: 360; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: shift; property: "x"; to: logo.width * 0.03; duration: 360; easing.type: Easing.InOutQuad }
+        }
+        ParallelAnimation {
+            NumberAnimation { target: logo; property: "rotation"; to: 0; duration: 200; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: shift; property: "x"; to: 0; duration: 200; easing.type: Easing.InOutQuad }
+        }
+    }
+
+    // Cool-down over: a quick pop of the robot and a halo behind it that grows and fades.
+    ParallelAnimation {
+        id: readyFlash
+        SequentialAnimation {
+            NumberAnimation { target: logo; property: "scale"; to: 1.09; duration: 140; easing.type: Easing.OutQuad }
+            NumberAnimation { target: logo; property: "scale"; to: 1; duration: 320; easing.type: Easing.OutBack }
+        }
+        SequentialAnimation {
+            PropertyAction { target: halo; property: "scale"; value: 0.7 }
+            NumberAnimation { target: halo; property: "opacity"; to: 0.55; duration: 100 }
+            ParallelAnimation {
+                NumberAnimation { target: halo; property: "opacity"; to: 0; duration: 500; easing.type: Easing.OutQuad }
+                NumberAnimation { target: halo; property: "scale"; to: 1.3; duration: 500; easing.type: Easing.OutQuad }
+            }
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: Config.get("color_bg_app") || "#f4f9f4"
@@ -206,11 +378,22 @@ FocusScope {
             Layout.minimumHeight: 40
             transformOrigin: Item.Bottom
             transform: [
-                Scale { id: stretch; origin.x: logo.width / 2; origin.y: logo.height; yScale: 1 },
+                Scale { id: stretch; origin.x: logo.width / 2; origin.y: logo.height; xScale: 1; yScale: 1 },
                 Rotation { id: flip; origin.x: logo.width / 2; origin.y: logo.height / 2
                            axis { x: 0; y: 1; z: 0 } angle: 0 },
                 Translate { id: shift }
             ]
+
+            Rectangle {   // halo of the "ready again" flash, behind the robot
+                id: halo
+                anchors.centerIn: parent
+                width: Math.min(parent.width, parent.height) * 0.85
+                height: width
+                radius: width / 2
+                color: Config.get("color_accent") || "#21a69b"
+                opacity: 0
+                scale: 0.7
+            }
 
             Image {
                 anchors.fill: parent
@@ -225,7 +408,8 @@ FocusScope {
 
             MouseArea {
                 anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
+                // An arrow while the robot is busy or cooling down (clicks are ignored)
+                cursorShape: splash.animBusy ? Qt.ArrowCursor : Qt.PointingHandCursor
                 onClicked: splash.playLogo()
             }
         }
