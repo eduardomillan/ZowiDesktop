@@ -16,16 +16,17 @@
 - [Recipes](#recipes)
 - [Keys](#keys)
   - [Configuration layers](#configuration-layers)
+  - [Connection and robot](#connection-and-robot)
+  - [Firmware restore](#firmware-restore)
+  - [Logging and development](#logging-and-development)
   - [Ranking](#ranking)
   - [Achievements](#achievements)
-  - [Logging and development](#logging-and-development)
   - [Window and messages](#window-and-messages)
   - [Help dialogs and games](#help-dialogs-and-games)
   - [Timeline](#timeline)
-  - [Connection and robot](#connection-and-robot)
-  - [Firmware restore](#firmware-restore)
   - [Links and images](#links-and-images)
   - [Colors](#colors)
+- [Keys in alphabetical order](#keys-in-alphabetical-order)
 
 ---
 
@@ -151,17 +152,43 @@ Default values are the ones in `src/config.json`. "Read by" says who uses the ke
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| `allow_environment_config` | `false` | `true` / `false`. Lets `ZOWI_<KEY>` variables override keys. Only honoured in the system file or the compiled config. |
-| `allow_user_config` | `false` | `true` / `false`. Lets the user file override keys. Only honoured in the system file or the compiled config. |
+| <a id="allow_environment_config"></a>`allow_environment_config` | `false` | `true` / `false`. Lets `ZOWI_<KEY>` variables override keys. Only honoured in the system file or the compiled config. |
+| <a id="allow_user_config"></a>`allow_user_config` | `false` | `true` / `false`. Lets the user file override keys. Only honoured in the system file or the compiled config. |
+
+### Connection and robot
+
+| Key | Default | Meaning and values |
+|-----|---------|--------------------|
+| <a id="transport"></a>`transport` | `auto` | Not read at the moment: the transport preference (`auto`, `bt`, `usb`) is stored in the session file. |
+| <a id="usb_baud"></a>`usb_baud` | `115200` | Serial speed used to talk to the robot over USB. Integer. |
+| <a id="usb_bootloader_baud"></a>`usb_bootloader_baud` | `115200` | Serial speed used when flashing over USB. Integer. |
+| <a id="connect_timeout"></a>`connect_timeout` | `10000` | Milliseconds to wait for a connection before giving up. |
+| <a id="zowi_mac_prefix"></a>`zowi_mac_prefix` | `B4:9D:0B:3` | Start of the Bluetooth address of Zowi robots; the scan screen and `zowi_cli scan` use it to show only Zowis. |
+| <a id="zowi_default_name"></a>`zowi_default_name` | `Zowi` | Name proposed for a robot and used as the factory name when forgetting one. A robot name is plain letters only (no accents or ñ) and at most 10 characters: the firmware cannot store more. |
+| <a id="low_battery_threshold"></a>`low_battery_threshold` | `50` | Battery percentage below which the robot counts as low: the status bar turns red and says "Low battery!", a warning appears once each time the level drops below it, and installing firmware (restore, projects) asks for confirmation. `zowi_cli` uses it too (`restore`, `alarm`, `adivinawi`, `control`, shell). Replaces `restore_low_battery_threshold`. |
+
+### Firmware restore
+
+| Key | Default | Meaning and values |
+|-----|---------|--------------------|
+| <a id="factory_firmware_path"></a>`factory_firmware_path` | `qrc:/firmware/ZOWI_BASE_v2.hex` | Firmware file used by Settings → restore factory firmware. |
+| <a id="restore_simulate_low_battery"></a>`restore_simulate_low_battery` | `false` | `true` forces the low-battery warning, for testing the dialog. |
+
+### Logging and development
+
+| Key | Default | Meaning and values |
+|-----|---------|--------------------|
+| <a id="log_level"></a>`log_level` | `info` | Minimum severity shown in the terminal: `debug`, `info`, `warn` (or `warning`), `error`. The daily log file always keeps the full history. In `zowi_cli`, only `debug` changes anything (it shows debug messages). The Debian package sets `warn`. |
+| <a id="dev_mode"></a>`dev_mode` | `false` | `true` / `false`. Shows the development overlay (reset buttons and similar). The `DEV_MODE` environment variable overrides it. The Debian package sets `false`. |
 
 ### Ranking
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| `ranking_enabled` | `true` | `true` / `false`. When `false` the ranking is hidden everywhere (buttons, dialog, help paragraph, messages) and nothing is recorded; data already saved is kept and returns when it is turned on again. `zowi_cli ranking` still works. See `RANKING_HOWTO.md`. |
-| `ranking_online_allowed` | `true` | `true` / `false`. When `false` everything about the **world ranking** is hidden and no request is ever made (set it in the system file to forbid it in a whole installation). Has no effect until the two URLs below are set. |
-| `ranking_online_read_url` | `https://zowi-ranking.eduardo-millan.workers.dev/ranking.json` | `https://` address of the public world-ranking JSON (or `http://localhost…` for development). While empty, the "World" tab does not exist. Overrides pointing to the former GitHub Pages URL must be updated separately. |
-| `ranking_online_submit_url` | *(empty)* | Base `https://` address of the ranking server (the Worker, e.g. `https://zowi-ranking.<name>.workers.dev`; the app adds `/submit` and `/delete`), or `http://localhost…` for development. While empty, the "Share my score" checkbox does not exist. Sharing is the user's choice (off by default, session key `ranking_share_online`). |
+| <a id="ranking_enabled"></a>`ranking_enabled` | `true` | `true` / `false`. When `false` the ranking is hidden everywhere (buttons, dialog, help paragraph, messages) and nothing is recorded; data already saved is kept and returns when it is turned on again. `zowi_cli ranking` still works. See `RANKING_HOWTO.md`. |
+| <a id="ranking_online_allowed"></a>`ranking_online_allowed` | `true` | `true` / `false`. When `false` everything about the **world ranking** is hidden and no request is ever made (set it in the system file to forbid it in a whole installation). Has no effect until the two URLs below are set. |
+| <a id="ranking_online_read_url"></a>`ranking_online_read_url` | `https://zowi-ranking.eduardo-millan.workers.dev/ranking.json` | `https://` address of the public world-ranking JSON (or `http://localhost…` for development). While empty, the "World" tab does not exist. Overrides pointing to the former GitHub Pages URL must be updated separately. |
+| <a id="ranking_online_submit_url"></a>`ranking_online_submit_url` | *(empty)* | Base `https://` address of the ranking server (the Worker, e.g. `https://zowi-ranking.<name>.workers.dev`; the app adds `/submit` and `/delete`), or `http://localhost…` for development. While empty, the "Share my score" checkbox does not exist. Sharing is the user's choice (off by default, session key `ranking_share_online`). |
 
 ### Achievements
 
@@ -169,79 +196,53 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| `achievements_enabled` | `true` | `true` / `false`. Master switch of the whole layer. When `false` nothing is recorded, shown or locked: the Home button, the Settings entry and the notices are hidden and every movement and the Mouths Editor are available from the start. Saved progress is kept. |
-| `achievements_lock_content` | `true` | `true` / `false`. When `false` achievements never lock content (the five gamepad movements and the Mouths Editor): they are only collectibles. |
-| `achievements_notify` | `true` | `true` / `false`. Show the "You have unlocked" dialog (the achievement is recorded either way). |
-| `achievements_robot_celebration` | `true` | `true` / `false`. The connected robot plays the VICTORY gesture on every unlock. |
-| `achievements_days_of_use` | `4` | Distinct days the app must be opened to unlock `fart`. Positive integer; invalid values fall back to `4`. |
-| `achievements_easter_egg` | `true` | `true` / `false`. The three hidden corner areas of the achievements screen that unlock everything. |
-
-### Logging and development
-
-| Key | Default | Meaning and values |
-|-----|---------|--------------------|
-| `log_level` | `info` | Minimum severity shown in the terminal: `debug`, `info`, `warn` (or `warning`), `error`. The daily log file always keeps the full history. In `zowi_cli`, only `debug` changes anything (it shows debug messages). The Debian package sets `warn`. |
-| `dev_mode` | `false` | `true` / `false`. Shows the development overlay (reset buttons and similar). The `DEV_MODE` environment variable overrides it. The Debian package sets `false`. |
+| <a id="achievements_enabled"></a>`achievements_enabled` | `true` | `true` / `false`. Master switch of the whole layer. When `false` nothing is recorded, shown or locked: the Home button, the Settings entry and the notices are hidden and every movement and the Mouths Editor are available from the start. Saved progress is kept. |
+| <a id="achievements_lock_content"></a>`achievements_lock_content` | `true` | `true` / `false`. When `false` achievements never lock content (the five gamepad movements and the Mouths Editor): they are only collectibles. |
+| <a id="achievements_notify"></a>`achievements_notify` | `true` | `true` / `false`. Show the "You have unlocked" dialog (the achievement is recorded either way). |
+| <a id="achievements_robot_celebration"></a>`achievements_robot_celebration` | `true` | `true` / `false`. The connected robot plays the VICTORY gesture on every unlock. |
+| <a id="achievements_days_of_use"></a>`achievements_days_of_use` | `4` | Distinct days the app must be opened to unlock `fart`. Positive integer; invalid values fall back to `4`. |
+| <a id="achievements_easter_egg"></a>`achievements_easter_egg` | `true` | `true` / `false`. The three hidden corner areas of the achievements screen that unlock everything. |
 
 ### Window and messages
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| `window_size_ratio` | `0.75` | Number. Window size at start as a fraction of the screen (width and height). Invalid values fall back to `0.75`. The window never gets smaller than 480×360. |
-| `status_bar_height` | `64` | Integer, in logical pixels. Height of the status bar at the top of the screens; the face, texts and labels inside scale with it. Values outside 36–96 are clamped; an invalid value falls back to `64`. |
-| `message_duration` | `2000` | Milliseconds a transient message bar stays visible (Settings, Splash, Timeline). Invalid values fall back to `2000`. |
-| `button_quit_visible` | `false` | `true` shows a **Quit** button on the start screen. |
-| `button_scan_visible` | `false` | `true` also shows the scan/stop button while searching or when results are present. Retry is always available when a search finishes without results. |
+| <a id="window_size_ratio"></a>`window_size_ratio` | `0.75` | Number. Window size at start as a fraction of the screen (width and height). Invalid values fall back to `0.75`. The window never gets smaller than 480×360. |
+| <a id="status_bar_height"></a>`status_bar_height` | `64` | Integer, in logical pixels. Height of the status bar at the top of the screens; the face, texts and labels inside scale with it. Values outside 36–96 are clamped; an invalid value falls back to `64`. |
+| <a id="message_duration"></a>`message_duration` | `2000` | Milliseconds a transient message bar stays visible (Settings, Splash, Timeline). Invalid values fall back to `2000`. |
+| <a id="button_quit_visible"></a>`button_quit_visible` | `false` | `true` shows a **Quit** button on the start screen. |
+| <a id="button_scan_visible"></a>`button_scan_visible` | `false` | `true` also shows the scan/stop button while searching or when results are present. Retry is always available when a search finishes without results. |
 
 ### Help dialogs and games
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| `memory_help` | `always` | Memory game "How to play": `always` opens it every time you enter; any other value opens it only the first time. |
-| `mouths_help` | `always` | Same for the Draw the mouths game. |
-| `timeline_help` | `always` | Same for the Timeline editor. |
-| `mouths_target_onscreen` | `always` | Draw the mouths: where the target mouth is shown on screen. `always`, `never`, or `auto` (only while the robot is not connected). |
+| <a id="memory_help"></a>`memory_help` | `always` | Memory game "How to play": `always` opens it every time you enter; any other value opens it only the first time. |
+| <a id="mouths_help"></a>`mouths_help` | `always` | Same for the Draw the mouths game. |
+| <a id="timeline_help"></a>`timeline_help` | `always` | Same for the Timeline editor. |
+| <a id="mouths_target_onscreen"></a>`mouths_target_onscreen` | `always` | Draw the mouths: where the target mouth is shown on screen. `always`, `never`, or `auto` (only while the robot is not connected). |
 
 ### Timeline
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| `timeline_selectors_as_dialogs` | `true` | `true` opens the movement, gesture and mouth pickers as dialogs; `false` opens them as full screens. |
-| `timeline_selector_dialog_size_ratio` | `0.8` | Number between 0 and 1: size of those picker dialogs as a fraction of the window. |
-
-### Connection and robot
-
-| Key | Default | Meaning and values |
-|-----|---------|--------------------|
-| `transport` | `auto` | Not read at the moment: the transport preference (`auto`, `bt`, `usb`) is stored in the session file. |
-| `usb_baud` | `115200` | Serial speed used to talk to the robot over USB. Integer. |
-| `usb_bootloader_baud` | `115200` | Serial speed used when flashing over USB. Integer. |
-| `connect_timeout` | `10000` | Milliseconds to wait for a connection before giving up. |
-| `zowi_mac_prefix` | `B4:9D:0B:3` | Start of the Bluetooth address of Zowi robots; the scan screen and `zowi_cli scan` use it to show only Zowis. |
-| `zowi_default_name` | `Zowi` | Name proposed for a robot and used as the factory name when forgetting one. A robot name is plain letters only (no accents or ñ) and at most 10 characters: the firmware cannot store more. |
-| `low_battery_threshold` | `50` | Battery percentage below which the robot counts as low: the status bar turns red and says "Low battery!", a warning appears once each time the level drops below it, and installing firmware (restore, projects) asks for confirmation. `zowi_cli` uses it too (`restore`, `alarm`, `adivinawi`, `control`, shell). Replaces `restore_low_battery_threshold`. |
-
-### Firmware restore
-
-| Key | Default | Meaning and values |
-|-----|---------|--------------------|
-| `factory_firmware_path` | `qrc:/firmware/ZOWI_BASE_v2.hex` | Firmware file used by Settings → restore factory firmware. |
-| `restore_simulate_low_battery` | `false` | `true` forces the low-battery warning, for testing the dialog. |
+| <a id="timeline_selectors_as_dialogs"></a>`timeline_selectors_as_dialogs` | `true` | `true` opens the movement, gesture and mouth pickers as dialogs; `false` opens them as full screens. |
+| <a id="timeline_selector_dialog_size_ratio"></a>`timeline_selector_dialog_size_ratio` | `0.8` | Number between 0 and 1: size of those picker dialogs as a fraction of the window. |
 
 ### Links and images
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| `know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
-| `hospital_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. |
-| `splash_image` | `qrc:/images/android/hello_image.png` | Logo on the start screen. |
-| `splash_anim_enabled` | `true` | `false` turns off the logo animation on the start screen. |
-| `splash_anim_delay` | `1000` | Milliseconds between opening the start screen and the first logo animation. |
-| `splash_anim_cooldown` | `5000` | Milliseconds after an animation starts during which clicks on the logo are ignored. Keep it above ~1000 (the longest animation). |
-| `start_image` | `qrc:/images/android/pressed_animation_sleppy_button.png` | Image on the welcome screen. |
-| `welcome_image` | `qrc:/images/android/welcome_image.png` | Image on the first wizard page. |
-| `zowi_found_image` | `qrc:/images/android/zowi_found_image.png` | Image when a Zowi is found (wizard, rename). |
-| `zowi_not_found_image` | `qrc:/images/android/zowi_not_found_image.png` | Not read at the moment. |
+| <a id="know_more"></a>`know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
+| <a id="hospital_url"></a>`hospital_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. |
+| <a id="splash_image"></a>`splash_image` | `qrc:/images/android/hello_image.png` | Logo on the start screen. |
+| <a id="splash_anim_enabled"></a>`splash_anim_enabled` | `true` | `false` turns off the logo animation on the start screen. |
+| <a id="splash_anim_delay"></a>`splash_anim_delay` | `1000` | Milliseconds between opening the start screen and the first logo animation. |
+| <a id="splash_anim_cooldown"></a>`splash_anim_cooldown` | `5000` | Milliseconds after an animation starts during which clicks on the logo are ignored. Keep it above ~1000 (the longest animation). |
+| <a id="start_image"></a>`start_image` | `qrc:/images/android/pressed_animation_sleppy_button.png` | Image on the welcome screen. |
+| <a id="welcome_image"></a>`welcome_image` | `qrc:/images/android/welcome_image.png` | Image on the first wizard page. |
+| <a id="zowi_found_image"></a>`zowi_found_image` | `qrc:/images/android/zowi_found_image.png` | Image when a Zowi is found (wizard, rename). |
+| <a id="zowi_not_found_image"></a>`zowi_not_found_image` | `qrc:/images/android/zowi_not_found_image.png` | Not read at the moment. |
 
 ### Colors
 
@@ -250,21 +251,88 @@ the same value as a built-in fallback.
 
 | Key | Default | Used for |
 |-----|---------|----------|
-| `color_primary` | `#2d5a2d` | Main text and outlines. |
-| `color_accent` | `#21a69b` | Accent buttons, highlights. |
-| `color_accent_pressed` | `#17736c` | Accent buttons while pressed. |
-| `color_error` | `#c0392b` | Error messages. |
-| `color_danger` | `#e74c3c` | Destructive actions (disconnect, forget). |
-| `color_warning` | `#e67e22` | Warnings and notices. |
-| `color_warning_text` | `#f1c40f` | Text on the message bar. |
-| `color_bg_app` | `#f4f9f4` | App background. |
-| `color_bg_hover` | `#e0f0e0` | Hover / highlighted rows. |
-| `color_bg_connecting` | `#eaf2fb` | Status bar while connecting. |
-| `color_bg_connected` | `#e8f5e8` | Connected state backgrounds. |
-| `color_bg_low_battery` | `#fdecea` | Status bar with low battery. |
-| `color_bg_disconnected` | `#fff3e0` | Status bar when disconnected. |
-| `color_bg_disabled` | `#e6e6e6` | Disabled controls. |
-| `color_fg_disabled` | `#9e9e9e` | Text on disabled controls. |
-| `color_border_disabled` | `#c8c8c8` | Borders of disabled controls. |
-| `color_fg_connecting` | `#2980b9` | Text while connecting. |
-| `color_firmware` | `#8a6d1f` | Firmware / update indicators. |
+| <a id="color_primary"></a>`color_primary` | `#2d5a2d` | Main text and outlines. |
+| <a id="color_accent"></a>`color_accent` | `#21a69b` | Accent buttons, highlights. |
+| <a id="color_accent_pressed"></a>`color_accent_pressed` | `#17736c` | Accent buttons while pressed. |
+| <a id="color_error"></a>`color_error` | `#c0392b` | Error messages. |
+| <a id="color_danger"></a>`color_danger` | `#e74c3c` | Destructive actions (disconnect, forget). |
+| <a id="color_warning"></a>`color_warning` | `#e67e22` | Warnings and notices. |
+| <a id="color_warning_text"></a>`color_warning_text` | `#f1c40f` | Text on the message bar. |
+| <a id="color_bg_app"></a>`color_bg_app` | `#f4f9f4` | App background. |
+| <a id="color_bg_hover"></a>`color_bg_hover` | `#e0f0e0` | Hover / highlighted rows. |
+| <a id="color_bg_connecting"></a>`color_bg_connecting` | `#eaf2fb` | Status bar while connecting. |
+| <a id="color_bg_connected"></a>`color_bg_connected` | `#e8f5e8` | Connected state backgrounds. |
+| <a id="color_bg_low_battery"></a>`color_bg_low_battery` | `#fdecea` | Status bar with low battery. |
+| <a id="color_bg_disconnected"></a>`color_bg_disconnected` | `#fff3e0` | Status bar when disconnected. |
+| <a id="color_bg_disabled"></a>`color_bg_disabled` | `#e6e6e6` | Disabled controls. |
+| <a id="color_fg_disabled"></a>`color_fg_disabled` | `#9e9e9e` | Text on disabled controls. |
+| <a id="color_border_disabled"></a>`color_border_disabled` | `#c8c8c8` | Borders of disabled controls. |
+| <a id="color_fg_connecting"></a>`color_fg_connecting` | `#2980b9` | Text while connecting. |
+| <a id="color_firmware"></a>`color_firmware` | `#8a6d1f` | Firmware / update indicators. |
+
+## Keys in alphabetical order
+
+Every key, linked to its description.
+
+- [`achievements_days_of_use`](#achievements_days_of_use) — Achievements
+- [`achievements_easter_egg`](#achievements_easter_egg) — Achievements
+- [`achievements_enabled`](#achievements_enabled) — Achievements
+- [`achievements_lock_content`](#achievements_lock_content) — Achievements
+- [`achievements_notify`](#achievements_notify) — Achievements
+- [`achievements_robot_celebration`](#achievements_robot_celebration) — Achievements
+- [`allow_environment_config`](#allow_environment_config) — Configuration layers
+- [`allow_user_config`](#allow_user_config) — Configuration layers
+- [`button_quit_visible`](#button_quit_visible) — Window and messages
+- [`button_scan_visible`](#button_scan_visible) — Window and messages
+- [`color_accent`](#color_accent) — Colors
+- [`color_accent_pressed`](#color_accent_pressed) — Colors
+- [`color_bg_app`](#color_bg_app) — Colors
+- [`color_bg_connected`](#color_bg_connected) — Colors
+- [`color_bg_connecting`](#color_bg_connecting) — Colors
+- [`color_bg_disabled`](#color_bg_disabled) — Colors
+- [`color_bg_disconnected`](#color_bg_disconnected) — Colors
+- [`color_bg_hover`](#color_bg_hover) — Colors
+- [`color_bg_low_battery`](#color_bg_low_battery) — Colors
+- [`color_border_disabled`](#color_border_disabled) — Colors
+- [`color_danger`](#color_danger) — Colors
+- [`color_error`](#color_error) — Colors
+- [`color_fg_connecting`](#color_fg_connecting) — Colors
+- [`color_fg_disabled`](#color_fg_disabled) — Colors
+- [`color_firmware`](#color_firmware) — Colors
+- [`color_primary`](#color_primary) — Colors
+- [`color_warning`](#color_warning) — Colors
+- [`color_warning_text`](#color_warning_text) — Colors
+- [`connect_timeout`](#connect_timeout) — Connection and robot
+- [`dev_mode`](#dev_mode) — Logging and development
+- [`factory_firmware_path`](#factory_firmware_path) — Firmware restore
+- [`hospital_url`](#hospital_url) — Links and images
+- [`know_more`](#know_more) — Links and images
+- [`log_level`](#log_level) — Logging and development
+- [`low_battery_threshold`](#low_battery_threshold) — Connection and robot
+- [`memory_help`](#memory_help) — Help dialogs and games
+- [`message_duration`](#message_duration) — Window and messages
+- [`mouths_help`](#mouths_help) — Help dialogs and games
+- [`mouths_target_onscreen`](#mouths_target_onscreen) — Help dialogs and games
+- [`ranking_enabled`](#ranking_enabled) — Ranking
+- [`ranking_online_allowed`](#ranking_online_allowed) — Ranking
+- [`ranking_online_read_url`](#ranking_online_read_url) — Ranking
+- [`ranking_online_submit_url`](#ranking_online_submit_url) — Ranking
+- [`restore_simulate_low_battery`](#restore_simulate_low_battery) — Firmware restore
+- [`splash_anim_cooldown`](#splash_anim_cooldown) — Links and images
+- [`splash_anim_delay`](#splash_anim_delay) — Links and images
+- [`splash_anim_enabled`](#splash_anim_enabled) — Links and images
+- [`splash_image`](#splash_image) — Links and images
+- [`start_image`](#start_image) — Links and images
+- [`status_bar_height`](#status_bar_height) — Window and messages
+- [`timeline_help`](#timeline_help) — Help dialogs and games
+- [`timeline_selector_dialog_size_ratio`](#timeline_selector_dialog_size_ratio) — Timeline
+- [`timeline_selectors_as_dialogs`](#timeline_selectors_as_dialogs) — Timeline
+- [`transport`](#transport) — Connection and robot
+- [`usb_baud`](#usb_baud) — Connection and robot
+- [`usb_bootloader_baud`](#usb_bootloader_baud) — Connection and robot
+- [`welcome_image`](#welcome_image) — Links and images
+- [`window_size_ratio`](#window_size_ratio) — Window and messages
+- [`zowi_default_name`](#zowi_default_name) — Connection and robot
+- [`zowi_found_image`](#zowi_found_image) — Links and images
+- [`zowi_mac_prefix`](#zowi_mac_prefix) — Connection and robot
+- [`zowi_not_found_image`](#zowi_not_found_image) — Links and images
