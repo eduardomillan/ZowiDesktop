@@ -24,6 +24,7 @@
 | `renameRequested()` | "Rename" option | `main.qml`: push→ WizardRename |
 | `forgetCompleted()` | "Forget" flow finished | `main.qml`: replace→ Welcome |
 | `calibrationRequested()` | "Calibrate" option | `main.qml`: push→ Calibration |
+| `themeDialog` | "Theme" option | Dialog in `SettingsScreen.qml`: one row per theme (`Theme.themeIds()`) with five sample colors; choosing applies it (`Theme.applyTheme`), saves `theme` in `Session` and closes. See `COLORS_HOWTO.md` |
 | `languageRequested()` | "Language" option | `main.qml`: replace the **whole stack** (`stack.replace(null, …)`) with Splash, where the language is picked; "Continue" then goes to Home again (registered Zowi, wizard flag and connection untouched) |
 
 ## QML context used

@@ -2,7 +2,7 @@
 
 > How the colors of the app are defined and used: every color is a `color_*` key of
 > `config.json`, the screens read it through the `Theme` module, and a check keeps literal
-> colors out of the QML. This is the base for color themes (TN14).
+> colors out of the QML. On top of it, color themes (Classic, Dark, High contrast) the user picks in Settings.
 
 ## Table of Contents
 
@@ -12,7 +12,7 @@
 - [What is not themable](#what-is-not-themable)
 - [Adding or changing a color](#adding-or-changing-a-color)
 - [The check](#the-check)
-- [Notes for color themes](#notes-for-color-themes)
+- [Color themes](#color-themes)
 
 ---
 
@@ -36,7 +36,7 @@ Allowed: `"transparent"`, and colors derived from a `Theme` one (`Qt.darker(Them
   environment / user layers). `config.json` is the **only** place with a default: the QML has no
   fallback values.
 - The properties notify: `Theme.setColor("primary", "#112233")` repaints every open screen that uses
-  `Theme.primary`. Nothing calls it yet (that is TN14); `test_theme` checks that a QML binding follows it.
+  `Theme.primary`. Color themes call it (see below); `test_theme` checks that a QML binding follows it.
 - Values are text (`"#rrggbb"`), like `Config.get` returned, so they can still be used where a color is expected.
 - A typo in a role (`Theme.primry`) gives `undefined` in QML without a warning: the check below catches it.
 
@@ -85,12 +85,37 @@ These files are listed in `scripts/check_colors.py` as allowed to have literal c
 
 `test_theme` checks the role names and that a QML binding follows `setColor`.
 
-## Notes for color themes
+## Color themes
 
-TN14 only has to decide where themes live and how the choice is stored: a theme is a set of `color_*`
-values applied with `Theme.setColor` for each one (and saved for the next run). Nothing else in the
-screens needs to change. A high-contrast theme should check the pairs that sit on each other
-(`text_inverse` on `primary` / `accent` / `danger`, `text` on `surface`, `text_on_warning` on `warning_text`).
+A theme is a named set of `color_*` values. They are files in `themes/<id>.json`, built into the
+app (`themes.qrc` is generated like the others, so a new file only needs a rebuild):
+
+```json
+{ "colors": { "color_bg_app": "#121a14", "color_primary": "#8fd18f" } }
+```
+
+- Shipped themes: **`classic`** (no file content: the colors of `config.json`, the default),
+  **`dark`** and **`high_contrast`** (black on white with strong borders; the contrast of its text
+  pairs is at least 7:1 and `test_theme` checks it).
+- A theme may define only some colors: the others keep the value of `config.json` (including any
+  system / environment / user override). The dark and high contrast themes define all 48.
+- The name shown in Settings is the translation `theme_<id>` in the `SettingsScreen.qml` context of
+  every `i18n/zowi_*.json`: a new theme needs it in the five languages.
+- **Choosing:** Settings → **Theme** opens a list with a sample of colors per theme; picking one applies it
+  at once (no restart) and saves its id in the session (`theme`), so it is the same at the next start.
+  An id that no longer exists falls back to `classic`.
+- API (`ThemeController`): `themeIds()`, `currentTheme()`, `applyTheme(id)` (false if it does not exist),
+  `themeColors(id)` (for samples), `setColor(role, value)` for a single color.
+- Not done yet: themes of the user (files in a data folder). The format is already the same.
+- To try a theme without the GUI: `PREVIEW_THEME=dark zowi_screen_preview <screen.qml>`.
+
+### Making a new theme
+
+1. Copy `themes/dark.json` to `themes/<id>.json` and change the values.
+2. Add `theme_<id>` to the five `i18n` files (context `SettingsScreen.qml`).
+3. Rebuild and run `ctest -R test_theme` (valid colors, only existing keys, contrast of the shipped ones).
+4. Look at it with `PREVIEW_THEME=<id>`: the PNG images (robot, icons) do not change with a theme,
+   so a very dark theme must keep them readable.
 
 ## History
 

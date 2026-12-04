@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   movement, an animation and a mouth), "Elephant memory" (20 points in Memory) and "On the
   podium" (reach the top 3 of the world ranking). There are now 28 in total, and none of the new
   ones locks anything.
+- **Color themes.** In Settings there is a new **Theme** option with three themes: Classic (the usual colors),
+  Dark, and High contrast, for people who need more contrast. The change is instant and the app remembers it.
 - **Every color of the app can be changed in the configuration.** There are now 48 color settings
   (for example the text on buttons, the dialog background or the colors of the Timeline chips), and an
   installation can change any of them. A few almost identical greys and reds were merged into one, so some

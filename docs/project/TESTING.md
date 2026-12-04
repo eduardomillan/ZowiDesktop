@@ -257,6 +257,7 @@ check have unit tests in `src/gui/tests/` (`test_session_controller`, `test_onli
   [BUILD.md](BUILD.md).
 - **`check_colors`** (CTest, `scripts/check_colors.py`): fails if a `.qml` file has a color literal or a
   `Config.get("color_...")`, or uses a `Theme` role that is not a `color_*` key (see [COLORS_HOWTO.md](COLORS_HOWTO.md)).
+- **Themes**: `test_theme` checks the theme files (valid JSON, existing `color_*` keys, valid colors, WCAG contrast of the dark and high contrast ones) and that applying a theme changes and restores the colors. To look at one: `PREVIEW_THEME=dark` with `zowi_screen_preview`.
 - **Before / after captures**: a change that must not alter the look (like moving colors to
   configuration) can be checked by rendering every screen with `zowi_screen_preview` and
   `PREVIEW_GRAB_DIR` before and after, and comparing the images pixel by pixel.
