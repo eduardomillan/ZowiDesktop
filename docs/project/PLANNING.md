@@ -261,7 +261,7 @@ src/
 
 - [x] Achievement thresholds configurable in `config.json` (`achievements_*`), and the original vs added achievements documented in [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md)
 
-- [x] Color themes (TN14) — Classic, Dark and High contrast, chosen in Settings and kept between runs; see [COLORS_HOWTO.md](COLORS_HOWTO.md#color-themes)
+- [x] Color themes (TN14) — Classic, Dark, High contrast, Orange, Blue and Brown, chosen in Settings and kept between runs; see [COLORS_HOWTO.md](COLORS_HOWTO.md#color-themes)
 - [x] All colors configurable (TM3) — the 48 `color_*` keys of `config.json`, read through the `Theme` module, with a check that keeps literal colors out of the QML; see [COLORS_HOWTO.md](COLORS_HOWTO.md)
 
 - [x] Start screen: 15 logo animations and a flash when the cool-down ends; see [ANIMATIONS.md](ANIMATIONS.md#splash-logo-animation)

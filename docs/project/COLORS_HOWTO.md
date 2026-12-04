@@ -95,10 +95,12 @@ app (`themes.qrc` is generated like the others, so a new file only needs a rebui
 ```
 
 - Shipped themes: **`classic`** (no file content: the colors of `config.json`, the default),
-  **`dark`** and **`high_contrast`** (black on white with strong borders; the contrast of its text
-  pairs is at least 7:1 and `test_theme` checks it).
+  **`dark`**, **`high_contrast`** (black on white with strong borders; the contrast of its text
+  pairs is at least 7:1) and three light colour themes, **`orange`**, **`blue`** and **`brown`**, that change the
+  main palette (buttons, text, backgrounds, borders) and keep the meaning colors (red for danger, etc.).
+  `test_theme` checks the contrast of the text pairs of all of them.
 - A theme may define only some colors: the others keep the value of `config.json` (including any
-  system / environment / user override). The dark and high contrast themes define all 48.
+  system / environment / user override). The dark and high contrast themes define all 48; the orange, blue and brown ones define about 20.
 - The name shown in Settings is the translation `theme_<id>` in the `SettingsScreen.qml` context of
   every `i18n/zowi_*.json`: a new theme needs it in the five languages.
 - **Choosing:** Settings → **Theme** opens a list with a sample of colors per theme; picking one applies it
