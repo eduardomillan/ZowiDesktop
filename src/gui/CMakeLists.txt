@@ -165,7 +165,7 @@ if(BUILD_TESTS)
     add_executable(test_theme tests/test_theme.cpp controllers/ThemeController.cpp controllers/ConfigController.cpp)
     target_include_directories(test_theme PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_compile_definitions(test_theme PRIVATE ZOWI_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
-    target_link_libraries(test_theme PRIVATE Zowi::core Qt${ZOWI_QT_VERSION}::Core Qt${ZOWI_QT_VERSION}::Qml)
+    target_link_libraries(test_theme PRIVATE Zowi::core Qt${ZOWI_QT_VERSION}::Core Qt${ZOWI_QT_VERSION}::Gui Qt${ZOWI_QT_VERSION}::Qml)
     add_test(NAME test_theme COMMAND test_theme)
 
     # No colour of its own in the QML: every colour is a color_* key (see COLORS_HOWTO.md).
