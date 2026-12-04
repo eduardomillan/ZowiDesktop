@@ -234,7 +234,7 @@ src/
 
 ### M12 — Achievements 🚧
 
-- [x] Achievements layer — 17 achievements, unlock rules, collection screen, unlock notice, locked gamepad movements and Mouths Editor, Settings reset, `zowi_cli achievements`, and the `achievements_*` config switches that turn the layer (or only its locking) on or off; see `ACHIEVEMENTS_HOWTO.md`
+- [x] Achievements layer — 18 achievements, unlock rules, collection screen, unlock notice, locked gamepad movements and Mouths Editor, Settings reset, `zowi_cli achievements`, and the `achievements_*` config switches that turn the layer (or only its locking) on or off; see `ACHIEVEMENTS_HOWTO.md`
 
 - [x] Enhance renaming, max. length, chars allowed — letters only, at most 10 bytes (firmware buffer), validated in core, CLI and the pairing screen
 
@@ -247,6 +247,8 @@ src/
 - [x] Review transport and connection scenarios; see [test checklist](TRANSPORT_HOWTO.md#6-test-checklist-casuistics)
 
 - [x] Configure an APT repository
+
+- [ ] New achievements — 10 planned (`hello`, `new_name`, `both_ways`, `new_brain`, `top_student`, `mouth_artist`, `dj`, `choreographer`, `memory_elephant`, `podium`); see [Planned achievements](ACHIEVEMENTS_HOWTO.md#planned-achievements)
 
 - [ ] Complete CLI with diagnostic commands
 
