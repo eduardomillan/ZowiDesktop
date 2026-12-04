@@ -50,7 +50,7 @@ Status:
 | **0.11.1** | M12 | Manual update check in Settings | ✅ |
 | **0.11.2** | M12 | Timeline sequences ending with a movement count, shorter window titles | ✅ |
 | **0.11.3** | M12 | Calibration from zero trims with explanatory texts and a CALIBRATED celebration, player and score in the status bar, USB robot mismatch notice, `calibrated` achievement | ✅ |
-| **0.11.4** | M12 | Ten new achievements with configurable thresholds, nine more start-screen animations with a ready flash, all colors configurable (`Theme` module) | 🚧 |
+| **0.12.0** | M12 | Ten new achievements with configurable thresholds, nine more start-screen animations with a ready flash, all colors configurable and six color themes (`Theme` module) | 🚧 |
 
 
 ## Architecture
@@ -266,14 +266,14 @@ src/
 
 - [x] Start screen: 15 logo animations and a flash when the cool-down ends; see [ANIMATIONS.md](ANIMATIONS.md#splash-logo-animation)
 
+
+### Future milestones 🕒
+
 - [ ] Complete CLI with diagnostic commands
 
 - [ ] Improve the CLI shell with history
 
 - [ ] Projects in CLI. List, show, reset, prefs, etc.
-
-
-### Future milestones 🕒
 
 - [ ] Review the privacy policy (`PRIVACY.md`, draft) with the Generalitat's data protection office
 

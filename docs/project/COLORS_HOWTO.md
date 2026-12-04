@@ -122,7 +122,7 @@ app (`themes.qrc` is generated like the others, so a new file only needs a rebui
 
 ## History
 
-TM3 (0.11.4) moved about 480 colors of the QML into configuration. The default values did not change,
+TM3 (0.12.0) moved about 480 colors of the QML into configuration. The default values did not change,
 with a few exceptions where two almost identical greys or reds were merged into one key: the locked
 and disabled texts (`#8a8a8a`, `#777777`, `#999999` → `fg_disabled`), the secondary text (`#555555` →
 `text_secondary`), the pressed primary button of the calibration screen (`#1c3a1c` →

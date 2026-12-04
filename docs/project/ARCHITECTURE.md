@@ -74,7 +74,7 @@ Core business logic. Zero Qt dependency. Testable on any platform.
 | `ZowiDiceGame` | Logic of the Memory game ("Zowi says"): the random action sequence and the rounds |
 | `MouthsGame` | Logic of the Draw-the-mouths game: rounds, levels and matching |
 | `TimelineCommand`, `TimelinePlayer`, `timelineScore()` | Timeline chips and their JSON, the chip name -> wire command resolution (`timelineWireCommand`: movements, 13 gestures, 22 mouths), durations and allowed directions, the expansion of repetitions into steps (`buildTimelineSteps`), the step-by-step playback paced by the robot's acks (`TimelinePlayer`, which also says what the host does after each `&&F`), and the score of a completed sequence |
-| `AchievementsStore`, `achievements.h` | The 17 achievements, their persistence (own `ZowiAchievements.json`), usage counters and the pure unlock rules (see `ACHIEVEMENTS_HOWTO.md`) |
+| `AchievementsStore`, `achievements.h` | The 28 achievements, their persistence (own `ZowiAchievements.json`), usage counters and the pure unlock rules (see `ACHIEVEMENTS_HOWTO.md`) |
 | `RankingStore` | Global ranking of local players (`Player-NNN`) in its own `ZowiRanking.json` (see `RANKING_HOWTO.md`) |
 | `ranking_online.h` | Parsing/validation of the public world ranking JSON (no network code) |
 | `transport_constants.h` | `usb` / `bt` transport identifiers stored in the session |

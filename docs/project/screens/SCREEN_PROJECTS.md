@@ -55,7 +55,7 @@
 2. **Achievements layer (implemented).** Passing the quiz marks the project
    complete **and** awards its achievement: `ProjectScreen.onQuizFinished` calls
    `Achievements.projectCompleted(project.achievementId)` (a no-op when the layer is
-   off or the id is not one of the 17). The switch is the `achievements_enabled`
+   off or the id is not one of the 28). The switch is the `achievements_enabled`
    config key; see `../ACHIEVEMENTS_HOWTO.md`.
 3. **Firmware is flashed from the project's own window.** Reprogram flashes
    `ZOWI_Alarm_v2.hex`, Adivinawi flashes `ZOWI_Adivinawi_v2.hex` — both from
@@ -105,7 +105,7 @@ The metadata `project.json` mirrors the Android `com.bq.zowi.models.Project`:
   see decision 3); currently only Reprogram (Alarm) and Adivinawi carry a
   non-empty value, more can be added later.
 - `achievement_id` — achievement awarded when the quiz is passed (see decision 2).
-  An id that is not one of the 17 achievements (e.g. the "mouth" project's)
+  An id that is not one of the 28 achievements (e.g. the "mouth" project's)
   awards nothing.
 - `action_target` — optional in-app navigation target for the third footer
   button (e.g. `"gamepad"` in `move`); empty/absent hides the button. Mapped

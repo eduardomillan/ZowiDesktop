@@ -50,7 +50,7 @@ logic:
 | `projects_store`, `projects_preferences_store`, `project_model` | Discover projects (metadata, pages, quizzes) and their preferences | ✅ std C++ (resource loader injectable) |
 | `zowi_dice`, `mouths_game` | Game logic: Memory ("Zowi says") and Draw the mouths | ✅ std C++ |
 | `timeline_command`, `timeline_player`, `timeline_score` | Timeline chips and their resolution to commands, step expansion, playback paced by the robot's acks (next action after each ack), score of a completed sequence | ✅ std C++ |
-| `achievements` | The 17 achievements, their store and the pure unlock rules (second launch, days of use, first visits, Timeline chips, game thresholds) | ✅ std C++ |
+| `achievements` | The 28 achievements, their store and the pure unlock rules (second launch, days of use, first visits, Timeline chips, game thresholds) | ✅ std C++ |
 | `ranking_store`, `ranking_online` | Local `Player-NNN` ranking; parsing/validation of the optional world ranking (no network code: the host owns the transport) | ✅ std C++ |
 | `scheduler` | `Scheduler` interface: injected clock and one-shot timers (`QtScheduler` in the GUI; a mobile host supplies its own, e.g. `Handler`/`Timer`) | ✅ std C++ |
 | `connection_rules` | Situation state machine (`computeSituation`), warn-once low-battery rule, connect-timeout bookkeeping | ✅ std C++ |

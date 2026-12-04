@@ -66,8 +66,8 @@ saved keeps it.
 | Kind | Achievements | Added in |
 |------|--------------|----------|
 | Robot | `calibrated` | 0.11.3 |
-| Robot | `hello`, `new_name`, `both_ways`, `new_brain`, `dj` | 0.11.4 |
-| Games | `top_student`, `mouth_artist`, `choreographer`, `memory_elephant`, `podium` | 0.11.4 |
+| Robot | `hello`, `new_name`, `both_ways`, `new_brain`, `dj` | 0.12.0 |
+| Games | `top_student`, `mouth_artist`, `choreographer`, `memory_elephant`, `podium` | 0.12.0 |
 
 The *robot* kind and the world-ranking achievement (`podium`) do not exist in the original
 app; none of the added ones locks content (see [What achievements lock](#what-achievements-lock)).
