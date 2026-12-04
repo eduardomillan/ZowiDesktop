@@ -204,6 +204,14 @@ QString ProjectsController::projectTitleForAchievement(const QString &achievemen
     return QString();
 }
 
+QStringList ProjectsController::quizAchievementIds() const {
+    QStringList ids;
+    for (const auto &p : m_projectsStore.getAllProjects()) {
+        if (!p.achievementId.empty()) ids << QString::fromStdString(p.achievementId);
+    }
+    return ids;
+}
+
 bool ProjectsController::isCompleted(const QString &id) const {
     std::string key = id.toStdString() + "_project_completeness";
     return m_session->getString(QString::fromStdString(key)) == "true";

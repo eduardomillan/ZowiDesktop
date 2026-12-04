@@ -42,6 +42,7 @@ ScreenTemplate {
         if (Robot.connected) {
             var cmd = Commands.mouth(grid.matrix)
             Robot.sendData(cmd)
+            Achievements.mouthSent(cmd)
             console.log("[MouthEditorScreen] sent: " + cmd.trim())
         }
     }

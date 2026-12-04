@@ -21,6 +21,8 @@ public:
     Q_INVOKABLE bool isCompleted(const QString &id) const;
     // Title of the project that awards `achievementId` ("" when none does).
     Q_INVOKABLE QString projectTitleForAchievement(const QString &achievementId) const;
+    // Ids of the achievements that passing a project quiz awards.
+    QStringList quizAchievementIds() const;
     Q_INVOKABLE bool isQuizBlocked(const QString &id) const;
     Q_INVOKABLE int getBlockadeRemainingMs(const QString &id) const;
     Q_INVOKABLE void blockQuiz(const QString &id, int durationMs);

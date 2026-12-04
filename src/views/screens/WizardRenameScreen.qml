@@ -239,6 +239,7 @@ ScreenTemplate {
         statusText.color = Config.get("color_primary") || "#2d5a2d"
         statusText.visible = true
         Robot.setDeviceName(name)
+        Achievements.robotRenamed()
         wizardRename.renamed(name)
     }
 

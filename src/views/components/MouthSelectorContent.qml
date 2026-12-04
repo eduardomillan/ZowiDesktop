@@ -71,6 +71,7 @@ Item {
         selectedMouth = name
         if (executePreviewed) {
             send(cmd)
+            if (Robot.connected) Achievements.mouthSent(cmd)
             console.log("[MouthScreen] " + name + " -> L command sent")
         }
         mouthSelected(name)

@@ -259,6 +259,7 @@ void OnlineRankingClient::handleSubmitReply(QNetworkReply *reply, int number, bo
         qInfo() << "[RankingOnline] Shared" << m_ranking->playerName(number) << "total" << response.total
                 << "position" << response.position;
         setShareState(m_sharing ? Shared : ShareIdle);
+        emit shared(response.position);
         if (m_state != Idle) refresh();
         return;
     case zowi::SubmitStatus::Taken:

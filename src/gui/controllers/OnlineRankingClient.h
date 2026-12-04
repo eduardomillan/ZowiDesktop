@@ -91,6 +91,8 @@ public:
 signals:
     void worldChanged();
     void shareChanged();
+    // The server accepted a score; `position` is the 1-based world position (0 = unknown).
+    void shared(int position);
 
 private:
     void setState(WorldState state);

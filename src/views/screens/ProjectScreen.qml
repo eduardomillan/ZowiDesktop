@@ -103,9 +103,10 @@ ScreenTemplate {
             projectScreen.installing = false
             installBatteryLow = false
             installProgress = success ? 100 : 0
-            if (success)
+            if (success) {
                 msgBar.show(fwText("firmware_success"))
-            else
+                Achievements.firmwareInstalled()
+            } else
                 msgBar.show(tr("firmware_failed"), Config.get("color_error") || "#c0392b")
         }
         function onFirmwareRestoreBatteryLow(level) {

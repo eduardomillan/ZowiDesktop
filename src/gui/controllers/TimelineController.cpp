@@ -228,7 +228,8 @@ void TimelineController::sendNextCommand() {
         const bool eligible = zowi::timelineQualifiesForRanking(m_playedCommands);
         qInfo() << "[Timeline] Sequence completed; score" << score << "eligible" << eligible;
         emit sequenceCompleted(score, eligible, static_cast<int>(m_playedCommands.size()),
-                               zowi::timelineDistinctMovements(m_playedCommands));
+                               zowi::timelineDistinctMovements(m_playedCommands),
+                               zowi::timelineItemKinds(m_playedCommands));
     }
 }
 

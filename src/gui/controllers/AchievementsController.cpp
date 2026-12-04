@@ -1,11 +1,11 @@
 #include "AchievementsController.h"
 
+#include <algorithm>
+
 #include <QDate>
 #include <QDebug>
 
-#include <zowi/mouths_game.h>
 #include <zowi/robot_commands.h>
-#include <zowi/zowi_dice.h>
 
 #include <zowi/config_store.h>
 
@@ -23,9 +23,22 @@ AchievementsController::Settings AchievementsController::settingsFrom(const Conf
     s.notify = flag("achievements_notify", true);
     s.robotCelebration = flag("achievements_robot_celebration", true);
     s.easterEgg = flag("achievements_easter_egg", true);
-    bool ok = false;
-    const int days = config.get(QStringLiteral("achievements_days_of_use")).toInt(&ok);
-    if (ok && days > 0) s.daysOfUse = days;
+    // Thresholds: a positive whole number replaces the default, anything else is ignored.
+    auto threshold = [&](const char *key, int &target) {
+        bool ok = false;
+        const int value = config.get(QString::fromLatin1(key)).toInt(&ok);
+        if (ok && value > 0) target = value;
+    };
+    threshold("achievements_choreography_kinds", s.rules.choreographyKinds);
+    threshold("achievements_dance_movements", s.rules.danceMovements);
+    threshold("achievements_days_of_use", s.rules.daysOfUse);
+    threshold("achievements_memory_elephant_score", s.rules.memoryElephant);
+    threshold("achievements_memory_score", s.rules.memoryScore);
+    threshold("achievements_mouths_level", s.rules.mouthsLevel);
+    threshold("achievements_mouths_sent", s.rules.mouthsSent);
+    threshold("achievements_podium_places", s.rules.podiumPlaces);
+    threshold("achievements_sounds_played", s.rules.soundsPlayed);
+    threshold("achievements_timeline_chips", s.rules.timelineChips);
     return s;
 }
 
@@ -33,11 +46,34 @@ AchievementsController::AchievementsController(const Settings &settings, QObject
     : QObject(parent)
     , m_settings(settings)
 {
-    // Keep the rule thresholds in sync with the games' own configuration.
-    m_rules.daysOfUse = settings.daysOfUse > 0 ? settings.daysOfUse : 4;
-    m_rules.memoryScore = zowi::ZowiDiceConfig{}.achievementThreshold;
-    m_rules.mouthsLevel = zowi::MouthsGameConfig{}.achievementLevelThreshold;
+    m_rules = settings.rules;
     refresh();
+}
+
+void AchievementsController::setRobotController(RobotController *robot)
+{
+    m_robot = robot;
+    if (m_robot) {
+        connect(m_robot, &RobotController::connectionChanged,
+                this, &AchievementsController::onRobotConnectionChanged);
+    }
+}
+
+void AchievementsController::setQuizAchievementIds(const QStringList &ids)
+{
+    m_quizIds.clear();
+    for (const auto &id : ids) {
+        const std::string s = id.toStdString();
+        if (zowi::AchievementsStore::isKnown(s) &&
+            std::find(m_quizIds.begin(), m_quizIds.end(), s) == m_quizIds.end())
+            m_quizIds.push_back(s);
+    }
+    emit achievementsChanged();
+}
+
+int AchievementsController::quizCount() const
+{
+    return static_cast<int>(m_quizIds.size());
 }
 
 void AchievementsController::refresh()
@@ -130,11 +166,20 @@ void AchievementsController::projectCompleted(const QString &achievementId)
     // example a new project without one) simply awards nothing.
     if (achievementId.isEmpty()) return;
     unlock(achievementId);
+    checkTopStudent();
+}
+
+void AchievementsController::checkTopStudent()
+{
+    std::vector<std::string> unlocked;
+    for (const auto &id : m_unlocked) unlocked.push_back(id.toStdString());
+    if (zowi::unlocksTopStudent(m_quizIds, unlocked)) unlock(QStringLiteral("top_student"));
 }
 
 void AchievementsController::onMemoryGameOver(int score)
 {
     if (zowi::unlocksInLove(score, m_rules)) unlock(QStringLiteral("in_love"));
+    if (zowi::unlocksMemoryElephant(score, m_rules)) unlock(QStringLiteral("memory_elephant"));
 }
 
 void AchievementsController::onMouthsGameOver(int score)
@@ -142,12 +187,55 @@ void AchievementsController::onMouthsGameOver(int score)
     if (zowi::unlocksMouthsEditor(score, m_rules)) unlock(QStringLiteral("mouths_editor"));
 }
 
-void AchievementsController::onTimelineCompleted(int score, bool eligible, int chips, int movements)
+void AchievementsController::onTimelineCompleted(int score, bool eligible, int chips, int movements, int kinds)
 {
     Q_UNUSED(score)
     Q_UNUSED(eligible)
     if (zowi::unlocksAnxious(chips, m_rules)) unlock(QStringLiteral("anxious"));
     if (zowi::unlocksAscendingTurn(movements, m_rules)) unlock(QStringLiteral("ascending_turn"));
+    if (zowi::unlocksChoreographer(kinds, m_rules)) unlock(QStringLiteral("choreographer"));
+}
+
+void AchievementsController::mouthSent(const QString &command)
+{
+    if (!m_settings.enabled) return;
+    const int distinct = m_store.addDistinct(zowi::kMouthsSentSet, command.trimmed().toStdString());
+    if (zowi::unlocksMouthArtist(distinct, m_rules)) unlock(QStringLiteral("mouth_artist"));
+}
+
+void AchievementsController::soundPlayed(int melodyId)
+{
+    if (!m_settings.enabled) return;
+    const int distinct = m_store.addDistinct(zowi::kSoundsPlayedSet, std::to_string(melodyId));
+    if (zowi::unlocksDj(distinct, m_rules)) unlock(QStringLiteral("dj"));
+}
+
+void AchievementsController::robotRenamed()
+{
+    unlock(QStringLiteral("new_name"));
+}
+
+void AchievementsController::firmwareInstalled()
+{
+    unlock(QStringLiteral("new_brain"));
+}
+
+void AchievementsController::onWorldPosition(int position)
+{
+    if (zowi::unlocksPodium(position, m_rules)) unlock(QStringLiteral("podium"));
+}
+
+void AchievementsController::onRobotConnectionChanged()
+{
+    if (!m_settings.enabled || !m_robot || !m_robot->isConnected()) return;
+    unlock(QStringLiteral("hello"));
+    const int transport = m_robot->activeTransport();
+    if (transport == RobotController::Usb) m_store.markVisited(zowi::kUsbTransport);
+    else if (transport == RobotController::Bluetooth) m_store.markVisited(zowi::kBluetoothTransport);
+    else return;
+    if (zowi::unlocksBothWays(m_store.hasVisited(zowi::kUsbTransport),
+                              m_store.hasVisited(zowi::kBluetoothTransport)))
+        unlock(QStringLiteral("both_ways"));
 }
 
 void AchievementsController::onCalibrated()

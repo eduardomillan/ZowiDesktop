@@ -23,6 +23,16 @@ QtObject {
         case "anxious":        return tr("cond_anxious").arg(Achievements.timelineChips)
         case "in_love":        return tr("cond_in_love").arg(Achievements.memoryScore)
         case "mouths_editor":  return tr("cond_mouths").arg(Achievements.mouthsLevel)
+        case "top_student":    return tr("cond_top_student").arg(Achievements.quizCount)
+        case "mouth_artist":   return tr("cond_mouth_artist").arg(Achievements.mouthsSent)
+        case "choreographer":  return tr("cond_choreographer")
+        case "memory_elephant": return tr("cond_memory_elephant").arg(Achievements.memoryElephantScore)
+        case "podium":         return tr("cond_podium").arg(Achievements.podiumPlaces)
+        case "hello":          return tr("cond_hello")
+        case "new_name":       return tr("cond_new_name")
+        case "both_ways":      return tr("cond_both_ways")
+        case "new_brain":      return tr("cond_new_brain")
+        case "dj":             return tr("cond_dj").arg(Achievements.soundsPlayed)
         default:
             // Projects award the rest: name the lesson that does.
             var project = Projects.projectTitleForAchievement(id)

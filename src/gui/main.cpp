@@ -186,6 +186,7 @@ int main(int argc, char *argv[])
     RankingController ranking(zowi::ConfigStore::parseBool(config.get("ranking_enabled").toStdString(), true));
     AchievementsController achievements(AchievementsController::settingsFrom(config));
     achievements.setRobotController(&robot);
+    achievements.setQuizAchievementIds(projects.quizAchievementIds());
     // Game results that can unlock achievements (Memory, Draw the mouths, Timeline).
     QObject::connect(&zowiDice, &ZowiDiceController::gameOver, &achievements, &AchievementsController::onMemoryGameOver);
     QObject::connect(&mouths, &MouthsGameController::gameOver, &achievements, &AchievementsController::onMouthsGameOver);
@@ -195,6 +196,7 @@ int main(int argc, char *argv[])
         zowi::ConfigStore::parseBool(config.get("ranking_online_allowed").toStdString(), true),
         config.get("ranking_online_read_url"), config.get("ranking_online_submit_url"));
     onlineRanking.setSession(&session);
+    QObject::connect(&onlineRanking, &OnlineRankingClient::shared, &achievements, &AchievementsController::onWorldPosition);
     g_logLevel = logLevelFromName(config.get("log_level"));
     robot.setSessionController(&session);
 

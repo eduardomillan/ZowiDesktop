@@ -73,6 +73,7 @@ ScreenTemplate {
             return
         playingMelody = name
         send(Commands.sing(id))
+        if (Robot.connected) Achievements.soundPlayed(id)
         console.log("[SoundsScreen] " + name + " -> K command sent")
     }
 

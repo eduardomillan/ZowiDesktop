@@ -10,8 +10,8 @@
 class RobotController;
 class ConfigController;
 
-// QML bridge over zowi::AchievementsStore: the achievements layer. 17
-// collectible achievements (movements, animations, one game) that are unlocked
+// QML bridge over zowi::AchievementsStore: the achievements layer. 28
+// collectible achievements (movements, animations, games, the robot) that are unlocked
 // by playing; unlocking one shows a notice, celebrates on the robot and can open
 // content (the gamepad movements, the Mouths Editor). Its own file
 // (ZowiAchievements.json), separate from the session.
@@ -20,7 +20,8 @@ class ConfigController;
 // `achievements_enabled` turns it off completely (nothing is recorded, shown or
 // locked), `achievements_lock_content` decides whether achievements gate content,
 // `achievements_notify`, `achievements_robot_celebration`,
-// `achievements_days_of_use` and `achievements_easter_egg` tune the rest.
+// `achievements_easter_egg` and the threshold keys (`achievements_days_of_use`,
+// `achievements_timeline_chips`, ...) tune the rest.
 class AchievementsController : public QObject
 {
     Q_OBJECT
@@ -32,7 +33,9 @@ public:
         bool notify = true;
         bool robotCelebration = true;
         bool easterEgg = true;
-        int daysOfUse = 4;
+        // Thresholds of the unlock rules (`achievements_*` keys); the defaults are
+        // those of AchievementRules, a bad or missing value keeps the default.
+        zowi::AchievementRules rules;
     };
 
     explicit AchievementsController(const Settings &settings, QObject *parent = nullptr);
@@ -52,6 +55,12 @@ public:
     Q_PROPERTY(int danceMovements READ danceMovements CONSTANT)
     Q_PROPERTY(int memoryScore READ memoryScore CONSTANT)
     Q_PROPERTY(int mouthsLevel READ mouthsLevel CONSTANT)
+    Q_PROPERTY(int mouthsSent READ mouthsSent CONSTANT)
+    Q_PROPERTY(int soundsPlayed READ soundsPlayed CONSTANT)
+    Q_PROPERTY(int memoryElephantScore READ memoryElephantScore CONSTANT)
+    Q_PROPERTY(int podiumPlaces READ podiumPlaces CONSTANT)
+    // How many projects award an achievement by passing their quiz ("top_student").
+    Q_PROPERTY(int quizCount READ quizCount NOTIFY achievementsChanged)
 
     bool enabled() const { return m_settings.enabled; }
     bool locking() const { return m_settings.enabled && m_settings.lockContent; }
@@ -65,9 +74,18 @@ public:
     int danceMovements() const { return m_rules.danceMovements; }
     int memoryScore() const { return m_rules.memoryScore; }
     int mouthsLevel() const { return m_rules.mouthsLevel; }
+    int mouthsSent() const { return m_rules.mouthsSent; }
+    int soundsPlayed() const { return m_rules.soundsPlayed; }
+    int memoryElephantScore() const { return m_rules.memoryElephant; }
+    int podiumPlaces() const { return m_rules.podiumPlaces; }
+    int quizCount() const;
 
     // The robot celebrates every unlock with the VICTORY gesture (when connected).
-    void setRobotController(RobotController *robot) { m_robot = robot; }
+    // It also watches the connection: the first one earns "hello", and the first
+    // one over each transport (USB, Bluetooth) counts for "both_ways".
+    void setRobotController(RobotController *robot);
+    // Achievement ids that passing a project quiz awards (for "top_student").
+    void setQuizAchievementIds(const QStringList &ids);
 
     // [{ id, type ("movement"|"animation"|"game"), unlocked }] in catalog order.
     Q_INVOKABLE QVariantList list() const;
@@ -82,6 +100,10 @@ public:
     Q_INVOKABLE void gamepadOpened();
     Q_INVOKABLE void timelineOpened();
     Q_INVOKABLE void projectCompleted(const QString &achievementId);
+    Q_INVOKABLE void mouthSent(const QString &command);     // a mouth reached the robot
+    Q_INVOKABLE void soundPlayed(int melodyId);              // a sound was played on the robot
+    Q_INVOKABLE void robotRenamed();                         // the robot confirmed its new name
+    Q_INVOKABLE void firmwareInstalled();                    // a project firmware was installed
 
     // The hidden corner buttons of the achievements screen: pressing 1, 2 and 3
     // in order unlocks everything.
@@ -98,7 +120,10 @@ public:
 public slots:
     void onMemoryGameOver(int score);
     void onMouthsGameOver(int score);
-    void onTimelineCompleted(int score, bool eligible, int chips, int movements);
+    void onTimelineCompleted(int score, bool eligible, int chips, int movements, int kinds);
+    // Position (1-based) in the world ranking after sharing a score.
+    void onWorldPosition(int position);
+    void onRobotConnectionChanged();
 
 signals:
     void achievementsChanged();
@@ -107,6 +132,7 @@ signals:
 
 private:
     bool unlock(const QString &id);
+    void checkTopStudent();
     void refresh();
     void celebrate();
 
@@ -115,6 +141,7 @@ private:
     zowi::AchievementsStore m_store;
     QStringList m_unlocked;
     RobotController *m_robot = nullptr;
+    std::vector<std::string> m_quizIds;
     bool m_egg1 = false;
     bool m_egg2 = false;
 };
