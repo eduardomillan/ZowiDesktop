@@ -5,7 +5,7 @@
 
 namespace zowi {
 
-// Achievements layer (ported from ZowiAppReborn): 18 collectible achievements
+// Achievements layer (ported from ZowiAppReborn, extended): 28 collectible achievements
 // of four kinds. Unlocking one can open content (the gamepad movements, the
 // Mouths Editor) and shows a notice. Qt-free; the GUI controller wraps it.
 //
@@ -27,11 +27,22 @@ struct AchievementRules {
     int memoryScore = 12;    // "in_love": Zowi says score (sequence length - 1)
     int mouthsLevel = 8;     // "mouths_editor": level reached in Draw the mouths
     int danceMovements = 3;  // "ascending_turn": distinct movements in a Timeline sequence played to the end
+    int mouthsSent = 10;     // "mouth_artist": distinct mouths sent to the robot
+    int soundsPlayed = 10;   // "dj": distinct sounds played on the robot
+    int choreographyKinds = 3;  // "choreographer": kinds of item (movement, animation, mouth) in a sequence played to the end
+    int memoryElephant = 20; // "memory_elephant": Zowi says score
+    int podiumPlaces = 3;    // "podium": best world-ranking position that counts
 };
 
 // Games whose first visit is tracked (the "shake_leg" rule needs both).
 inline constexpr const char *kGamepadGame = "gamepad";
 inline constexpr const char *kTimelineGame = "timeline";
+// First connection over each transport (the "both_ways" rule needs both).
+inline constexpr const char *kUsbTransport = "transport_usb";
+inline constexpr const char *kBluetoothTransport = "transport_bt";
+// Sets of distinct values counted by addDistinct().
+inline constexpr const char *kMouthsSentSet = "mouths_sent";
+inline constexpr const char *kSoundsPlayedSet = "sounds_played";
 
 const char *achievementTypeName(AchievementType type);  // "movement" | "animation" | "game" | "robot"
 
@@ -49,12 +60,27 @@ bool unlocksAscendingTurn(int distinctMovements, const AchievementRules &rules =
 bool unlocksInLove(int memoryScore, const AchievementRules &rules = {});
 // `score` is the Draw the mouths score (level - 1).
 bool unlocksMouthsEditor(int mouthsScore, const AchievementRules &rules = {});
+// `both_ways`: the robot was connected over USB and over Bluetooth.
+bool unlocksBothWays(bool usedUsb, bool usedBluetooth);
+// `mouth_artist` / `dj`: enough distinct mouths sent / sounds played.
+bool unlocksMouthArtist(int distinctMouths, const AchievementRules &rules = {});
+bool unlocksDj(int distinctSounds, const AchievementRules &rules = {});
+// `choreographer`: a sequence played to the end that uses enough kinds of item.
+bool unlocksChoreographer(int kindsUsed, const AchievementRules &rules = {});
+bool unlocksMemoryElephant(int memoryScore, const AchievementRules &rules = {});
+// `podium`: `position` is the 1-based world-ranking position (0 = unknown).
+bool unlocksPodium(int position, const AchievementRules &rules = {});
+// `top_student`: every achievement that a project quiz awards is unlocked.
+// `quizAchievementIds` may contain empty or unknown ids (ignored); with none
+// left the rule is false.
+bool unlocksTopStudent(const std::vector<std::string> &quizAchievementIds,
+                       const std::vector<std::string> &unlockedIds);
 
 class AchievementsStore {
 public:
     explicit AchievementsStore(const std::string &configDir = "");
 
-    // The 17 achievements in canonical order with their initial state
+    // The 28 achievements in canonical order with their initial state
     // (all of them start locked; the Android app opened `ascending_turn`).
     static const std::vector<Achievement> &catalog();
     static bool isKnown(const std::string &id);
@@ -82,6 +108,10 @@ public:
     bool hasVisited(const std::string &game) const;
     // Marks the first visit of `game`; true when it was the first one.
     bool markVisited(const std::string &game);
+    // Adds `value` to the named set of distinct values (e.g. the mouths sent)
+    // and returns how many different ones the set holds now.
+    int addDistinct(const std::string &set, const std::string &value);
+    int distinctCount(const std::string &set) const;
 
 private:
     std::string m_configDir;

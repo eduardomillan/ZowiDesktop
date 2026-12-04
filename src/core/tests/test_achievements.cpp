@@ -26,8 +26,8 @@ void test_catalog()
 {
     std::cout << "test_catalog: " << std::flush;
     const auto &c = AchievementsStore::catalog();
-    assert(c.size() == 18);
-    assert(AchievementsStore::total() == 18);
+    assert(c.size() == 28);
+    assert(AchievementsStore::total() == 28);
     std::set<std::string> ids;
     int movements = 0, animations = 0, games = 0, robots = 0, unlocked = 0;
     for (const auto &a : c) {
@@ -38,10 +38,13 @@ void test_catalog()
         if (a.type == zowi::AchievementType::Robot) ++robots;
         if (a.unlocked) ++unlocked;
     }
-    assert(ids.size() == 18);                // no duplicates
-    assert(movements == 7 && animations == 9 && games == 1 && robots == 1);
+    assert(ids.size() == 28);                // no duplicates
+    assert(movements == 7 && animations == 9 && games == 6 && robots == 6);
     assert(unlocked == 0);                   // everything starts locked
     assert(AchievementsStore::isKnown("calibrated"));
+    for (const char *id : {"hello", "new_name", "both_ways", "new_brain", "top_student",
+                           "mouth_artist", "choreographer", "memory_elephant", "podium", "dj"})
+        assert(AchievementsStore::isKnown(id));
     assert(AchievementsStore::isKnown("crusaito"));
     assert(!AchievementsStore::isKnown("nope"));
     assert(std::string(zowi::achievementTypeName(zowi::AchievementType::Game)) == "game");
@@ -75,8 +78,8 @@ void test_unlock_all_and_reset()
     TempDir tmp("all");
     AchievementsStore s(tmp.dir.string());
     s.unlock("wave");
-    assert(s.unlockAll() == 18 - 1);         // wave was already open
-    assert(s.unlockedCount() == 18);
+    assert(s.unlockAll() == 28 - 1);         // wave was already open
+    assert(s.unlockedCount() == 28);
     assert(s.unlockAll() == 0);
 
     s.logAppStart("2026-11-01");
@@ -106,6 +109,17 @@ void test_usage_tracking()
     assert(!s.markVisited(zowi::kTimelineGame));                 // already
     assert(s.hasVisited(zowi::kTimelineGame));
     assert(!s.hasVisited(zowi::kGamepadGame));
+
+    // Distinct-value sets: a value counts once, sets are independent, reset wipes them.
+    assert(s.distinctCount(zowi::kMouthsSentSet) == 0);
+    assert(s.addDistinct(zowi::kMouthsSentSet, "L 1") == 1);
+    assert(s.addDistinct(zowi::kMouthsSentSet, "L 1") == 1);     // same value again
+    assert(s.addDistinct(zowi::kMouthsSentSet, "L 2") == 2);
+    assert(s.addDistinct(zowi::kMouthsSentSet, "") == 2);        // empty is ignored
+    assert(s.addDistinct(zowi::kSoundsPlayedSet, "3") == 1);     // another set
+    assert(s.distinctCount(zowi::kMouthsSentSet) == 2);
+    s.reset();
+    assert(s.distinctCount(zowi::kMouthsSentSet) == 0 && s.distinctCount(zowi::kSoundsPlayedSet) == 0);
     std::cout << "ok\n";
 }
 
@@ -132,6 +146,20 @@ void test_rules()
     assert(!unlocksInLove(11, rules) && unlocksInLove(12, rules));
     assert(!unlocksMouthsEditor(6, rules));        // level 7
     assert(unlocksMouthsEditor(7, rules));         // level 8
+
+    assert(!unlocksBothWays(true, false) && !unlocksBothWays(false, true) && unlocksBothWays(true, true));
+    assert(!unlocksMouthArtist(9, rules) && unlocksMouthArtist(10, rules));
+    assert(!unlocksDj(9, rules) && unlocksDj(10, rules));
+    assert(!unlocksChoreographer(2, rules) && unlocksChoreographer(3, rules));
+    assert(!unlocksMemoryElephant(19, rules) && unlocksMemoryElephant(20, rules));
+    assert(!unlocksPodium(0, rules));              // position unknown
+    assert(unlocksPodium(1, rules) && unlocksPodium(3, rules) && !unlocksPodium(4, rules));
+
+    // top_student: all the quiz awards, ignoring empty / unknown ids; none left = false.
+    assert(!unlocksTopStudent({}, {"wave"}));
+    assert(!unlocksTopStudent({"", "mouth"}, {"wave"}));
+    assert(!unlocksTopStudent({"wave", "magic"}, {"wave"}));
+    assert(unlocksTopStudent({"wave", "", "mouth", "magic"}, {"magic", "wave", "crusaito"}));
     std::cout << "ok\n";
 }
 
@@ -143,7 +171,7 @@ void test_fresh_directory_starts_initial()
         std::filesystem::create_directories(tmp.dir);
         // A directory with no saved file: the initial state.
         zowi::AchievementsStore s(tmp.dir.string());
-        assert(s.unlockedCount() == 1);
+        assert(s.unlockedCount() == 0);
     }
     std::cout << "ok\n";
 }

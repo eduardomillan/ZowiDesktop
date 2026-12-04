@@ -27,6 +27,10 @@ int timelineScore(const std::vector<TimelineCommand> &commands,
 // mouths are not counted. Used by the `ascending_turn` (dancing) achievement.
 int timelineDistinctMovements(const std::vector<TimelineCommand> &commands);
 
+// Number of different kinds of item (movement, animation, mouth) used, 0 to 3.
+// Used by the `choreographer` achievement.
+int timelineItemKinds(const std::vector<TimelineCommand> &commands);
+
 // True when the sequence is long enough to enter the ranking.
 bool timelineQualifiesForRanking(const std::vector<TimelineCommand> &commands,
                                  const TimelineScoreConfig &config = {});

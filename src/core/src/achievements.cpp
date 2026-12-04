@@ -17,6 +17,10 @@ constexpr const char *kStartsKey = "app_starts";
 constexpr const char *kDaysKey = "use_days";       // JSON array of "YYYY-MM-DD"
 constexpr const char *kVisitedKey = "visited";     // JSON array of game ids
 
+// Distinct-value sets are stored as JSON arrays under "distinct_<set>".
+std::string distinctKey(const std::string &set) { return "distinct_" + set; }
+const char *const kDistinctSets[] = {kMouthsSentSet, kSoundsPlayedSet};
+
 SessionStore openStore(const std::string &configDir)
 {
     return SessionStore("ZowiDesktop", "ZowiAchievements", configDir);
@@ -95,6 +99,48 @@ bool unlocksMouthsEditor(int mouthsScore, const AchievementRules &rules)
     return mouthsScore + 1 >= rules.mouthsLevel;
 }
 
+bool unlocksBothWays(bool usedUsb, bool usedBluetooth)
+{
+    return usedUsb && usedBluetooth;
+}
+
+bool unlocksMouthArtist(int distinctMouths, const AchievementRules &rules)
+{
+    return distinctMouths >= rules.mouthsSent;
+}
+
+bool unlocksDj(int distinctSounds, const AchievementRules &rules)
+{
+    return distinctSounds >= rules.soundsPlayed;
+}
+
+bool unlocksChoreographer(int kindsUsed, const AchievementRules &rules)
+{
+    return kindsUsed >= rules.choreographyKinds;
+}
+
+bool unlocksMemoryElephant(int memoryScore, const AchievementRules &rules)
+{
+    return memoryScore >= rules.memoryElephant;
+}
+
+bool unlocksPodium(int position, const AchievementRules &rules)
+{
+    return position >= 1 && position <= rules.podiumPlaces;
+}
+
+bool unlocksTopStudent(const std::vector<std::string> &quizAchievementIds,
+                       const std::vector<std::string> &unlockedIds)
+{
+    int counted = 0;
+    for (const auto &id : quizAchievementIds) {
+        if (id.empty() || !AchievementsStore::isKnown(id)) continue;
+        ++counted;
+        if (!contains(unlockedIds, id)) return false;
+    }
+    return counted > 0;
+}
+
 // ── store ───────────────────────────────────────────────────────────────────
 
 const std::vector<Achievement> &AchievementsStore::catalog()
@@ -117,7 +163,17 @@ const std::vector<Achievement> &AchievementsStore::catalog()
         {"magic", AchievementType::Animation, false},
         {"wave", AchievementType::Animation, false},
         {"mouths_editor", AchievementType::Game, false},
+        {"top_student", AchievementType::Game, false},
+        {"mouth_artist", AchievementType::Game, false},
+        {"choreographer", AchievementType::Game, false},
+        {"memory_elephant", AchievementType::Game, false},
+        {"podium", AchievementType::Game, false},
+        {"hello", AchievementType::Robot, false},
+        {"new_name", AchievementType::Robot, false},
+        {"both_ways", AchievementType::Robot, false},
+        {"new_brain", AchievementType::Robot, false},
         {"calibrated", AchievementType::Robot, false},
+        {"dj", AchievementType::Robot, false},
     };
     return kCatalog;
 }
@@ -205,6 +261,7 @@ void AchievementsStore::reset()
     store.setInt(kStartsKey, 0);
     writeStrings(store, kDaysKey, {});
     writeStrings(store, kVisitedKey, {});
+    for (const char *set : kDistinctSets) writeStrings(store, distinctKey(set).c_str(), {});
 }
 
 AchievementsStore::AppStart AchievementsStore::logAppStart(const std::string &isoDate)
@@ -238,6 +295,24 @@ bool AchievementsStore::markVisited(const std::string &game)
     visited.push_back(game);
     writeStrings(store, kVisitedKey, visited);
     return true;
+}
+
+int AchievementsStore::addDistinct(const std::string &set, const std::string &value)
+{
+    SessionStore store = openStore(m_configDir);
+    const std::string key = distinctKey(set);
+    auto values = readStrings(store, key.c_str());
+    if (!value.empty() && !contains(values, value)) {
+        values.push_back(value);
+        writeStrings(store, key.c_str(), values);
+    }
+    return static_cast<int>(values.size());
+}
+
+int AchievementsStore::distinctCount(const std::string &set) const
+{
+    SessionStore store = openStore(m_configDir);
+    return static_cast<int>(readStrings(store, distinctKey(set).c_str()).size());
 }
 
 } // namespace zowi

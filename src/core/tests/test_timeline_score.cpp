@@ -92,8 +92,21 @@ void test_distinct_movements() {
     std::cout << "OK" << std::endl;
 }
 
+void test_item_kinds() {
+    std::cout << "test_item_kinds: " << std::flush;
+    assert(timelineItemKinds({}) == 0);
+    const TimelineCommand mv(TimelineItemType::Movement, "Jump");
+    const TimelineCommand an(TimelineItemType::Animation, "Happy");
+    const TimelineCommand mo(TimelineItemType::Mouth, "Smile");
+    assert(timelineItemKinds({mv, mv, mv}) == 1);
+    assert(timelineItemKinds({mv, an, an}) == 2);
+    assert(timelineItemKinds({mo, an, mv, mv}) == 3);
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
     test_distinct_movements();
+    test_item_kinds();
     test_empty();
     test_per_type_points();
     test_repetitions_and_mouth_ignores_reps();

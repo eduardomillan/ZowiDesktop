@@ -49,6 +49,13 @@ int timelineDistinctMovements(const std::vector<TimelineCommand> &commands)
     return static_cast<int>(names.size());
 }
 
+int timelineItemKinds(const std::vector<TimelineCommand> &commands)
+{
+    std::set<TimelineItemType> kinds;
+    for (const auto &c : commands) kinds.insert(c.type);
+    return static_cast<int>(kinds.size());
+}
+
 bool timelineQualifiesForRanking(const std::vector<TimelineCommand> &commands, const TimelineScoreConfig &config)
 {
     return static_cast<int>(commands.size()) >= config.minSteps;
