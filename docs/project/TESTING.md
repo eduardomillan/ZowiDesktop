@@ -97,7 +97,7 @@ One executable per file in `src/core/tests/`, registered in
 | `test_zowi_dice` | The dice game |
 | `test_projects_store` | Projects catalog and progress |
 | `test_ranking_store`, `test_ranking_online` | Local ranking, and the online ranking payloads/parsing (no network) |
-| `test_achievements` | The 17 achievements, unlocking and locking rules |
+| `test_achievements` | The 28 achievements, unlocking and locking rules, usage counters |
 
 ### Asserts must stay active
 

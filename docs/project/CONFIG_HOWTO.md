@@ -202,6 +202,15 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | <a id="achievements_robot_celebration"></a>`achievements_robot_celebration` | `true` | `true` / `false`. The connected robot plays the VICTORY gesture on every unlock. |
 | <a id="achievements_days_of_use"></a>`achievements_days_of_use` | `4` | Distinct days the app must be opened to unlock `fart`. Positive integer; invalid values fall back to `4`. |
 | <a id="achievements_easter_egg"></a>`achievements_easter_egg` | `true` | `true` / `false`. The three hidden corner areas of the achievements screen that unlock everything. |
+| <a id="achievements_choreography_kinds"></a>`achievements_choreography_kinds` | `3` | Kinds of item (movement, animation, mouth) a Timeline sequence must use, played to the end, to unlock `choreographer`. 1 to 3 make sense. Positive whole number; anything else falls back to the default. |
+| <a id="achievements_dance_movements"></a>`achievements_dance_movements` | `3` | Different movements a Timeline sequence must have, played to the end, to unlock `ascending_turn`. Positive whole number; anything else falls back to the default. |
+| <a id="achievements_memory_elephant_score"></a>`achievements_memory_elephant_score` | `20` | Points to reach in Memory to unlock `memory_elephant`. Positive whole number; anything else falls back to the default. |
+| <a id="achievements_memory_score"></a>`achievements_memory_score` | `12` | Points to reach in Memory to unlock `in_love`. Positive whole number; anything else falls back to the default. |
+| <a id="achievements_mouths_level"></a>`achievements_mouths_level` | `8` | Level to reach in Draw the mouths to unlock `mouths_editor`. Positive whole number; anything else falls back to the default. |
+| <a id="achievements_mouths_sent"></a>`achievements_mouths_sent` | `10` | Different mouths to send to the robot to unlock `mouth_artist`. Positive whole number; anything else falls back to the default. |
+| <a id="achievements_podium_places"></a>`achievements_podium_places` | `3` | Best world-ranking position that unlocks `podium` (3 = top 3). Positive whole number; anything else falls back to the default. |
+| <a id="achievements_sounds_played"></a>`achievements_sounds_played` | `10` | Different sounds to play on the robot to unlock `dj`. Positive whole number; anything else falls back to the default. |
+| <a id="achievements_timeline_chips"></a>`achievements_timeline_chips` | `15` | Items a Timeline sequence must have, played to the end, to unlock `anxious`. Positive whole number; anything else falls back to the default. |
 
 ### Window and messages
 
@@ -276,12 +285,21 @@ the same value as a built-in fallback.
 
 Every key, linked to its description.
 
+- [`achievements_choreography_kinds`](#achievements_choreography_kinds) — Achievements
+- [`achievements_dance_movements`](#achievements_dance_movements) — Achievements
 - [`achievements_days_of_use`](#achievements_days_of_use) — Achievements
 - [`achievements_easter_egg`](#achievements_easter_egg) — Achievements
 - [`achievements_enabled`](#achievements_enabled) — Achievements
 - [`achievements_lock_content`](#achievements_lock_content) — Achievements
+- [`achievements_memory_elephant_score`](#achievements_memory_elephant_score) — Achievements
+- [`achievements_memory_score`](#achievements_memory_score) — Achievements
+- [`achievements_mouths_level`](#achievements_mouths_level) — Achievements
+- [`achievements_mouths_sent`](#achievements_mouths_sent) — Achievements
 - [`achievements_notify`](#achievements_notify) — Achievements
+- [`achievements_podium_places`](#achievements_podium_places) — Achievements
 - [`achievements_robot_celebration`](#achievements_robot_celebration) — Achievements
+- [`achievements_sounds_played`](#achievements_sounds_played) — Achievements
+- [`achievements_timeline_chips`](#achievements_timeline_chips) — Achievements
 - [`allow_environment_config`](#allow_environment_config) — Configuration layers
 - [`allow_user_config`](#allow_user_config) — Configuration layers
 - [`button_quit_visible`](#button_quit_visible) — Window and messages

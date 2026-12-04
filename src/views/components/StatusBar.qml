@@ -31,7 +31,7 @@ StatusBarView {
     connecting: Robot.connecting
     demo: Robot.situation === Robot.SituationDemo
     transportLost: Robot.situation === Robot.SituationTransportLost
-    usbMismatch: Robot.usbMismatch
+    usbMismatch: Robot.usbMismatch === true
     hasSaved: savedAddress !== ""
     name: connected ? (savedName || Robot.deviceName || "") : savedName
     mac: connected ? (Robot.deviceAddress || "") : savedAddress

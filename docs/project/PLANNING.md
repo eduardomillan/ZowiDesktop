@@ -234,7 +234,7 @@ src/
 
 ### M12 — Achievements 🚧
 
-- [x] Achievements layer — 18 achievements, unlock rules, collection screen, unlock notice, locked gamepad movements and Mouths Editor, Settings reset, `zowi_cli achievements`, and the `achievements_*` config switches that turn the layer (or only its locking) on or off; see `ACHIEVEMENTS_HOWTO.md`
+- [x] Achievements layer — 28 achievements, unlock rules, collection screen, unlock notice, locked gamepad movements and Mouths Editor, Settings reset, `zowi_cli achievements`, and the `achievements_*` config switches that turn the layer (or only its locking) on or off; see `ACHIEVEMENTS_HOWTO.md`
 
 - [x] Enhance renaming, max. length, chars allowed — letters only, at most 10 bytes (firmware buffer), validated in core, CLI and the pairing screen
 
@@ -248,7 +248,7 @@ src/
 
 - [x] Configure an APT repository
 
-- [ ] New achievements — 10 planned (`hello`, `new_name`, `both_ways`, `new_brain`, `top_student`, `mouth_artist`, `dj`, `choreographer`, `memory_elephant`, `podium`); see [Planned achievements](ACHIEVEMENTS_HOWTO.md#planned-achievements)
+- [x] New achievements — `hello`, `new_name`, `both_ways`, `new_brain`, `top_student`, `mouth_artist`, `dj`, `choreographer`, `memory_elephant`, `podium`; see [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md#how-each-achievement-is-earned)
 
 - [x] Show the current player and score in the status bar, switchable with `status_bar_show_player` (default `true`)
 

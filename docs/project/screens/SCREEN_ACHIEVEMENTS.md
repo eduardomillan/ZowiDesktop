@@ -43,7 +43,9 @@
 
 Keys under `"AchievementsScreen.qml"` in the 5 locales: `title`, `subtitle` (`%1` of `%2`),
 `section_movement`, `section_animation`, `section_game`, `section_robot`, `title_<id>` and `desc_<id>`
-for each of the 18 achievements, and the unlock conditions `cond_dance` (`%1`), `cond_calibrated`,
+for each of the 28 achievements, and the unlock conditions `cond_dance` (`%1`), `cond_calibrated`,
+`cond_hello`, `cond_new_name`, `cond_both_ways`, `cond_new_brain`, `cond_top_student` (`%1`),
+`cond_mouth_artist` (`%1`), `cond_choreographer`, `cond_memory_elephant` (`%1`), `cond_podium` (`%1`), `cond_dj` (`%1`),
 `cond_second_launch`, `cond_days` (`%1`), `cond_both`, `cond_anxious` (`%1`),
 `cond_in_love` (`%1`), `cond_mouths` (`%1`) and `cond_project` (`%1` = lesson title).
 The titles and descriptions of es / fr are the Android app's; ca / bg are translations

@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.4 - Unreleased]
+
+### Added
+- **Ten new achievements.** Five are about the robot: "Hello, Zowi!" (connect for the first time),
+  "A new name" (rename Zowi and see it confirmed), "With and without a cable" (connect over USB
+  and over Bluetooth), "A new brain" (install a project firmware) and "DJ Zowi" (play 10 different
+  sounds). Five are about games and projects: "Top of the class" (pass every project quiz),
+  "Mouth artist" (send 10 different mouths), "Choreographer" (play a Timeline sequence with a
+  movement, an animation and a mouth), "Elephant memory" (20 points in Memory) and "On the
+  podium" (reach the top 3 of the world ranking). There are now 28 in total, and none of the new
+  ones locks anything.
+- **The numbers needed to earn each achievement can be changed.** For example how many days of use,
+  how many different mouths or sounds, or the points in Memory. They are listed in the configuration file.
+
 ## [0.11.3] - 2026-12-04
 
 ### Added
