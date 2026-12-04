@@ -24,6 +24,7 @@ Item numbering: **TB** = bug, **TN** = new feature, **TC** = change, **TM** = im
 - [x] **TB12.** Timeline: possible failure when the sequence ends with a movement. After the last `&&F` of a movement, the host does nothing: the final Stop is not sent and `sequenceCompleted` is not emitted (score and ranking); this happens only if the sequence ends with a movement rather than an animation or a mouth. Detected by reading the code while moving the logic to core (TM1), not reproduced with a robot; the `ack_last_movement_is_nothing` test (`test_timeline_player`) captures the current behavior and must be changed when fixing it. Test a sequence ending in a movement and, if confirmed, fix it (see `.local/ROBOT_CONTROLLER_REFACTOR.md`).
 - [ ] **TB13.** With the USB transport registered to one robot, connecting a different robot is not handled clearly. The core detects it (USB identity check): `RobotController` disconnects and emits `usbIdentityMismatch`, but the only notice is a handler in `SettingsScreen.qml`, so the message shows only while Settings is open. Expected: a clear warning on any screen; a defined outcome (keep the registered robot, do not control the other one, and say so); and a clear error in the CLI when a different robot answers on the port. To check: what the status bar and situation show afterwards, and whether the app retries the connection in a loop.
   Fixed: `TimelinePlayer::onFinalAck()` returns `TimelineNext::Finished` when the last movement ends the sequence, and `TimelineController` sends the final Stop and emits `sequenceCompleted`.
+- [ ] **TB14** It is suposed that, when conecting to robot using bt transport, the issue TB13 can not happen. Verify.
 
 ## Changes
 - [X] **TC1.** Replace the "back" arrow with the "back" button (left-arrow image) used in the original Android app.
@@ -36,6 +37,7 @@ Item numbering: **TB** = bug, **TN** = new feature, **TC** = change, **TM** = im
 - [X] **TC8.** In low-battery warning modals (install/restore firmware), the buttons should say "Continue" and "Cancel" (currently "Yes" / "No", the generic `confirm` / `cancel` keys in each screen using `FirmwareInstallOverlay`: `ProjectScreen.qml`, `SettingsScreen.qml`), with translations. Keep this in mind when unifying modals (TC7).
 - [X] **TC9.** Add a confirmation dialog when restoring factory firmware (Settings), shared with the low-battery warning: the user confirms only once (also when installing firmware from a project); if the battery is already known to be low, the same dialog warns the user and restore does not ask again.
 - [X] **TC10.** Add a confirmation dialog when forgetting Zowi (Settings: "Forget Zowi" and the "forget and set up again" action), which currently runs immediately on clicking. Explain that this removes the robot's registration from the app and restores its factory name if the robot can be connected. Reuse `ConfirmOverlay` (see TC7 and TC8).
+- [ ] **TC11.** Change achievements button icon in home screen from a cup to a bunch of coins
 
 ## New features
 
@@ -54,4 +56,5 @@ Item numbering: **TB** = bug, **TN** = new feature, **TC** = change, **TM** = im
 
 ## Improvements
 
+- [ ] **TM2.** New firmware (ZOWI_DESKTOP_FW): add a command that returns the four stored trims. With it the calibration could start from the robot's real trims (no jump to 90° on "Continue"), restore them on cancel, and show the current values. Today the firmware cannot read them; see `docs/project/screens/SCREEN_CALIBRATION.md`.
 - [X] **TM1.** Move `TimelineController` logic to core (currently about 200 of its 422 lines do not need Qt): name -> command resolution (movements, gestures, mouths; includes the reverse diagonal mouth's magic number, duplicated in `MouthSelectorContent.qml`), chip <-> command conversion, duration in ms and allowed directions, repeat expansion, and the decision of what to do after each ack. Leave only the Qt glue (timers, `sendData`, signals) and add tests. Details in `.local/ROBOT_CONTROLLER_REFACTOR.md`.
