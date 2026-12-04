@@ -250,11 +250,16 @@ Firmware HEX files are synced with `scripts/sync_firmware_from_zowiLibs.sh`.
 
 There is no automated suite for the screens themselves. The GUI controllers and the update
 check have unit tests in `src/gui/tests/` (`test_session_controller`, `test_online_ranking_client`,
-`test_update_check`). What exists:
+`test_update_check`, `test_theme`). What exists:
 
 - **`zowi_screen_preview`**: renders one QML screen headless (optionally to a PNG with
   `PREVIEW_GRAB_DIR`), useful to check layouts and resizing without a display. See
   [BUILD.md](BUILD.md).
+- **`check_colors`** (CTest, `scripts/check_colors.py`): fails if a `.qml` file has a color literal or a
+  `Config.get("color_...")`, or uses a `Theme` role that is not a `color_*` key (see [COLORS_HOWTO.md](COLORS_HOWTO.md)).
+- **Before / after captures**: a change that must not alter the look (like moving colors to
+  configuration) can be checked by rendering every screen with `zowi_screen_preview` and
+  `PREVIEW_GRAB_DIR` before and after, and comparing the images pixel by pixel.
 - **Logs**: `qDebug`/`qInfo`/`qWarning` go to stderr and to
   `~/.local/share/ZowiDesktop/ZowiDesktop-YYYY-MM-DD.log`; check them for QML warnings
   (missing images, binding errors) after a run.

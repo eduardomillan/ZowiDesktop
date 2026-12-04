@@ -98,6 +98,7 @@ Qt Quick application. Controllers wrap core classes and expose them to QML via c
 | `TranslatorController` | `TranslationEngine` | `Translator` |
 | `RobotController` | `QtBluetoothBackend` / `NativeBluetoothBackend` **or** the serial/USB backend | `Robot` |
 | `ConfigController` | `ConfigStore` (with the override layers) | `Config` |
+| `ThemeController` | The `color_*` keys of the configuration (see `COLORS_HOWTO.md`) | `Theme` |
 | `CommandsController` | `RobotCommands` + serial command queue | `Commands` |
 | `CalibrationSessionController` | `CalibrationSession` | `Calibration` |
 | `ProjectsController` | `ProjectsStore` + `ProjectsPreferencesStore` | `Projects` |

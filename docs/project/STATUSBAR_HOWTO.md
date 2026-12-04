@@ -82,7 +82,7 @@ In this order, each shown only when it has data:
 5. **Reconnect** — bordered button, only when a Zowi is saved, the robot is not
    connected/connecting and the transport is not lost.
 
-6. **Player** — current ranking player and its total score: teal-green chip (`#2f6f5e`), the player
+6. **Player** — current ranking player and its total score: teal-green chip (`color_chip_player`, `#2f6f5e`), the player
    ("Player-971") in white and the score ("175") bigger, in bright orange. Shown whether or not a Zowi is connected, after the
    robot chips. Hidden when the ranking is off (`ranking_enabled`), there is no player yet
    or `status_bar_show_player` is `false` (default `true`). It refreshes when the ranking changes.

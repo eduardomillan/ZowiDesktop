@@ -50,7 +50,7 @@ Status:
 | **0.11.1** | M12 | Manual update check in Settings | ✅ |
 | **0.11.2** | M12 | Timeline sequences ending with a movement count, shorter window titles | ✅ |
 | **0.11.3** | M12 | Calibration from zero trims with explanatory texts and a CALIBRATED celebration, player and score in the status bar, USB robot mismatch notice, `calibrated` achievement | ✅ |
-| **0.11.4** | M12 | Ten new achievements with configurable thresholds, nine more start-screen animations with a ready flash | 🚧 |
+| **0.11.4** | M12 | Ten new achievements with configurable thresholds, nine more start-screen animations with a ready flash, all colors configurable (`Theme` module) | 🚧 |
 
 
 ## Architecture
@@ -260,6 +260,8 @@ src/
 - [x] Different robot on USB than the registered one (TB13) — dialog on any screen, "Other robot on USB" in the status bar, the CLI refuses; see [TRANSPORT_HOWTO.md](TRANSPORT_HOWTO.md)
 
 - [x] Achievement thresholds configurable in `config.json` (`achievements_*`), and the original vs added achievements documented in [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md)
+
+- [x] All colors configurable (TM3) — the 48 `color_*` keys of `config.json`, read through the `Theme` module, with a check that keeps literal colors out of the QML; see [COLORS_HOWTO.md](COLORS_HOWTO.md)
 
 - [x] Start screen: 15 logo animations and a flash when the cool-down ends; see [ANIMATIONS.md](ANIMATIONS.md#splash-logo-animation)
 

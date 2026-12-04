@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   movement, an animation and a mouth), "Elephant memory" (20 points in Memory) and "On the
   podium" (reach the top 3 of the world ranking). There are now 28 in total, and none of the new
   ones locks anything.
+- **Every color of the app can be changed in the configuration.** There are now 48 color settings
+  (for example the text on buttons, the dialog background or the colors of the Timeline chips), and an
+  installation can change any of them. A few almost identical greys and reds were merged into one, so some
+  texts (locked achievements, disabled options) look a little different, and the confetti no longer
+  has purple.
 - **The numbers needed to earn each achievement can be changed.** For example how many days of use,
   how many different mouths or sounds, or the points in Memory. They are listed in the configuration file.
 

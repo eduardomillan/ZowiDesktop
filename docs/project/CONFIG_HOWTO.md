@@ -257,8 +257,11 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 
 ### Colors
 
-All colors are CSS-style text (`#rrggbb`). Where the key is missing the app uses
-the same value as a built-in fallback.
+All colors are CSS-style text (`#rrggbb`). **Every color of the app is one of these keys**:
+the screens read them through the `Theme` module (`Theme.primary` for `color_primary`,
+`Theme.bgApp` for `color_bg_app`) and carry no color of their own, so an installation can change
+any of them in the layers above. The only exceptions are the flags (the colors of the countries) and
+the developer-only screens. See [COLORS_HOWTO.md](COLORS_HOWTO.md).
 
 | Key | Default | Used for |
 |-----|---------|----------|
@@ -280,6 +283,36 @@ the same value as a built-in fallback.
 | <a id="color_border_disabled"></a>`color_border_disabled` | `#c8c8c8` | Borders of disabled controls. |
 | <a id="color_fg_connecting"></a>`color_fg_connecting` | `#2980b9` | Text while connecting. |
 | <a id="color_firmware"></a>`color_firmware` | `#8a6d1f` | Firmware / update indicators. |
+| <a id="color_primary_pressed"></a>`color_primary_pressed` | `#1f4a1f` | Primary buttons while pressed. |
+| <a id="color_danger_pressed"></a>`color_danger_pressed` | `#c0392b` | Destructive buttons while pressed. |
+| <a id="color_warning_pressed"></a>`color_warning_pressed` | `#d35400` | Warning buttons while pressed. |
+| <a id="color_danger_strong"></a>`color_danger_strong` | `#d32f2f` | Strong red of the ranking dialog (errors and the delete button). |
+| <a id="color_surface"></a>`color_surface` | `#ffffff` | Cards, dialogs and panels (white). |
+| <a id="color_text"></a>`color_text` | `#222222` | Main dark text (the status bar details). |
+| <a id="color_text_secondary"></a>`color_text_secondary` | `#666666` | Secondary grey text (labels). |
+| <a id="color_text_inverse"></a>`color_text_inverse` | `#ffffff` | Text and icons over coloured fills (white). |
+| <a id="color_text_on_neutral"></a>`color_text_on_neutral` | `#333333` | Text on neutral buttons. |
+| <a id="color_text_on_warning"></a>`color_text_on_warning` | `#5d3a1a` | Dark brown text on the yellow buttons. |
+| <a id="color_text_warning"></a>`color_text_warning` | `#a0522d` | Brown text of the start screen notice. |
+| <a id="color_neutral"></a>`color_neutral` | `#cccccc` | Neutral buttons and inactive page dots (grey). |
+| <a id="color_scrim"></a>`color_scrim` | `#000000` | Dark layer behind the modal dialogs (each screen sets its opacity). |
+| <a id="color_highlight"></a>`color_highlight` | `#ffda00` | Yellow panel behind the robot picture on the scan screen. |
+| <a id="color_border"></a>`color_border` | `#dcebe1` | Light borders (the device buttons of the scan list). |
+| <a id="color_bg_dialog"></a>`color_bg_dialog` | `#fdfbe7` | Background of the confirmation and choice dialogs (cream). |
+| <a id="color_bg_soft"></a>`color_bg_soft` | `#dff3ea` | Soft green panels (the scan and pairing banners). |
+| <a id="color_bg_pressed"></a>`color_bg_pressed` | `#d9eee8` | Device buttons of the scan list while pressed. |
+| <a id="color_bg_neutral"></a>`color_bg_neutral` | `#f0f1f2` | Status bar when there is no registered or connected robot. |
+| <a id="color_bg_danger_pressed"></a>`color_bg_danger_pressed` | `#fde8e8` | Red outlined buttons while pressed (ranking delete). |
+| <a id="color_accent_dark"></a>`color_accent_dark` | `#0f4f4a` | Dark teal of the progress track in the firmware install window. |
+| <a id="color_fg_demo"></a>`color_fg_demo` | `#616161` | Status bar face in demo mode. |
+| <a id="color_chip_player"></a>`color_chip_player` | `#2f6f5e` | Status bar chip of the current player. |
+| <a id="color_chip_score"></a>`color_chip_score` | `#ff9f1a` | Score on the player chip. |
+| <a id="color_chip_animation"></a>`color_chip_animation` | `#eb0028` | Timeline chips of animations. |
+| <a id="color_chip_animation_dark"></a>`color_chip_animation_dark` | `#a4001b` | Shadow of the animation chips. |
+| <a id="color_chip_mouth"></a>`color_chip_mouth` | `#f6a000` | Timeline chips of mouths. |
+| <a id="color_chip_mouth_dark"></a>`color_chip_mouth_dark` | `#ab6f00` | Shadow of the mouth chips. |
+| <a id="color_grid_bg"></a>`color_grid_bg` | `#cdeccd` | Background of the Mouths Editor grid. |
+| <a id="color_grid_border"></a>`color_grid_border` | `#000000` | Cell borders of the Mouths Editor grid. |
 
 ## Keys in alphabetical order
 
@@ -306,22 +339,52 @@ Every key, linked to its description.
 - [`button_scan_visible`](#button_scan_visible) — Window and messages
 - [`calibrated_close_delay`](#calibrated_close_delay) — Window and messages
 - [`color_accent`](#color_accent) — Colors
+- [`color_accent_dark`](#color_accent_dark) — Colors
 - [`color_accent_pressed`](#color_accent_pressed) — Colors
 - [`color_bg_app`](#color_bg_app) — Colors
 - [`color_bg_connected`](#color_bg_connected) — Colors
 - [`color_bg_connecting`](#color_bg_connecting) — Colors
+- [`color_bg_danger_pressed`](#color_bg_danger_pressed) — Colors
+- [`color_bg_dialog`](#color_bg_dialog) — Colors
 - [`color_bg_disabled`](#color_bg_disabled) — Colors
 - [`color_bg_disconnected`](#color_bg_disconnected) — Colors
 - [`color_bg_hover`](#color_bg_hover) — Colors
 - [`color_bg_low_battery`](#color_bg_low_battery) — Colors
+- [`color_bg_neutral`](#color_bg_neutral) — Colors
+- [`color_bg_pressed`](#color_bg_pressed) — Colors
+- [`color_bg_soft`](#color_bg_soft) — Colors
+- [`color_border`](#color_border) — Colors
 - [`color_border_disabled`](#color_border_disabled) — Colors
+- [`color_chip_animation`](#color_chip_animation) — Colors
+- [`color_chip_animation_dark`](#color_chip_animation_dark) — Colors
+- [`color_chip_mouth`](#color_chip_mouth) — Colors
+- [`color_chip_mouth_dark`](#color_chip_mouth_dark) — Colors
+- [`color_chip_player`](#color_chip_player) — Colors
+- [`color_chip_score`](#color_chip_score) — Colors
 - [`color_danger`](#color_danger) — Colors
+- [`color_danger_pressed`](#color_danger_pressed) — Colors
+- [`color_danger_strong`](#color_danger_strong) — Colors
 - [`color_error`](#color_error) — Colors
 - [`color_fg_connecting`](#color_fg_connecting) — Colors
+- [`color_fg_demo`](#color_fg_demo) — Colors
 - [`color_fg_disabled`](#color_fg_disabled) — Colors
 - [`color_firmware`](#color_firmware) — Colors
+- [`color_grid_bg`](#color_grid_bg) — Colors
+- [`color_grid_border`](#color_grid_border) — Colors
+- [`color_highlight`](#color_highlight) — Colors
+- [`color_neutral`](#color_neutral) — Colors
 - [`color_primary`](#color_primary) — Colors
+- [`color_primary_pressed`](#color_primary_pressed) — Colors
+- [`color_scrim`](#color_scrim) — Colors
+- [`color_surface`](#color_surface) — Colors
+- [`color_text`](#color_text) — Colors
+- [`color_text_inverse`](#color_text_inverse) — Colors
+- [`color_text_on_neutral`](#color_text_on_neutral) — Colors
+- [`color_text_on_warning`](#color_text_on_warning) — Colors
+- [`color_text_secondary`](#color_text_secondary) — Colors
+- [`color_text_warning`](#color_text_warning) — Colors
 - [`color_warning`](#color_warning) — Colors
+- [`color_warning_pressed`](#color_warning_pressed) — Colors
 - [`color_warning_text`](#color_warning_text) — Colors
 - [`connect_timeout`](#connect_timeout) — Connection and robot
 - [`dev_mode`](#dev_mode) — Logging and development
