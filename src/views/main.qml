@@ -204,6 +204,19 @@ ApplicationWindow {
         })
     }
 
+    // The user chose to use the Zowi plugged in by USB instead of the registered
+    // one: forget the registration WITHOUT touching either robot (the usual
+    // "forget" would try to rename whichever robot answers) and start the wizard,
+    // which registers the connected one.
+    function registerOtherUsbZowi() {
+        Session.clearActive()
+        Session.saveWizardDismissed(false)
+        Robot.setTransportPreference(Robot.TransportAuto)
+        Robot.clearUsbMismatch()
+        stack.replace(null, "qrc:/src/views/screens/WelcomeScreen.qml")
+        connectWelcome(stack.currentItem)
+    }
+
     function connectSplash(splash) {
         splash.splashFinished.connect(function() {
             console.log("main.qml: splashFinished, hasDismissedWizard:", Session.hasDismissedWizard(), "deviceAddress:", Session.loadActiveZowiDeviceAddress())
@@ -391,6 +404,27 @@ ApplicationWindow {
     // arrive together) and the hint shown when a locked control is pressed.
     AchievementTexts { id: achievementTexts }
     AchievementUnlockDialog { id: achievementDialog }
+
+    // TB13: a different Zowi than the registered one answered on the USB cable.
+    // Asks on whatever screen the user is; nothing changes until they confirm.
+    ConfirmOverlay {
+        id: usbMismatchDialog
+        anchors.fill: parent
+        z: 200
+        confirmText: main.tr("usb_mismatch_register")
+        cancelText: main.tr("usb_mismatch_keep")
+        onConfirmed: main.registerOtherUsbZowi()
+    }
+
+    Connections {
+        target: Robot
+        function onUsbIdentityMismatch() {
+            usbMismatchDialog.titleText = main.tr("usb_mismatch_question")
+                .arg(Robot.usbMismatchName || "?")
+                .arg(Session.loadActiveZowiName() || "?")
+            usbMismatchDialog.active = true
+        }
+    }
     Connections {
         target: Achievements
         function onAchievementUnlocked(id) {

@@ -244,7 +244,7 @@ When a previously renamed / re-flashed robot is registered again:
 | ID | Scenario | Status |
 |----|----------|--------|
 | D1 | Same robot on Bt + USB simultaneously: respect the registered transport | `[x]` |
-| D2 | Different robot on USB vs registered Bt: show an error and suggest forgetting and re-registering | `[ ]` |
+| D2 | Different robot on USB than the registered one (names differ): the link is dropped and not retried; a dialog on any screen asks whether to forget the registered Zowi and set up the one plugged in (nothing changes until the user confirms); the status bar shows "Other robot on USB" until it is unplugged. The CLI refuses with an error and sends nothing. Detection is by **name only** (USB has no unique id), so two robots with the same name are not told apart | `[x]` |
 | D3 | Hotplug: show the appropriate disconnected or transport-unavailable state on loss, then connected after reconnection | `[ ]` |
 | D4 | Demo with no registration → transport appears: offer registration, without implying a previous connection | `[ ]` |
 | D5 | Registered to BT with USB also present: switching to USB is not possible without forgetting | `[ ]` |
@@ -340,6 +340,8 @@ zowi_cli connect <MAC> # Bt connect
 zowi_cli ports         # USB serial ports
 zowi_cli restore       # Flashes over registered transport
 ```
+
+Over USB, `control`, `calibrate`, `rename`, `shell` and the one-shot commands (`move`, `gesture`, `mouth`, `sing`) first compare the name the robot reports with the registered one; if a different robot answers they print an error with both names, send nothing and exit with code 1.
 
 ---
 

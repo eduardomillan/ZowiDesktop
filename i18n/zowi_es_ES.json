@@ -79,10 +79,10 @@
     "action_refresh": "Actualizar",
     "transport_switched": "Conectado con tu Zowi.",
     "transport_failed": "No se pudo conectar con tu Zowi.",
-    "usb_no_ports": "No se detecta ningún robot por USB.",
-    "usb_identity_mismatch": "El nombre del robot conectado no coincide con el Zowi registrado."
+    "usb_no_ports": "No se detecta ningún robot por USB."
   },
   "StatusBar.qml": {
+    "status_usb_mismatch": "Otro robot en el USB",
     "connected": "Conectado",
     "status_low_battery": "¡Batería baja!",
     "not_connected": "No conectado",
@@ -228,6 +228,9 @@
     "unpair_app_only": "Dispositivo borrado de la app, pero no se pudo desenlazar del sistema Bluetooth."
   },
   "main.qml": {
+    "usb_mismatch_question": "Hay otro robot conectado por USB: «%1». Tu robot registrado es «%2». ¿Quieres olvidar «%2» y configurar «%1» en su lugar?",
+    "usb_mismatch_register": "Usar este",
+    "usb_mismatch_keep": "Mantener el mío",
     "already_named": "El robot ya se llama \"%1\". Se mantiene.",
     "low_battery_notice": "La batería de Zowi está baja (%1%). Cárgala pronto.",
     "achievement_unlocked_title": "¡Muy bien!",

@@ -48,6 +48,31 @@ using SerialBackend = zowi::SerialBluetoothBackend;
 
 namespace zowi_cli {
 
+// TB13: over USB the robot that answers must be the registered one. Compares the
+// name it reports with the registered name; on a mismatch prints a clear error
+// and returns false, so the caller disconnects without sending anything. Nothing
+// is checked for Bluetooth (the address already identifies the robot), when no
+// Zowi is registered, or when the robot does not report a name in time.
+bool usbIdentityOk(QCoreApplication &qtApp, zowi::BluetoothApi &bt, bool isUsb, int timeoutMs)
+{
+    if (!isUsb) return true;
+    zowi::SessionStore session("ZowiDesktop", "ZowiApp");
+    const std::string regName = session.getString("activeZowiName");
+    if (session.getString("activeZowiDeviceAddress").empty() || regName.empty()) return true;
+    if (!waitForRobotIdentity(qtApp, bt, timeoutMs)) return true;
+    std::string found;
+    {
+        std::lock_guard<std::mutex> lock(g_mtx);
+        found = g_robotName;
+    }
+    if (found.empty() || found == regName) return true;
+    std::cerr << "Error: a different robot answered on the USB port: \"" << found
+              << "\", but the registered Zowi is \"" << regName << "\".\n"
+              << "Nothing was sent. Plug in the registered robot, or forget it and register "
+                 "this one (zowi_cli session clear, then zowi_cli connect)." << std::endl;
+    return false;
+}
+
 int runSession(const SessionArgs &a)
 {
     zowi::SessionStore store("ZowiDesktop", "ZowiApp");
@@ -466,6 +491,11 @@ int runRename(int argc, char **argv, const RenameArgs &a)
         if (!boundTty.empty()) [[maybe_unused]] int ret = std::system("rfcomm release 0");
         return 1;
     }
+    if (!usbIdentityOk(qtApp, *bt, isUsb, (effTimeout + 2) * 1000)) {
+        bt->disconnect();
+        if (!boundTty.empty()) [[maybe_unused]] int ret = std::system("rfcomm release 0");
+        return 1;
+    }
 
     std::cout << "Connected. Sending rename command..." << std::endl;
     {
@@ -837,6 +867,12 @@ int runControl(int argc, char **argv, const ControlArgs &a)
         return 1;
     }
 
+    if (!usbIdentityOk(qtApp, *bt, isUsb, (effTimeout + 2) * 1000)) {
+        bt->disconnect();
+        if (!boundTty.empty()) [[maybe_unused]] int ret = std::system("rfcomm release 0");
+        return 1;
+    }
+
     if (waitForBatteryLevel(qtApp, 2000) && g_battery >= 0 && g_battery < lowBatteryThreshold()) {
         std::cout << "Warning: battery is low (" << g_battery << "%). Consider recharging.\n";
     }
@@ -1022,6 +1058,12 @@ int runCalibrate(int argc, char **argv, const CalibrateArgs &a)
             return g_connected;
         })) {
         std::cerr << "Could not connect to the robot within " << effTimeout << "s." << std::endl;
+        bt->disconnect();
+        if (!boundTty.empty()) [[maybe_unused]] int ret = std::system("rfcomm release 0");
+        return 1;
+    }
+
+    if (!usbIdentityOk(qtApp, *bt, isUsb, (effTimeout + 2) * 1000)) {
         bt->disconnect();
         if (!boundTty.empty()) [[maybe_unused]] int ret = std::system("rfcomm release 0");
         return 1;
@@ -1733,6 +1775,13 @@ OneShotLink connectOneShot(QCoreApplication &qtApp,
         return link;
     }
 
+    if (!usbIdentityOk(qtApp, *link.bt, isUsb, (effTimeout + 2) * 1000)) {
+        link.bt->disconnect();
+        if (!link.boundTty.empty()) [[maybe_unused]] int ret = std::system("rfcomm release 0");
+        link.bt = nullptr;
+        return link;
+    }
+
     return link;
 }
 
@@ -1988,6 +2037,11 @@ int runShell(int argc, char **argv, const ShellArgs &a)
     // the prompt can show its name). waitForRobotIdentity re-requests every
     // 500 ms until the full identity arrives or its window (floored at 10 s)
     // closes — the first request is often lost to the boot cycle.
+    if (!usbIdentityOk(qtApp, *bt, isUsb, (effTimeout + 2) * 1000)) {
+        bt->disconnect();
+        if (!boundTty.empty()) [[maybe_unused]] int ret = std::system("rfcomm release 0");
+        return 1;
+    }
     waitForRobotIdentity(qtApp, *bt, (effTimeout + 2) * 1000);
     printShellStatus();
     {

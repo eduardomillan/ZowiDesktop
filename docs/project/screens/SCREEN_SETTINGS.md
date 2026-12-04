@@ -36,7 +36,7 @@
   `restoreFirmware(Config.get("factory_firmware_path"), batteryAcknowledged)`,
   `confirmRestoreBattery(bool)`; connections `onFirmwareRestoreStarted`,
   `onFirmwareRestoreProgress`, `onFirmwareRestoreFinished`,
-  `onFirmwareRestoreBatteryLow`, `onUsbIdentityMismatch`, `onSituationChanged`,
+  `onFirmwareRestoreBatteryLow`, `onSituationChanged`,
   `onConnectingChanged`.
 - `Session`: `loadActiveZowiTransport()`, `loadActiveZowiName()`,
   `loadActiveZowiDeviceAddress()`, `saveWizardDismissed(false)`; connection

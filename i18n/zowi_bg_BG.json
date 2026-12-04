@@ -92,6 +92,7 @@
     "usb_select_port": "Изберете USB порт"
   },
   "StatusBar.qml": {
+    "status_usb_mismatch": "Друг робот по USB",
     "connected": "Свързан",
     "status_low_battery": "Слаба батерия!",
     "not_connected": "Не е свързан",
@@ -237,6 +238,9 @@
     "unpair_app_only": "Устройството е премахнато от приложението, но не можа да бъде раздвоено от Bluetooth системата."
   },
   "main.qml": {
+    "usb_mismatch_question": "Друг робот е свързан по USB: „%1“. Регистрираният ти робот е „%2“. Искаш ли да забравиш „%2“ и да настроиш „%1“ вместо него?",
+    "usb_mismatch_register": "Използвай този",
+    "usb_mismatch_keep": "Запази моя",
     "already_named": "Роботът вече се казва „%1“. Запазва се.",
     "low_battery_notice": "Батерията на Zowi е слаба (%1 %). Заредете я скоро.",
     "achievement_unlocked_title": "Отлично!",

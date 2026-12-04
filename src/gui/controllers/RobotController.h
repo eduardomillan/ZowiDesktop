@@ -82,6 +82,12 @@ private:
     // right now (as opposed to usbAvailable, which is true for any serial port
     // even before it is confirmed to be a Zowi).
     Q_PROPERTY(bool usbZowiConfirmed READ isUsbZowiConfirmed NOTIFY transportsChanged)
+    // A different Zowi than the registered one answered on the USB cable (the name
+    // does not match). The link was dropped; this stays true, with the name that
+    // answered, until the cable is unplugged, the registered Zowi answers or
+    // clearUsbMismatch() is called (TB13).
+    Q_PROPERTY(bool usbMismatch READ usbMismatch NOTIFY usbMismatchChanged)
+    Q_PROPERTY(QString usbMismatchName READ usbMismatchName NOTIFY usbMismatchChanged)
     Q_PROPERTY(int transport READ transport NOTIFY transportChanged)
     Q_PROPERTY(int activeTransport READ activeTransport NOTIFY activeTransportChanged)
     Q_PROPERTY(bool connected READ isConnected NOTIFY connectionChanged)
@@ -132,6 +138,9 @@ public:
     bool isBluetoothAvailable() const;
     bool isUsbAvailable() const;
     bool isUsbZowiConfirmed() const;
+    bool usbMismatch() const { return m_usbMismatch; }
+    QString usbMismatchName() const { return m_usbMismatchName; }
+    Q_INVOKABLE void clearUsbMismatch();
     int transport() const;
     int activeTransport() const;
     bool isConnected() const;
@@ -197,6 +206,7 @@ signals:
     void finalAckReceived();
     void errorOccurred(const QString &message);
     void usbIdentityMismatch();
+    void usbMismatchChanged();
     void firmwareRestoreStarted();
     void firmwareRestoreProgress(int percent, int written, int total);
     void firmwareRestoreFinished(bool success, const QString &message);
@@ -274,6 +284,9 @@ private:
     Transport m_backendKind = Bluetooth;   // which backend is currently built
     Transport m_activeTransport = Bluetooth; // transport actually in use
 
+    void setUsbMismatch(bool on, const QString &name = QString());
+    bool m_usbMismatch = false;
+    QString m_usbMismatchName;
     bool m_connected = false;
     bool m_connecting = false;
     bool m_scanning = false;

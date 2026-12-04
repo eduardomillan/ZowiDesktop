@@ -92,6 +92,7 @@
     "usb_select_port": "Selecciona un port USB"
   },
   "StatusBar.qml": {
+    "status_usb_mismatch": "Un altre robot a l'USB",
     "connected": "Connectat",
     "status_low_battery": "Bateria baixa!",
     "not_connected": "No connectat",
@@ -237,6 +238,9 @@
     "unpair_app_only": "Dispositiu eliminat de l'app, però no s'ha pogut desenllaçar del sistema Bluetooth."
   },
   "main.qml": {
+    "usb_mismatch_question": "Hi ha un altre robot connectat per USB: «%1». El teu robot registrat és «%2». Vols oblidar «%2» i configurar «%1» en el seu lloc?",
+    "usb_mismatch_register": "Fer servir aquest",
+    "usb_mismatch_keep": "Mantenir el meu",
     "already_named": "El robot ja es diu «%1». Es manté.",
     "low_battery_notice": "La bateria de Zowi està baixa (%1%). Carrega-la aviat.",
     "achievement_unlocked_title": "Molt bé!",

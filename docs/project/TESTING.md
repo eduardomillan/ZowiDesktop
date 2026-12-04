@@ -302,7 +302,7 @@ robot are marked **(changes the robot)**.
 - [ ] Reconnect after switching the robot off and on.
 - [ ] No robot reachable: after `connect_timeout` the app falls back to Demo.
 - [ ] Registered transport unavailable (USB unplugged, Bluetooth off): "transport lost".
-- [ ] USB with a different robot than the registered one: identity mismatch notice.
+- [ ] USB with a different robot than the registered one: a dialog appears on the current screen (Keep mine / Use this one) and the status bar shows "Other robot on USB" until it is unplugged; "Use this one" forgets the registration without renaming either robot and starts the wizard. `zowi_cli move` etc. fail with an error and send nothing.
 - [ ] Forget the Zowi **(changes the robot)**: a confirmation modal appears first (Cancel does nothing); on Continue it returns to the factory name and the
       app goes back to the unregistered state.
 

@@ -55,6 +55,7 @@ spacing), so the contents follow the height and always spans the full window wid
 | Disconnected, saved Zowi | disconnected (grey, sad) | neutral grey | Zowi unavailable |
 | No registered Zowi | disconnected | neutral grey | Not connected |
 | Transport lost | disconnected + red ring | `color_bg_low_battery` | Zowi unavailable (USB/Bluetooth) |
+| Other robot on USB | disconnected, red text | `color_bg_low_battery` | Other robot on USB (a different Zowi than the registered one answered; until unplugged) |
 | Demo | green **outline** face, drawn in code (no fill) | none (transparent) | Demo mode |
 
 - *Low battery wins over altered* for the face, as it is the safety-relevant one;
@@ -81,8 +82,8 @@ In this order, each shown only when it has data:
 5. **Reconnect** — bordered button, only when a Zowi is saved, the robot is not
    connected/connecting and the transport is not lost.
 
-6. **Player** — current ranking player and its total score ("Player-971 · 175"): green
-   text on white with a green border. Shown whether or not a Zowi is connected, after the
+6. **Player** — current ranking player and its total score: teal-green chip (`#2f6f5e`), the player
+   ("Player-971") in white and the score ("175") bigger, in bright orange. Shown whether or not a Zowi is connected, after the
    robot chips. Hidden when the ranking is off (`ranking_enabled`), there is no player yet
    or `status_bar_show_player` is `false` (default `true`). It refreshes when the ranking changes.
 

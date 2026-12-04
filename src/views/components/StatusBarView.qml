@@ -23,6 +23,8 @@ Rectangle {
     property bool connecting: false
     property bool demo: false
     property bool transportLost: false
+    // A different Zowi than the registered one answered on the USB cable (TB13).
+    property bool usbMismatch: false
     property bool hasSaved: false
     property string name: ""
     property string mac: ""
@@ -66,7 +68,7 @@ Rectangle {
     readonly property color fg: connecting ? cBlue
         : demo ? cOk
         : connected ? (batteryLow ? cError : (altered ? cWarn : cOk))
-        : transportLost ? cError : cGrey   // disconnected: neutral, like its grey face
+        : (transportLost || usbMismatch) ? cError : cGrey   // disconnected: neutral, like its grey face
     readonly property color textColor: Qt.darker(fg, 1.25)
 
     color: connecting ? (Config.get("color_bg_connecting") || "#eaf2fb")
@@ -74,12 +76,13 @@ Rectangle {
         : connected ? (batteryLow ? (Config.get("color_bg_low_battery") || "#fdecea")
                                   : (altered ? (Config.get("color_bg_disconnected") || "#fff3e0")
                                              : (Config.get("color_bg_connected") || "#e8f5e8")))
-        : transportLost ? (Config.get("color_bg_low_battery") || "#fdecea")
+        : (transportLost || usbMismatch) ? (Config.get("color_bg_low_battery") || "#fdecea")
         : "#f0f1f2"   // disconnected / unregistered: neutral (orange is now only 'altered')
 
     readonly property string stateText: demo ? tr("status_demo")
         : connecting ? tr("status_connecting")
         : connected ? (batteryLow ? tr("status_low_battery") : (altered ? tr("status_custom_firmware") : tr("connected")))
+        : usbMismatch ? tr("status_usb_mismatch")
         : transportLost ? tr("status_transport_lost").arg(transport === "usb" ? tr("via_usb") : tr("via_bluetooth"))
         : hasSaved ? tr("status_unavailable")
         : tr("not_connected")
@@ -401,25 +404,37 @@ Rectangle {
             }
         }
 
-        // Current ranking player and total score ("Player-971 · 175").
+        // Current ranking player and total score: teal-green chip, the player in white
+        // and the score bigger, in a bright orange.
         Rectangle {
             id: playerChip
             readonly property bool wanted: root.playerName !== ""
             visible: root.showPlayer
             height: Math.round(24 * root.k)
             radius: height / 2
-            width: playerText.implicitWidth + Math.round(18 * root.k)
-            color: "#ffffff"
-            border.width: 1
-            border.color: root.cOk
+            width: playerRow.implicitWidth + Math.round(20 * root.k)
+            color: "#2f6f5e"   // teal green: apart from the battery chip, white and orange read well on it
+            border.width: 0
 
-            Text {
-                id: playerText
+            Row {
+                id: playerRow
                 anchors.centerIn: parent
-                text: root.playerName + " \u00B7 " + root.playerScore
-                font.pixelSize: Math.round(11 * root.k)
-                font.bold: true
-                color: root.cOk
+                spacing: Math.round(6 * root.k)
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.playerName
+                    font.pixelSize: Math.round(11 * root.k)
+                    font.bold: true
+                    color: "#ffffff"
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.playerScore
+                    font.pixelSize: Math.round(15 * root.k)
+                    font.bold: true
+                    color: "#ff9f1a"
+                }
             }
         }
 

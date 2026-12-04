@@ -384,12 +384,21 @@ void RobotController::wireLink()
             // registered Zowi only ever gets a transient USB link here.
             const Transport regT = transportFromString(
                 m_session ? m_session->loadActiveZowiTransport() : QString());
+            setUsbMismatch(false);
             if (regT != Bluetooth) {
                 if (m_session)
                     m_session->saveActiveZowiDeviceAddress(m_deviceAddress);
                 persistRegistrationTransport(Usb);
             }
         } else {
+            // Remember who answered before the disconnect clears the identity.
+            // No retry: the link is only tried again when the cable is replugged
+            // or the user asks for it.
+            const QString found = deviceName();
+            qInfo() << "[conn] USB identity mismatch: registered"
+                    << (m_session ? m_session->loadActiveZowiName() : QString())
+                    << "but" << found << "answered";
+            setUsbMismatch(true, found);
             if (m_backend)
                 m_backend->disconnect();
             emit usbIdentityMismatch();
@@ -511,6 +520,19 @@ void RobotController::onConnectTimeout()
 bool RobotController::isScanning() const
 {
     return m_scanning;
+}
+
+void RobotController::setUsbMismatch(bool on, const QString &name)
+{
+    if (m_usbMismatch == on && m_usbMismatchName == name) return;
+    m_usbMismatch = on;
+    m_usbMismatchName = on ? name : QString();
+    emit usbMismatchChanged();
+}
+
+void RobotController::clearUsbMismatch()
+{
+    setUsbMismatch(false);
 }
 
 QString RobotController::deviceName() const
@@ -653,6 +675,8 @@ void RobotController::pollTransports()
     std::vector<std::string> stdPorts;
     for (const auto &p : ports) stdPorts.push_back(p.toStdString());
     const bool usbChanged = m_transports.updatePorts(stdPorts);
+    if (m_usbMismatch && ports.isEmpty())
+        setUsbMismatch(false);   // the other robot was unplugged
 
     {
         zowi::LinkFlags f = linkFlags();
