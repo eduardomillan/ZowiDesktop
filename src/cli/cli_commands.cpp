@@ -1056,10 +1056,13 @@ int runCalibrate(int argc, char **argv, const CalibrateArgs &a)
         }
     };
 
-    // Reset stored trims and move every servo back to neutral.
+    // Start from zero trims in the firmware too. The firmware adds its stored
+    // trims to every G position, so with old trims left in place the pose seen
+    // while calibrating would not be the one the new trims produce.
     auto resetCalibration = [&]() {
         calibration.reset();
-        bt->send(zowi::commandStop());
+        persistTrims({{0, 0, 0, 0}});
+        sendServos();  // show the uncalibrated neutral pose right away
         std::this_thread::sleep_for(
             std::chrono::milliseconds(zowi::CalibrationSession::kDebounceMs));
     };

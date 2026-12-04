@@ -1259,6 +1259,10 @@ one of two modes:
 - **Direct mode** — pass all four trims (`--yl --yr --rl --rr`) to persist them
   with a single `C` command. Useful for scripting/automation.
 
+The wizard first sets the trims stored in the robot to 0 and moves it to the neutral
+pose (90°), because the firmware adds its stored trims to every live position; the
+robot cannot report its previous trims, so cancelling afterwards leaves them at 0.
+
 Trims are clamped to **±30°**, like the stock Android app. The gait swings the legs
 about ±30° around the 90° neutral position, so a larger trim would push it against
 the servos' end stops. In direct

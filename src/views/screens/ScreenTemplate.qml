@@ -17,6 +17,9 @@ Rectangle {
     property alias titleLabel: titleText
     property alias subtitleLabel: subtitleText
     property bool showBackButton: false
+    // When true, the top back button emits backIntercepted() instead of backClicked(),
+    // so the screen can handle it (e.g. go back one step) and emit backClicked() itself.
+    property bool interceptBack: false
     property bool showRightButton: false
     property bool showDisconnectButton: false
     property bool showStatusBar: true
@@ -32,6 +35,7 @@ Rectangle {
     property alias rightButton: rightBtn
 
     signal backClicked()
+    signal backIntercepted()
     signal rightClicked()
     signal disconnectClicked()
 
@@ -81,7 +85,7 @@ Rectangle {
             color: leftBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
         }
 
-        onClicked: root.backClicked()
+        onClicked: root.interceptBack ? root.backIntercepted() : root.backClicked()
     }
 
     HandButton {

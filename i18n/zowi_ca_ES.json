@@ -296,6 +296,10 @@
   "CalibrationScreen.qml": {
     "calibration": "Calibrar Zowi",
     "warning": "Això mourà els servos de Zowi i et permetrà ajustar la posició de les seves potes i peus. La calibració es guarda de manera permanent a l'EEPROM del robot.",
+    "warning_neutral": "En prémer Continuar, Zowi es posarà en una postura recta i neutra i oblidarà els seus ajustos anteriors. Pot semblar una mica torçat: és normal!",
+    "feet_tip": "Ara toca als peus! Mira Zowi de front: les dues plantes han de recolzar-se planes sobre la taula, sense inclinar-se. Fes servir els botons d'1 per moure un peu una mica i els de 10 per moure'l molt, fins que quedi pla. Si vols arreglar les potes, pots tornar enrere amb la fletxa.",
+    "legs_mount_tip": "Les potes de Zowi es veuen rectes? Si alguna està molt torta, APAGA primer Zowi, treu aquesta pota i torna-la a col·locar una dent més enllà. No la giris mai a mà amb Zowi encès! Després encén Zowi i comença de nou. Si només està una mica torta, fes servir els botons.",
+    "warning_vibration": "Mentre calibres, els motors de Zowi es queden encesos, així que potser notaràs una petita vibració. No et preocupis: és normal i s'atura quan acabis.",
     "cancel": "Cancel·la",
     "continue": "Continua",
     "left_leg": "Cama esquerra",
@@ -304,7 +308,7 @@
     "right_foot": "Peu dret",
     "next_step": "Pas següent",
     "finish": "Finalitza",
-    "check_desc": "Comprova que Zowi es manté dret. Prova el moviment o confirma per guardar la calibració.",
+    "check_desc": "Comprova que Zowi es manté dret i no cau quan fa el moviment de prova. Prem Provar per veure-ho, o Confirma per guardar la calibració.",
     "test_movement": "Provar",
     "restart": "Reinicia",
     "confirm": "Confirma"

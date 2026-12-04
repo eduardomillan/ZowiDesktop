@@ -16,6 +16,13 @@ ScreenTemplate {
     screenName: "CalibrationScreen"
     title: tr("calibration")
     showBackButton: true
+    interceptBack: true
+
+    // Back goes one step back (CHECK → FEET → LEGS); from LEGS or WARNING it leaves.
+    onBackIntercepted: {
+        if (Calibration.step >= 2) showStep(Calibration.step - 1)
+        else cancelCalibration()
+    }
 
     // Servo indices for CalibrationSession (YL YR RL RR).
     readonly property int yl: 0
@@ -73,10 +80,16 @@ ScreenTemplate {
 
     function cancelPendingServos() { sendTimer.stop() }
 
+    // Zero the trims in the firmware too (as the Android app does): it adds its
+    // stored trims to every G position, so old trims would shift the pose seen
+    // while calibrating. C also homes the servos.
     function resetToNeutral() {
         cancelPendingServos()
-        // Single stop command → firmware homes all servos to 90° and detaches.
-        send(Calibration.resetToNeutral())
+        Calibration.reset()
+        send("C 0 0 0 0\r")
+        // Show the neutral pose (all servos at 90°) now, so the first click only
+        // changes the servo that was pressed. The timer sends G after C is done.
+        sendTimer.restart()
     }
 
     // C makes the firmware home() with the OLD trims, then stores the new ones
@@ -164,6 +177,26 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     font.pixelSize: 15
                 }
 
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: root.tr("warning_neutral")
+                    color: Config.get("color_warning_pressed") || "#d35400"
+                    font.pixelSize: 15
+                    font.bold: true
+                }
+
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: root.tr("warning_vibration")
+                    color: Config.get("color_error") || "#c0392b"
+                    font.pixelSize: 15
+                    font.bold: true
+                }
+
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 20
@@ -229,6 +262,16 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     fillMode: Image.PreserveAspectFit
                 }
 
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: root.tr("legs_mount_tip")
+                    color: Config.get("color_warning") || "#e67e22"
+                    font.pixelSize: 14
+                    font.bold: true
+                }
+
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 60
@@ -292,6 +335,16 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     fillMode: Image.PreserveAspectFit
                 }
 
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: root.tr("feet_tip")
+                    color: Config.get("color_accent") || "#21a69b"
+                    font.pixelSize: 14
+                    font.bold: true
+                }
+
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 60
@@ -344,24 +397,25 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
         Item {
             Column {
                 anchors.centerIn: parent
-                width: Math.min(parent.width - 60, 640)
-                spacing: 20
+                width: Math.min(parent.width - 60, 620)
+                spacing: 18
 
                 Image {
                     anchors.horizontalCenter: parent.horizontalCenter
                     source: "qrc:/images/android/calibrate_standing_image.png"
-                    sourceSize.height: 160
-                    sourceSize.width: 180
+                    sourceSize.height: 120
+                    sourceSize.width: 200
                     fillMode: Image.PreserveAspectFit
                 }
 
                 Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: root.tr("check_desc")
-                    color: Config.get("color_primary") || "#2d5a2d"
-                    font.pixelSize: 14
-                    wrapMode: Text.WordWrap
+                    width: parent.width
                     horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: root.tr("check_desc")
+                    color: Config.get("color_accent") || "#21a69b"
+                    font.pixelSize: 14
+                    font.bold: true
                 }
 
                 Row {

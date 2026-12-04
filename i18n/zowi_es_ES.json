@@ -287,6 +287,10 @@
   "CalibrationScreen.qml": {
     "calibration": "Calibrar Zowi",
     "warning": "Esto moverá los servos de Zowi y te permitirá ajustar la posición de sus patas y pies. La calibración se guarda de forma permanente en la EEPROM del robot.",
+    "warning_neutral": "Al pulsar Continuar, Zowi se pondrá en una postura recta y neutra y olvidará sus ajustes anteriores. Puede verse un poco torcido: ¡es normal!",
+    "feet_tip": "¡Ahora les toca a los pies! Mira a Zowi de frente: las dos plantas deben apoyarse planas sobre la mesa, sin inclinarse. Usa los botones de 1 para mover un pie un poco y los de 10 para moverlo mucho, hasta que quede plano. Si quieres arreglar las patas, puedes volver atrás con la flecha.",
+    "legs_mount_tip": "¿Las patas de Zowi se ven rectas? Si alguna está muy torcida, APAGA primero a Zowi, saca esa pata y vuelve a colocarla un diente más allá. ¡Nunca la gires a mano con Zowi encendido! Después enciende a Zowi y empieza de nuevo. Si solo está un poco torcida, usa los botones.",
+    "warning_vibration": "Mientras calibras, los motores de Zowi se quedan encendidos, así que puede que notes una pequeña vibración. No te preocupes: es normal y se para cuando termines.",
     "cancel": "Cancelar",
     "continue": "Continuar",
     "left_leg": "Pierna izquierda",
@@ -295,7 +299,7 @@
     "right_foot": "Pie derecho",
     "next_step": "Siguiente paso",
     "finish": "Finalizar",
-    "check_desc": "Comprueba que Zowi se mantiene erguido. Prueba el movimiento o confirma para guardar la calibración.",
+    "check_desc": "Comprueba que Zowi se mantiene erguido y no se cae al hacer el movimiento de prueba. Pulsa Probar para verlo, o Confirmar para guardar la calibración.",
     "test_movement": "Probar",
     "restart": "Reiniciar",
     "confirm": "Confirmar"

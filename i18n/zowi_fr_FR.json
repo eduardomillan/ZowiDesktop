@@ -296,6 +296,10 @@
   "CalibrationScreen.qml": {
     "calibration": "Calibrer Zowi",
     "warning": "Cela déplacera les servos de Zowi et vous permettra d'ajuster la position de ses pattes et de ses pieds. Le calibrage est sauvegardé de façon permanente dans l'EEPROM du robot.",
+    "warning_neutral": "Quand tu appuies sur Continuer, Zowi se met dans une position droite et neutre et oublie ses anciens réglages. Il peut sembler un peu de travers : c'est normal !",
+    "feet_tip": "Maintenant, c'est le tour des pieds ! Regarde Zowi de face : les deux semelles doivent être bien à plat sur la table, sans pencher. Utilise les boutons de 1 pour bouger un pied un peu et ceux de 10 pour le bouger beaucoup, jusqu'à ce qu'il soit à plat. Tu peux revenir en arrière avec la flèche pour corriger les pattes.",
+    "legs_mount_tip": "Les pattes de Zowi sont-elles droites ? Si l'une est très de travers, ÉTEINS d'abord Zowi, retire cette patte et remets-la une dent plus loin. Ne la tourne jamais à la main quand Zowi est allumé ! Ensuite, rallume Zowi et recommence. Si c'est seulement un peu décalé, utilise les boutons.",
+    "warning_vibration": "Pendant que tu calibres, les moteurs de Zowi restent allumés, tu peux donc sentir une petite vibration. Pas de panique : c'est normal et ça s'arrête quand tu as fini.",
     "cancel": "Annuler",
     "continue": "Continuer",
     "left_leg": "Patte gauche",
@@ -304,7 +308,7 @@
     "right_foot": "Pied droit",
     "next_step": "Étape suivante",
     "finish": "Terminer",
-    "check_desc": "Vérifiez que Zowi est bien stable. Testez le mouvement ou confirmez pour sauvegarder le calibrage.",
+    "check_desc": "Vérifie que Zowi reste bien droit et ne tombe pas quand il fait le mouvement de test. Appuie sur Tester pour le voir, ou sur Confirmer pour sauvegarder le calibrage.",
     "test_movement": "Tester",
     "restart": "Recommencer",
     "confirm": "Confirmer"

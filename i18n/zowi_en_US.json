@@ -297,6 +297,10 @@
   "CalibrationScreen.qml": {
     "calibration": "Calibrate Zowi",
     "warning": "This will move Zowi's servos and let you adjust the position of its legs and feet. The calibration is saved permanently to the robot's EEPROM.",
+    "warning_neutral": "When you press Continue, Zowi goes to a straight, neutral pose and forgets its old adjustments. It may look a bit crooked: that's normal!",
+    "feet_tip": "Now it's the feet's turn! Look at Zowi from the front: both soles should rest flat on the table, not tilted. Use the 1 buttons to move a foot a little and the 10 buttons to move it a lot, until it is flat. You can go back with the arrow if you want to fix the legs.",
+    "legs_mount_tip": "Are Zowi's legs straight? If one looks very crooked, switch Zowi OFF first, pull that leg off and put it back one notch over. Never turn it by hand while Zowi is on! Then switch Zowi on and start again. If it's only a little off, use the buttons.",
+    "warning_vibration": "While you calibrate, Zowi's motors stay switched on, so you may notice a little buzzing. Don't worry: it's normal and it stops when you finish.",
     "cancel": "Cancel",
     "continue": "Continue",
     "left_leg": "Left leg",
@@ -305,7 +309,7 @@
     "right_foot": "Right foot",
     "next_step": "Next step",
     "finish": "Finish",
-    "check_desc": "Check that Zowi stands correctly. Test the movement or confirm to save the calibration.",
+    "check_desc": "Check that Zowi stands straight and doesn't fall over when it does the test movement. Press Test to see it, or Confirm to save the calibration.",
     "test_movement": "Test",
     "restart": "Restart",
     "confirm": "Confirm"

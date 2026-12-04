@@ -5,7 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.3 - Unreleased]
+
+### Changed
+- **Calibration trims go from -30 to +30.** A larger value pushed the legs against their stops.
+- **Calibration now starts from zero.** When you continue, the robot goes to its neutral
+  position and its saved adjustments are set to 0, so what you see while adjusting is what
+  gets saved. Leaving without saving parks the robot.
+
+### Fixed
+- **Calibration left the legs crooked after saving.** The robot now settles in the
+  calibrated position once the adjustments are saved.
 
 ## [0.11.2] - 2026-12-03
 
