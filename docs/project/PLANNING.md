@@ -48,6 +48,9 @@ Status:
 | **0.10.0** | M10–M11 | Games; ranking (local global ranking, optional world ranking), per-installation configuration | ✅ |
 | **0.11.0** | M12 | Achievements layer (collection, unlock rules, locked content, on/off switches), renaming improvements | ✅ |
 | **0.11.1** | M12 | Manual update check in Settings | ✅ |
+| **0.11.2** | M12 | Timeline sequences ending with a movement count, shorter window titles | ✅ |
+| **0.11.3** | M12 | Calibration from zero trims with explanatory texts and a CALIBRATED celebration, player and score in the status bar, USB robot mismatch notice, `calibrated` achievement | ✅ |
+| **0.11.4** | M12 | Ten new achievements with configurable thresholds, nine more start-screen animations with a ready flash | 🚧 |
 
 
 ## Architecture
@@ -251,6 +254,14 @@ src/
 - [x] New achievements — `hello`, `new_name`, `both_ways`, `new_brain`, `top_student`, `mouth_artist`, `dj`, `choreographer`, `memory_elephant`, `podium`; see [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md#how-each-achievement-is-earned)
 
 - [x] Show the current player and score in the status bar, switchable with `status_bar_show_player` (default `true`)
+
+- [x] Calibration review — starts from zero trims, child-friendly texts in every step, Back goes one step back, CALIBRATED celebration screen (`calibrated_close_delay`), `calibrated` achievement; see [SCREEN_CALIBRATION.md](screens/SCREEN_CALIBRATION.md) and [SCREEN_CALIBRATED.md](screens/SCREEN_CALIBRATED.md)
+
+- [x] Different robot on USB than the registered one (TB13) — dialog on any screen, "Other robot on USB" in the status bar, the CLI refuses; see [TRANSPORT_HOWTO.md](TRANSPORT_HOWTO.md)
+
+- [x] Achievement thresholds configurable in `config.json` (`achievements_*`), and the original vs added achievements documented in [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md)
+
+- [x] Start screen: 15 logo animations and a flash when the cool-down ends; see [ANIMATIONS.md](ANIMATIONS.md#splash-logo-animation)
 
 - [ ] Complete CLI with diagnostic commands
 

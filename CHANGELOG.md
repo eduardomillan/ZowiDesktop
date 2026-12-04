@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.11.4 - Unreleased]
 
 ### Added
+- **The Zowi on the start screen has nine new animations.** It now nods, shakes its head, hops, blinks, tilts
+  its head curiously, squashes like an accordion, turns around to show its back, leaps while spinning and
+  waddles like a penguin, in addition to the six it already had.
+- **The Zowi on the start screen shows when it is ready again.** After an animation, clicking it does
+  nothing for a few seconds and the mouse pointer becomes an arrow; when it can be clicked again the
+  robot gives a little pop with a soft glow behind it.
 - **Ten new achievements.** Five are about the robot: "Hello, Zowi!" (connect for the first time),
   "A new name" (rename Zowi and see it confirmed), "With and without a cable" (connect over USB
   and over Bluetooth), "A new brain" (install a project firmware) and "DJ Zowi" (play 10 different

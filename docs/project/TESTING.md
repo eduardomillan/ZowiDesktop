@@ -323,10 +323,12 @@ robot are marked **(changes the robot)**.
 
 **Screens**
 
-- [ ] Splash: logo animation after 1 s, random on click, clicks ignored for 5 s.
+- [ ] Splash: logo animation after 1 s, random on click (15 different ones), clicks ignored for 3 s with an arrow cursor, and the robot flashes when it can be clicked again.
 - [ ] Home: games row and the two project rows resize with the window.
 - [ ] Gamepad, Timeline, Mouths, Sounds, Calibration: commands reach the robot.
 - [ ] Calibration pauses the data poll; leaving it resumes it.
+- [ ] Calibration **(changes the robot)**: WARNING explains the neutral pose and the vibration; LEGS and FEET start from zero trims; Back goes one step back; Confirm shows the "Zowi is calibrated" celebration (random happy gesture, confetti, close after `calibrated_close_delay`) and unlocks "Balancing act" the first time.
+- [ ] Achievements (use a fresh config folder, `XDG_CONFIG_HOME=/tmp/x`): the screen lists 28 in the order Robot, Movements, Animations, Games with the numbers of `achievements_*` in force; first connection (`hello`), a confirmed rename (`new_name`), USB and Bluetooth connections (`both_ways`), a project firmware install (`new_brain`), 10 different sounds (`dj`), 10 different mouths (`mouth_artist`), a Timeline sequence with a movement, an animation and a mouth (`choreographer`), 20 points in Memory (`memory_elephant`) and every project quiz (`top_student`) unlock; `podium` needs the world ranking.
 
 ## Testing with an AI assistant
 
