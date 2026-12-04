@@ -4,57 +4,60 @@ Item numbering: **TB** = bug, **TN** = new feature, **TC** = change, **TM** = im
 
 ## Identified bugs
 
-- [X] **TB1.** On starting ZowiDesktop, the status bar remains on "Connecting..." indefinitely. It should attempt to connect using the configured transport for a limited time. If connection is not possible (auto, USB or Bluetooth), the status bar should indicate this.
-- [X] **TB2.** In docs/tests there is a ZOWILIB_HOWTO that should be referenced with TEST_ at the beginning.
-- [X] **TB3.** If the robot's firmware has been modified (by bitbloq, for example), renaming fails.
-- [X] **TB4.** Attempting to rename Zowi to the name it already has fails.
-- [X] **TB5.** When starting the application with a registered robot, the battery percentage is not displayed.
-- [X] **TB6.** In the Zowi CLI `control` command, map the cursor keys and A,W,S,D,Q,E as follows:
+- [X]  **TB1.** On starting ZowiDesktop, the status bar remains on "Connecting..." indefinitely. It should attempt to connect using the configured transport for a limited time. If connection is not possible (auto, USB or Bluetooth), the status bar should indicate this.
+- [X]  **TB2.** In docs/tests there is a ZOWILIB_HOWTO that should be referenced with TEST_ at the beginning.
+- [X]  **TB3.** If the robot's firmware has been modified (by bitbloq, for example), renaming fails.
+- [X]  **TB4.** Attempting to rename Zowi to the name it already has fails.
+- [X]  **TB5.** When starting the application with a registered robot, the battery percentage is not displayed.
+- [X]  **TB6.** In the Zowi CLI `control` command, map the cursor keys and A,W,S,D,Q,E as follows:
   - Forward: up arrow or W. Corresponds to WALK FORWARD.
   - Backward: down arrow or S. Movement: WALK BACKWARD.
   - Left: left arrow or A. Movement: MOONWALKER LEFT.
   - Right: right arrow or D. Movement: MOONWALKER_RIGHT.
   - Turn left: Q. Movement: TURN_LEFT.
   - Turn right: E. Movement: TURN_RIGHT.
-- [X] **TB7.** In `src/views/main.qml`, the line `rootNotice.show("Robot already named \"" + Robot.deviceName + "\". Keeping it.")` needs internationalization.
-- [X] **TB8.** When a robot is registered but none is available via USB or Bluetooth, the application stays on "Connecting..." forever; it should time out after about 10 seconds and enter "demo mode".
-- [X] **TB9.** When no robot is found in the scan window, the robot list should not be displayed. Show it only when at least one robot is found. If no robot is found after a while, show a message in that area.
-- [X] **TB10.** Investigate why Zowi must be renamed twice during registration.
-- [X] **TB11.** In the Adivinawi project, the firmware upload button and messages said "alarm"; they now say "Adivinawi" (project-specific text, with translations).
-- [x] **TB12.** Timeline: possible failure when the sequence ends with a movement. After the last `&&F` of a movement, the host does nothing: the final Stop is not sent and `sequenceCompleted` is not emitted (score and ranking); this happens only if the sequence ends with a movement rather than an animation or a mouth. Detected by reading the code while moving the logic to core (TM1), not reproduced with a robot; the `ack_last_movement_is_nothing` test (`test_timeline_player`) captures the current behavior and must be changed when fixing it. Test a sequence ending in a movement and, if confirmed, fix it (see `.local/ROBOT_CONTROLLER_REFACTOR.md`).
-- [ ] **TB13.** With the USB transport registered to one robot, connecting a different robot is not handled clearly. The core detects it (USB identity check): `RobotController` disconnects and emits `usbIdentityMismatch`, but the only notice is a handler in `SettingsScreen.qml`, so the message shows only while Settings is open. Expected: a clear warning on any screen; a defined outcome (keep the registered robot, do not control the other one, and say so); and a clear error in the CLI when a different robot answers on the port. To check: what the status bar and situation show afterwards, and whether the app retries the connection in a loop.
+- [X]  **TB7.** In `src/views/main.qml`, the line `rootNotice.show("Robot already named \"" + Robot.deviceName + "\". Keeping it.")` needs internationalization.
+- [X]  **TB8.** When a robot is registered but none is available via USB or Bluetooth, the application stays on "Connecting..." forever; it should time out after about 10 seconds and enter "demo mode".
+- [X]  **TB9.** When no robot is found in the scan window, the robot list should not be displayed. Show it only when at least one robot is found. If no robot is found after a while, show a message in that area.
+- [X]  **TB10.** Investigate why Zowi must be renamed twice during registration.
+- [X]  **TB11.** In the Adivinawi project, the firmware upload button and messages said "alarm"; they now say "Adivinawi" (project-specific text, with translations).
+- [X]  **TB12.** Timeline: possible failure when the sequence ends with a movement. After the last `&&F` of a movement, the host does nothing: the final Stop is not sent and `sequenceCompleted` is not emitted (score and ranking); this happens only if the sequence ends with a movement rather than an animation or a mouth. Detected by reading the code while moving the logic to core (TM1), not reproduced with a robot; the `ack_last_movement_is_nothing` test (`test_timeline_player`) captures the current behavior and must be changed when fixing it. Test a sequence ending in a movement and, if confirmed, fix it (see `.local/ROBOT_CONTROLLER_REFACTOR.md`).
+- [ ]  **TB13.** With the USB transport registered to one robot, connecting a different robot is not handled clearly. The core detects it (USB identity check): `RobotController` disconnects and emits `usbIdentityMismatch`, but the only notice is a handler in `SettingsScreen.qml`, so the message shows only while Settings is open. Expected: a clear warning on any screen; a defined outcome (keep the registered robot, do not control the other one, and say so); and a clear error in the CLI when a different robot answers on the port. To check: what the status bar and situation show afterwards, and whether the app retries the connection in a loop.
   Fixed: `TimelinePlayer::onFinalAck()` returns `TimelineNext::Finished` when the last movement ends the sequence, and `TimelineController` sends the final Stop and emits `sequenceCompleted`.
-- [ ] **TB14** It is suposed that, when conecting to robot using bt transport, the issue TB13 can not happen. Verify.
+- [X]  **TB14** It is suposed that, when conecting to robot using bt transport, the issue TB13 can not happen. Verify.
 
 ## Changes
-- [X] **TC1.** Replace the "back" arrow with the "back" button (left-arrow image) used in the original Android app.
-- [X] **TC2.** Add a language change option in settings (return to the splash screen).
-- [X] **TC3.** Add command-line help to the available scripts.
-- [X] **TC4.** Review the current scripts (`/scripts` and `/packaging`) and check whether all necessary scripts exist, for example to run a release.
-- [X] **TC5.** Access the ranking from the home screen.
-- [X] **TC6.** Reduce project explanatory text to 85% of the screen (or another suitable percentage).
+
+- [X]  **TC1.** Replace the "back" arrow with the "back" button (left-arrow image) used in the original Android app.
+- [X]  **TC2.** Add a language change option in settings (return to the splash screen).
+- [X]  **TC3.** Add command-line help to the available scripts.
+- [X]  **TC4.** Review the current scripts (`/scripts` and `/packaging`) and check whether all necessary scripts exist, for example to run a release.
+- [X]  **TC5.** Access the ranking from the home screen.
+- [X]  **TC6.** Reduce project explanatory text to 85% of the screen (or another suitable percentage).
+
 - [-] **TC7. (Discarded due to complexity: ~15 modals with different content and no QML tests; keep the existing ones.)** Unify all project modals in one reusable QML component (several currently share a similar style: the low-battery confirmation in `FirmwareInstallOverlay`, `ConfirmOverlay`, `AchievementUnlockDialog`, `RankingDialog`, the movement and mouth selectors, etc.), with a consistent appearance, dimmed background, Esc to close and no window-type popups (Wayland).
-- [X] **TC8.** In low-battery warning modals (install/restore firmware), the buttons should say "Continue" and "Cancel" (currently "Yes" / "No", the generic `confirm` / `cancel` keys in each screen using `FirmwareInstallOverlay`: `ProjectScreen.qml`, `SettingsScreen.qml`), with translations. Keep this in mind when unifying modals (TC7).
-- [X] **TC9.** Add a confirmation dialog when restoring factory firmware (Settings), shared with the low-battery warning: the user confirms only once (also when installing firmware from a project); if the battery is already known to be low, the same dialog warns the user and restore does not ask again.
-- [X] **TC10.** Add a confirmation dialog when forgetting Zowi (Settings: "Forget Zowi" and the "forget and set up again" action), which currently runs immediately on clicking. Explain that this removes the robot's registration from the app and restores its factory name if the robot can be connected. Reuse `ConfirmOverlay` (see TC7 and TC8).
-- [ ] **TC11.** Change achievements button icon in home screen from a cup to a bunch of coins
+
+- [X]  **TC8.** In low-battery warning modals (install/restore firmware), the buttons should say "Continue" and "Cancel" (currently "Yes" / "No", the generic `confirm` / `cancel` keys in each screen using `FirmwareInstallOverlay`: `ProjectScreen.qml`, `SettingsScreen.qml`), with translations. Keep this in mind when unifying modals (TC7).
+- [X]  **TC9.** Add a confirmation dialog when restoring factory firmware (Settings), shared with the low-battery warning: the user confirms only once (also when installing firmware from a project); if the battery is already known to be low, the same dialog warns the user and restore does not ask again.
+- [X]  **TC10.** Add a confirmation dialog when forgetting Zowi (Settings: "Forget Zowi" and the "forget and set up again" action), which currently runs immediately on clicking. Explain that this removes the robot's registration from the app and restores its factory name if the robot can be connected. Reuse `ConfirmOverlay` (see TC7 and TC8).
+- [X]  **TC11.** Change achievements button icon in home screen from a cup to a bunch of coins
 
 ## New features
 
-- [X] **TN1.** When "forgetting Zowi", issue a factory rename (original name 'Zowi') if a connection to the robot is possible.
-- [X] **TN2.** When connecting a new Zowi, it may already have a non-default name from a previous connection. In that case the wizard will not ask for a rename and will go straight to the home screen.
-- [X] **TN3.** Add a `clear` command to `zowi_cli session` to clear all stored session values.
-- [X] **TN4.** The DEV window can be shown/hidden with Ctrl+D on any screen. It is a panel inside the main window, movable and resizable on all four sides/corners, with persistent geometry (centralized in main.qml, not per screen).
-- [X] **TN5.** Add two rename functions, according to zowiLibs, to specify the factory name ($) or an unnamed robot (#). Test whether they work.
-- [X] **TN6.** Check that the maximum name length for the `rename` command is 10 characters, as verified in zowiLibs. (Firmware: 11-byte buffer with no room for the terminator → 10 bytes; accented characters count as 2. Validated in core, CLI and wizard.)
-- [X] **TN7.** The "Robot alarm" project's "action" reprograms the robot with the alarm firmware (`ZOWI_Alarm_v2.hex`) from the project window (`ProjectScreen`), with progress and low-battery confirmation (the same `FirmwareInstallOverlay` as Settings restore).
-- [ ] **TN8.** When the new firmware is programmed, lower the battery threshold at which the robot enters the alarm state to 20% (currently 50%).
-- [ ] **TN9.** Add information about the privacy policy and personal data handling to the README.
-- [X] **TN10.** Show an emoticon in the status bar when system configuration exists in `/etc/ZowiDesktop/` and a different one when user configuration exists in `~/.config/ZowiDesktop/`, so the active configuration layers are visible at a glance (see `docs/project/CONFIG_HOWTO.md`).
-- [X] **TN11.** Implement the USB connection and test the full application flow (Windows).
-- [ ] **TN12.** Add a user and system configuration screen inside the app (writes `~/.config/ZowiDesktop/config.json` and `/etc/ZowiDesktop/config.json`). The system must permit settings changes: only settings enabled at system level (`allow_user_config`) may be edited; otherwise the screen prevents editing and explains why. To be decided: editable keys, `/etc` permissions, applying changes live or on restart, and displaying which layer defines each value (see TN10).
+- [X]  **TN1.** When "forgetting Zowi", issue a factory rename (original name 'Zowi') if a connection to the robot is possible.
+- [X]  **TN2.** When connecting a new Zowi, it may already have a non-default name from a previous connection. In that case the wizard will not ask for a rename and will go straight to the home screen.
+- [X]  **TN3.** Add a `clear` command to `zowi_cli session` to clear all stored session values.
+- [X]  **TN4.** The DEV window can be shown/hidden with Ctrl+D on any screen. It is a panel inside the main window, movable and resizable on all four sides/corners, with persistent geometry (centralized in main.qml, not per screen).
+- [X]  **TN5.** Add two rename functions, according to zowiLibs, to specify the factory name ($) or an unnamed robot (#). Test whether they work.
+- [X]  **TN6.** Check that the maximum name length for the `rename` command is 10 characters, as verified in zowiLibs. (Firmware: 11-byte buffer with no room for the terminator → 10 bytes; accented characters count as 2. Validated in core, CLI and wizard.)
+- [X]  **TN7.** The "Robot alarm" project's "action" reprograms the robot with the alarm firmware (`ZOWI_Alarm_v2.hex`) from the project window (`ProjectScreen`), with progress and low-battery confirmation (the same `FirmwareInstallOverlay` as Settings restore).
+- [ ]  **TN8.** When the new firmware is programmed, lower the battery threshold at which the robot enters the alarm state to 20% (currently 50%).
+- [ ]  **TN9.** Add information about the privacy policy and personal data handling to the README.
+- [X]  **TN10.** Show an emoticon in the status bar when system configuration exists in `/etc/ZowiDesktop/` and a different one when user configuration exists in `~/.config/ZowiDesktop/`, so the active configuration layers are visible at a glance (see `docs/project/CONFIG_HOWTO.md`).
+- [X]  **TN11.** Implement the USB connection and test the full application flow (Windows).
+- [ ]  **TN12.** Add a user and system configuration screen inside the app (writes `~/.config/ZowiDesktop/config.json` and `/etc/ZowiDesktop/config.json`). The system must permit settings changes: only settings enabled at system level (`allow_user_config`) may be edited; otherwise the screen prevents editing and explains why. To be decided: editable keys, `/etc` permissions, applying changes live or on restart, and displaying which layer defines each value (see TN10).
 
 ## Improvements
 
-- [ ] **TM2.** New firmware (ZOWI_DESKTOP_FW): add a command that returns the four stored trims. With it the calibration could start from the robot's real trims (no jump to 90° on "Continue"), restore them on cancel, and show the current values. Today the firmware cannot read them; see `docs/project/screens/SCREEN_CALIBRATION.md`.
-- [X] **TM1.** Move `TimelineController` logic to core (currently about 200 of its 422 lines do not need Qt): name -> command resolution (movements, gestures, mouths; includes the reverse diagonal mouth's magic number, duplicated in `MouthSelectorContent.qml`), chip <-> command conversion, duration in ms and allowed directions, repeat expansion, and the decision of what to do after each ack. Leave only the Qt glue (timers, `sendData`, signals) and add tests. Details in `.local/ROBOT_CONTROLLER_REFACTOR.md`.
+- [X]  **TM1.** Move `TimelineController` logic to core (currently about 200 of its 422 lines do not need Qt): name -> command resolution (movements, gestures, mouths; includes the reverse diagonal mouth's magic number, duplicated in `MouthSelectorContent.qml`), chip <-> command conversion, duration in ms and allowed directions, repeat expansion, and the decision of what to do after each ack. Leave only the Qt glue (timers, `sendData`, signals) and add tests. Details in `.local/ROBOT_CONTROLLER_REFACTOR.md`.
+- [ ]  **TM2.** New firmware (ZOWI_DESKTOP_FW): add a command that returns the four stored trims. With it the calibration could start from the robot's real trims (no jump to 90° on "Continue"), restore them on cancel, and show the current values. Today the firmware cannot read them; see `docs/project/screens/SCREEN_CALIBRATION.md`.
