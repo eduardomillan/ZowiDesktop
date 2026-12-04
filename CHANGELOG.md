@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.11.3] - 2026-12-04
 
 ### Added
-- **The status bar shows the current player and their score.** For example "Player-971 · 175".
+- **The status bar shows the current player and their score.** For example "Player-971" with 175 points.
   It can be hidden with the `status_bar_show_player` setting.
 - **A new achievement for calibrating Zowi for the first time.** "Balancing act" unlocks
   when you finish a calibration.
