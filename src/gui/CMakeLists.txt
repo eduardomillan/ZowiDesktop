@@ -32,6 +32,11 @@ zowi_generate_qrc(${GENERATED_QRC_DIR}/projects.qrc ${CMAKE_SOURCE_DIR}/projects
     ${CMAKE_SOURCE_DIR}/projects/*/*.html
 )
 
+# Generate themes.qrc: the colour themes (themes/<id>.json, see docs/project/COLORS_HOWTO.md)
+zowi_generate_qrc(${GENERATED_QRC_DIR}/themes.qrc ${CMAKE_SOURCE_DIR}/themes "/themes"
+    ${CMAKE_SOURCE_DIR}/themes/*.json
+)
+
 # Generate fonts.qrc: bundled Noto Sans (OFL) so every translated text renders
 # with full Latin/Cyrillic coverage regardless of the system fonts.
 zowi_generate_qrc(${GENERATED_QRC_DIR}/fonts.qrc ${CMAKE_SOURCE_DIR} "/"
@@ -45,6 +50,7 @@ set(GUI_QRC_FILES
     ${GENERATED_QRC_DIR}/images.qrc
     ${CMAKE_SOURCE_DIR}/i18n.qrc
     ${GENERATED_QRC_DIR}/projects.qrc
+    ${GENERATED_QRC_DIR}/themes.qrc
 )
 if(ZOWI_QT_VERSION EQUAL 6)
     qt6_add_resources(GUI_RESOURCES ${GUI_QRC_FILES} OPTIONS --no-zstd)
@@ -158,6 +164,7 @@ if(BUILD_TESTS)
 
     add_executable(test_theme tests/test_theme.cpp controllers/ThemeController.cpp controllers/ConfigController.cpp)
     target_include_directories(test_theme PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_definitions(test_theme PRIVATE ZOWI_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     target_link_libraries(test_theme PRIVATE Zowi::core Qt${ZOWI_QT_VERSION}::Core Qt${ZOWI_QT_VERSION}::Qml)
     add_test(NAME test_theme COMMAND test_theme)
 

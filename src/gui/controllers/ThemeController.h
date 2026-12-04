@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QMap>
+#include <QStringList>
+#include <QVariantMap>
 #include <QQmlPropertyMap>
 #include <QString>
 
@@ -29,4 +31,27 @@ public:
 
     // Changes a colour at run time (a theme). `role` is the camelCase name.
     Q_INVOKABLE void setColor(const QString &role, const QString &value);
+
+    // ── Themes (themes/<id>.json, shipped in the resources) ─────────────
+    // A theme is a set of `color_*` values over the configuration colours; "classic" (or
+    // an unknown id) is the configuration as it is.
+    static const QString kDefaultTheme;
+    // Ids of the available themes, "classic" first and then alphabetical.
+    Q_INVOKABLE QStringList themeIds() const;
+    Q_INVOKABLE QString currentTheme() const { return m_current; }
+    // Applies the theme; false (and nothing changes) when it does not exist.
+    Q_INVOKABLE bool applyTheme(const QString &id);
+    // role -> value of the colours the theme defines (for previews).
+    Q_INVOKABLE QVariantMap themeColors(const QString &id) const;
+    // role -> value of a theme file's `colors` object (`color_*` keys); empty on bad JSON.
+    static QMap<QString, QString> parseTheme(const QByteArray &json);
+    // Applies colour values (keys `color_*`) over the base colours of the configuration.
+    void applyColors(const QMap<QString, QString> &configValues);
+
+signals:
+    void themeChanged();
+
+private:
+    QMap<QString, QString> m_base;   // role -> configuration value
+    QString m_current;
 };

@@ -324,6 +324,8 @@ int main(int argc, char *argv[])
 
     ConfigController config;
     ThemeController theme(config);
+    // PREVIEW_THEME=<id> renders with a colour theme (to review the themes headless).
+    if (const QString id = qEnvironmentVariable("PREVIEW_THEME"); !id.isEmpty()) theme.applyTheme(id);
     PreviewSession session;
     PreviewBluetooth robot;
     CalibrationSessionController calibration;

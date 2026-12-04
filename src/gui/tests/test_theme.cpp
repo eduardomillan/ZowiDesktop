@@ -1,9 +1,16 @@
 #include "controllers/ThemeController.h"
 
+#include <QColor>
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 
 int main(int argc, char **argv)
@@ -43,6 +50,68 @@ int main(int argc, char **argv)
         theme.setColor("nope", "#000000");
         check(!theme.contains("nope"), "unknown role is not created");
         delete object;
+    }
+
+    // applyColors: a theme on top of the base, and back to the base for what it does not define.
+    {
+        ThemeController t({{"color_primary", "#2d5a2d"}, {"color_bg_app", "#f4f9f4"}});
+        t.applyColors({{"color_primary", "#000000"}});
+        check(t.value("primary").toString() == "#000000", "theme overrides");
+        check(t.value("bgApp").toString() == "#f4f9f4", "undefined colour keeps the base");
+        t.applyColors({});
+        check(t.value("primary").toString() == "#2d5a2d", "back to the base");
+        t.applyColors({{"color_unknown", "#123456"}});
+        check(!t.contains("unknown"), "colour outside the configuration is ignored");
+        check(!t.applyTheme("../x") && !t.applyTheme("nope"), "unknown theme rejected");
+        check(t.applyTheme(ThemeController::kDefaultTheme), "classic always exists");
+    }
+
+    // Theme files: valid JSON, only colours of the configuration, valid values; the contrast of
+    // the high contrast theme (text over the surfaces it sits on) is at least WCAG AA.
+    QFile cfgFile(QStringLiteral(ZOWI_SOURCE_DIR "/src/config.json"));
+    check(cfgFile.open(QIODevice::ReadOnly), "config.json readable");
+    const QJsonObject cfg = QJsonDocument::fromJson(cfgFile.readAll()).object();
+    const QStringList files = QDir(QStringLiteral(ZOWI_SOURCE_DIR "/themes")).entryList({"*.json"}, QDir::Files);
+    check(files.size() >= 3, "classic, dark and high contrast exist");
+    auto luminance = [](const QColor &c) {
+        auto f = [](double v) { return v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(c.redF()) + 0.7152 * f(c.greenF()) + 0.0722 * f(c.blueF());
+    };
+    auto contrast = [&](const QString &a, const QString &b) {
+        const double la = luminance(QColor(a)), lb = luminance(QColor(b));
+        return (std::max(la, lb) + 0.05) / (std::min(la, lb) + 0.05);
+    };
+    for (const QString &name : files) {
+        QFile f(QStringLiteral(ZOWI_SOURCE_DIR "/themes/") + name);
+        check(f.open(QIODevice::ReadOnly), "theme readable");
+        const QByteArray json = f.readAll();
+        const QJsonObject root = QJsonDocument::fromJson(json).object();
+        check(root.contains("colors"), qPrintable(name + ": has colors"));
+        const auto colors = ThemeController::parseTheme(json);
+        check(colors.size() == root.value("colors").toObject().size(), qPrintable(name + ": every entry is a colour key"));
+        for (auto it = colors.constBegin(); it != colors.constEnd(); ++it) {
+            check(cfg.contains(it.key()), qPrintable(name + ": " + it.key() + " is a configuration key"));
+            check(QColor(it.value()).isValid() && it.value().startsWith('#'), qPrintable(name + ": " + it.key() + " is a colour"));
+        }
+        if (name == "classic.json") check(colors.isEmpty(), "classic is the configuration as it is");
+        else check(colors.size() == 48, qPrintable(name + ": defines all 48 colours"));
+        if (name == "high_contrast.json") {
+            auto c = [&](const char *k) { return colors.value(QString("color_") + k); };
+            check(contrast(c("text"), c("surface")) >= 7, "high contrast: text on surface");
+            check(contrast(c("primary"), c("bg_app")) >= 7, "high contrast: primary on background");
+            check(contrast(c("text_inverse"), c("primary")) >= 7, "high contrast: text on primary buttons");
+            check(contrast(c("text_inverse"), c("accent")) >= 4.5, "high contrast: text on accent buttons");
+            check(contrast(c("text_inverse"), c("danger")) >= 4.5, "high contrast: text on danger buttons");
+            check(contrast(c("text_on_warning"), c("warning_text")) >= 4.5, "high contrast: text on warning");
+            check(contrast(c("fg_disabled"), c("bg_disabled")) >= 4.5, "high contrast: disabled text");
+        }
+        if (name == "dark.json") {
+            auto c = [&](const char *k) { return colors.value(QString("color_") + k); };
+            check(contrast(c("text"), c("surface")) >= 4.5, "dark: text on surface");
+            check(contrast(c("primary"), c("bg_app")) >= 4.5, "dark: primary on background");
+            check(contrast(c("text_inverse"), c("accent")) >= 4.5, "dark: text on accent buttons");
+            check(contrast(c("text_inverse"), c("danger")) >= 4.5, "dark: text on danger buttons");
+        }
     }
 
     if (failures == 0) std::cout << "All theme tests passed.\n";

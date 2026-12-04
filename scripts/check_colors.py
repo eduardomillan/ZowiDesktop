@@ -27,6 +27,9 @@ config = json.load(open(os.path.join(ROOT, "src", "config.json"), encoding="utf-
 roles = {role_name(k) for k in config if k.startswith("color_")}
 problems = []
 
+# Methods of ThemeController (not colors)
+METHODS = {"setColor", "themeIds", "currentTheme", "applyTheme", "themeColors"}
+
 for path in sorted(glob.glob(os.path.join(ROOT, "src", "views", "**", "*.qml"), recursive=True)):
     name = os.path.basename(path)
     rel = os.path.relpath(path, ROOT)
@@ -34,7 +37,7 @@ for path in sorted(glob.glob(os.path.join(ROOT, "src", "views", "**", "*.qml"), 
     for number, line in enumerate(text.split("\n"), 1):
         code = line.split("//")[0] if "://" not in line else line
         for m in re.finditer(r"\bTheme\.([A-Za-z0-9_]+)", code):
-            if m.group(1) not in roles and m.group(1) != "setColor":
+            if m.group(1) not in roles and m.group(1) not in METHODS:
                 problems.append(f"{rel}:{number}: Theme.{m.group(1)} is not a color_* key of config.json")
         if name in ALLOWED:
             continue
