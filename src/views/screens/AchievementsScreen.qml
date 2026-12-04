@@ -50,7 +50,7 @@ ScreenTemplate {
             spacing: 18
 
             Repeater {
-                model: ["movement", "animation", "game", "robot"]
+                model: ["robot", "movement", "animation", "game"]
 
                 delegate: Rectangle {
                     id: section

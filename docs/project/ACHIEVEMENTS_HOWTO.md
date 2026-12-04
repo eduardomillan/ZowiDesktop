@@ -86,6 +86,7 @@ the layer existed.
 - **Unlock notice:** a dialog "You have unlocked: …" with the badge (`AchievementUnlockDialog.qml`,
   owned by `main.qml`); several unlocks at once are shown one after another. When the
   robot is connected it also plays the VICTORY gesture (`H 12`).
+- **Sections order on the screen:** Robot, Movements, Animations, Games.
 - **Settings → Delete achievements:** asks for confirmation and goes back to the initial
   state. Rankings and everything else are not affected.
 
