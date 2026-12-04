@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.11.3 - Unreleased]
+## [0.11.3] - 2026-12-04
 
 ### Added
 - **The status bar shows the current player and their score.** For example "Player-971 · 175".
@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gets saved. Leaving without saving parks the robot.
 
 ### Fixed
+- **Plugging in a different robot by USB is now clearly reported.** A message on any screen asks
+  whether to keep your registered robot or set up the one that is plugged in, the status bar says
+  "Other robot on USB", and `zowi_cli` refuses to send commands to the wrong robot.
 - **Calibration left the legs crooked after saving.** The robot now settles in the
   calibrated position once the adjustments are saved.
 
