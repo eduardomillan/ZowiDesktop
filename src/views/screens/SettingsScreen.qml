@@ -316,6 +316,7 @@ ScreenTemplate {
         { key: "rename",         desc: "rename_desc",         connGated: true,  action: function() { settings.renameRequested() } },
         { key: "update",         desc: "update_desc",         connGated: false, action: function() { settings.checkUpdates() } },
         { key: "language",       desc: "language_desc",       connGated: false, action: function() { settings.languageRequested() } },
+        { key: "theme",          desc: "theme_desc",          connGated: false, action: function() { themeDialog.open() } },
         { key: "achievements",   desc: "achievements_desc",   connGated: false, action: function() { deleteAchievementsDialog.open() } },
         { key: "forget",         desc: "forget_desc",         connGated: false, needsRegistration: true, action: function() { settings.forgetZowi() } },
         { key: "calibrate",      desc: "calibrate_desc",      connGated: true,  enabledWhen: function() { return settings.isBaseFirmware() }, action: function() { settings.calibrationRequested() } },
@@ -592,6 +593,105 @@ ScreenTemplate {
 
     // "Delete achievements": confirmation, then back to the initial state. Rankings
     // and the rest of the app's data are not affected.
+    // Colour themes: a list with a swatch preview; choosing one applies it at once and keeps it.
+    Dialog {
+        id: themeDialog
+        modal: true
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.round(Math.min(parent ? parent.width * 0.9 : 440, 440))
+        height: themeCol.implicitHeight + 48
+
+        background: Rectangle {
+            radius: 20
+            color: Theme.surface
+            border.color: Theme.accent
+            border.width: 2
+        }
+
+        contentItem: Column {
+            id: themeCol
+            spacing: 12
+            width: parent ? parent.width : 0
+
+            Text {
+                width: parent.width
+                text: settings.tr("theme")
+                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: 20
+                font.bold: true
+                color: Theme.primary
+            }
+            Repeater {
+                model: Theme.themeIds()
+                delegate: HandButton {
+                    id: themeButton
+                    required property string modelData
+                    readonly property var colors: Theme.themeColors(modelData)
+                    readonly property bool selected: Theme.currentTheme() === modelData
+                    width: themeCol.width
+                    height: 52
+                    onClicked: {
+                        Theme.applyTheme(modelData)
+                        Session.saveString("theme", modelData)
+                        themeDialog.close()
+                    }
+                    contentItem: Row {
+                        spacing: 10
+                        leftPadding: 14
+                        Text {
+                            width: parent.width - 5 * 22 - 4 * 4 - 14 - 14 - 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: settings.tr("theme_" + themeButton.modelData) + (themeButton.selected ? "  ✓" : "")
+                            font.pixelSize: 16
+                            font.bold: true
+                            elide: Text.ElideRight
+                            color: Theme.primary
+                        }
+                        Repeater {
+                            model: ["bgApp", "primary", "accent", "danger", "warningText"]
+                            delegate: Rectangle {
+                                required property string modelData
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 22; height: 22; radius: 11
+                                color: themeButton.colors[modelData] || "transparent"
+                                border.color: Theme.border
+                                border.width: 1
+                            }
+                        }
+                    }
+                    background: Rectangle {
+                        radius: height / 2
+                        color: themeButton.pressed ? Theme.bgHover : "transparent"
+                        border.color: themeButton.selected ? Theme.primary : Theme.accent
+                        border.width: themeButton.selected ? 3 : 2
+                    }
+                }
+            }
+            HandButton {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 150
+                height: 44
+                text: settings.tr("theme_close")
+                onClicked: themeDialog.close()
+                contentItem: Text {
+                    text: parent.text
+                    color: Theme.primary
+                    font.pixelSize: 15
+                    font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: height / 2
+                    color: "transparent"
+                    border.color: Theme.accent
+                    border.width: 2
+                }
+            }
+        }
+    }
+
     Dialog {
         id: deleteAchievementsDialog
         modal: true
