@@ -151,7 +151,7 @@ ScreenTemplate {
                         elide: Text.ElideRight
                     }
                     Text {
-                        text: address ? "MAC: " + address.slice(-8) : ""
+                        text: address ? "MAC: " + address : ""
                         color: Config.get("color_primary") || "#2d5a2d"
                         opacity: 0.7
                         font.pixelSize: 12

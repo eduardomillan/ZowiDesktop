@@ -78,7 +78,7 @@ ScreenTemplate {
                 Text {
                     objectName: "selectedBluetoothMac"
                     width: parent.width
-                    text: "MAC: " + wizardFound.selectedAddress.slice(-8)
+                    text: "MAC: " + wizardFound.selectedAddress
                     color: Config.get("color_primary") || "#2d5a2d"
                     opacity: 0.75
                     font.pixelSize: 12
