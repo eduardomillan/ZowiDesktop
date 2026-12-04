@@ -49,7 +49,7 @@ Item {
         var q = questions[currentQuestionIndex]
         for (var i = 0; i < q.answers.length; i++) {
             var ans = q.answers[i]
-            var btn = Qt.createQmlObject('import QtQuick 2.15; import QtQuick.Controls 2.15; Button { width: parent.width; height: 56; text: "' + ans.text + '"; font.pixelSize: 16; contentItem: Text { text: parent.text; color: "#ffffff"; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter } background: Rectangle { radius: 28; color: parent.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : Config.get("color_accent") || "#21a69b" } MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: Qt.PointingHandCursor } }', answersColumn)
+            var btn = Qt.createQmlObject('import QtQuick 2.15; import QtQuick.Controls 2.15; Button { width: parent.width; height: 56; text: "' + ans.text + '"; font.pixelSize: 16; contentItem: Text { text: parent.text; color: Theme.textInverse; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter } background: Rectangle { radius: 28; color: parent.pressed ? Theme.bgHover : Theme.accent } MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: Qt.PointingHandCursor } }', answersColumn)
             if (btn) {
                 btn.clicked.connect((function(idx) {
                     return function() { answerQuestion(idx) }
@@ -71,7 +71,7 @@ Item {
 
         // Show result briefly then move to next or finish
         resultText.text = isCorrect ? tr("correct") : tr("incorrect")
-        resultText.color = isCorrect ? Config.get("color_primary") || "#2d5a2d" : Config.get("color_error") || "#c0392b"
+        resultText.color = isCorrect ? Theme.primary : Theme.error
         resultText.visible = true
 
         nextTimer.restart()
@@ -146,7 +146,7 @@ Item {
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: 18
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             text: currentQuestionIndex < questions.length ? questions[currentQuestionIndex].text : ""
         }
 
@@ -172,7 +172,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: 16
-            color: Config.get("color_warning") || "#e67e22"
+            color: Theme.warning
             visible: isBlocked
             text: tr("quiz_blocked").arg(blockadeCountdown)
         }

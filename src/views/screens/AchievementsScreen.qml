@@ -58,8 +58,8 @@ ScreenTemplate {
                     width: column.width
                     height: sectionCol.height + 24
                     radius: 16
-                    color: "#ffffff"
-                    border.color: Config.get("color_accent") || "#21a69b"
+                    color: Theme.surface
+                    border.color: Theme.accent
                     border.width: 1
 
                     Column {
@@ -73,7 +73,7 @@ ScreenTemplate {
                             horizontalAlignment: Text.AlignHCenter
                             font.pixelSize: 18
                             font.bold: true
-                            color: Config.get("color_primary") || "#2d5a2d"
+                            color: Theme.primary
                         }
 
                         Repeater {
@@ -109,14 +109,14 @@ ScreenTemplate {
                                         font.bold: true
                                         font.capitalization: Font.AllUppercase
                                         elide: Text.ElideRight
-                                        color: row.modelData.unlocked ? (Config.get("color_primary") || "#2d5a2d") : "#8a8a8a"
+                                        color: row.modelData.unlocked ? (Theme.primary) : Theme.fgDisabled
                                     }
                                     Text {
                                         width: parent.width
                                         text: texts.description(row.modelData.id)
                                         font.pixelSize: 13
                                         elide: Text.ElideRight
-                                        color: row.modelData.unlocked ? (Config.get("color_primary") || "#2d5a2d") : "#8a8a8a"
+                                        color: row.modelData.unlocked ? (Theme.primary) : Theme.fgDisabled
                                     }
                                     Text {
                                         width: parent.width
@@ -127,7 +127,7 @@ ScreenTemplate {
                                         wrapMode: Text.WordWrap
                                         maximumLineCount: 2
                                         elide: Text.ElideRight
-                                        color: "#8a8a8a"
+                                        color: Theme.fgDisabled
                                     }
                                 }
                             }

@@ -22,10 +22,10 @@ FocusScope {
     property bool _resetNoZowi: false
     focus: true
 
-    readonly property color primary: Config.get("color_primary") || "#2d5a2d"
-    readonly property color accent: Config.get("color_accent") || "#21a69b"
-    readonly property color accentPressed: Config.get("color_accent_pressed") || "#17736c"
-    readonly property color hover: Config.get("color_bg_hover") || "#e0f0e0"
+    readonly property color primary: Theme.primary
+    readonly property color accent: Theme.accent
+    readonly property color accentPressed: Theme.accentPressed
+    readonly property color hover: Theme.bgHover
 
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)) }
     readonly property real unit: Math.min(width, height)
@@ -354,7 +354,7 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        color: Config.get("color_bg_app") || "#f4f9f4"
+        color: Theme.bgApp
     }
 
     // One group, centred: equal flexible gaps above and below. When the window
@@ -390,7 +390,7 @@ FocusScope {
                 width: Math.min(parent.width, parent.height) * 0.85
                 height: width
                 radius: width / 2
-                color: Config.get("color_accent") || "#21a69b"
+                color: Theme.accent
                 opacity: 0
                 scale: 0.7
             }
@@ -449,7 +449,7 @@ FocusScope {
                     text: continueButton.text
                     font.pixelSize: Math.round(splash.pillHeight * 0.36)
                     font.bold: true
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -569,8 +569,8 @@ FocusScope {
             Layout.preferredWidth: Math.min(520, splash.width - 2 * splash.margin)
             Layout.preferredHeight: noConnText.implicitHeight + 14
             radius: 12
-            color: "#fff4e5"
-            border.color: Config.get("color_warning") || "#e67e22"
+            color: Theme.bgDisconnected
+            border.color: Theme.warning
             border.width: 1
 
             Text {
@@ -578,7 +578,7 @@ FocusScope {
                 anchors.fill: parent
                 anchors.margins: 7
                 text: splash.tr("no_connection")
-                color: "#a0522d"
+                color: Theme.textWarning
                 font.pixelSize: splash.chipFont
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
@@ -621,7 +621,7 @@ FocusScope {
 
             contentItem: Text {
                 text: parent.text
-                color: "#ffffff"
+                color: Theme.textInverse
                 font.pixelSize: 12
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
@@ -630,7 +630,7 @@ FocusScope {
 
             background: Rectangle {
                 radius: 16
-                color: resetButton.pressed ? "#d35400" : Config.get("color_warning") || "#e67e22"
+                color: resetButton.pressed ? Theme.warningPressed : Theme.warning
             }
 
             enabled: !msgBar.visible
@@ -651,7 +651,7 @@ FocusScope {
         id: forgetter
         onForgetFinished: function(unpaired, message) {
             if (splash._resetNoZowi)
-                msgBar.show(splash.tr("reset_no_zowi"), Config.get("color_error") || "#c0392b")
+                msgBar.show(splash.tr("reset_no_zowi"), Theme.error)
             else if (unpaired)
                 msgBar.show(splash.tr("unpair_success"))
             else

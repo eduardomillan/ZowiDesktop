@@ -105,7 +105,7 @@ Item {
 
                         Text {
                             text: modelData.name
-                            color: Config.get("color_primary") || "#2d5a2d"
+                            color: Theme.primary
                             font.pixelSize: Math.max(9, root.iconSize * 0.16)
                             horizontalAlignment: Text.AlignHCenter
                             anchors.horizontalCenter: parent.horizontalCenter

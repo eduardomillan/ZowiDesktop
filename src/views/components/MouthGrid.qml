@@ -17,8 +17,8 @@ Item {
     readonly property int cellSpacing: 6
     // Fondo de la rejilla: tono verde claro distinto del fondo de la app para
     // que se aprecien los píxeles antes de marcarlos.
-    property color gridBackground: "#cdeccd"
-    property color cellBorderColor: "#000000"
+    property color gridBackground: Theme.gridBg
+    property color cellBorderColor: Theme.gridBorder
     property int cellBorderWidth: 1
     // Fracción de cada píxel que ocupa el círculo del LED (coincide con el
     // tamaño del píxel blanco en mouths_led_*.png).
@@ -130,7 +130,7 @@ Item {
         anchors.fill: parent
         color: root.gridBackground
         radius: 12
-        border.color: Config.get("color_primary") || "#2d5a2d"
+        border.color: Theme.primary
         border.width: 2
 
         Grid {

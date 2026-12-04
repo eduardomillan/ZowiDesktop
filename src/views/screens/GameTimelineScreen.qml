@@ -180,7 +180,7 @@ ScreenTemplate {
 
             background: Rectangle {
                 radius: 44
-                color: rankingBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+                color: rankingBtn.pressed ? Theme.bgHover : "transparent"
             }
         }
 
@@ -198,7 +198,7 @@ ScreenTemplate {
 
             background: Rectangle {
                 radius: 44
-                color: helpBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+                color: helpBtn.pressed ? Theme.bgHover : "transparent"
             }
 
             onClicked: helpDialog.open()
@@ -260,7 +260,7 @@ ScreenTemplate {
                     // Playback highlight border
                     Rectangle {
                         anchors.fill: parent
-                        border.color: Config.get("color_accent") || "#21a69b"
+                        border.color: Theme.accent
                         border.width: wrapper.itemIndex === root.currentPlayingIndex ? 3 : 0
                         Behavior on border.width { NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } }
                         color: "transparent"
@@ -578,8 +578,8 @@ ScreenTemplate {
         padding: 20
         background: Rectangle {
             radius: 20
-            color: "#ffffff"
-            border.color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.surface
+            border.color: Theme.primary
             border.width: 2
         }
         contentItem: ColumnLayout {
@@ -588,7 +588,7 @@ ScreenTemplate {
                 text: root.tr("confirm_clear_title")
                 font.bold: true
                 font.pixelSize: 18
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
                 Layout.alignment: Qt.AlignHCenter
             }
             Text {
@@ -606,9 +606,9 @@ ScreenTemplate {
                     implicitWidth: 160
                     implicitHeight: 44
                     onClicked: clearConfirmDialog.close()
-                    background: Rectangle { radius: 8; color: "#cccccc" }
+                    background: Rectangle { radius: 8; color: Theme.neutral }
                     contentItem: Text {
-                        text: parent.text; color: "#333333"
+                        text: parent.text; color: Theme.textOnNeutral
                         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                     }
                 }
@@ -617,9 +617,9 @@ ScreenTemplate {
                     implicitWidth: 160
                     implicitHeight: 44
                     onClicked: { root.clearTimeline(); clearConfirmDialog.close() }
-                    background: Rectangle { radius: 8; color: "#d9534f" }
+                    background: Rectangle { radius: 8; color: Theme.danger }
                     contentItem: Text {
-                        text: parent.text; color: "#ffffff"; font.bold: true
+                        text: parent.text; color: Theme.textInverse; font.bold: true
                         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                     }
                 }
@@ -661,8 +661,8 @@ ScreenTemplate {
 
         background: Rectangle {
             radius: 20
-            color: "#ffffff"
-            border.color: Config.get("color_accent") || "#21a69b"
+            color: Theme.surface
+            border.color: Theme.accent
             border.width: 2
         }
 
@@ -682,7 +682,7 @@ ScreenTemplate {
                 text: root.tr("title")
                 font.pixelSize: 20
                 font.bold: true
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             Image {
@@ -713,7 +713,7 @@ ScreenTemplate {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             // Ranking paragraph, separate from the game presentation above.
@@ -729,7 +729,7 @@ ScreenTemplate {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             HandButton {
@@ -741,7 +741,7 @@ ScreenTemplate {
 
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.bold: true
                     font.pixelSize: 16
                     horizontalAlignment: Text.AlignHCenter
@@ -750,7 +750,7 @@ ScreenTemplate {
 
                 background: Rectangle {
                     radius: 22
-                    color: helpCloseBtn.pressed ? Config.get("color_accent_pressed") || "#17736c" : (Config.get("color_accent") || "#21a69b")
+                    color: helpCloseBtn.pressed ? Theme.accentPressed : (Theme.accent)
                 }
 
                 onClicked: helpDialog.close()

@@ -107,7 +107,7 @@ ScreenTemplate {
                 msgBar.show(fwText("firmware_success"))
                 Achievements.firmwareInstalled()
             } else
-                msgBar.show(tr("firmware_failed"), Config.get("color_error") || "#c0392b")
+                msgBar.show(tr("firmware_failed"), Theme.error)
         }
         function onFirmwareRestoreBatteryLow(level) {
             if (!projectScreen.installing) return
@@ -134,16 +134,16 @@ ScreenTemplate {
             // Passing the quiz awards the project's achievement (no-op when the
             // layer is off or the project has none).
             Achievements.projectCompleted(project.achievementId || "")
-            msgBar.show(tr("quiz_passed"), Config.get("color_primary") || "#2d5a2d")
+            msgBar.show(tr("quiz_passed"), Theme.primary)
         } else {
             var remaining = Projects.getBlockadeRemainingMs(projectId)
-            msgBar.show(tr("quiz_failed").arg(formatCountdown(remaining)), Config.get("color_warning") || "#e67e22")
+            msgBar.show(tr("quiz_failed").arg(formatCountdown(remaining)), Theme.warning)
         }
     }
 
     // Quiz blocked handler
     function onQuizBlocked(remainingMs) {
-        msgBar.show(tr("quiz_blocked").arg(formatCountdown(remainingMs)), Config.get("color_warning") || "#e67e22")
+        msgBar.show(tr("quiz_blocked").arg(formatCountdown(remainingMs)), Theme.warning)
     }
 
     Item {
@@ -201,7 +201,7 @@ ScreenTemplate {
                     textFormat: Text.RichText
                     wrapMode: Text.WordWrap
                     horizontalAlignment: Text.AlignHCenter
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     font.pixelSize: 16
                     onLinkActivated: Qt.openUrlExternally(link)
                 }
@@ -225,12 +225,12 @@ ScreenTemplate {
                 height: projectScreen.buttonHeight
                 text: projectScreen.tr("learn_more")
                 background: Rectangle {
-                    color: learnMoreButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b"
+                    color: learnMoreButton.pressed ? Theme.accentPressed : Theme.accent
                     radius: 28
                 }
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.pixelSize: 16
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
@@ -246,13 +246,13 @@ ScreenTemplate {
                 text: projectScreen.tr("test")
                 enabled: !projectScreen.quizStarted && Projects.isQuizEnabled()
                 background: Rectangle {
-                    color: testButton.pressed ? Config.get("color_warning_pressed") || "#d35400" : Config.get("color_warning") || "#e67e22"
+                    color: testButton.pressed ? Theme.warningPressed : Theme.warning
                     radius: 28
                     opacity: testButton.enabled ? 1 : 0.5
                 }
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.pixelSize: 16
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
@@ -278,12 +278,12 @@ ScreenTemplate {
                 height: projectScreen.buttonHeight
                 text: project.actionLabel || project.actionTarget || ""
                 background: Rectangle {
-                    color: actionButton.pressed ? Config.get("color_primary_pressed") || "#1f4a1f" : Config.get("color_primary") || "#2d5a2d"
+                    color: actionButton.pressed ? Theme.primaryPressed : Theme.primary
                     radius: 28
                 }
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.pixelSize: 16
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
@@ -304,13 +304,13 @@ ScreenTemplate {
                 text: projectScreen.fwText("install_firmware")
                 enabled: Robot.connected && !projectScreen.installing && !projectScreen.quizStarted
                 background: Rectangle {
-                    color: installButton.pressed ? Config.get("color_primary_pressed") || "#1f4a1f" : Config.get("color_primary") || "#2d5a2d"
+                    color: installButton.pressed ? Theme.primaryPressed : Theme.primary
                     radius: 28
                     opacity: installButton.enabled ? 1 : 0.5
                 }
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.pixelSize: 16
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter

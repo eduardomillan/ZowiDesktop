@@ -25,7 +25,7 @@ ScreenTemplate {
     ]
     // The gesture chosen for this visit: the robot plays it and the image shows it.
     property var chosen: happyGestures[Math.floor(Math.random() * happyGestures.length)]
-    readonly property var confettiColors: ["#e74c3c", "#e67e22", "#f1c40f", "#21a69b", "#2980b9", "#8e44ad", "#2d5a2d"]
+    readonly property var confettiColors: [Theme.danger, Theme.warning, Theme.warningText, Theme.accent, Theme.fgConnecting, Theme.primary]
 
     function tr(source) { return Translator.translate("CalibratedScreen.qml", source) }
 
@@ -71,7 +71,7 @@ ScreenTemplate {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.tr("text")
-                color: Config.get("color_accent") || "#21a69b"
+                color: Theme.accent
                 font.pixelSize: 16
                 font.bold: true
             }

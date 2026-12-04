@@ -62,7 +62,7 @@ ScreenTemplate {
 
             background: Rectangle {
                 radius: 44
-                color: rankingBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+                color: rankingBtn.pressed ? Theme.bgHover : "transparent"
             }
         }
 
@@ -81,7 +81,7 @@ ScreenTemplate {
 
             background: Rectangle {
                 radius: 44
-                color: helpBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+                color: helpBtn.pressed ? Theme.bgHover : "transparent"
             }
 
             onClicked: helpDialog.open()
@@ -98,8 +98,8 @@ ScreenTemplate {
         width: Math.min(parent.width, parent.height - 56) * 0.9
         height: width
         radius: 24
-        color: Config.get("color_bg_connected") || "#e8f5e8"
-        border.color: Config.get("color_accent") || "#21a69b"
+        color: Theme.bgConnected
+        border.color: Theme.accent
         border.width: 2
 
         Item {
@@ -215,7 +215,7 @@ ScreenTemplate {
             bottomMargin: 6
         }
         text: tr("score_prefix").arg(ZowiDice.score)
-        color: Config.get("color_primary") || "#2d5a2d"
+        color: Theme.primary
         font.pixelSize: 16
         font.bold: true
     }
@@ -246,8 +246,8 @@ ScreenTemplate {
             visible: ZowiDice.state === ZowiDice.stateShowingSequence
                      || ZowiDice.state === ZowiDice.stateWaitingForUser
             radius: 7
-            color: Config.get("color_bg_disabled") || "#e6e6e6"
-            border.color: Config.get("color_accent") || "#21a69b"
+            color: Theme.bgDisabled
+            border.color: Theme.accent
             border.width: 1
 
             Rectangle {
@@ -258,7 +258,7 @@ ScreenTemplate {
                 }
                 height: parent.height
                 radius: 6
-                color: Config.get("color_accent") || "#21a69b"
+                color: Theme.accent
                 width: progressContainer.width * ZowiDice.progress / 100
                 Behavior on width { NumberAnimation { duration: 100 } }
             }
@@ -273,7 +273,7 @@ ScreenTemplate {
                         step = step + 1
                     return "%1 / %2".arg(step).arg(total)
                 }
-                color: "#ffffff"
+                color: Theme.textInverse
                 font.pixelSize: 11
                 font.bold: true
             }
@@ -293,7 +293,7 @@ ScreenTemplate {
 
             contentItem: Text {
                 text: parent.text
-                color: "#ffffff"
+                color: Theme.textInverse
                 font.bold: true
                 font.pixelSize: 18
                 horizontalAlignment: Text.AlignHCenter
@@ -302,7 +302,7 @@ ScreenTemplate {
 
             background: Rectangle {
                 radius: 25
-                color: playBtn.pressed ? Config.get("color_accent_pressed") || "#17736c" : (Config.get("color_accent") || "#21a69b")
+                color: playBtn.pressed ? Theme.accentPressed : (Theme.accent)
             }
 
             onClicked: ZowiDice.startGame()
@@ -317,7 +317,7 @@ ScreenTemplate {
 
         Rectangle {
             anchors.fill: parent
-            color: "#000000"
+            color: Theme.scrim
             opacity: 0.55
         }
 
@@ -335,7 +335,7 @@ ScreenTemplate {
             Text {
                 width: parent.width
                 text: tr("look_at_zowi_text")
-                color: "#ffffff"
+                color: Theme.textInverse
                 font.pixelSize: 22
                 font.bold: true
                 wrapMode: Text.WordWrap
@@ -367,8 +367,8 @@ ScreenTemplate {
 
         background: Rectangle {
             radius: 20
-            color: "#ffffff"
-            border.color: Config.get("color_accent") || "#21a69b"
+            color: Theme.surface
+            border.color: Theme.accent
             border.width: 2
         }
 
@@ -388,7 +388,7 @@ ScreenTemplate {
                 text: tr("help_button")
                 font.pixelSize: 20
                 font.bold: true
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             Image {
@@ -416,7 +416,7 @@ ScreenTemplate {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             // Ranking paragraph, separate from the game presentation above.
@@ -432,7 +432,7 @@ ScreenTemplate {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             HandButton {
@@ -444,7 +444,7 @@ ScreenTemplate {
 
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.bold: true
                     font.pixelSize: 16
                     horizontalAlignment: Text.AlignHCenter
@@ -453,7 +453,7 @@ ScreenTemplate {
 
                 background: Rectangle {
                     radius: 22
-                    color: helpCloseBtn.pressed ? Config.get("color_accent_pressed") || "#17736c" : (Config.get("color_accent") || "#21a69b")
+                    color: helpCloseBtn.pressed ? Theme.accentPressed : (Theme.accent)
                 }
 
                 onClicked: helpDialog.close()
@@ -484,8 +484,8 @@ ScreenTemplate {
 
         background: Rectangle {
             radius: 20
-            color: "#ffffff"
-            border.color: Config.get("color_accent") || "#21a69b"
+            color: Theme.surface
+            border.color: Theme.accent
             border.width: 2
         }
 
@@ -505,7 +505,7 @@ ScreenTemplate {
                 text: tr("game_over")
                 font.pixelSize: 20
                 font.bold: true
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             Text {
@@ -514,7 +514,7 @@ ScreenTemplate {
                 text: tr("final_score").arg(ZowiDice.score)
                 font.pixelSize: 24
                 font.bold: true
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             Text {
@@ -522,7 +522,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: gameOverDialog.isNewBest ? tr("new_best") : ""
                 font.pixelSize: 14
-                color: Config.get("color_accent") || "#21a69b"
+                color: Theme.accent
             }
 
             // Global ranking result: total and position of the active player.
@@ -532,7 +532,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: gameOverDialog.resultText
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             Row {
@@ -549,7 +549,7 @@ ScreenTemplate {
 
                     contentItem: Text {
                         text: parent.text
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         font.bold: true
                         font.pixelSize: 16
                         horizontalAlignment: Text.AlignHCenter
@@ -558,8 +558,8 @@ ScreenTemplate {
 
                     background: Rectangle {
                         radius: 22
-                        color: gameOverCloseBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
-                        border.color: Config.get("color_accent") || "#21a69b"
+                        color: gameOverCloseBtn.pressed ? Theme.bgHover : "transparent"
+                        border.color: Theme.accent
                         border.width: 2
                     }
 
@@ -578,7 +578,7 @@ ScreenTemplate {
 
                     contentItem: Text {
                         text: parent.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.bold: true
                         font.pixelSize: 16
                         horizontalAlignment: Text.AlignHCenter
@@ -587,7 +587,7 @@ ScreenTemplate {
 
                     background: Rectangle {
                         radius: 22
-                        color: gameOverRetryBtn.pressed ? Config.get("color_accent_pressed") || "#17736c" : (Config.get("color_accent") || "#21a69b")
+                        color: gameOverRetryBtn.pressed ? Theme.accentPressed : (Theme.accent)
                     }
 
                     onClicked: {

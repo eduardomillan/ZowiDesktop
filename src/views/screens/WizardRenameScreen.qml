@@ -59,7 +59,7 @@ ScreenTemplate {
         wizardRename.renaming = true
         wizardRename._retried = false
         statusText.text = tr("sending")
-        statusText.color = Config.get("color_primary") || "#2d5a2d"
+        statusText.color = Theme.primary
         statusText.visible = true
         renameTimer.restart()
         retryTimer.restart()
@@ -112,7 +112,7 @@ ScreenTemplate {
             width: 340
             text: tr("name_hint")
             font.pixelSize: 13
-            color: "#555555"
+            color: Theme.textSecondary
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
         }
@@ -131,14 +131,14 @@ ScreenTemplate {
                 text: parent.text
                 font.pixelSize: 16
                 font.bold: true
-                color: "#ffffff"
+                color: Theme.textInverse
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
 
             background: Rectangle {
                 radius: 28
-                color: renameButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b"
+                color: renameButton.pressed ? Theme.accentPressed : Theme.accent
             }
 
             onClicked: {
@@ -178,7 +178,7 @@ ScreenTemplate {
             anchors.horizontalCenter: parent.horizontalCenter
             text: tr("waiting_data")
             font.pixelSize: 14
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             visible: Robot.connected && !wizardRename.dataReady && !wizardRename.renaming
             horizontalAlignment: Text.AlignHCenter
         }
@@ -215,13 +215,13 @@ ScreenTemplate {
             // keep the typed name and continue to Home instead of blocking.
             if (wizardRename.usbMode) {
                 statusText.text = tr("rename_skipped_usb").arg(nameField.text.trim())
-                statusText.color = Config.get("color_primary") || "#2d5a2d"
+                statusText.color = Theme.primary
                 statusText.visible = true
                 wizardRename.renamed(nameField.text.trim())
                 return
             }
             statusText.text = tr("rename_failed")
-            statusText.color = Config.get("color_danger") || "#e74c3c"
+            statusText.color = Theme.danger
             statusText.visible = true
         }
     }
@@ -236,7 +236,7 @@ ScreenTemplate {
         retryTimer.stop()
         wizardRename.renaming = false
         statusText.text = tr("done").arg(name)
-        statusText.color = Config.get("color_primary") || "#2d5a2d"
+        statusText.color = Theme.primary
         statusText.visible = true
         Robot.setDeviceName(name)
         Achievements.robotRenamed()

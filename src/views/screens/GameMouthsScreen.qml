@@ -111,7 +111,7 @@ ScreenTemplate {
 
             background: Rectangle {
                 radius: 44
-                color: rankingBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+                color: rankingBtn.pressed ? Theme.bgHover : "transparent"
             }
         }
 
@@ -129,7 +129,7 @@ ScreenTemplate {
 
             background: Rectangle {
                 radius: 44
-                color: helpBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+                color: helpBtn.pressed ? Theme.bgHover : "transparent"
             }
 
             onClicked: helpDialog.open()
@@ -152,7 +152,7 @@ ScreenTemplate {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.tr("level_prefix").arg(Mouths.level)
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             font.pixelSize: 15
             font.bold: true
         }
@@ -164,8 +164,8 @@ ScreenTemplate {
             width: parent.width
             height: 14
             radius: 7
-            color: Config.get("color_bg_disabled") || "#e6e6e6"
-            border.color: Config.get("color_accent") || "#21a69b"
+            color: Theme.bgDisabled
+            border.color: Theme.accent
             border.width: 1
 
             Rectangle {
@@ -176,7 +176,7 @@ ScreenTemplate {
                 }
                 height: parent.height
                 radius: 6
-                color: Config.get("color_accent") || "#21a69b"
+                color: Theme.accent
                 width: parent.width * Mouths.countdownMs / Math.max(Mouths.roundTimeMs, 1)
                 Behavior on width { NumberAnimation { duration: 100 } }
             }
@@ -201,8 +201,8 @@ ScreenTemplate {
         }
 
         radius: 24
-        color: Config.get("color_bg_connected") || "#e8f5e8"
-        border.color: Config.get("color_accent") || "#21a69b"
+        color: Theme.bgConnected
+        border.color: Theme.accent
         border.width: 2
         width: root.cardW
         height: root.cardH
@@ -229,7 +229,7 @@ ScreenTemplate {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.tr("target_label")
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     font.pixelSize: 12
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
@@ -251,9 +251,9 @@ ScreenTemplate {
                             height: 11
                             radius: width / 2
                             color: (Mouths.targetPattern & (1 << (29 - index))) !== 0
-                                   ? (Config.get("color_accent") || "#21a69b")
-                                   : "#ffffff"
-                            border.color: Config.get("color_primary") || "#2d5a2d"
+                                   ? (Theme.accent)
+                                   : Theme.surface
+                            border.color: Theme.primary
                             border.width: 1
                         }
                     }
@@ -290,7 +290,7 @@ ScreenTemplate {
             bottomMargin: -30
         }
         text: root.tr("score_prefix").arg(Mouths.score)
-        color: Config.get("color_primary") || "#2d5a2d"
+        color: Theme.primary
         font.pixelSize: 16
         font.bold: true
     }
@@ -310,7 +310,7 @@ ScreenTemplate {
 
         contentItem: Text {
             text: parent.text
-            color: "#ffffff"
+            color: Theme.textInverse
             font.bold: true
             font.pixelSize: 18
             horizontalAlignment: Text.AlignHCenter
@@ -319,7 +319,7 @@ ScreenTemplate {
 
         background: Rectangle {
             radius: 25
-            color: playBtn.pressed ? Config.get("color_accent_pressed") || "#17736c" : (Config.get("color_accent") || "#21a69b")
+            color: playBtn.pressed ? Theme.accentPressed : (Theme.accent)
         }
 
         onClicked: Mouths.startGame()
@@ -352,8 +352,8 @@ ScreenTemplate {
 
         background: Rectangle {
             radius: 20
-            color: "#ffffff"
-            border.color: Config.get("color_accent") || "#21a69b"
+            color: Theme.surface
+            border.color: Theme.accent
             border.width: 2
         }
 
@@ -373,7 +373,7 @@ ScreenTemplate {
                 text: root.tr("help_button")
                 font.pixelSize: 20
                 font.bold: true
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             Image {
@@ -401,7 +401,7 @@ ScreenTemplate {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             // Ranking paragraph, separate from the game presentation above.
@@ -417,7 +417,7 @@ ScreenTemplate {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             HandButton {
@@ -429,7 +429,7 @@ ScreenTemplate {
 
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.bold: true
                     font.pixelSize: 16
                     horizontalAlignment: Text.AlignHCenter
@@ -438,7 +438,7 @@ ScreenTemplate {
 
                 background: Rectangle {
                     radius: 22
-                    color: helpCloseBtn.pressed ? Config.get("color_accent_pressed") || "#17736c" : (Config.get("color_accent") || "#21a69b")
+                    color: helpCloseBtn.pressed ? Theme.accentPressed : (Theme.accent)
                 }
 
                 onClicked: helpDialog.close()
@@ -464,8 +464,8 @@ ScreenTemplate {
 
         background: Rectangle {
             radius: 20
-            color: "#ffffff"
-            border.color: Config.get("color_accent") || "#21a69b"
+            color: Theme.surface
+            border.color: Theme.accent
             border.width: 2
         }
 
@@ -485,7 +485,7 @@ ScreenTemplate {
                 text: root.tr("game_over")
                 font.pixelSize: 20
                 font.bold: true
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             Text {
@@ -494,7 +494,7 @@ ScreenTemplate {
                 text: root.tr("final_score").arg(Mouths.score)
                 font.pixelSize: 24
                 font.bold: true
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             // Global ranking result: total and position of the active player.
@@ -504,7 +504,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: gameOverDialog.resultText
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             Row {
@@ -521,7 +521,7 @@ ScreenTemplate {
 
                     contentItem: Text {
                         text: parent.text
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         font.bold: true
                         font.pixelSize: 16
                         horizontalAlignment: Text.AlignHCenter
@@ -530,8 +530,8 @@ ScreenTemplate {
 
                     background: Rectangle {
                         radius: 22
-                        color: gameOverCloseBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
-                        border.color: Config.get("color_accent") || "#21a69b"
+                        color: gameOverCloseBtn.pressed ? Theme.bgHover : "transparent"
+                        border.color: Theme.accent
                         border.width: 2
                     }
 
@@ -550,7 +550,7 @@ ScreenTemplate {
 
                     contentItem: Text {
                         text: parent.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.bold: true
                         font.pixelSize: 16
                         horizontalAlignment: Text.AlignHCenter
@@ -559,7 +559,7 @@ ScreenTemplate {
 
                     background: Rectangle {
                         radius: 22
-                        color: gameOverRetryBtn.pressed ? Config.get("color_accent_pressed") || "#17736c" : (Config.get("color_accent") || "#21a69b")
+                        color: gameOverRetryBtn.pressed ? Theme.accentPressed : (Theme.accent)
                     }
 
                     onClicked: {

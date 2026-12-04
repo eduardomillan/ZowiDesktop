@@ -21,7 +21,7 @@ ApplicationWindow {
     x: Screen.virtualX + (Screen.width - width) / 2
     y: Screen.virtualY + (Screen.height - height) / 2
     title: "ZowiDesktop - " + AppVersion + (stack.currentItem && stack.currentItem.screenName ? " - " + stack.currentItem.screenName.replace(/Screen/g, "") : "")
-    color: Config.get("color_bg_app") || "#f4f9f4"
+    color: Theme.bgApp
 
     property bool paired: false
     // Wait cursor (input still reaches the screens) while a calibration is being saved
@@ -442,7 +442,7 @@ ApplicationWindow {
         target: Robot
         function onLowBatteryDetected(level) {
             rootNotice.show(tr("low_battery_notice").arg(level),
-                            Config.get("color_error") || "#c0392b")
+                            Theme.error)
         }
     }
 

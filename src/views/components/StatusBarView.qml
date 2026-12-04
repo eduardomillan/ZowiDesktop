@@ -59,11 +59,11 @@ Rectangle {
         : connected ? (batteryLow ? "low_battery" : (altered ? "altered" : "connected"))
         : "disconnected"
 
-    readonly property color cBlue: Config.get("color_fg_connecting") || "#2980b9"
-    readonly property color cError: Config.get("color_error") || "#c0392b"
-    readonly property color cWarn: Config.get("color_warning") || "#e67e22"
-    readonly property color cOk: Config.get("color_primary") || "#2d5a2d"
-    readonly property color cGrey: "#616161"   // demo: the original grey face
+    readonly property color cBlue: Theme.fgConnecting
+    readonly property color cError: Theme.error
+    readonly property color cWarn: Theme.warning
+    readonly property color cOk: Theme.primary
+    readonly property color cGrey: Theme.fgDemo   // demo: the original grey face
 
     readonly property color fg: connecting ? cBlue
         : demo ? cOk
@@ -71,13 +71,13 @@ Rectangle {
         : (transportLost || usbMismatch) ? cError : cGrey   // disconnected: neutral, like its grey face
     readonly property color textColor: Qt.darker(fg, 1.25)
 
-    color: connecting ? (Config.get("color_bg_connecting") || "#eaf2fb")
+    color: connecting ? (Theme.bgConnecting)
         : demo ? "transparent"   // demo: no background, outline face
-        : connected ? (batteryLow ? (Config.get("color_bg_low_battery") || "#fdecea")
-                                  : (altered ? (Config.get("color_bg_disconnected") || "#fff3e0")
-                                             : (Config.get("color_bg_connected") || "#e8f5e8")))
-        : (transportLost || usbMismatch) ? (Config.get("color_bg_low_battery") || "#fdecea")
-        : "#f0f1f2"   // disconnected / unregistered: neutral (orange is now only 'altered')
+        : connected ? (batteryLow ? (Theme.bgLowBattery)
+                                  : (altered ? (Theme.bgDisconnected)
+                                             : (Theme.bgConnected)))
+        : (transportLost || usbMismatch) ? (Theme.bgLowBattery)
+        : Theme.bgNeutral   // disconnected / unregistered: neutral (orange is now only 'altered')
 
     readonly property string stateText: demo ? tr("status_demo")
         : connecting ? tr("status_connecting")
@@ -306,7 +306,7 @@ Rectangle {
                         radius: 2
                         color: "transparent"
                         border.width: 1.5
-                        border.color: "#ffffff"
+                        border.color: Theme.surface
 
                         Rectangle {
                             x: 2.5
@@ -314,7 +314,7 @@ Rectangle {
                             height: 7
                             width: Math.max(1, 15 * Math.max(0, Math.min(100, root.battery)) / 100)
                             radius: 1
-                            color: "#ffffff"
+                            color: Theme.surface
                         }
                     }
                     Rectangle {
@@ -323,7 +323,7 @@ Rectangle {
                         width: 2
                         height: 5
                         radius: 1
-                        color: "#ffffff"
+                        color: Theme.surface
                     }
                   }
                 }
@@ -332,7 +332,7 @@ Rectangle {
                     text: root.battery + "%"
                     font.pixelSize: Math.round(12 * root.k)
                     font.bold: true
-                    color: "#ffffff"
+                    color: Theme.textInverse
                 }
             }
         }
@@ -345,7 +345,7 @@ Rectangle {
             radius: height / 2
             width: trText.implicitWidth + Math.round(18 * root.k)
             // BT: yellow text on blue. USB: brown text on yellow.
-            readonly property color yellow: Config.get("color_warning_text") || "#f1c40f"
+            readonly property color yellow: Theme.warningText
             color: root.transport === "usb" ? yellow : root.cBlue
             border.width: 0
 
@@ -355,7 +355,7 @@ Rectangle {
                 text: root.transport === "usb" ? "USB" : "BT"
                 font.pixelSize: Math.round(11 * root.k)
                 font.bold: true
-                color: root.transport === "usb" ? "#5d3a1a" : transportChip.yellow
+                color: root.transport === "usb" ? Theme.textOnWarning : transportChip.yellow
             }
         }
 
@@ -363,12 +363,12 @@ Rectangle {
             id: fwChip
             readonly property bool wanted: root.connected && root.appId !== ""
             // Highlighted when it is not the base firmware.
-            readonly property color c: root.altered ? root.cWarn : (Config.get("color_firmware") || "#8a6d1f")
+            readonly property color c: root.altered ? root.cWarn : (Theme.firmware)
             visible: root.showFirmware
             height: Math.round(24 * root.k)
             radius: height / 2
             width: fwText.implicitWidth + Math.round(18 * root.k)
-            color: root.altered ? "#fff3e0" : "#ffffff"
+            color: root.altered ? Theme.bgDisconnected : Theme.surface
             border.width: root.altered ? 2 : 1
             border.color: c
 
@@ -390,7 +390,7 @@ Rectangle {
             height: Math.round(24 * root.k)
             radius: height / 2
             width: macText.implicitWidth + Math.round(18 * root.k)
-            color: "#ffffff"
+            color: Theme.surface
             border.width: 1
             border.color: root.cBlue
 
@@ -413,7 +413,7 @@ Rectangle {
             height: Math.round(24 * root.k)
             radius: height / 2
             width: playerRow.implicitWidth + Math.round(20 * root.k)
-            color: "#2f6f5e"   // teal green: apart from the battery chip, white and orange read well on it
+            color: Theme.chipPlayer   // teal green: apart from the battery chip, white and orange read well on it
             border.width: 0
 
             Row {
@@ -426,14 +426,14 @@ Rectangle {
                     text: root.playerName
                     font.pixelSize: Math.round(11 * root.k)
                     font.bold: true
-                    color: "#ffffff"
+                    color: Theme.textInverse
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.playerScore
                     font.pixelSize: Math.round(15 * root.k)
                     font.bold: true
-                    color: "#ff9f1a"
+                    color: Theme.chipScore
                 }
             }
         }
@@ -447,7 +447,7 @@ Rectangle {
             height: Math.round(24 * root.k)
             width: height
             radius: height / 2
-            color: "#ffffff"
+            color: Theme.surface
             border.width: 1
             border.color: root.cBlue
 
@@ -474,7 +474,7 @@ Rectangle {
             height: Math.round(24 * root.k)
             width: height
             radius: height / 2
-            color: "#ffffff"
+            color: Theme.surface
             border.width: 1
             border.color: root.cBlue
             opacity: root.userConfigIgnored ? 0.45 : 1.0
@@ -503,7 +503,7 @@ Rectangle {
             height: Math.round(28 * root.k)
             radius: height / 2
             width: rcText.implicitWidth + Math.round(28 * root.k)
-            color: rcArea.pressed ? Qt.darker("#ffffff", 1.08) : "#ffffff"
+            color: rcArea.pressed ? Qt.darker(Theme.surface, 1.08) : Theme.surface
             border.width: 1.5
             border.color: root.cBlue
 
@@ -539,7 +539,7 @@ Rectangle {
 
         background: Rectangle {
             radius: 10
-            color: "#ffffff"
+            color: Theme.surface
             border.width: 1
             border.color: root.fg
         }
@@ -561,7 +561,7 @@ Rectangle {
                 height: 28
                 radius: 14
                 width: rc2.implicitWidth + 28
-                color: "#ffffff"
+                color: Theme.surface
                 border.width: 1.5
                 border.color: root.cBlue
                 Text {
@@ -597,13 +597,13 @@ Rectangle {
                         width: 110
                         text: modelData[0]
                         font.pixelSize: 12
-                        color: "#666666"
+                        color: Theme.textSecondary
                     }
                     Text {
                         width: 190
                         text: modelData[1]
                         font.pixelSize: 12
-                        color: "#222222"
+                        color: Theme.text
                         wrapMode: Text.WordWrap
                     }
                 }

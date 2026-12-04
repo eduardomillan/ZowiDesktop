@@ -10,7 +10,7 @@ Rectangle {
     id: root
     property string screenName: ""
 
-    color: Config.get("color_bg_app") || "#f4f9f4"
+    color: Theme.bgApp
 
     property alias title: titleText.text
     property alias subtitle: subtitleText.text
@@ -82,7 +82,7 @@ Rectangle {
 
         background: Rectangle {
             radius: 44
-            color: leftBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+            color: leftBtn.pressed ? Theme.bgHover : "transparent"
         }
 
         onClicked: root.interceptBack ? root.backIntercepted() : root.backClicked()
@@ -110,7 +110,7 @@ Rectangle {
 
         background: Rectangle {
             radius: 44
-            color: rightBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+            color: rightBtn.pressed ? Theme.bgHover : "transparent"
         }
 
         onClicked: root.rightClicked()
@@ -145,7 +145,7 @@ Rectangle {
 
         contentItem: Text {
             text: parent.text
-            color: "#ffffff"
+            color: Theme.textInverse
             font.bold: true
             font.pixelSize: 11
             horizontalAlignment: Text.AlignHCenter
@@ -154,7 +154,7 @@ Rectangle {
 
         background: Rectangle {
             radius: 16
-            color: disconnectBtn.pressed ? Config.get("color_error") || "#c0392b" : Config.get("color_danger") || "#e74c3c"
+            color: disconnectBtn.pressed ? Theme.error : Theme.danger
         }
 
         onClicked: root.disconnectClicked()
@@ -187,7 +187,7 @@ Rectangle {
 
         Text {
             id: titleText
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             font.pixelSize: 36
             font.bold: true
             horizontalAlignment: Text.AlignHCenter
@@ -195,7 +195,7 @@ Rectangle {
 
         Text {
             id: subtitleText
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             font.pixelSize: 16
             opacity: 0.8
             horizontalAlignment: Text.AlignHCenter

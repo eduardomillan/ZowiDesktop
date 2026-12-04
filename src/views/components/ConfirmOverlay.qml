@@ -40,7 +40,7 @@ Item {
         onClicked: {}
         Rectangle {
             anchors.fill: parent
-            color: "#000000"
+            color: Theme.scrim
             opacity: 0.25
         }
     }
@@ -50,8 +50,8 @@ Item {
         width: Math.min(parent.width - 48, 360)
         height: confirmColumn.height + 36
         radius: 12
-        color: "#fdfbe7"
-        border.color: Config.get("color_primary") || "#2d5a2d"
+        color: Theme.bgDialog
+        border.color: Theme.primary
         border.width: 2
 
         Column {
@@ -65,7 +65,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: root.titleText
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
                 font.pixelSize: 14
                 font.bold: true
             }
@@ -77,12 +77,12 @@ Item {
                 HandButton {
                     text: root.confirmText
                     background: Rectangle {
-                        color: Config.get("color_accent") || "#21a69b"
+                        color: Theme.accent
                         radius: 6
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.pixelSize: 13
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
@@ -94,12 +94,12 @@ Item {
                 HandButton {
                     text: root.cancelText
                     background: Rectangle {
-                        color: Config.get("color_danger") || "#e74c3c"
+                        color: Theme.danger
                         radius: 6
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.pixelSize: 13
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter

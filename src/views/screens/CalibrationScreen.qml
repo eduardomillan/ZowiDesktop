@@ -184,7 +184,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.tr("warning")
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     font.pixelSize: 15
                 }
 
@@ -193,7 +193,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.tr("warning_neutral")
-                    color: Config.get("color_warning_pressed") || "#d35400"
+                    color: Theme.warningPressed
                     font.pixelSize: 15
                     font.bold: true
                 }
@@ -203,7 +203,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.tr("warning_vibration")
-                    color: Config.get("color_error") || "#c0392b"
+                    color: Theme.error
                     font.pixelSize: 15
                     font.bold: true
                 }
@@ -218,12 +218,12 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         height: root.buttonHeight
                         text: root.tr("cancel")
                         background: Rectangle {
-                            color: cancelButton.pressed ? Config.get("color_danger_pressed") || "#c0392b" : Config.get("color_danger") || "#e74c3c"
+                            color: cancelButton.pressed ? Theme.dangerPressed : Theme.danger
                             radius: 28
                         }
                         contentItem: Text {
                             text: parent.text
-                            color: "#ffffff"
+                            color: Theme.textInverse
                             font.pixelSize: 16
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
@@ -238,12 +238,12 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         height: root.buttonHeight
                         text: root.tr("continue")
                         background: Rectangle {
-                            color: continueButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b"
+                            color: continueButton.pressed ? Theme.accentPressed : Theme.accent
                             radius: 28
                         }
                         contentItem: Text {
                             text: parent.text
-                            color: "#ffffff"
+                            color: Theme.textInverse
                             font.pixelSize: 16
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
@@ -278,7 +278,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.tr("legs_mount_tip")
-                    color: Config.get("color_warning") || "#e67e22"
+                    color: Theme.warning
                     font.pixelSize: 14
                     font.bold: true
                 }
@@ -315,12 +315,12 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     height: 56
                     text: root.tr("next_step")
                     background: Rectangle {
-                        color: nextStepButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b"
+                        color: nextStepButton.pressed ? Theme.accentPressed : Theme.accent
                         radius: 28
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.pixelSize: 16
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
@@ -351,7 +351,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.tr("feet_tip")
-                    color: Config.get("color_accent") || "#21a69b"
+                    color: Theme.accent
                     font.pixelSize: 14
                     font.bold: true
                 }
@@ -388,12 +388,12 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     height: 56
                     text: root.tr("finish")
                     background: Rectangle {
-                        color: finishButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b"
+                        color: finishButton.pressed ? Theme.accentPressed : Theme.accent
                         radius: 28
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.pixelSize: 16
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
@@ -424,7 +424,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.tr("check_desc")
-                    color: Config.get("color_accent") || "#21a69b"
+                    color: Theme.accent
                     font.pixelSize: 14
                     font.bold: true
                 }
@@ -439,12 +439,12 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         height: root.buttonHeight
                         text: root.tr("test_movement")
                         background: Rectangle {
-                            color: testButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b"
+                            color: testButton.pressed ? Theme.accentPressed : Theme.accent
                             radius: 28
                         }
                         contentItem: Text {
                             text: parent.text
-                            color: "#ffffff"
+                            color: Theme.textInverse
                             font.pixelSize: 16
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
@@ -459,12 +459,12 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         height: root.buttonHeight
                         text: root.tr("restart")
                         background: Rectangle {
-                            color: restartButton.pressed ? Config.get("color_warning_pressed") || "#d35400" : Config.get("color_warning") || "#e67e22"
+                            color: restartButton.pressed ? Theme.warningPressed : Theme.warning
                             radius: 28
                         }
                         contentItem: Text {
                             text: parent.text
-                            color: "#ffffff"
+                            color: Theme.textInverse
                             font.pixelSize: 16
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
@@ -482,12 +482,12 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         height: root.buttonHeight
                         text: root.tr("confirm")
                         background: Rectangle {
-                            color: confirmButton.pressed ? Config.get("color_primary_pressed") || "#1c3a1c" : Config.get("color_primary") || "#2d5a2d"
+                            color: confirmButton.pressed ? Theme.primaryPressed : Theme.primary
                             radius: 28
                         }
                         contentItem: Text {
                             text: parent.text
-                            color: "#ffffff"
+                            color: Theme.textInverse
                             font.pixelSize: 16
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter

@@ -34,7 +34,7 @@ FocusScope {
         anchors.fill: parent
         property bool robotReady: Robot.connected && Robot.appId !== "" && Robot.battery >= 0
 
-        color: Config.get("color_bg_app") || "#f4f9f4"
+        color: Theme.bgApp
 
         property var projectsData: (function() {
             var data = [
@@ -79,7 +79,7 @@ FocusScope {
 
             background: Rectangle {
                 radius: 44
-                color: settingsBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+                color: settingsBtn.pressed ? Theme.bgHover : "transparent"
             }
 
             onClicked: homeScope.settingsClicked()
@@ -120,7 +120,7 @@ FocusScope {
 
             background: Rectangle {
                 radius: 44
-                color: rankingBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+                color: rankingBtn.pressed ? Theme.bgHover : "transparent"
             }
 
             onClicked: rankingDialog.showList()
@@ -142,7 +142,7 @@ FocusScope {
 
             background: Rectangle {
                 radius: 44
-                color: achievementsBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
+                color: achievementsBtn.pressed ? Theme.bgHover : "transparent"
             }
 
             onClicked: homeScope.achievementsClicked()
@@ -177,7 +177,7 @@ FocusScope {
 
             Text {
                 text: tr("zowi_apps")
-                color: swipeView.currentIndex === 0 ? Config.get("color_accent") || "#21a69b" : Config.get("color_primary") || "#2d5a2d"
+                color: swipeView.currentIndex === 0 ? Theme.accent : Theme.primary
                 font.pixelSize: headerFontSize
                 font.bold: swipeView.currentIndex === 0
                 opacity: swipeView.currentIndex === 0 ? 1.0 : 0.5
@@ -191,14 +191,14 @@ FocusScope {
 
             Text {
                 text: "|"
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
                 font.pixelSize: headerFontSize
                 opacity: 0.3
             }
 
             Text {
                 text: tr("projects")
-                color: swipeView.currentIndex === 1 ? Config.get("color_accent") || "#21a69b" : Config.get("color_primary") || "#2d5a2d"
+                color: swipeView.currentIndex === 1 ? Theme.accent : Theme.primary
                 font.pixelSize: headerFontSize
                 font.bold: swipeView.currentIndex === 1
                 opacity: swipeView.currentIndex === 1 ? 1.0 : 0.5
@@ -270,11 +270,11 @@ FocusScope {
                                 radius: Math.min(btnSize * 0.2, 16)
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 color: isDisabled
-                                       ? (Config.get("color_bg_disabled") || "#e6e6e6")
-                                       : (appMouse.containsMouse && home.robotReady ? Config.get("color_bg_hover") || "#e0f0e0" : "#ffffff")
+                                       ? (Theme.bgDisabled)
+                                       : (appMouse.containsMouse && home.robotReady ? Theme.bgHover : Theme.surface)
                                 border.color: isDisabled
-                                              ? (Config.get("color_border_disabled") || "#c8c8c8")
-                                              : (Config.get("color_accent") || "#21a69b")
+                                              ? (Theme.borderDisabled)
+                                              : (Theme.accent)
                                 border.width: 1
                                 opacity: (isDisabled || (name !== tr("mouths") && name !== tr("timeline") && !home.robotReady)) ? 0.4 : 1.0
 
@@ -320,8 +320,8 @@ FocusScope {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: name
                                 color: isDisabled
-                                       ? (Config.get("color_fg_disabled") || "#9e9e9e")
-                                       : (Config.get("color_primary") || "#2d5a2d")
+                                       ? (Theme.fgDisabled)
+                                       : (Theme.primary)
                                 font.pixelSize: Math.min(parent.width * 0.1, 12)
                                 font.bold: true
                                 horizontalAlignment: Text.AlignHCenter
@@ -400,11 +400,11 @@ FocusScope {
                                             radius: Math.min(projectsGrid.iconSize * 0.2, 16)
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             color: modelData.enabled
-                                                   ? (projectMouse.containsMouse ? Config.get("color_bg_hover") || "#e0f0e0" : "#ffffff")
-                                                   : (Config.get("color_bg_disabled") || "#e6e6e6")
+                                                   ? (projectMouse.containsMouse ? Theme.bgHover : Theme.surface)
+                                                   : (Theme.bgDisabled)
                                             border.color: modelData.enabled
-                                                          ? (Config.get("color_accent") || "#21a69b")
-                                                          : (Config.get("color_border_disabled") || "#c8c8c8")
+                                                          ? (Theme.accent)
+                                                          : (Theme.borderDisabled)
                                             border.width: 1
                                             opacity: modelData.enabled ? 1.0 : 0.4
 
@@ -422,8 +422,8 @@ FocusScope {
                                         Text {
                                             text: modelData.name
                                             color: modelData.enabled
-                                                   ? (Config.get("color_primary") || "#2d5a2d")
-                                                   : (Config.get("color_fg_disabled") || "#9e9e9e")
+                                                   ? (Theme.primary)
+                                                   : (Theme.fgDisabled)
                                             font.pixelSize: Math.max(9, projectsGrid.iconSize * 0.16)
                                             horizontalAlignment: Text.AlignHCenter
                                             anchors.horizontalCenter: parent.horizontalCenter
@@ -456,14 +456,14 @@ FocusScope {
             contentItem: Text {
                 text: parent.text
                 font.pixelSize: 10
-                color: "#ffffff"
+                color: Theme.textInverse
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
 
             background: Rectangle {
                 radius: 14
-                color: Config.get("color_warning") || "#e67e22"
+                color: Theme.warning
             }
 
             onClicked: homeScope.goSplash()
@@ -477,14 +477,14 @@ FocusScope {
             contentItem: Text {
                 text: parent.text
                 font.pixelSize: 10
-                color: "#ffffff"
+                color: Theme.textInverse
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
 
             background: Rectangle {
                 radius: 14
-                color: Config.get("color_warning") || "#e67e22"
+                color: Theme.warning
             }
 
             onClicked: homeScope.goWelcome()
@@ -506,7 +506,7 @@ FocusScope {
                 width: swipeView.currentIndex === index ? 12 : 8
                 height: 8
                 radius: 4
-                color: swipeView.currentIndex === index ? Config.get("color_accent") || "#21a69b" : "#cccccc"
+                color: swipeView.currentIndex === index ? Theme.accent : Theme.neutral
 
                 MouseArea {
                     anchors.fill: parent

@@ -95,9 +95,9 @@ Item {
     }
 
     readonly property var typeColors: ({
-        movement:  { base: Config.get("color_accent") || "#21a69b", dark: Config.get("color_accent_pressed") || "#17736c" },
-        animation: { base: "#eb0028", dark: "#a4001b" },
-        mouth:     { base: "#f6a000", dark: "#ab6f00" }
+        movement:  { base: Theme.accent, dark: Theme.accentPressed },
+        animation: { base: Theme.chipAnimation, dark: Theme.chipAnimationDark },
+        mouth:     { base: Theme.chipMouth, dark: Theme.chipMouthDark }
     })
     readonly property var colors: typeColors[commandData.type] || typeColors.movement
     readonly property var iconSource: resolveIcon(commandData.type, commandData.name)

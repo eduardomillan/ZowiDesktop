@@ -21,9 +21,9 @@ Item {
     implicitWidth: 160
     implicitHeight: 200
 
-    function ac() { return Config.get("color_accent") || "#21a69b" }
-    function danger() { return Config.get("color_danger") || "#e74c3c" }
-    function primary() { return Config.get("color_primary") || "#2d5a2d" }
+    function ac() { return Theme.accent }
+    function danger() { return Theme.danger }
+    function primary() { return Theme.primary }
 
     Column {
         anchors.centerIn: parent
@@ -48,7 +48,7 @@ Item {
             }
             contentItem: Text {
                 text: parent.text
-                color: "#ffffff"
+                color: Theme.textInverse
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -75,7 +75,7 @@ Item {
             }
             contentItem: Text {
                 text: parent.text
-                color: "#ffffff"
+                color: Theme.textInverse
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -97,7 +97,7 @@ Item {
                 }
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -115,7 +115,7 @@ Item {
                 }
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter

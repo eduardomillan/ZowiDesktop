@@ -115,8 +115,8 @@ ScreenTemplate {
         onClosed: settings.cancelUpdateCheck()
         background: Rectangle {
             radius: 20
-            color: "#ffffff"
-            border.color: Config.get("color_accent") || "#21a69b"
+            color: Theme.surface
+            border.color: Theme.accent
             border.width: 2
         }
         contentItem: Column {
@@ -128,7 +128,7 @@ ScreenTemplate {
                 wrapMode: Text.WordWrap
                 font.pixelSize: 20
                 font.bold: true
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
             Flickable {
                 width: parent.width
@@ -144,7 +144,7 @@ ScreenTemplate {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     font.pixelSize: 14
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                 }
             }
             HandButton {
@@ -156,14 +156,14 @@ ScreenTemplate {
                 onClicked: Qt.openUrlExternally("https://github.com/eduardomillan/ZowiDesktop/releases/latest")
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
                     radius: height / 2
-                    color: Config.get("color_accent") || "#21a69b"
+                    color: Theme.accent
                 }
             }
             HandButton {
@@ -174,7 +174,7 @@ ScreenTemplate {
                 onClicked: updateDialog.close()
                 contentItem: Text {
                     text: parent.text
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -182,7 +182,7 @@ ScreenTemplate {
                 background: Rectangle {
                     radius: height / 2
                     color: "transparent"
-                    border.color: Config.get("color_accent") || "#21a69b"
+                    border.color: Theme.accent
                     border.width: 2
                 }
             }
@@ -226,12 +226,12 @@ ScreenTemplate {
     function computeConnectionStatusColor() {
         var s = Robot.situation
         if (s === Robot.SituationConnected)
-            return Config.get("color_primary") || "#2d5a2d"
+            return Theme.primary
         if (s === Robot.SituationConnecting)
-            return Config.get("color_primary") || "#2d5a2d"
+            return Theme.primary
         if (s === Robot.SituationDemo || s === Robot.SituationTransportLost)
-            return Config.get("color_error") || "#c0392b"
-        return Config.get("color_firmware") || "#8a6d1f"
+            return Theme.error
+        return Theme.firmware
     }
 
     // Returns the list of contextual actions for the current situation. Each
@@ -278,7 +278,7 @@ ScreenTemplate {
             }
             settings.switching = false
             if (ok) msgBar.show(tr("transport_switched"))
-            else msgBar.show(tr("transport_failed"), Config.get("color_error") || "#c0392b")
+            else msgBar.show(tr("transport_failed"), Theme.error)
         }
         // TransportLost: refresh availability; auto-reconnect handles re-plug
         else if (Robot.situation === Robot.SituationTransportLost) {
@@ -326,7 +326,7 @@ ScreenTemplate {
         if (msgBar.visible) return
         if (settings.restoring) return
         if (!Robot.connected) {
-            msgBar.show(tr("restore_failed"), Config.get("color_error") || "#c0392b")
+            msgBar.show(tr("restore_failed"), Theme.error)
             return
         }
         if (settings.isBaseFirmware()) {
@@ -382,7 +382,7 @@ ScreenTemplate {
         onForgetFinished: function(unpaired, message) {
             settings.forgetting = false
             if (settings._forgettingNoZowi)
-                msgBar.show(tr("reset_no_zowi"), Config.get("color_error") || "#c0392b")
+                msgBar.show(tr("reset_no_zowi"), Theme.error)
             else if (unpaired)
                 msgBar.show(tr("unpair_success"))
             else
@@ -412,7 +412,7 @@ ScreenTemplate {
             if (success)
                 msgBar.show(tr("restore_success"))
             else
-                msgBar.show(tr("restore_failed"), Config.get("color_error") || "#c0392b")
+                msgBar.show(tr("restore_failed"), Theme.error)
         }
         // Phase 3: the restore completed the upload but the reported battery is
         // below the safe threshold; ask the user to confirm before finishing.
@@ -454,7 +454,7 @@ ScreenTemplate {
             Rectangle {
                 width: optionCol.width
                 height: connCol.implicitHeight + 28
-                color: Config.get("color_bg_app") || "#f4f9f4"
+                color: Theme.bgApp
 
                 Column {
                     id: connCol
@@ -469,7 +469,7 @@ ScreenTemplate {
                         text: settings.tr("connection")
                         font.bold: true
                         font.pixelSize: 16
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         opacity: (settings.restoring || settings.switching) ? 0.45 : 1.0
                     }
 
@@ -494,14 +494,14 @@ ScreenTemplate {
                                 height: 40
                                 radius: 8
                                 width: actionLabel.implicitWidth + 28
-                                color: "#ffffff"
-                                border.color: Config.get("color_accent") || "#21a69b"
+                                color: Theme.surface
+                                border.color: Theme.accent
                                 border.width: 1
                                 Text {
                                     id: actionLabel
                                     anchors.centerIn: parent
                                     text: settings.tr(modelData.label)
-                                    color: Config.get("color_primary") || "#2d5a2d"
+                                    color: Theme.primary
                                     font.pixelSize: 13
                                 }
                                 MouseArea {
@@ -536,7 +536,7 @@ ScreenTemplate {
                     width: optionCol.width
                     height: 76
                     enabled: optionRow.effectiveEnabled
-                    color: rowMouse.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : (index % 2 ? "#ffffff" : Config.get("color_bg_app") || "#f4f9f4")
+                    color: rowMouse.pressed ? Theme.bgHover : (index % 2 ? Theme.surface : Theme.bgApp)
                     opacity: optionRow.effectiveEnabled ? 1.0 : 0.45
 
                     MouseArea {
@@ -563,12 +563,12 @@ ScreenTemplate {
                             text: settings.tr(modelData.key)
                             font.bold: true
                             font.pixelSize: 16
-                            color: optionRow.effectiveEnabled ? Config.get("color_primary") || "#2d5a2d" : "#777777"
+                            color: optionRow.effectiveEnabled ? Theme.primary : Theme.fgDisabled
                         }
                         Text {
                             text: settings.tr(modelData.desc)
                             font.pixelSize: 12
-                            color: optionRow.effectiveEnabled ? Config.get("color_primary") || "#2d5a2d" : "#777777"
+                            color: optionRow.effectiveEnabled ? Theme.primary : Theme.fgDisabled
                             opacity: 0.7
                             wrapMode: Text.WordWrap
                         }
@@ -582,7 +582,7 @@ ScreenTemplate {
                         }
                         text: "›"
                         font.pixelSize: 26
-                        color: Config.get("color_accent") || "#21a69b"
+                        color: Theme.accent
                         visible: optionRow.effectiveEnabled
                     }
                 }
@@ -602,8 +602,8 @@ ScreenTemplate {
 
         background: Rectangle {
             radius: 20
-            color: "#ffffff"
-            border.color: Config.get("color_accent") || "#21a69b"
+            color: Theme.surface
+            border.color: Theme.accent
             border.width: 2
         }
 
@@ -618,7 +618,7 @@ ScreenTemplate {
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: 20
                 font.bold: true
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
             Text {
                 width: parent.width
@@ -626,7 +626,7 @@ ScreenTemplate {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -639,7 +639,7 @@ ScreenTemplate {
                     onClicked: deleteAchievementsDialog.close()
                     contentItem: Text {
                         text: parent.text
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         font.pixelSize: 15
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
@@ -648,7 +648,7 @@ ScreenTemplate {
                     background: Rectangle {
                         radius: height / 2
                         color: "transparent"
-                        border.color: Config.get("color_accent") || "#21a69b"
+                        border.color: Theme.accent
                         border.width: 2
                     }
                 }
@@ -663,7 +663,7 @@ ScreenTemplate {
                     }
                     contentItem: Text {
                         text: parent.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.pixelSize: 15
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
@@ -671,7 +671,7 @@ ScreenTemplate {
                     }
                     background: Rectangle {
                         radius: height / 2
-                        color: Config.get("color_error") || "#c0392b"
+                        color: Theme.error
                     }
                 }
             }

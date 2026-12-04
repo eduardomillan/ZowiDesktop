@@ -44,8 +44,8 @@ Dialog {
 
     background: Rectangle {
         radius: 20
-        color: "#ffffff"
-        border.color: Config.get("color_accent") || "#21a69b"
+        color: Theme.surface
+        border.color: Theme.accent
         border.width: 2
     }
 
@@ -60,14 +60,14 @@ Dialog {
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: 22
             font.bold: true
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
         }
         Text {
             width: parent.width
             text: root.tr("achievement_unlocked_text")
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: 14
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             opacity: 0.8
         }
         Image {
@@ -88,7 +88,7 @@ Dialog {
             wrapMode: Text.WordWrap
             font.pixelSize: 20
             font.bold: true
-            color: Config.get("color_accent") || "#21a69b"
+            color: Theme.accent
         }
         Text {
             width: parent.width
@@ -96,7 +96,7 @@ Dialog {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             font.pixelSize: 14
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
         }
         HandButton {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -106,7 +106,7 @@ Dialog {
             onClicked: root.close()
             contentItem: Text {
                 text: parent.text
-                color: "#ffffff"
+                color: Theme.textInverse
                 font.pixelSize: 16
                 font.bold: true
                 horizontalAlignment: Text.AlignHCenter
@@ -114,7 +114,7 @@ Dialog {
             }
             background: Rectangle {
                 radius: height / 2
-                color: Config.get("color_accent") || "#21a69b"
+                color: Theme.accent
             }
         }
     }

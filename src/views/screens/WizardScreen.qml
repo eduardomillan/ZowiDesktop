@@ -53,7 +53,7 @@ ScreenTemplate {
     footer: MessageBar {
         id: usbWarnBar
         duration: 3000
-        textColor: Config.get("color_primary") || "#2d5a2d"
+        textColor: Theme.primary
     }
 
     Item {
@@ -69,7 +69,7 @@ ScreenTemplate {
             onClicked: {}
             Rectangle {
                 anchors.fill: parent
-                color: "#000000"
+                color: Theme.scrim
                 opacity: 0.25
             }
         }
@@ -79,8 +79,8 @@ ScreenTemplate {
             width: Math.min(parent.width - 48, 420)
             height: choiceColumn.height + 32
             radius: 12
-            color: "#fdfbe7"
-            border.color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.bgDialog
+            border.color: Theme.primary
             border.width: 2
 
             Column {
@@ -94,7 +94,7 @@ ScreenTemplate {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: tr("transport_choice_title")
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     font.pixelSize: 15
                     font.bold: true
                 }
@@ -109,13 +109,13 @@ ScreenTemplate {
                         text: tr("transport_bt")
                         background: Rectangle {
                             radius: 10
-                            color: Config.get("color_primary") || "#2d5a2d"
+                            color: Theme.primary
                         }
                         contentItem: Text {
                             text: parent.text
                             font.pixelSize: 14
                             font.bold: true
-                            color: "#f1c40f"
+                            color: Theme.warningText
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -128,13 +128,13 @@ ScreenTemplate {
                         text: tr("transport_usb")
                         background: Rectangle {
                             radius: 10
-                            color: "#f1c40f"
+                            color: Theme.warningText
                         }
                         contentItem: Text {
                             text: parent.text
                             font.pixelSize: 14
                             font.bold: true
-                            color: "#5d3a1a"
+                            color: Theme.textOnWarning
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -150,14 +150,14 @@ ScreenTemplate {
                     background: Rectangle {
                         radius: 8
                         color: "transparent"
-                        border.color: Config.get("color_primary") || "#2d5a2d"
+                        border.color: Theme.primary
                         border.width: 1
                     }
                     contentItem: Text {
                         text: parent.text
                         font.pixelSize: 12
                         font.bold: true
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -194,20 +194,20 @@ ScreenTemplate {
                     text: parent.text
                     font.pixelSize: 16
                     font.bold: true
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
 
                 background: Rectangle {
                     radius: 28
-                    color: startButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b"
+                    color: startButton.pressed ? Theme.accentPressed : Theme.accent
                 }
 
                 onClicked: {
                     if (!Robot.bluetoothAvailable && !Robot.usbAvailable) {
-                        usbWarnBar.textColor = Config.get("color_warning_text") || "#f1c40f"
-                        usbWarnBar.show(tr("no_transport_error"), Config.get("color_error") || "#c0392b")
+                        usbWarnBar.textColor = Theme.warningText
+                        usbWarnBar.show(tr("no_transport_error"), Theme.error)
                         noTransportTimer.restart()
                         return
                     }
@@ -216,8 +216,8 @@ ScreenTemplate {
                         return
                     }
                     if (Robot.usbZowiConfirmed && Robot.bluetoothAvailable) {
-                        usbWarnBar.textColor = Config.get("color_primary") || "#2d5a2d"
-                        usbWarnBar.show(tr("usb_recommend_disconnect"), Config.get("color_warning_text") || "#f1c40f")
+                        usbWarnBar.textColor = Theme.primary
+                        usbWarnBar.show(tr("usb_recommend_disconnect"), Theme.warningText)
                         wizard._pendingStart = true
                         usbWarnTimer.restart()
                     } else {
@@ -236,7 +236,7 @@ ScreenTemplate {
                     text: parent.text
                     font.pixelSize: 14
                     font.bold: true
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     opacity: 0.8
@@ -245,7 +245,7 @@ ScreenTemplate {
                 background: Rectangle {
                     radius: 28
                     color: "transparent"
-                    border.color: Config.get("color_primary") || "#2d5a2d"
+                    border.color: Theme.primary
                     border.width: 2
                     opacity: 0.5
                 }

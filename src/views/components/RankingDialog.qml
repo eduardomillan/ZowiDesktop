@@ -91,8 +91,8 @@ Dialog {
 
     background: Rectangle {
         radius: 20
-        color: "#ffffff"
-        border.color: Config.get("color_accent") || "#21a69b"
+        color: Theme.surface
+        border.color: Theme.accent
         border.width: 2
     }
 
@@ -120,7 +120,7 @@ Dialog {
                      : (root.worldTab ? root.tr("world_title") : root.tr("title")))
             font.pixelSize: 20
             font.bold: true
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
         }
 
         // ── Tabs: Local / World (only when the world ranking is available) ──
@@ -138,8 +138,8 @@ Dialog {
                     width: 120
                     height: 34
                     radius: 17
-                    color: root.tab === modelData.key ? (Config.get("color_accent") || "#21a69b") : "transparent"
-                    border.color: Config.get("color_accent") || "#21a69b"
+                    color: root.tab === modelData.key ? (Theme.accent) : "transparent"
+                    border.color: Theme.accent
                     border.width: 2
 
                     Text {
@@ -147,7 +147,7 @@ Dialog {
                         text: modelData.label
                         font.pixelSize: 14
                         font.bold: true
-                        color: root.tab === modelData.key ? "#ffffff" : (Config.get("color_primary") || "#2d5a2d")
+                        color: root.tab === modelData.key ? Theme.textInverse : (Theme.primary)
                     }
                     MouseArea {
                         cursorShape: Qt.PointingHandCursor
@@ -180,7 +180,7 @@ Dialog {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     font.pixelSize: 14
-                    color: OnlineRanking.worldState === 3 ? "#d32f2f" : (Config.get("color_primary") || "#2d5a2d")
+                    color: OnlineRanking.worldState === 3 ? Theme.dangerStrong : (Theme.primary)
                     text: OnlineRanking.worldState === 1 ? root.tr("world_loading")
                           : (OnlineRanking.worldState === 3 ? root.tr("world_error")
                              : (OnlineRanking.worldState === 2 ? root.tr("world_empty") : ""))
@@ -195,7 +195,7 @@ Dialog {
                     text: root.tr("world_retry")
                     contentItem: Text {
                         text: retryBtn.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.bold: true
                         font.pixelSize: 15
                         horizontalAlignment: Text.AlignHCenter
@@ -203,8 +203,8 @@ Dialog {
                     }
                     background: Rectangle {
                         radius: 20
-                        color: retryBtn.pressed ? Config.get("color_accent_pressed") || "#17736c"
-                                                : (Config.get("color_accent") || "#21a69b")
+                        color: retryBtn.pressed ? Theme.accentPressed
+                                                : (Theme.accent)
                     }
                     onClicked: OnlineRanking.refresh()
                 }
@@ -222,7 +222,7 @@ Dialog {
                     width: ListView.view.width
                     height: root.rowHeight
                     radius: 10
-                    color: modelData.own ? (Config.get("color_bg_hover") || "#e0f0e0") : "transparent"
+                    color: modelData.own ? (Theme.bgHover) : "transparent"
 
                     Text {
                         id: worldPos
@@ -231,7 +231,7 @@ Dialog {
                         text: modelData.position
                         font.pixelSize: 14
                         font.bold: true
-                        color: Config.get("color_accent") || "#21a69b"
+                        color: Theme.accent
                     }
                     Text {
                         anchors {
@@ -243,7 +243,7 @@ Dialog {
                         text: modelData.name
                         font.pixelSize: 16
                         font.bold: modelData.own
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                     }
                     Text {
                         id: worldPoints
@@ -251,7 +251,7 @@ Dialog {
                         text: root.tr("points").arg(modelData.total)
                         font.pixelSize: 16
                         font.bold: true
-                        color: Config.get("color_accent") || "#21a69b"
+                        color: Theme.accent
                     }
                 }
             }
@@ -262,7 +262,7 @@ Dialog {
             Layout.alignment: Qt.AlignHCenter
             text: root.tr("world_updated").arg(OnlineRanking.generated)
             font.pixelSize: 12
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             opacity: 0.7
         }
 
@@ -284,7 +284,7 @@ Dialog {
                     wrapMode: Text.WordWrap
                     font.pixelSize: 14
                     font.bold: true
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     verticalAlignment: Text.AlignVCenter
                 }
             }
@@ -294,7 +294,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 text: root.tr("share_info")
                 font.pixelSize: 12
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
                 opacity: 0.8
             }
 
@@ -306,7 +306,7 @@ Dialog {
                 font.pixelSize: 13
                 font.bold: true
                 color: (OnlineRanking.shareState === 3 || OnlineRanking.shareState === 5 || OnlineRanking.shareState === 6)
-                       ? "#d32f2f" : (Config.get("color_primary") || "#2d5a2d")
+                       ? Theme.dangerStrong : (Theme.primary)
                 text: !OnlineRanking.sharing ? ""
                       : (OnlineRanking.shareState === 1 ? root.tr("share_sending")
                          : (OnlineRanking.shareState === 2 ? root.tr("share_ok").arg(OnlineRanking.registeredName).arg(OnlineRanking.sharePosition)
@@ -328,7 +328,7 @@ Dialog {
                     text: root.tr("share_change")
                     contentItem: Text {
                         text: changeBtn.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.bold: true
                         font.pixelSize: 15
                         horizontalAlignment: Text.AlignHCenter
@@ -336,8 +336,8 @@ Dialog {
                     }
                     background: Rectangle {
                         radius: 20
-                        color: changeBtn.pressed ? Config.get("color_accent_pressed") || "#17736c"
-                                                 : (Config.get("color_accent") || "#21a69b")
+                        color: changeBtn.pressed ? Theme.accentPressed
+                                                 : (Theme.accent)
                     }
                     onClicked: {
                         OnlineRanking.changeTakenNumber()
@@ -353,7 +353,7 @@ Dialog {
                     text: root.tr("share_delete")
                     contentItem: Text {
                         text: deleteBtn.text
-                        color: "#d32f2f"
+                        color: Theme.dangerStrong
                         font.bold: true
                         font.pixelSize: 14
                         horizontalAlignment: Text.AlignHCenter
@@ -361,8 +361,8 @@ Dialog {
                     }
                     background: Rectangle {
                         radius: 20
-                        color: deleteBtn.pressed ? "#fde8e8" : "transparent"
-                        border.color: "#d32f2f"
+                        color: deleteBtn.pressed ? Theme.bgDangerPressed : "transparent"
+                        border.color: Theme.dangerStrong
                         border.width: 2
                     }
                     onClicked: OnlineRanking.deleteEntry()
@@ -386,7 +386,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 text: root.tr("empty")
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             ListView {
@@ -400,7 +400,7 @@ Dialog {
                     width: ListView.view.width
                     height: root.rowHeight
                     radius: 10
-                    color: modelData.active ? (Config.get("color_bg_hover") || "#e0f0e0") : "transparent"
+                    color: modelData.active ? (Theme.bgHover) : "transparent"
 
                     Item {
                         id: badge
@@ -420,7 +420,7 @@ Dialog {
                             text: modelData.position
                             font.pixelSize: 14
                             font.bold: true
-                            color: "#ffffff"
+                            color: Theme.textInverse
                         }
                     }
 
@@ -434,7 +434,7 @@ Dialog {
                         text: modelData.name
                         font.pixelSize: 16
                         font.bold: modelData.active
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                     }
 
                     Text {
@@ -443,7 +443,7 @@ Dialog {
                         text: root.tr("points").arg(modelData.total)
                         font.pixelSize: 16
                         font.bold: true
-                        color: Config.get("color_accent") || "#21a69b"
+                        color: Theme.accent
                     }
                 }
             }
@@ -454,7 +454,7 @@ Dialog {
             Layout.alignment: Qt.AlignHCenter
             text: root.tr("playing_as").arg(root.activeName)
             font.pixelSize: 14
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
         }
 
         Text {
@@ -464,7 +464,7 @@ Dialog {
             wrapMode: Text.WordWrap
             text: root.tr("how_points")
             font.pixelSize: 12
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             opacity: 0.8
         }
 
@@ -480,7 +480,7 @@ Dialog {
                 text: root.tr("new_player")
                 contentItem: Text {
                     text: newBtn.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.bold: true
                     font.pixelSize: 15
                     horizontalAlignment: Text.AlignHCenter
@@ -488,8 +488,8 @@ Dialog {
                 }
                 background: Rectangle {
                     radius: 22
-                    color: newBtn.pressed ? Config.get("color_accent_pressed") || "#17736c"
-                                          : (Config.get("color_accent") || "#21a69b")
+                    color: newBtn.pressed ? Theme.accentPressed
+                                          : (Theme.accent)
                 }
                 onClicked: root.startNewPlayer()
             }
@@ -502,7 +502,7 @@ Dialog {
                 text: root.tr("switch_player")
                 contentItem: Text {
                     text: switchBtn.text
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     font.bold: true
                     font.pixelSize: 15
                     horizontalAlignment: Text.AlignHCenter
@@ -510,8 +510,8 @@ Dialog {
                 }
                 background: Rectangle {
                     radius: 22
-                    color: switchBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
-                    border.color: Config.get("color_accent") || "#21a69b"
+                    color: switchBtn.pressed ? Theme.bgHover : "transparent"
+                    border.color: Theme.accent
                     border.width: 2
                 }
                 onClicked: root.mode = "switch"
@@ -538,7 +538,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 text: root.tr("number_hint")
                 font.pixelSize: 14
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
             }
 
             Row {
@@ -550,7 +550,7 @@ Dialog {
                     text: "Player-"
                     font.pixelSize: 22
                     font.bold: true
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                 }
 
                 TextField {
@@ -566,9 +566,9 @@ Dialog {
 
                     background: Rectangle {
                         radius: 12
-                        color: "#ffffff"
+                        color: Theme.surface
                         border.color: root.typedTaken || (numberField.text.length > 0 && !root.typedValid)
-                                      ? "#d32f2f" : (Config.get("color_accent") || "#21a69b")
+                                      ? Theme.dangerStrong : (Theme.accent)
                         border.width: 2
                     }
                 }
@@ -580,7 +580,7 @@ Dialog {
                 wrapMode: Text.WordWrap
                 visible: text.length > 0
                 font.pixelSize: 13
-                color: "#d32f2f"
+                color: Theme.dangerStrong
                 text: root.typedTaken ? root.tr("number_taken").arg(root.suggestion)
                       : (numberField.text.length > 0 && !root.typedValid ? root.tr("number_invalid") : "")
             }
@@ -596,7 +596,7 @@ Dialog {
                     text: root.tr("other_number")
                     contentItem: Text {
                         text: otherBtn.text
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         font.bold: true
                         font.pixelSize: 15
                         horizontalAlignment: Text.AlignHCenter
@@ -604,8 +604,8 @@ Dialog {
                     }
                     background: Rectangle {
                         radius: 22
-                        color: otherBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
-                        border.color: Config.get("color_accent") || "#21a69b"
+                        color: otherBtn.pressed ? Theme.bgHover : "transparent"
+                        border.color: Theme.accent
                         border.width: 2
                     }
                     onClicked: root.useSuggestion()
@@ -620,7 +620,7 @@ Dialog {
                     text: root.tr("save")
                     contentItem: Text {
                         text: saveBtn.text
-                        color: "#ffffff"
+                        color: Theme.textInverse
                         font.bold: true
                         font.pixelSize: 15
                         horizontalAlignment: Text.AlignHCenter
@@ -628,8 +628,8 @@ Dialog {
                     }
                     background: Rectangle {
                         radius: 22
-                        color: saveBtn.pressed ? Config.get("color_accent_pressed") || "#17736c"
-                                               : (Config.get("color_accent") || "#21a69b")
+                        color: saveBtn.pressed ? Theme.accentPressed
+                                               : (Theme.accent)
                     }
                     onClicked: root.saveNewPlayer()
                 }
@@ -653,8 +653,8 @@ Dialog {
                 width: ListView.view.width
                 height: root.rowHeight
                 radius: 10
-                color: modelData.active ? (Config.get("color_bg_hover") || "#e0f0e0") : "transparent"
-                border.color: Config.get("color_accent") || "#21a69b"
+                color: modelData.active ? (Theme.bgHover) : "transparent"
+                border.color: Theme.accent
                 border.width: 1
 
                 Text {
@@ -662,13 +662,13 @@ Dialog {
                     text: modelData.name
                     font.pixelSize: 16
                     font.bold: modelData.active
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                 }
                 Text {
                     anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     text: root.tr("points").arg(modelData.total)
                     font.pixelSize: 15
-                    color: Config.get("color_accent") || "#21a69b"
+                    color: Theme.accent
                 }
                 MouseArea {
                     cursorShape: Qt.PointingHandCursor
@@ -687,7 +687,7 @@ Dialog {
 
             contentItem: Text {
                 text: closeBtn.text
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
                 font.bold: true
                 font.pixelSize: 16
                 horizontalAlignment: Text.AlignHCenter
@@ -696,8 +696,8 @@ Dialog {
 
             background: Rectangle {
                 radius: 22
-                color: closeBtn.pressed ? Config.get("color_bg_hover") || "#e0f0e0" : "transparent"
-                border.color: Config.get("color_accent") || "#21a69b"
+                color: closeBtn.pressed ? Theme.bgHover : "transparent"
+                border.color: Theme.accent
                 border.width: 2
             }
 

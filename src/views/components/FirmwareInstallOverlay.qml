@@ -36,7 +36,7 @@ Item {
             bottom: parent.bottom
         }
         height: 56
-        color: Config.get("color_accent_pressed") || "#17736c"
+        color: Theme.accentPressed
 
         Text {
             anchors {
@@ -47,7 +47,7 @@ Item {
             }
             horizontalAlignment: Text.AlignHCenter
             text: root.progressText.length ? root.progressText.arg(root.progress) : ""
-            color: Config.get("color_warning_text") || "#f1c40f"
+            color: Theme.warningText
             font.pixelSize: 13
             font.bold: true
         }
@@ -63,7 +63,7 @@ Item {
             }
             height: 10
             radius: 5
-            color: "#0f4f4a"
+            color: Theme.accentDark
 
             Rectangle {
                 anchors {
@@ -73,7 +73,7 @@ Item {
                 }
                 width: Math.max(2, parent.width * (root.progress / 100.0))
                 radius: 5
-                color: Config.get("color_accent") || "#21a69b"
+                color: Theme.accent
             }
         }
     }
@@ -92,8 +92,8 @@ Item {
             width: Math.min(parent.width - 48, 360)
             height: confirmColumn.height + 36
             radius: 12
-            color: "#fdfbe7"
-            border.color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.bgDialog
+            border.color: Theme.primary
             border.width: 2
 
             Column {
@@ -107,7 +107,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: root.titleText
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     font.pixelSize: 14
                     font.bold: true
                 }
@@ -119,12 +119,12 @@ Item {
                     HandButton {
                         text: root.confirmText
                         background: Rectangle {
-                            color: Config.get("color_accent") || "#21a69b"
+                            color: Theme.accent
                             radius: 6
                         }
                         contentItem: Text {
                             text: parent.text
-                            color: "#ffffff"
+                            color: Theme.textInverse
                             font.pixelSize: 13
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter
@@ -139,12 +139,12 @@ Item {
                     HandButton {
                         text: root.cancelText
                         background: Rectangle {
-                            color: Config.get("color_danger") || "#e74c3c"
+                            color: Theme.danger
                             radius: 6
                         }
                         contentItem: Text {
                             text: parent.text
-                            color: "#ffffff"
+                            color: Theme.textInverse
                             font.pixelSize: 13
                             font.bold: true
                             horizontalAlignment: Text.AlignHCenter

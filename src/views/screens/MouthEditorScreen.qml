@@ -82,7 +82,7 @@ ScreenTemplate {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.tr("pattern_label")
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             font.pixelSize: 13
             font.bold: true
             horizontalAlignment: Text.AlignHCenter
@@ -93,16 +93,16 @@ ScreenTemplate {
             anchors.horizontalCenter: parent.horizontalCenter
             width: patternText.implicitWidth + 24
             height: patternText.implicitHeight + 12
-            color: "#ffffff"
+            color: Theme.surface
             radius: 6
-            border.color: Config.get("color_primary") || "#2d5a2d"
+            border.color: Theme.primary
             border.width: 1
 
             TextEdit {
                 id: patternText
                 anchors.centerIn: parent
                 text: grid.patternBits
-                color: Config.get("color_primary") || "#2d5a2d"
+                color: Theme.primary
                 font.family: "monospace"
                 font.pixelSize: 14
                 horizontalAlignment: TextEdit.AlignHCenter
@@ -130,7 +130,7 @@ ScreenTemplate {
 
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.bold: true
                     font.pixelSize: 14
                     horizontalAlignment: Text.AlignHCenter
@@ -139,7 +139,7 @@ ScreenTemplate {
 
                 background: Rectangle {
                     radius: 22
-                    color: clearBtn.pressed ? Config.get("color_error") || "#c0392b" : Config.get("color_danger") || "#e74c3c"
+                    color: clearBtn.pressed ? Theme.error : Theme.danger
                 }
 
                 onClicked: root.clearAll()
@@ -153,7 +153,7 @@ ScreenTemplate {
 
                 contentItem: Text {
                     text: parent.text
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     font.bold: true
                     font.pixelSize: 14
                     horizontalAlignment: Text.AlignHCenter
@@ -162,7 +162,7 @@ ScreenTemplate {
 
                 background: Rectangle {
                     radius: 22
-                    color: selectAllBtn.pressed ? Config.get("color_primary_pressed") || "#1f4a1f" : Config.get("color_primary") || "#2d5a2d"
+                    color: selectAllBtn.pressed ? Theme.primaryPressed : Theme.primary
                 }
 
                 onClicked: root.selectAll()

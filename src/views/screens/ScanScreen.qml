@@ -58,7 +58,7 @@ ScreenTemplate {
             Layout.preferredWidth: Math.min(parent.width, 700)
             Layout.preferredHeight: Math.min(142, Math.max(100, parent.height * 0.32))
             radius: 18
-            color: "#dff3ea"
+            color: Theme.bgSoft
 
             RowLayout {
                 anchors.fill: parent
@@ -69,7 +69,7 @@ ScreenTemplate {
                     Layout.preferredWidth: Math.min(145, parent.width * 0.3)
                     Layout.fillHeight: true
                     radius: 14
-                    color: "#ffda00"
+                    color: Theme.highlight
                     clip: true
 
                     Image {
@@ -87,7 +87,7 @@ ScreenTemplate {
                         Layout.fillWidth: true
                         text: devicesModel.count > 0 ? tr("hero_found")
                               : Robot.scanning ? tr("hero_searching") : tr("hero_retry")
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         font.pixelSize: 20
                         font.bold: true
                         wrapMode: Text.WordWrap
@@ -98,7 +98,7 @@ ScreenTemplate {
                         text: devicesModel.count > 0 ? tr("hero_found_hint")
                               : Robot.scanning ? tr("hero_searching_hint")
                               : searchError ? tr("search_error_hint") : tr("empty_hint")
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         opacity: 0.75
                         font.pixelSize: 13
                         wrapMode: Text.WordWrap
@@ -129,9 +129,9 @@ ScreenTemplate {
 
                 background: Rectangle {
                     radius: 15
-                    color: deviceButton.down ? "#d9eee8"
-                           : deviceButton.hovered ? "#eaf5ea" : "#ffffff"
-                    border.color: "#dcebe1"
+                    color: deviceButton.down ? Theme.bgPressed
+                           : deviceButton.hovered ? Theme.bgHover : Theme.surface
+                    border.color: Theme.border
                 }
 
                 contentItem: RowLayout {
@@ -145,20 +145,20 @@ ScreenTemplate {
                     Text {
                         Layout.fillWidth: true
                         text: deviceName
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         font.pixelSize: 15
                         font.bold: true
                         elide: Text.ElideRight
                     }
                     Text {
                         text: address ? "MAC: " + address : ""
-                        color: Config.get("color_primary") || "#2d5a2d"
+                        color: Theme.primary
                         opacity: 0.7
                         font.pixelSize: 12
                     }
                     Text {
                         text: "\u203a"
-                        color: Config.get("color_accent") || "#21a69b"
+                        color: Theme.accent
                         font.pixelSize: 22
                     }
                 }
@@ -201,7 +201,7 @@ ScreenTemplate {
             contentItem: Text {
                 id: buttonLabel
                 text: scanButton.text
-                color: "#ffffff"
+                color: Theme.textInverse
                 font.bold: true
                 font.pixelSize: 14
                 horizontalAlignment: Text.AlignHCenter
@@ -210,8 +210,8 @@ ScreenTemplate {
 
             background: Rectangle {
                 radius: 22
-                color: scanButton.pressed ? Config.get("color_accent_pressed") || "#17736c"
-                                         : Config.get("color_accent") || "#21a69b"
+                color: scanButton.pressed ? Theme.accentPressed
+                                         : Theme.accent
             }
 
             onClicked: {

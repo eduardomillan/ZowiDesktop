@@ -58,7 +58,7 @@ ScreenTemplate {
             width: Math.min(parent.width, 360)
             height: 56
             radius: 14
-            color: "#dff3ea"
+            color: Theme.bgSoft
             visible: !wizardFound.usbMode && wizardFound.selectedAddress !== ""
 
             Column {
@@ -69,7 +69,7 @@ ScreenTemplate {
                     objectName: "selectedBluetoothName"
                     width: parent.width
                     text: wizardFound.selectedName
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     font.pixelSize: 16
                     font.bold: true
                     horizontalAlignment: Text.AlignHCenter
@@ -79,7 +79,7 @@ ScreenTemplate {
                     objectName: "selectedBluetoothMac"
                     width: parent.width
                     text: "MAC: " + wizardFound.selectedAddress
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     opacity: 0.75
                     font.pixelSize: 12
                     horizontalAlignment: Text.AlignHCenter
@@ -98,14 +98,14 @@ ScreenTemplate {
                 text: parent.text
                 font.pixelSize: 16
                 font.bold: true
-                color: "#ffffff"
+                color: Theme.textInverse
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
 
             background: Rectangle {
                 radius: 28
-                color: !pairButton.enabled ? "#999999" : (pairButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b")
+                color: !pairButton.enabled ? Theme.fgDisabled : (pairButton.pressed ? Theme.accentPressed : Theme.accent)
             }
 
             enabled: !wizardFound.pairingAttempt
@@ -136,7 +136,7 @@ ScreenTemplate {
             id: errorText
             anchors.horizontalCenter: parent.horizontalCenter
             text: tr("connect_error")
-            color: Config.get("color_danger") || "#e74c3c"
+            color: Theme.danger
             font.pixelSize: 13
             visible: false
             horizontalAlignment: Text.AlignHCenter

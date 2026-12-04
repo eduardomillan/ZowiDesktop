@@ -8,7 +8,7 @@ Rectangle {
     id: welcome
     property string screenName: "WelcomeScreen"
 
-    color: Config.get("color_bg_app") || "#f4f9f4"
+    color: Theme.bgApp
 
     signal startWizard()
     signal knowMoreClicked()
@@ -31,7 +31,7 @@ Rectangle {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: tr("zowi")
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             font.pixelSize: 36
             font.bold: true
         }
@@ -39,7 +39,7 @@ Rectangle {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: tr("tagline")
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             font.pixelSize: 16
             opacity: 0.8
         }
@@ -60,14 +60,14 @@ Rectangle {
                     text: parent.text
                     font.pixelSize: 18
                     font.bold: true
-                    color: "#ffffff"
+                    color: Theme.textInverse
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
 
                 background: Rectangle {
                     radius: 28
-                    color: startButton.pressed ? Config.get("color_accent_pressed") || "#17736c" : Config.get("color_accent") || "#21a69b"
+                    color: startButton.pressed ? Theme.accentPressed : Theme.accent
                 }
 
                 onClicked: welcome.startWizard()
@@ -83,7 +83,7 @@ Rectangle {
                     text: parent.text
                     font.pixelSize: 14
                     font.bold: true
-                    color: Config.get("color_primary") || "#2d5a2d"
+                    color: Theme.primary
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     opacity: 0.8
@@ -92,7 +92,7 @@ Rectangle {
                 background: Rectangle {
                     radius: 28
                     color: "transparent"
-                    border.color: Config.get("color_primary") || "#2d5a2d"
+                    border.color: Theme.primary
                     border.width: 2
                     opacity: 0.5
                 }

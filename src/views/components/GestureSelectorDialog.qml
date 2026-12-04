@@ -25,8 +25,8 @@ Dialog {
 
     background: Rectangle {
         radius: 20
-        color: "#ffffff"
-        border.color: Config.get("color_primary") || "#2d5a2d"
+        color: Theme.surface
+        border.color: Theme.primary
         border.width: 2
     }
 
@@ -37,7 +37,7 @@ Dialog {
             text: root.tr("gestures_title")
             font.bold: true
             font.pixelSize: 18
-            color: Config.get("color_primary") || "#2d5a2d"
+            color: Theme.primary
             Layout.alignment: Qt.AlignHCenter
         }
 
@@ -61,12 +61,12 @@ Dialog {
             implicitHeight: root.closeButtonHeight
             onClicked: root.close()
             background: Rectangle {
-                color: parent.down ? (Config.get("color_accent_pressed") || "#17736c") : (Config.get("color_accent") || "#21a69b")
+                color: parent.down ? (Theme.accentPressed) : (Theme.accent)
                 radius: 8
             }
             contentItem: Text {
                 text: parent.text
-                color: "#ffffff"
+                color: Theme.textInverse
                 font.bold: true
                 font.pixelSize: 16
                 horizontalAlignment: Text.AlignHCenter
