@@ -56,6 +56,7 @@ Item numbering: **TB** = bug, **TN** = new feature, **TC** = change, **TM** = im
 - [X]  **TN10.** Show an emoticon in the status bar when system configuration exists in `/etc/ZowiDesktop/` and a different one when user configuration exists in `~/.config/ZowiDesktop/`, so the active configuration layers are visible at a glance (see `docs/project/CONFIG_HOWTO.md`).
 - [X]  **TN11.** Implement the USB connection and test the full application flow (Windows).
 - [ ]  **TN12.** Add a user and system configuration screen inside the app (writes `~/.config/ZowiDesktop/config.json` and `/etc/ZowiDesktop/config.json`). The system must permit settings changes: only settings enabled at system level (`allow_user_config`) may be edited; otherwise the screen prevents editing and explains why. To be decided: editable keys, `/etc` permissions, applying changes live or on restart, and displaying which layer defines each value (see TN10).
+- [ ]  **TN13.** Make achievements give points. Study how first: a fixed bonus per achievement added to the ranking total, or a separate achievements score shown next to it, or keep them apart. Today the total is the normalised sum of the three game bests (`RankingStore`) and achievements live in their own file, so the change touches the total formula and the online ranking server, which validates a plausible maximum score. The status bar already shows the current player and total (`status_bar_show_player`).
 
 ## Improvements
 

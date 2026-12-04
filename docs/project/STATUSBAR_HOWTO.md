@@ -81,7 +81,12 @@ In this order, each shown only when it has data:
 5. **Reconnect** — bordered button, only when a Zowi is saved, the robot is not
    connected/connecting and the transport is not lost.
 
-6. **Configuration layers** — one small round chip per optional configuration file found,
+6. **Player** — current ranking player and its total score ("Player-971 · 175"): green
+   text on white with a green border. Shown whether or not a Zowi is connected, after the
+   robot chips. Hidden when the ranking is off (`ranking_enabled`), there is no player yet
+   or `status_bar_show_player` is `false` (default `true`). It refreshes when the ranking changes.
+
+7. **Configuration layers** — one small round chip per optional configuration file found,
    lowest priority, shown whether or not a Zowi is connected (see
    [CONFIG_HOWTO.md](CONFIG_HOWTO.md)):
    - 🖥️ — the **system** file exists (`/etc/ZowiDesktop/config.json`, or
@@ -103,7 +108,7 @@ Battery, transport and firmware only appear while connected.
 
 The group is centred horizontally and its parts are vertically centred. When the
 whole group does not fit in the window width (minus a 12 px margin on each side),
-chips are kept by priority — Reconnect, battery, MAC, transport, firmware, system config, user config — and the first one that
+chips are kept by priority — Reconnect, battery, MAC, transport, firmware, player, system config, user config — and the first one that
 does not fit hides itself **and every lower-priority one** (so no lonely chip is
 left). In the narrowest case only the face, the name and the state remain.
 

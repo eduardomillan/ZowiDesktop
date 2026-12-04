@@ -209,6 +209,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 |-----|---------|--------------------|
 | <a id="window_size_ratio"></a>`window_size_ratio` | `0.75` | Number. Window size at start as a fraction of the screen (width and height). Invalid values fall back to `0.75`. The window never gets smaller than 480×360. |
 | <a id="status_bar_height"></a>`status_bar_height` | `64` | Integer, in logical pixels. Height of the status bar at the top of the screens; the face, texts and labels inside scale with it. Values outside 36–96 are clamped; an invalid value falls back to `64`. |
+| <a id="status_bar_show_player"></a>`status_bar_show_player` | `true` | `true` / `false`. Shows the current ranking player and its total score ("Player-971 · 175") in the status bar. Hidden anyway when `ranking_enabled` is `false` or there is no player yet. |
 | <a id="message_duration"></a>`message_duration` | `2000` | Milliseconds a transient message bar stays visible (Settings, Splash, Timeline). Invalid values fall back to `2000`. |
 | <a id="button_quit_visible"></a>`button_quit_visible` | `false` | `true` shows a **Quit** button on the start screen. |
 | <a id="button_scan_visible"></a>`button_scan_visible` | `false` | `true` also shows the scan/stop button while searching or when results are present. Retry is always available when a search finishes without results. |
@@ -326,6 +327,7 @@ Every key, linked to its description.
 - [`splash_image`](#splash_image) — Links and images
 - [`start_image`](#start_image) — Links and images
 - [`status_bar_height`](#status_bar_height) — Window and messages
+- [`status_bar_show_player`](#status_bar_show_player) — Window and messages
 - [`timeline_help`](#timeline_help) — Help dialogs and games
 - [`timeline_selector_dialog_size_ratio`](#timeline_selector_dialog_size_ratio) — Timeline
 - [`timeline_selectors_as_dialogs`](#timeline_selectors_as_dialogs) — Timeline

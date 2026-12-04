@@ -44,6 +44,7 @@
     "splash_image": "qrc:/images/android/hello_image.png",
     "start_image": "qrc:/images/android/pressed_animation_sleppy_button.png",
     "status_bar_height": "64",
+    "status_bar_show_player": "true",
     "timeline_help": "always",
     "timeline_selector_dialog_size_ratio": "0.8",
     "timeline_selectors_as_dialogs": "true",

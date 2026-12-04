@@ -30,6 +30,8 @@ Rectangle {
     property int lowBatteryThreshold: 50
     property string transport: "bt"      // "bt" | "usb"
     property string appId: ""
+    property string playerName: ""     // current ranking player ("" = hidden)
+    property int playerScore: 0         // its total score
     // Configuration layers in use (indicators at the end of the chips): the system
     // file in /etc, and the user file (greyed out when the system does not allow it).
     property bool systemConfig: false
@@ -122,12 +124,18 @@ Rectangle {
         && usedAfterTransport + fwChip.width <= availableForChips
     readonly property bool cutAfterFirmware: cutAfterTransport || (fwChip.wanted && !showFirmware)
     readonly property real usedAfterFirmware: usedAfterTransport + (showFirmware ? fwChip.width + 6 : 0)
+    // Current ranking player and score: after the robot chips, shown whether or
+    // not a Zowi is connected.
+    readonly property bool showPlayer: playerChip.wanted && !cutAfterFirmware
+        && usedAfterFirmware + playerChip.width <= availableForChips
+    readonly property bool cutAfterPlayer: cutAfterFirmware || (playerChip.wanted && !showPlayer)
+    readonly property real usedAfterPlayer: usedAfterFirmware + (showPlayer ? playerChip.width + 6 : 0)
     // Configuration indicators: lowest priority, and shown whether or not a Zowi
     // is connected.
-    readonly property bool showSystemCfg: sysCfgChip.wanted && !cutAfterFirmware
-        && usedAfterFirmware + sysCfgChip.width <= availableForChips
-    readonly property bool cutAfterSystemCfg: cutAfterFirmware || (sysCfgChip.wanted && !showSystemCfg)
-    readonly property real usedAfterSystemCfg: usedAfterFirmware + (showSystemCfg ? sysCfgChip.width + 6 : 0)
+    readonly property bool showSystemCfg: sysCfgChip.wanted && !cutAfterPlayer
+        && usedAfterPlayer + sysCfgChip.width <= availableForChips
+    readonly property bool cutAfterSystemCfg: cutAfterPlayer || (sysCfgChip.wanted && !showSystemCfg)
+    readonly property real usedAfterSystemCfg: usedAfterPlayer + (showSystemCfg ? sysCfgChip.width + 6 : 0)
     readonly property bool showUserCfg: userCfgChip.wanted && !cutAfterSystemCfg
         && usedAfterSystemCfg + userCfgChip.width <= availableForChips
 
@@ -390,6 +398,28 @@ Rectangle {
                 font.pixelSize: Math.round(11 * root.k)
                 font.bold: true
                 color: root.cBlue
+            }
+        }
+
+        // Current ranking player and total score ("Player-971 · 175").
+        Rectangle {
+            id: playerChip
+            readonly property bool wanted: root.playerName !== ""
+            visible: root.showPlayer
+            height: Math.round(24 * root.k)
+            radius: height / 2
+            width: playerText.implicitWidth + Math.round(18 * root.k)
+            color: "#ffffff"
+            border.width: 1
+            border.color: root.cOk
+
+            Text {
+                id: playerText
+                anchors.centerIn: parent
+                text: root.playerName + " \u00B7 " + root.playerScore
+                font.pixelSize: Math.round(11 * root.k)
+                font.bold: true
+                color: root.cOk
             }
         }
 

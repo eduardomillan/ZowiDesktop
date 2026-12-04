@@ -73,6 +73,12 @@ QString RankingController::activePlayerName() const
     return active == 0 ? QString() : playerName(active);
 }
 
+int RankingController::activePlayerTotal() const
+{
+    const int active = m_store.activePlayer();
+    return active == 0 ? 0 : m_store.total(active);
+}
+
 QString RankingController::playerName(int number) const
 {
     return QString::fromStdString(zowi::RankingStore::displayName(number));

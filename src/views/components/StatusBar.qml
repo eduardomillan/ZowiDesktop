@@ -12,11 +12,18 @@ StatusBarView {
     property string savedName: ""
     property string savedAddress: ""
     property string savedTransport: ""
+    // Current ranking player and total score (hidden when the ranking is off
+    // or there is no player yet).
+    property string rankingPlayer: ""
+    property int rankingScore: 0
 
     function refresh() {
         savedName = Session.loadActiveZowiName() || ""
         savedAddress = Session.loadActiveZowiDeviceAddress() || ""
         savedTransport = Session.loadActiveZowiTransport() || ""
+        rankingPlayer = (Ranking.enabled && Config.get("status_bar_show_player") !== "false")
+            ? Ranking.activePlayerName() : ""
+        rankingScore = rankingPlayer !== "" ? Ranking.activePlayerTotal() : 0
     }
     Component.onCompleted: refresh()
 
@@ -33,6 +40,8 @@ StatusBarView {
         ? (Robot.activeTransport === Robot.TransportUsb ? "usb" : "bt")
         : (savedTransport === "usb" ? "usb" : "bt")
     appId: connected ? (Robot.appId || "") : ""
+    playerName: rankingPlayer
+    playerScore: rankingScore
 
     // Optional configuration files (see CONFIG_HOWTO.md).
     systemConfig: Config.systemConfigFound
@@ -44,5 +53,9 @@ StatusBarView {
     Connections {
         target: Session
         function onSessionChanged() { root.refresh() }
+    }
+    Connections {
+        target: Ranking
+        function onRankingChanged() { root.refresh() }
     }
 }

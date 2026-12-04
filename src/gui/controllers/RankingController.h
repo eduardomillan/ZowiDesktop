@@ -38,6 +38,7 @@ public:
 
     Q_INVOKABLE int activePlayer() const;          // 0 when none yet
     Q_INVOKABLE QString activePlayerName() const;  // "" when none yet
+    Q_INVOKABLE int activePlayerTotal() const;     // the active player's total score, 0 when none
     Q_INVOKABLE QString playerName(int number) const;  // "Player-123"
 
     Q_INVOKABLE int suggestNumber() const;         // free random number, 0 if all taken

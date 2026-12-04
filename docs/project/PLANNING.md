@@ -250,6 +250,8 @@ src/
 
 - [ ] New achievements — 10 planned (`hello`, `new_name`, `both_ways`, `new_brain`, `top_student`, `mouth_artist`, `dj`, `choreographer`, `memory_elephant`, `podium`); see [Planned achievements](ACHIEVEMENTS_HOWTO.md#planned-achievements)
 
+- [x] Show the current player and score in the status bar, switchable with `status_bar_show_player` (default `true`)
+
 - [ ] Complete CLI with diagnostic commands
 
 - [ ] Improve the CLI shell with history
