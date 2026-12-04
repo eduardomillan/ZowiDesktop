@@ -179,6 +179,7 @@ int main(int argc, char *argv[])
     RobotController robot;
     ConfigController config;
     ThemeController theme(config);
+    ThemeSwitcher themes(&theme);
     CalibrationSessionController calibration;
     CommandsController commands;
     ProjectsController projects(&translator, &session);
@@ -242,6 +243,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("Config", &config);
     engine.rootContext()->setContextProperty("Theme", &theme);
     theme.applyTheme(session.getString("theme", ThemeController::kDefaultTheme));
+    engine.rootContext()->setContextProperty("Themes", &themes);
     engine.rootContext()->setContextProperty("Calibration", &calibration);
     engine.rootContext()->setContextProperty("Commands", &commands);
     engine.rootContext()->setContextProperty("Projects", &projects);

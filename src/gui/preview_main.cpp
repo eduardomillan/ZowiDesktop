@@ -324,6 +324,7 @@ int main(int argc, char *argv[])
 
     ConfigController config;
     ThemeController theme(config);
+    ThemeSwitcher themes(&theme);
     // PREVIEW_THEME=<id> renders with a colour theme (to review the themes headless).
     if (const QString id = qEnvironmentVariable("PREVIEW_THEME"); !id.isEmpty()) theme.applyTheme(id);
     PreviewSession session;
@@ -366,6 +367,7 @@ int main(int argc, char *argv[])
     view.rootContext()->setContextProperty(QStringLiteral("Translator"), &translator);
     view.rootContext()->setContextProperty(QStringLiteral("Config"), &config);
     view.rootContext()->setContextProperty(QStringLiteral("Theme"), &theme);
+    view.rootContext()->setContextProperty(QStringLiteral("Themes"), &themes);
     view.rootContext()->setContextProperty(QStringLiteral("Session"), &session);
     view.rootContext()->setContextProperty(QStringLiteral("Robot"), &robot);
     view.rootContext()->setContextProperty(QStringLiteral("Calibration"), &calibration);

@@ -623,16 +623,16 @@ ScreenTemplate {
                 color: Theme.primary
             }
             Repeater {
-                model: Theme.themeIds()
+                model: Themes.ids
                 delegate: HandButton {
                     id: themeButton
                     required property string modelData
-                    readonly property var colors: Theme.themeColors(modelData)
-                    readonly property bool selected: Theme.currentTheme() === modelData
+                    readonly property var colors: Themes.colors(modelData)
+                    readonly property bool selected: Themes.current === modelData
                     width: themeCol.width
                     height: 52
                     onClicked: {
-                        Theme.applyTheme(modelData)
+                        Themes.apply(modelData)
                         Session.saveString("theme", modelData)
                         themeDialog.close()
                     }

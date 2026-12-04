@@ -28,7 +28,7 @@ roles = {role_name(k) for k in config if k.startswith("color_")}
 problems = []
 
 # Methods of ThemeController (not colors)
-METHODS = {"setColor", "themeIds", "currentTheme", "applyTheme", "themeColors"}
+METHODS = {"setColor"}
 
 for path in sorted(glob.glob(os.path.join(ROOT, "src", "views", "**", "*.qml"), recursive=True)):
     name = os.path.basename(path)

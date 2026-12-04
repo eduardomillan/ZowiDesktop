@@ -35,7 +35,7 @@ Allowed: `"transparent"`, and colors derived from a `Theme` one (`Qt.darker(Them
 - The values are those of the merged configuration (compiled `config.json`, then the system /
   environment / user layers). `config.json` is the **only** place with a default: the QML has no
   fallback values.
-- The properties notify: `Theme.setColor("primary", "#112233")` repaints every open screen that uses
+- The properties notify: a change of a color (`ThemeController::setColor` from C++, or applying a theme) repaints every open screen that uses
   `Theme.primary`. Color themes call it (see below); `test_theme` checks that a QML binding follows it.
 - Values are text (`"#rrggbb"`), like `Config.get` returned, so they can still be used where a color is expected.
 - A typo in a role (`Theme.primry`) gives `undefined` in QML without a warning: the check below catches it.
@@ -104,8 +104,9 @@ app (`themes.qrc` is generated like the others, so a new file only needs a rebui
 - **Choosing:** Settings → **Theme** opens a list with a sample of colors per theme; picking one applies it
   at once (no restart) and saves its id in the session (`theme`), so it is the same at the next start.
   An id that no longer exists falls back to `classic`.
-- API (`ThemeController`): `themeIds()`, `currentTheme()`, `applyTheme(id)` (false if it does not exist),
-  `themeColors(id)` (for samples), `setColor(role, value)` for a single color.
+- API: in QML the colors are `Theme.<role>`; the operations are `Themes.ids`, `Themes.current`,
+  `Themes.apply(id)` (false if it does not exist) and `Themes.colors(id)` (for samples). They are a separate
+  object (`ThemeSwitcher`) because QML does not see the methods of a property map.
 - Not done yet: themes of the user (files in a data folder). The format is already the same.
 - To try a theme without the GUI: `PREVIEW_THEME=dark zowi_screen_preview <screen.qml>`.
 

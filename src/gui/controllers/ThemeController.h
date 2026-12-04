@@ -55,3 +55,25 @@ private:
     QMap<QString, QString> m_base;   // role -> configuration value
     QString m_current;
 };
+
+// QML cannot see the methods of a QQmlPropertyMap subclass (only its properties), so the
+// theme operations are exposed to QML as `Themes`, and the colours as `Theme`.
+class ThemeSwitcher : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QString current READ current NOTIFY changed)
+    Q_PROPERTY(QStringList ids READ ids CONSTANT)
+
+public:
+    explicit ThemeSwitcher(ThemeController *theme, QObject *parent = nullptr);
+    QString current() const { return m_theme->currentTheme(); }
+    QStringList ids() const { return m_theme->themeIds(); }
+    Q_INVOKABLE bool apply(const QString &id) { return m_theme->applyTheme(id); }
+    Q_INVOKABLE QVariantMap colors(const QString &id) const { return m_theme->themeColors(id); }
+
+signals:
+    void changed();
+
+private:
+    ThemeController *m_theme;
+};

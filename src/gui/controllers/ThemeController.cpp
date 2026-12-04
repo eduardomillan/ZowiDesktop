@@ -117,3 +117,9 @@ QVariantMap ThemeController::themeColors(const QString &id) const
     for (auto it = colors.constBegin(); it != colors.constEnd(); ++it) out.insert(roleName(it.key()), it.value());
     return out;
 }
+
+ThemeSwitcher::ThemeSwitcher(ThemeController *theme, QObject *parent)
+    : QObject(parent), m_theme(theme)
+{
+    connect(theme, &ThemeController::themeChanged, this, &ThemeSwitcher::changed);
+}
