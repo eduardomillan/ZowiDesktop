@@ -14,6 +14,7 @@
 #include <QUrl>
 
 #include "controllers/ConfigController.h"
+#include "controllers/ThemeController.h"
 #include "controllers/TranslatorController.h"
 #include "controllers/CalibrationSessionController.h"
 #include "controllers/CommandsController.h"
@@ -322,6 +323,7 @@ int main(int argc, char *argv[])
     translator.load(options.locale);
 
     ConfigController config;
+    ThemeController theme(config);
     PreviewSession session;
     PreviewBluetooth robot;
     CalibrationSessionController calibration;
@@ -361,6 +363,7 @@ int main(int argc, char *argv[])
     QQuickView view;
     view.rootContext()->setContextProperty(QStringLiteral("Translator"), &translator);
     view.rootContext()->setContextProperty(QStringLiteral("Config"), &config);
+    view.rootContext()->setContextProperty(QStringLiteral("Theme"), &theme);
     view.rootContext()->setContextProperty(QStringLiteral("Session"), &session);
     view.rootContext()->setContextProperty(QStringLiteral("Robot"), &robot);
     view.rootContext()->setContextProperty(QStringLiteral("Calibration"), &calibration);

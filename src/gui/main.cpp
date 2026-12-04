@@ -102,6 +102,7 @@ QString openLogFile()
 #include "controllers/SessionController.h"
 #include "controllers/RobotController.h"
 #include "controllers/ConfigController.h"
+#include "controllers/ThemeController.h"
 #include "controllers/CalibrationSessionController.h"
 #include "controllers/CommandsController.h"
 #include "controllers/ProjectsController.h"
@@ -177,6 +178,7 @@ int main(int argc, char *argv[])
     SessionController session;
     RobotController robot;
     ConfigController config;
+    ThemeController theme(config);
     CalibrationSessionController calibration;
     CommandsController commands;
     ProjectsController projects(&translator, &session);
@@ -238,6 +240,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("Translator", &translator);
     engine.rootContext()->setContextProperty("Robot", &robot);
     engine.rootContext()->setContextProperty("Config", &config);
+    engine.rootContext()->setContextProperty("Theme", &theme);
     engine.rootContext()->setContextProperty("Calibration", &calibration);
     engine.rootContext()->setContextProperty("Commands", &commands);
     engine.rootContext()->setContextProperty("Projects", &projects);

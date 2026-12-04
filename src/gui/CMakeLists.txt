@@ -64,6 +64,7 @@ add_executable(ZowiDesktop WIN32
     controllers/TranslatorController.cpp
     controllers/RobotController.cpp
     controllers/ConfigController.cpp
+    controllers/ThemeController.cpp
     controllers/CalibrationSessionController.cpp
     controllers/CommandsController.cpp
     controllers/ProjectsController.cpp
@@ -120,6 +121,7 @@ add_executable(zowi_screen_preview
     preview_main.cpp
     controllers/TranslatorController.cpp
     controllers/ConfigController.cpp
+    controllers/ThemeController.cpp
     controllers/CalibrationSessionController.cpp
     controllers/CommandsController.cpp
     controllers/MouthsGameController.cpp
@@ -153,6 +155,17 @@ if(BUILD_TESTS)
     target_compile_definitions(test_update_check PRIVATE UPDATE_SCRIPT_PATH="${CMAKE_SOURCE_DIR}/src/views/components/UpdateCheck.js")
     target_link_libraries(test_update_check PRIVATE Qt${ZOWI_QT_VERSION}::Core Qt${ZOWI_QT_VERSION}::Qml)
     add_test(NAME test_update_check COMMAND test_update_check)
+
+    add_executable(test_theme tests/test_theme.cpp controllers/ThemeController.cpp controllers/ConfigController.cpp)
+    target_include_directories(test_theme PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(test_theme PRIVATE Zowi::core Qt${ZOWI_QT_VERSION}::Core Qt${ZOWI_QT_VERSION}::Qml)
+    add_test(NAME test_theme COMMAND test_theme)
+
+    # No colour of its own in the QML: every colour is a color_* key (see COLORS_HOWTO.md).
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME check_colors COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/check_colors.py ${CMAKE_SOURCE_DIR})
+    endif()
 
     add_executable(test_session_controller
         tests/test_session_controller.cpp

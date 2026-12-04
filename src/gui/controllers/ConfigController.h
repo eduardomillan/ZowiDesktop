@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QStringList>
 #include <zowi/config_store.h>
 
 class ConfigController : public QObject
@@ -19,6 +20,8 @@ public:
     explicit ConfigController(QObject *parent = nullptr);
 
     Q_INVOKABLE QString get(const QString &key) const;
+    // Every key of the merged configuration (compiled defaults and the override layers).
+    QStringList keys() const;
     bool devMode() const;
 
     bool systemConfigFound() const { return m_layers.systemFound; }

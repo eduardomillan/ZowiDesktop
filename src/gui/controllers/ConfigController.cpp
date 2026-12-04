@@ -33,6 +33,13 @@ bool ConfigController::devMode() const
         || value == "1";
 }
 
+QStringList ConfigController::keys() const
+{
+    QStringList out;
+    for (const auto &key : m_store.keys()) out << QString::fromStdString(key);
+    return out;
+}
+
 QString ConfigController::get(const QString &key) const
 {
     return QString::fromStdString(m_store.get(key.toStdString()));
