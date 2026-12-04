@@ -1,0 +1,25 @@
+{
+    "colors": {
+        "color_accent": "#c25400",
+        "color_accent_dark": "#5c2800",
+        "color_accent_pressed": "#8f3d00",
+        "color_bg_app": "#fff6ee",
+        "color_bg_connected": "#ffe3c8",
+        "color_bg_dialog": "#fffaf3",
+        "color_bg_disconnected": "#f6e3e3",
+        "color_bg_hover": "#ffe6cf",
+        "color_bg_neutral": "#f6ece3",
+        "color_bg_pressed": "#ffd9b8",
+        "color_bg_soft": "#ffeadb",
+        "color_border": "#f2d3b5",
+        "color_chip_mouth": "#6f8f00",
+        "color_chip_mouth_dark": "#4a6000",
+        "color_chip_player": "#b34b00",
+        "color_chip_score": "#ffd24a",
+        "color_grid_bg": "#ffe2c4",
+        "color_primary": "#6b2f00",
+        "color_primary_pressed": "#4a2000",
+        "color_warning": "#d9a400",
+        "color_warning_pressed": "#a67c00"
+    }
+}

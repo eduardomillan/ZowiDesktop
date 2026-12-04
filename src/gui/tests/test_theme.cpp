@@ -72,7 +72,7 @@ int main(int argc, char **argv)
     check(cfgFile.open(QIODevice::ReadOnly), "config.json readable");
     const QJsonObject cfg = QJsonDocument::fromJson(cfgFile.readAll()).object();
     const QStringList files = QDir(QStringLiteral(ZOWI_SOURCE_DIR "/themes")).entryList({"*.json"}, QDir::Files);
-    check(files.size() >= 3, "classic, dark and high contrast exist");
+    check(files.size() >= 6, "the six shipped themes exist");
     auto luminance = [](const QColor &c) {
         auto f = [](double v) { return v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
         return 0.2126 * f(c.redF()) + 0.7152 * f(c.greenF()) + 0.0722 * f(c.blueF());
@@ -94,7 +94,17 @@ int main(int argc, char **argv)
             check(QColor(it.value()).isValid() && it.value().startsWith('#'), qPrintable(name + ": " + it.key() + " is a colour"));
         }
         if (name == "classic.json") check(colors.isEmpty(), "classic is the configuration as it is");
-        else check(colors.size() == 48, qPrintable(name + ": defines all 48 colours"));
+        else if (name == "dark.json" || name == "high_contrast.json") check(colors.size() == 48, qPrintable(name + ": defines all 48 colours"));
+        else check(!colors.isEmpty(), qPrintable(name + ": defines some colours"));
+        if (name == "orange.json" || name == "blue.json" || name == "brown.json") {
+            // Colour themes over the light base: what is not defined comes from config.json.
+            auto c = [&](const char *k) { return colors.value(QString("color_") + k, cfg.value(QString("color_") + k).toString()); };
+            check(contrast(c("text"), c("surface")) >= 7, qPrintable(name + ": text on surface"));
+            check(contrast(c("primary"), c("bg_app")) >= 7, qPrintable(name + ": primary on background"));
+            check(contrast(c("text_inverse"), c("accent")) >= 4.5, qPrintable(name + ": text on accent buttons"));
+            check(contrast(c("text_inverse"), c("chip_player")) >= 4.5, qPrintable(name + ": text on player chip"));
+            check(contrast(c("text_inverse"), c("primary_pressed")) >= 7, qPrintable(name + ": text on pressed primary"));
+        }
         if (name == "high_contrast.json") {
             auto c = [&](const char *k) { return colors.value(QString("color_") + k); };
             check(contrast(c("text"), c("surface")) >= 7, "high contrast: text on surface");

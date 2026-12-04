@@ -1,0 +1,21 @@
+{
+    "colors": {
+        "color_accent": "#1f6fd1",
+        "color_accent_dark": "#0b2f5e",
+        "color_accent_pressed": "#14509a",
+        "color_bg_app": "#f2f7fd",
+        "color_bg_connected": "#dcebfb",
+        "color_bg_connecting": "#f3eefb",
+        "color_bg_dialog": "#f8fbff",
+        "color_bg_hover": "#dce9f8",
+        "color_bg_neutral": "#e9eff7",
+        "color_bg_pressed": "#cfe0f5",
+        "color_bg_soft": "#e1edfa",
+        "color_border": "#cfdcec",
+        "color_chip_player": "#1f5fa8",
+        "color_fg_connecting": "#6a3fb5",
+        "color_grid_bg": "#d4e5f7",
+        "color_primary": "#123a6b",
+        "color_primary_pressed": "#0b2a50"
+    }
+}
