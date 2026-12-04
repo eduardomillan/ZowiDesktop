@@ -95,6 +95,11 @@ ScreenTemplate {
     // C makes the firmware home() with the OLD trims, then stores the new ones
     // without moving. Give it time to finish, park the servos with the new
     // trims (S), play the gesture and only then (optionally) leave the screen.
+    // Emitted once the trims are saved and the robot is parked; the caller shows
+    // the celebration screen and leaves this one.
+    signal calibrated()
+    // Emitted when "Confirm" is pressed, so the window can show the wait cursor.
+    signal saving()
     property bool leaveAfterSave: false
     Timer {
         id: afterSaveTimer
@@ -102,10 +107,12 @@ ScreenTemplate {
         repeat: false
         onTriggered: {
             root.send("S\r")
-            root.playVictory()
             if (root.leaveAfterSave) {
+                // The celebration screen plays the robot's happy gesture.
                 root.leaveAfterSave = false
-                root.backClicked()
+                root.calibrated()
+            } else {
+                root.playVictory()
             }
         }
     }
@@ -119,7 +126,11 @@ ScreenTemplate {
 
     function testMovement() { saveTrims(false) }
 
-    function confirmSave() { saveTrims(true) }
+    function confirmSave() {
+        if (leaveAfterSave) return   // already saving
+        saving()
+        saveTrims(true)
+    }
 
     // Leaving without confirming: park the servos (a live G pose may be left).
     function cancelCalibration() {

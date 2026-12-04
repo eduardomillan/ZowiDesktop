@@ -24,8 +24,28 @@ ApplicationWindow {
     color: Config.get("color_bg_app") || "#f4f9f4"
 
     property bool paired: false
+    // Wait cursor (input still reaches the screens) while a calibration is being saved
+    // and celebrated, until the app is back on the screen it came from.
+    property bool waitCursor: false
 
     function tr(source) { return Translator.translate("main.qml", source) }
+
+    // Open the calibration with its standard wiring. When the trims are saved the
+    // calibration is replaced by the celebration screen, which returns to the
+    // screen the calibration was opened from.
+    function pushCalibration() {
+        var calib = stack.push("qrc:/src/views/screens/CalibrationScreen.qml")
+        calib.backClicked.connect(function() { stack.pop() })
+        calib.saving.connect(function() { main.waitCursor = true })
+        calib.calibrated.connect(function() {
+            stack.pop()
+            var done = stack.push("qrc:/src/views/screens/CalibratedScreen.qml")
+            done.finished.connect(function() {
+                stack.pop()
+                main.waitCursor = false
+            })
+        })
+    }
 
     // Push the Gamepad (PadScreen) with its standard wiring. Shared by the
     // Home gamepad tile and the project action button ("gamepad" target).
@@ -131,8 +151,7 @@ ApplicationWindow {
                 if (target === "gamepad") {
                     pushGamepad()
                 } else if (target === "calibration") {
-                    var calib = stack.push("qrc:/src/views/screens/CalibrationScreen.qml")
-                    calib.backClicked.connect(function() { stack.pop() })
+                    pushCalibration()
                 } else if (target === "mouth_editor") {
                     var editor = stack.push("qrc:/src/views/screens/MouthEditorScreen.qml")
                     editor.backClicked.connect(function() { stack.pop() })
@@ -161,8 +180,7 @@ ApplicationWindow {
             stack.pop()
         })
         settings.calibrationRequested.connect(function() {
-            var calib = stack.push("qrc:/src/views/screens/CalibrationScreen.qml")
-            calib.backClicked.connect(function() { stack.pop() })
+            pushCalibration()
         })
         settings.languageRequested.connect(function() {
             // Back to the splash screen, where the language is chosen. Replace the
@@ -402,6 +420,16 @@ ApplicationWindow {
         visible: busy
         hoverEnabled: true
         acceptedButtons: Qt.AllButtons
+        cursorShape: Qt.WaitCursor
+    }
+
+    // Wait cursor only: it does not take mouse buttons, so taps still pass through.
+    MouseArea {
+        anchors.fill: parent
+        z: 10001
+        visible: main.waitCursor
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
         cursorShape: Qt.WaitCursor
     }
 }

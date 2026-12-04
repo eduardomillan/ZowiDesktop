@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.11.3 - Unreleased]
 
+### Added
+- **A celebration when the calibration is finished.** Zowi does a happy animation, the robot
+  plays a happy gesture, confetti falls and a short message explains it. After 5 seconds (or
+  a tap) you go back to where you were.
+
 ### Changed
 - **Calibration trims go from -30 to +30.** A larger value pushed the legs against their stops.
 - **Calibration now starts from zero.** When you continue, the robot goes to its neutral

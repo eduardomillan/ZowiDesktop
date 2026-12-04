@@ -313,6 +313,10 @@
     "restart": "Рестартирай",
     "confirm": "Потвърди"
   },
+  "CalibratedScreen.qml": {
+    "title": "Zowi е калибриран!",
+    "text": "Браво! Краката и стъпалата на Zowi са нагласени, така че може да ходи и танцува, без да пада."
+  },
   "MouthScreen.qml": {
     "mouths_title": "Усти",
     "close": "Затвори"

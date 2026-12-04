@@ -20,6 +20,7 @@
 | Settings | `src/views/screens/SettingsScreen.qml` | [SCREEN_SETTINGS.md](SCREEN_SETTINGS.md) |
 | Achievements | `src/views/screens/AchievementsScreen.qml` | [SCREEN_ACHIEVEMENTS.md](SCREEN_ACHIEVEMENTS.md) |
 | Calibration | `src/views/screens/CalibrationScreen.qml` | [SCREEN_CALIBRATION.md](SCREEN_CALIBRATION.md) |
+| Calibrated (celebration) | `src/views/screens/CalibratedScreen.qml` | [SCREEN_CALIBRATED.md](SCREEN_CALIBRATED.md) |
 | Mouth editor (pintabocas) | `src/views/screens/MouthEditorScreen.qml` | [SCREEN_MOUTH_EDITOR.md](SCREEN_MOUTH_EDITOR.md) |
 | Draw the mouths (pintabocas game) | `src/views/screens/GameMouthsScreen.qml` | [SCREEN_GAME_MOUTHS.md](SCREEN_GAME_MOUTHS.md) |
 | Memory (zowi says game) | `src/views/screens/GameMemoryScreen.qml` | [SCREEN_GAME_MEMORY.md](SCREEN_GAME_MEMORY.md) |

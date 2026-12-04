@@ -212,6 +212,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | <a id="message_duration"></a>`message_duration` | `2000` | Milliseconds a transient message bar stays visible (Settings, Splash, Timeline). Invalid values fall back to `2000`. |
 | <a id="button_quit_visible"></a>`button_quit_visible` | `false` | `true` shows a **Quit** button on the start screen. |
 | <a id="button_scan_visible"></a>`button_scan_visible` | `false` | `true` also shows the scan/stop button while searching or when results are present. Retry is always available when a search finishes without results. |
+| <a id="calibrated_close_delay"></a>`calibrated_close_delay` | `5000` | Milliseconds the "Zowi is calibrated" celebration stays on screen after a calibration is saved, before going back (a tap closes it earlier). `0` closes it at once. |
 
 ### Help dialogs and games
 
@@ -284,6 +285,7 @@ Every key, linked to its description.
 - [`allow_user_config`](#allow_user_config) — Configuration layers
 - [`button_quit_visible`](#button_quit_visible) — Window and messages
 - [`button_scan_visible`](#button_scan_visible) — Window and messages
+- [`calibrated_close_delay`](#calibrated_close_delay) — Window and messages
 - [`color_accent`](#color_accent) — Colors
 - [`color_accent_pressed`](#color_accent_pressed) — Colors
 - [`color_bg_app`](#color_bg_app) — Colors

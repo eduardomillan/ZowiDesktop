@@ -314,6 +314,10 @@
     "restart": "Restart",
     "confirm": "Confirm"
   },
+  "CalibratedScreen.qml": {
+    "title": "Zowi is calibrated!",
+    "text": "Great job! Zowi's legs and feet are now adjusted, so it can walk and dance without falling over."
+  },
   "MouthScreen.qml": {
     "mouths_title": "Mouths",
     "close": "Close"

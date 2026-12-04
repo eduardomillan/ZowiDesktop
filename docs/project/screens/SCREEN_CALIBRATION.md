@@ -34,7 +34,7 @@
 | Start / restart | `Calibration.reset()` | `C 0 0 0 0\r`: zeroes the trims stored in the robot (the firmware adds them to every `G`, so old ones would shift the pose seen while calibrating). Then `G 90 90 90 90\r` moves the robot to the neutral pose (visible jump on "Continue"). Cancelling afterwards leaves the robot with zero trims |
 | Save trims | `Calibration.trimsCommand()` | `C <yl> <yr> <rl> <rr>\r` (persists to EEPROM) |
 | Leave without saving | `Calibration.resetToNeutral()` | `S` (parks the servos). Trims already saved by a test stay on the robot; the firmware cannot read them back |
-| After save | literal | 800 ms after `C`: `S\r` (park with the new trims; `C` itself homes with the old ones), then `H 12\r` (VICTORY gesture); the screen closes after that |
+| After save | literal | 800 ms after `C`: `S\r` (park with the new trims; `C` itself homes with the old ones), then, on "Test", `H 12\r` (VICTORY gesture). On "Confirm" the screen emits `calibrated()` and `main.qml` replaces it with [CalibratedScreen](SCREEN_CALIBRATED.md), which plays a random happy gesture |
 
 ## Implementation notes
 

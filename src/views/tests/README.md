@@ -122,6 +122,7 @@ The preview executable loads the QML screen in isolation, providing mock context
 | `preview-pad.sh` | PadScreen | `--connected` |
 | `preview-sounds.sh` | SoundsScreen | `--connected` |
 | `preview-calibration.sh` | CalibrationScreen | `--connected` |
+| `preview-calibrated.sh` | CalibratedScreen | `--connected` |
 | `preview-moutheditor.sh` | MouthEditorScreen | `--connected` |
 | `preview-statusbar.sh` | StatusBarPreviewScreen | — (state and width selectors on screen) |
 

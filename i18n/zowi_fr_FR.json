@@ -313,6 +313,10 @@
     "restart": "Recommencer",
     "confirm": "Confirmer"
   },
+  "CalibratedScreen.qml": {
+    "title": "Zowi est calibré !",
+    "text": "Bravo ! Les pattes et les pieds de Zowi sont réglés, il peut donc marcher et danser sans tomber."
+  },
   "MouthScreen.qml": {
     "mouths_title": "Bouches",
     "close": "Fermer"

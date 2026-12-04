@@ -313,6 +313,10 @@
     "restart": "Reinicia",
     "confirm": "Confirma"
   },
+  "CalibratedScreen.qml": {
+    "title": "Zowi està calibrat!",
+    "text": "Bona feina! Les potes i els peus de Zowi ja estan ajustats, així que pot caminar i ballar sense caure."
+  },
   "MouthScreen.qml": {
     "mouths_title": "Boques",
     "close": "Tancar"

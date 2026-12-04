@@ -3,6 +3,7 @@
     "allow_user_config": "false",
     "button_quit_visible": "false",
     "button_scan_visible": "false",
+    "calibrated_close_delay": "5000",
     "color_accent": "#21a69b",
     "color_accent_pressed": "#17736c",
     "color_bg_app": "#f4f9f4",

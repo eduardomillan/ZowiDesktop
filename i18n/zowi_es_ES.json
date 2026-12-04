@@ -304,6 +304,10 @@
     "restart": "Reiniciar",
     "confirm": "Confirmar"
   },
+  "CalibratedScreen.qml": {
+    "title": "¡Zowi está calibrado!",
+    "text": "¡Buen trabajo! Las patas y los pies de Zowi ya están ajustados, así que puede caminar y bailar sin caerse."
+  },
   "MouthScreen.qml": {
     "mouths_title": "Elige una boca",
     "close": "Cerrar"
