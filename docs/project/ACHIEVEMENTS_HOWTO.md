@@ -1,6 +1,6 @@
 # Achievements — How To
 
-> How the achievements layer works: the 17 achievements, how each one is earned,
+> How the achievements layer works: the 18 achievements, how each one is earned,
 > what it locks, how to switch it on or off, where the progress is stored and how
 > to inspect or reset it. Ported from the Android app (ZowiAppReborn).
 
@@ -13,6 +13,7 @@
 - [GUI flow](#gui-flow)
 - [Configuration (turning the layer on or off)](#configuration-turning-the-layer-on-or-off)
 - [Storage, reset and the command line](#storage-reset-and-the-command-line)
+- [Planned achievements](#planned-achievements)
 - [Tests](#tests)
 
 ---
@@ -28,11 +29,11 @@
 
 ## Model
 
-- **17 achievements** in three kinds, in this order: *movements* (`crusaito`,
+- **18 achievements** in four kinds, in this order: *movements* (`crusaito`,
   `flapping`, `shake_leg`, `tip_toe`, `jitter`, `ascending_turn`, `swing`),
   *animations* (`super_happy`, `sleepy`, `fart`, `confused`, `in_love`, `angry`,
-  `anxious`, `magic`, `wave`) and *games* (`mouths_editor`).
-- Only `ascending_turn` is unlocked from the start (as in the Android app).
+  `anxious`, `magic`, `wave`), *games* (`mouths_editor`) and *robot* (`calibrated`).
+- All start locked (the Android app opened `ascending_turn`; here it is earned by dancing, see below).
 - Unlocking is permanent until the user deletes the achievements. Unlocking one
   that is already open does nothing, and an unknown id is ignored.
 - Each one has a badge (`images/android/<id>_badge.png`, a padlock while locked), a
@@ -52,12 +53,13 @@ The rules are pure functions in the core (`achievements.h`) and are unit-tested.
 | `in_love` | Reach **12 points** in **Memory** (Zowi says: sequence length − 1). |
 | `mouths_editor` | Reach **level 8** in **Draw the mouths** (score ≥ 7). It also opens the Mouths Editor tile. |
 | `flapping`, `swing`, `jitter`, `confused`, `sleepy`, `magic`, `wave`, `angry`, `super_happy`, `tip_toe` | **Pass the quiz** of the project that awards it (`achievement_id` in `projects/<id>/project.json`). |
-| `ascending_turn` | Unlocked from the start. |
+| `ascending_turn` ("Classical ballet") | Play a **Timeline** sequence all the way through with **3 or more different movements** (`AchievementRules::danceMovements`). Animations and mouths do not count. |
+| `calibrated` ("Balancing act") | **Save a calibration** for the first time (after the "Zowi is calibrated" celebration; later ones do nothing). Kind: *robot*. |
 
 The game thresholds are the ones of the games' own configuration
 (`ZowiDiceConfig::achievementThreshold`, `MouthsGameConfig::achievementLevelThreshold`),
 so the rule and the game never disagree. A project whose `achievement_id` is not one
-of the 17 (for example the "mouth" project) simply awards nothing.
+of the 18 (for example the "mouth" project) simply awards nothing.
 
 An easter egg from the original unlocks everything: on the achievements screen press
 the three hidden corner areas in order — **bottom-left, top-right, top-left**.
@@ -118,6 +120,35 @@ in `/etc/ZowiDesktop/config.json` (Windows: `%PROGRAMDATA%\ZowiDesktop\config.js
 - `zowi_cli achievements list` shows every achievement and whether it is unlocked;
   `zowi_cli achievements unlock <id|all>` unlocks one or all; `zowi_cli achievements
   reset` goes back to the initial state. See `ZOWI_CLI_HOWTO.md`.
+
+## Planned achievements
+
+Ideas for new achievements. **None of these is implemented**; the catalog still has the
+18 above. They only use things the app already does, so each one needs a rule in
+`achievements.h`, a hook in the GUI controller, a badge (`images/android/<id>_badge.png`),
+texts in the five languages and tests, like the existing ones. "Needs" says what the app
+does not record yet.
+
+| Id | Title (working) | Kind | How it is earned | Needs |
+|----|-----------------|------|------------------|-------|
+| `hello` | Hello, Zowi! | robot | Connect to a robot for the first time (the wizard registers it). | A hook when the first registration completes. |
+| `new_name` | A new name | robot | Rename the robot and see the new name confirmed by the robot. | A hook in the rename flow, after the robot answers with the new name. |
+| `both_ways` | With and without a cable | robot | Connect to the robot over USB and over Bluetooth (each at least once). | Two "used transport" flags in the store, like the first-visit marks. |
+| `new_brain` | A new brain | robot | Install a project firmware on the robot for the first time. | A hook when a firmware upload finishes correctly (Projects). |
+| `top_student` | Top of the class | game | Pass the quiz of **every** project that has one. | The set of passed quizzes (today only the award is stored). |
+| `mouth_artist` | Mouth artist | game | Send 10 different mouths to the robot (Mouths Editor or the mouth picker). | A counter of distinct mouth patterns sent. |
+| `dj` | DJ Zowi | robot | Play 10 different sounds from the Sounds screen. | A counter of distinct sound ids played. |
+| `choreographer` | Choreographer | game | Play a Timeline sequence all the way through that uses the three kinds of item: a movement, an animation and a mouth. | Only the played commands, which the completion signal already carries (a pure rule like `ascending_turn`). |
+| `memory_elephant` | Elephant memory | game | Reach 20 points in Memory (`in_love` needs 12). | A second threshold in `AchievementRules`. |
+| `podium` | On the podium | game | Reach the top 3 of the world ranking. | The position that the ranking client already receives after sharing a score. |
+
+Open points before building any of them:
+
+- **Kinds.** Four exist (`movement`, `animation`, `game`, `robot`). A fifth, "app", would
+  fit achievements about using the app itself (for example a streak of days).
+- **Locking.** These are collectibles only: none of them should lock content.
+- **Thresholds.** The numbers (10 mouths, 10 sounds, 20 points, top 3) are proposals and
+  would follow the pattern of `achievements_days_of_use` if they need to be configurable.
 
 ## Tests
 

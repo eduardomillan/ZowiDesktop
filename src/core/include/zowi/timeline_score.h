@@ -23,6 +23,10 @@ struct TimelineScoreConfig {
 int timelineScore(const std::vector<TimelineCommand> &commands,
                   const TimelineScoreConfig &config = {});
 
+// Number of different movements (by name) used by the sequence; animations and
+// mouths are not counted. Used by the `ascending_turn` (dancing) achievement.
+int timelineDistinctMovements(const std::vector<TimelineCommand> &commands);
+
 // True when the sequence is long enough to enter the ranking.
 bool timelineQualifiesForRanking(const std::vector<TimelineCommand> &commands,
                                  const TimelineScoreConfig &config = {});

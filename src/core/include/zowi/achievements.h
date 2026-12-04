@@ -5,14 +5,14 @@
 
 namespace zowi {
 
-// Achievements layer (ported from ZowiAppReborn): 17 collectible achievements
-// of three kinds. Unlocking one can open content (the gamepad movements, the
+// Achievements layer (ported from ZowiAppReborn): 18 collectible achievements
+// of four kinds. Unlocking one can open content (the gamepad movements, the
 // Mouths Editor) and shows a notice. Qt-free; the GUI controller wraps it.
 //
 // Persistence is its own file (ZowiAchievements.json, next to ZowiApp.json), so
 // `session clear` never touches the progress, like the ranking.
 
-enum class AchievementType { Movement, Animation, Game };
+enum class AchievementType { Movement, Animation, Game, Robot };
 
 struct Achievement {
     std::string id;       // "crusaito", "super_happy", "mouths_editor", ...
@@ -26,13 +26,14 @@ struct AchievementRules {
     int timelineChips = 15;  // "anxious": chips of a Timeline sequence played to the end
     int memoryScore = 12;    // "in_love": Zowi says score (sequence length - 1)
     int mouthsLevel = 8;     // "mouths_editor": level reached in Draw the mouths
+    int danceMovements = 3;  // "ascending_turn": distinct movements in a Timeline sequence played to the end
 };
 
 // Games whose first visit is tracked (the "shake_leg" rule needs both).
 inline constexpr const char *kGamepadGame = "gamepad";
 inline constexpr const char *kTimelineGame = "timeline";
 
-const char *achievementTypeName(AchievementType type);  // "movement" | "animation" | "game"
+const char *achievementTypeName(AchievementType type);  // "movement" | "animation" | "game" | "robot"
 
 // ── Pure unlock rules (no state, unit-tested) ───────────────────────────────
 // App start: `crusaito` from the second launch on, `fart` after enough distinct days.
@@ -43,6 +44,8 @@ std::vector<std::string> achievementsForAppStart(bool notFirstUsage, int daysOfU
 // distinct feature the player tries).
 bool shakeLegOnFirstVisit(bool firstVisitOfThis, bool otherAlreadyVisited);
 bool unlocksAnxious(int chipsPlayed, const AchievementRules &rules = {});
+// `ascending_turn` ("dancing"): a sequence played to the end with enough different movements.
+bool unlocksAscendingTurn(int distinctMovements, const AchievementRules &rules = {});
 bool unlocksInLove(int memoryScore, const AchievementRules &rules = {});
 // `score` is the Draw the mouths score (level - 1).
 bool unlocksMouthsEditor(int mouthsScore, const AchievementRules &rules = {});
@@ -52,7 +55,7 @@ public:
     explicit AchievementsStore(const std::string &configDir = "");
 
     // The 17 achievements in canonical order with their initial state
-    // (only `ascending_turn` starts unlocked, as in the Android app).
+    // (all of them start locked; the Android app opened `ascending_turn`).
     static const std::vector<Achievement> &catalog();
     static bool isKnown(const std::string &id);
     static int total() { return static_cast<int>(catalog().size()); }

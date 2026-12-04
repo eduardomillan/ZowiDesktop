@@ -8,11 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.11.3 - Unreleased]
 
 ### Added
+- **A new achievement for calibrating Zowi for the first time.** "Balancing act" unlocks
+  when you finish a calibration.
 - **A celebration when the calibration is finished.** Zowi does a happy animation, the robot
   plays a happy gesture, confetti falls and a short message explains it. After 5 seconds (or
   a tap) you go back to where you were.
 
 ### Changed
+- **"Classical ballet" is no longer open from the start.** You earn it by playing a Timeline
+  sequence with at least 3 different movements all the way through.
 - **Calibration trims go from -30 to +30.** A larger value pushed the legs against their stops.
 - **Calibration now starts from zero.** When you continue, the robot goes to its neutral
   position and its saved adjustments are set to 0, so what you see while adjusting is what

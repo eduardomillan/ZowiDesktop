@@ -80,7 +80,20 @@ void test_max_plausible_is_upper_bound() {
     std::cout << "OK" << std::endl;
 }
 
+void test_distinct_movements() {
+    std::cout << "test_distinct_movements: " << std::flush;
+    assert(timelineDistinctMovements({}) == 0);
+    const auto mv = [](const char *n) { return TimelineCommand(TimelineItemType::Movement, n); };
+    // Same movement twice counts once; animations and mouths are not movements.
+    std::vector<TimelineCommand> seq = {mv("Jump"), mv("Jump"), mv("Swing"),
+        TimelineCommand(TimelineItemType::Animation, "Happy"),
+        TimelineCommand(TimelineItemType::Mouth, "Smile"), mv("Bend")};
+    assert(timelineDistinctMovements(seq) == 3);
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
+    test_distinct_movements();
     test_empty();
     test_per_type_points();
     test_repetitions_and_mouth_ignores_reps();

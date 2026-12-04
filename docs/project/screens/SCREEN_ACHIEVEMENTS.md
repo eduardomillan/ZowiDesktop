@@ -10,7 +10,7 @@
   which the unlock dialog and the locked-content hint share)
 - Pushed by `HomeScreen.achievementsClicked` (the Achievements button, hidden when
   `achievements_enabled` is `false`); back → pop.
-- Template: `ScreenTemplate` (status bar, title `title`, subtitle `subtitle` = "Unlocked: x / 17").
+- Template: `ScreenTemplate` (status bar, title `title`, subtitle `subtitle` = "Unlocked: x / 18").
 
 ## Signals
 
@@ -42,8 +42,8 @@
 ## i18n
 
 Keys under `"AchievementsScreen.qml"` in the 5 locales: `title`, `subtitle` (`%1` of `%2`),
-`section_movement`, `section_animation`, `section_game`, `title_<id>` and `desc_<id>`
-for each of the 17 achievements, and the unlock conditions `cond_start`,
+`section_movement`, `section_animation`, `section_game`, `section_robot`, `title_<id>` and `desc_<id>`
+for each of the 18 achievements, and the unlock conditions `cond_dance` (`%1`), `cond_calibrated`,
 `cond_second_launch`, `cond_days` (`%1`), `cond_both`, `cond_anxious` (`%1`),
 `cond_in_love` (`%1`), `cond_mouths` (`%1`) and `cond_project` (`%1` = lesson title).
 The titles and descriptions of es / fr are the Android app's; ca / bg are translations

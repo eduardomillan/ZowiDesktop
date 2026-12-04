@@ -53,6 +53,7 @@ const char *achievementTypeName(AchievementType type)
     case AchievementType::Movement:  return "movement";
     case AchievementType::Animation: return "animation";
     case AchievementType::Game:      return "game";
+    case AchievementType::Robot:     return "robot";
     }
     return "movement";
 }
@@ -78,6 +79,11 @@ bool unlocksAnxious(int chipsPlayed, const AchievementRules &rules)
     return chipsPlayed >= rules.timelineChips;
 }
 
+bool unlocksAscendingTurn(int distinctMovements, const AchievementRules &rules)
+{
+    return distinctMovements >= rules.danceMovements;
+}
+
 bool unlocksInLove(int memoryScore, const AchievementRules &rules)
 {
     return memoryScore >= rules.memoryScore;
@@ -99,7 +105,7 @@ const std::vector<Achievement> &AchievementsStore::catalog()
         {"shake_leg", AchievementType::Movement, false},
         {"tip_toe", AchievementType::Movement, false},
         {"jitter", AchievementType::Movement, false},
-        {"ascending_turn", AchievementType::Movement, true},
+        {"ascending_turn", AchievementType::Movement, false},
         {"swing", AchievementType::Movement, false},
         {"super_happy", AchievementType::Animation, false},
         {"sleepy", AchievementType::Animation, false},
@@ -111,6 +117,7 @@ const std::vector<Achievement> &AchievementsStore::catalog()
         {"magic", AchievementType::Animation, false},
         {"wave", AchievementType::Animation, false},
         {"mouths_editor", AchievementType::Game, false},
+        {"calibrated", AchievementType::Robot, false},
     };
     return kCatalog;
 }

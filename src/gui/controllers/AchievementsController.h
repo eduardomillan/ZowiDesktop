@@ -49,6 +49,7 @@ public:
     // Thresholds of the unlock rules, for the "how to unlock" texts.
     Q_PROPERTY(int daysOfUse READ daysOfUse CONSTANT)
     Q_PROPERTY(int timelineChips READ timelineChips CONSTANT)
+    Q_PROPERTY(int danceMovements READ danceMovements CONSTANT)
     Q_PROPERTY(int memoryScore READ memoryScore CONSTANT)
     Q_PROPERTY(int mouthsLevel READ mouthsLevel CONSTANT)
 
@@ -61,6 +62,7 @@ public:
     int total() const { return zowi::AchievementsStore::total(); }
     int daysOfUse() const { return m_rules.daysOfUse; }
     int timelineChips() const { return m_rules.timelineChips; }
+    int danceMovements() const { return m_rules.danceMovements; }
     int memoryScore() const { return m_rules.memoryScore; }
     int mouthsLevel() const { return m_rules.mouthsLevel; }
 
@@ -87,13 +89,16 @@ public:
     // A locked control was pressed: the UI explains how to unlock it.
     Q_INVOKABLE void showLockedHint(const QString &id);
 
+    // A calibration was saved for the first time (or again): unlocks `calibrated`.
+    Q_INVOKABLE void onCalibrated();
+
     // "Delete achievements": back to the initial state. Rankings are untouched.
     Q_INVOKABLE void resetAll();
 
 public slots:
     void onMemoryGameOver(int score);
     void onMouthsGameOver(int score);
-    void onTimelineCompleted(int score, bool eligible, int chips);
+    void onTimelineCompleted(int score, bool eligible, int chips, int movements);
 
 signals:
     void achievementsChanged();

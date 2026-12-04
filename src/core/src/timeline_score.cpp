@@ -41,6 +41,14 @@ int timelineScore(const std::vector<TimelineCommand> &commands, const TimelineSc
     return total;
 }
 
+int timelineDistinctMovements(const std::vector<TimelineCommand> &commands)
+{
+    std::set<std::string> names;
+    for (const auto &c : commands)
+        if (c.type == TimelineItemType::Movement) names.insert(c.name);
+    return static_cast<int>(names.size());
+}
+
 bool timelineQualifiesForRanking(const std::vector<TimelineCommand> &commands, const TimelineScoreConfig &config)
 {
     return static_cast<int>(commands.size()) >= config.minSteps;

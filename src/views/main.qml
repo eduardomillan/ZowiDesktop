@@ -43,6 +43,7 @@ ApplicationWindow {
             done.finished.connect(function() {
                 stack.pop()
                 main.waitCursor = false
+                Achievements.onCalibrated()   // "Equilibrista" (once); its notice shows here
             })
         })
     }

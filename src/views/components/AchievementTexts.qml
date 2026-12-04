@@ -15,7 +15,8 @@ QtObject {
     // configuration, e.g. the days of use).
     function condition(id) {
         switch (id) {
-        case "ascending_turn": return tr("cond_start")
+        case "ascending_turn": return tr("cond_dance").arg(Achievements.danceMovements)
+        case "calibrated":     return tr("cond_calibrated")
         case "crusaito":       return tr("cond_second_launch")
         case "fart":           return tr("cond_days").arg(Achievements.daysOfUse)
         case "shake_leg":      return tr("cond_both")

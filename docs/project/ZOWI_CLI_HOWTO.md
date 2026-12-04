@@ -200,10 +200,10 @@ unlocks achievements by playing; these commands inspect or change the progress (
 [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md)).
 
 ```bash
-zowi_cli achievements list             # the 17 achievements: [x] unlocked / [ ] locked, with their kind
+zowi_cli achievements list             # the 18 achievements: [x] unlocked / [ ] locked, with their kind
 zowi_cli achievements unlock crusaito  # unlock one (an unknown id is an error)
 zowi_cli achievements unlock all       # unlock everything
-zowi_cli achievements reset            # back to the initial state (only ascending_turn is unlocked)
+zowi_cli achievements reset            # back to the initial state (everything locked)
 ```
 
 ## Config

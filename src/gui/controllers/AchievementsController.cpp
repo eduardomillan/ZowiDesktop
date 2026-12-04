@@ -142,11 +142,17 @@ void AchievementsController::onMouthsGameOver(int score)
     if (zowi::unlocksMouthsEditor(score, m_rules)) unlock(QStringLiteral("mouths_editor"));
 }
 
-void AchievementsController::onTimelineCompleted(int score, bool eligible, int chips)
+void AchievementsController::onTimelineCompleted(int score, bool eligible, int chips, int movements)
 {
     Q_UNUSED(score)
     Q_UNUSED(eligible)
     if (zowi::unlocksAnxious(chips, m_rules)) unlock(QStringLiteral("anxious"));
+    if (zowi::unlocksAscendingTurn(movements, m_rules)) unlock(QStringLiteral("ascending_turn"));
+}
+
+void AchievementsController::onCalibrated()
+{
+    unlock(QStringLiteral("calibrated"));
 }
 
 void AchievementsController::easterEggStep(int step)
