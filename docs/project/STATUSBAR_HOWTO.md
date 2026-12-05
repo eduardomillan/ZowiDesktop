@@ -80,7 +80,9 @@ In this order, each shown only when it has data:
 4. **MAC** — blue bold text, blue border. Always visible while known (the saved
    address is kept while disconnected).
 5. **Reconnect** — bordered button, only when a Zowi is saved, the robot is not
-   connected/connecting and the transport is not lost.
+   connected/connecting and the transport is not lost. It reads **Connect** while the app waits
+   for the user (`Standby`, see `startup_connect`). While the robot is connected the same button
+   reads **Disconnect** (hidden during a firmware install) and sends the app back to `Standby`.
 
 6. **Player** — current ranking player and its total score: teal-green chip (`color_chip_player`, `#2f6f5e`), the player
    ("Player-971") in white and the score ("175") bigger, in bright orange. Shown whether or not a Zowi is connected, after the

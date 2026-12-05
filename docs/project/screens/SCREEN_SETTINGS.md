@@ -3,8 +3,9 @@
 > App configuration hub. Shows the connection status and **situation-based
 > contextual actions** (retry / forget / register / refresh / USB quick-connect)
 > plus an option list: restore firmware, rename Zowi, search updates,
-> **change language**, delete achievements, forget Zowi, calibrate and
-> Help (external link, `hospital_url`).
+> calibrate, **change language**, **connect at start-up** (checkbox), theme,
+> delete achievements, forget Zowi and
+> Help (external link, `help_url`).
 
 - **File:** `src/views/screens/SettingsScreen.qml`
 - **i18n context:** `"SettingsScreen.qml"`
@@ -25,6 +26,7 @@
 | `forgetCompleted()` | "Forget" flow finished | `main.qml`: replace→ Welcome |
 | `calibrationRequested()` | "Calibrate" option | `main.qml`: push→ Calibration |
 | `themeDialog` | "Theme" option | Dialog in `SettingsScreen.qml`: one row per theme (`Theme.themeIds()`) with five sample colors; choosing applies it (`Theme.applyTheme`), saves `theme` in `Session` and closes. See `COLORS_HOWTO.md` |
+| `startup_connect` option | "Connect to the robot at start-up" row | Toggle row (☐/☑) bound to `Robot.startupConnect`, saved in the session; locked (with an explanation) when the system config file defines `startup_connect`. See `CONFIG_HOWTO.md` |
 | `languageRequested()` | "Language" option | `main.qml`: replace the **whole stack** (`stack.replace(null, …)`) with Splash, where the language is picked; "Continue" then goes to Home again (registered Zowi, wizard flag and connection untouched) |
 
 ## QML context used
@@ -42,7 +44,7 @@
 - `Session`: `loadActiveZowiTransport()`, `loadActiveZowiName()`,
   `loadActiveZowiDeviceAddress()`, `saveWizardDismissed(false)`; connection
   `onSessionChanged`.
-- `Config.get(...)`: `factory_firmware_path`, `hospital_url`,
+- `Config.get(...)`: `factory_firmware_path`, `help_url`,
   `message_duration`, theme colors.
 - `ForgetController` + `MessageBar` (notifications).
 - `AppVersion` and `UpdatePlatform`: installed version, update source and
@@ -56,7 +58,8 @@
 
 ## Implementation notes
 
-- **Situation model drives the actions**: Disconnected/TransportLost → retry +
+- **Situation model drives the actions**: Standby → connect + forget;
+  Disconnected/TransportLost → retry +
   forget; Unregistered → register; Demo → refresh transports; plus a USB
   quick-connect whenever USB is present and not connected.
 - Options are gated: `connGated` (restore/rename/calibrate need `Robot.connected`),

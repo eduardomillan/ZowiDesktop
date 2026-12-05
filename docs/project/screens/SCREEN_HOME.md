@@ -2,8 +2,9 @@
 
 > Main dashboard: two swipeable pages — "Zowi Apps" (games/modes) and
 > "Projects" (the Discover lessons). Top bar with the Settings button (left) and
-> a **Ranking + Achievements** pair (right). Auto-reconnects to the robot on
-> launch.
+> a **Ranking + Achievements** pair (right). Connects to the registered robot on
+> launch only when `startup_connect` is on (default off: the app waits in
+> `Standby` until the user presses Connect in the status bar).
 
 - **File:** `src/views/screens/HomeScreen.qml`
 - **i18n context:** `"HomeScreen.qml"`
@@ -54,7 +55,8 @@ dialog the three games open from their corner button.
 
 ## Implementation notes
 
-- Auto-connect on `Component.onCompleted`: USB wins when it is the registered
+- Auto-connect on `Component.onCompleted`, skipped in `Standby` (manual start-up,
+  `startup_connect` off; see `ARCHITECTURE.md`): USB wins when it is the registered
   transport and available; otherwise reconnect to the saved Bluetooth address.
 - The apps model enables `gamepad`, `timeline` (`SCREEN_GAME_TIMELINE.md`),
   `mouths_editor`, `zowi_says` (Memory game — `SCREEN_GAME_MEMORY.md`) and `mouths`

@@ -36,7 +36,16 @@ Situation computeSituation(const SituationInputs &in)
     // The registered transport is there but the robot never answered within
     // connect_timeout: fall back to Demo instead of a permanent "Connecting".
     if (in.timedOut) return Situation::Demo;
+    // Manual start-up: nothing was tried yet, so this is not a lost link.
+    if (in.awaitingConnect) return Situation::Standby;
     return Situation::Disconnected;
+}
+
+bool resolveStartupConnect(bool definedBySystem, bool configValue,
+                           bool hasSessionChoice, bool sessionChoice)
+{
+    if (definedBySystem || !hasSessionChoice) return configValue;
+    return sessionChoice;
 }
 
 bool LowBatteryRule::update(float level)

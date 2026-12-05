@@ -526,7 +526,10 @@ FocusScope {
         // transport, not over whatever backend the startup probe happened to
         // pick (a Bluetooth-registered Zowi must not be pulled onto USB just
         // because the USB cable is plugged in).
-        if (!Robot.connected && Robot.situation !== Robot.SituationTransportLost) {
+        // With manual start-up (startup_connect off) the app waits in Standby
+        // until the user presses Connect in the status bar.
+        if (!Robot.connected && Robot.situation !== Robot.SituationTransportLost
+                && Robot.situation !== Robot.SituationStandby) {
             var regTransport = Session.loadActiveZowiTransport()
             if (regTransport === "usb" && Robot.usbAvailable)
                 Robot.connectUsb()

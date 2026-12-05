@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <set>
 #include <string>
 #include <vector>
 #include <nlohmann/json.hpp>
@@ -62,12 +63,17 @@ public:
     // wins), which is what decides whether the user file is in effect.
     ConfigLayerStatus layerStatus(const ConfigLayers &layers = {}) const;
 
+    // True when the system file (the last applyOverrides()) defines the key, so
+    // no lower layer or user choice can change it.
+    bool definedBySystem(const std::string &key) const { return m_systemKeys.count(key) > 0; }
+
     static std::string defaultSystemConfigPath();  // /etc/ZowiDesktop/config.json
     static std::string defaultUserConfigPath();    // <config dir>/ZowiDesktop/config.json
     static std::string envNameFor(const std::string &key);  // "ranking_enabled" -> ZOWI_RANKING_ENABLED
 
 private:
     nlohmann::json m_data;
+    std::set<std::string> m_systemKeys;
 };
 
 } // namespace zowi

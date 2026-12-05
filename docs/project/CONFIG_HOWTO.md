@@ -163,6 +163,7 @@ Default values are the ones in `src/config.json`. "Read by" says who uses the ke
 | <a id="usb_baud"></a>`usb_baud` | `115200` | Serial speed used to talk to the robot over USB. Integer. |
 | <a id="usb_bootloader_baud"></a>`usb_bootloader_baud` | `115200` | Serial speed used when flashing over USB. Integer. |
 | <a id="connect_timeout"></a>`connect_timeout` | `10000` | Milliseconds to wait for a connection before giving up. |
+| <a id="startup_connect"></a>`startup_connect` | `false` | `true` makes the app connect to the registered Zowi by itself right after the start screen. `false` (default) leaves it unconnected: the status bar shows the registered Zowi (or that none is registered) with a **Connect** button. The user can also change it in Settings (**Connect to the robot at start-up**); that choice is saved in the session and wins over this key unless the **system** file `/etc/ZowiDesktop/config.json` defines it, in which case the Settings option is locked. The command line (`zowi_cli`) ignores it. |
 | <a id="zowi_mac_prefix"></a>`zowi_mac_prefix` | `B4:9D:0B:3` | Start of the Bluetooth address of Zowi robots; the scan screen and `zowi_cli scan` use it to show only Zowis. |
 | <a id="zowi_default_name"></a>`zowi_default_name` | `Zowi` | Name proposed for a robot and used as the factory name when forgetting one. A robot name is plain letters only (no accents or ñ) and at most 10 characters: the firmware cannot store more. |
 | <a id="low_battery_threshold"></a>`low_battery_threshold` | `50` | Battery percentage below which the robot counts as low: the status bar turns red and says "Low battery!", a warning appears once each time the level drops below it, and installing firmware (restore, projects) asks for confirmation. `zowi_cli` uses it too (`restore`, `alarm`, `adivinawi`, `control`, shell). Replaces `restore_low_battery_threshold`. |
@@ -245,7 +246,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
 | <a id="know_more"></a>`know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
-| <a id="hospital_url"></a>`hospital_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. |
+| <a id="help_url"></a>`help_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. |
 | <a id="splash_image"></a>`splash_image` | `qrc:/images/android/hello_image.png` | Logo on the start screen. |
 | <a id="splash_anim_enabled"></a>`splash_anim_enabled` | `true` | `false` turns off the logo animation on the start screen. |
 | <a id="splash_anim_delay"></a>`splash_anim_delay` | `1000` | Milliseconds between opening the start screen and the first logo animation. |
@@ -389,7 +390,7 @@ Every key, linked to its description.
 - [`connect_timeout`](#connect_timeout) — Connection and robot
 - [`dev_mode`](#dev_mode) — Logging and development
 - [`factory_firmware_path`](#factory_firmware_path) — Firmware restore
-- [`hospital_url`](#hospital_url) — Links and images
+- [`help_url`](#help_url) — Links and images
 - [`know_more`](#know_more) — Links and images
 - [`log_level`](#log_level) — Logging and development
 - [`low_battery_threshold`](#low_battery_threshold) — Connection and robot
@@ -407,6 +408,7 @@ Every key, linked to its description.
 - [`splash_anim_enabled`](#splash_anim_enabled) — Links and images
 - [`splash_image`](#splash_image) — Links and images
 - [`start_image`](#start_image) — Links and images
+- [`startup_connect`](#startup_connect) — Connection and robot
 - [`status_bar_height`](#status_bar_height) — Window and messages
 - [`status_bar_show_player`](#status_bar_show_player) — Window and messages
 - [`timeline_help`](#timeline_help) — Help dialogs and games

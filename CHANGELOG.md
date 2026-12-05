@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **The app no longer connects to the robot by itself at start-up.** After the start screen it shows the
+  registered Zowi (name, connection and last known battery) or says that no Zowi is registered, and you
+  press **Connect** in the status bar when you want. In Settings, the new option **Connect to the robot at
+  start-up** brings back the old behaviour. A system administrator can fix this choice for every user
+  with the new `startup_connect` setting.
+- **A Disconnect button in the status bar.** While the robot is connected, the same button shows **Disconnect**;
+  after pressing it the app waits until you press **Connect** again.
+
+### Changed
+- **The setting that holds the address opened by the Help option in Settings is now called `help_url`** (it was
+  `hospital_url`). If you had set it in your own configuration file, rename it.
+
 ## [0.12.0] - 2026-12-04
 
 ### Added

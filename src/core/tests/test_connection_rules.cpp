@@ -143,8 +143,44 @@ static void testConnectTimeoutWithVirtualClock()
     assert(!t.expire());
 }
 
+static void testStandbyAndStartupConnect()
+{
+    auto in = base();
+    in.registered = true;
+    in.registeredTransport = TransportKind::Bluetooth;
+    in.bluetoothAvailable = true;
+    in.awaitingConnect = true;
+    assert(computeSituation(in) == Situation::Standby);
+    // Standby only while idle: every other fact wins over it.
+    in.connecting = true;
+    assert(computeSituation(in) == Situation::Connecting);
+    in.connecting = false;
+    in.connected = true;
+    assert(computeSituation(in) == Situation::Connected);
+    in.connected = false;
+    in.bluetoothAvailable = false;
+    assert(computeSituation(in) == Situation::TransportLost);
+    in.bluetoothAvailable = true;
+    in.timedOut = true;
+    assert(computeSituation(in) == Situation::Demo);
+    // Not registered: the flag changes nothing.
+    auto un = base();
+    un.usbAvailable = true;
+    un.awaitingConnect = true;
+    assert(computeSituation(un) == Situation::Unregistered);
+
+    // resolveStartupConnect: system > session choice > config layers.
+    assert(resolveStartupConnect(false, false, false, false) == false);
+    assert(resolveStartupConnect(false, true, false, false) == true);
+    assert(resolveStartupConnect(false, false, true, true) == true);
+    assert(resolveStartupConnect(false, true, true, false) == false);
+    assert(resolveStartupConnect(true, false, true, true) == false);
+    assert(resolveStartupConnect(true, true, true, false) == true);
+}
+
 int main()
 {
+    testStandbyAndStartupConnect();
     testTransportFromString();
     testUnregistered();
     testRegistered();

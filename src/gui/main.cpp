@@ -202,6 +202,8 @@ int main(int argc, char *argv[])
     QObject::connect(&onlineRanking, &OnlineRankingClient::shared, &achievements, &AchievementsController::onWorldPosition);
     g_logLevel = logLevelFromName(config.get("log_level"));
     robot.setSessionController(&session);
+    robot.configureStartup(config.definedBySystem("startup_connect"),
+                           zowi::ConfigStore::parseBool(config.get("startup_connect").toStdString(), false));
 
     // Wire ZowiDiceController
     zowiDice.setRobotController(&robot);

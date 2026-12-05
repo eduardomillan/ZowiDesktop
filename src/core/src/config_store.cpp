@@ -232,7 +232,11 @@ void ConfigStore::applyOverrides(const ConfigLayers &layers) {
         }
     }
 
-    for (auto it = system.begin(); it != system.end(); ++it) m_data[it.key()] = it.value();
+    m_systemKeys.clear();
+    for (auto it = system.begin(); it != system.end(); ++it) {
+        m_data[it.key()] = it.value();
+        m_systemKeys.insert(it.key());
+    }
 }
 
 } // namespace zowi

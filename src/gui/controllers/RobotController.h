@@ -66,7 +66,8 @@ public:
         Connecting = 2,    // attempting to (re)connect to the registered Zowi
         Connected = 3,     // registered Zowi connected
         Disconnected = 4,  // registered, transport available, not connected
-        TransportLost = 5  // registered but its transport is unavailable now
+        TransportLost = 5, // registered but its transport is unavailable now
+        Standby = 6        // registered, manual start-up: waiting for the user to connect
     };
     Q_ENUM(Situation)
 
@@ -117,6 +118,11 @@ private:
     Q_PROPERTY(int SituationConnected READ situationConnected CONSTANT)
     Q_PROPERTY(int SituationDisconnected READ situationDisconnected CONSTANT)
     Q_PROPERTY(int SituationTransportLost READ situationTransportLost CONSTANT)
+    Q_PROPERTY(int SituationStandby READ situationStandby CONSTANT)
+    // startup_connect (config.json + the user's choice in Settings): connect to the
+    // registered Zowi at start-up. The system config file can lock it.
+    Q_PROPERTY(bool startupConnect READ startupConnect WRITE setStartupConnect NOTIFY startupConnectChanged)
+    Q_PROPERTY(bool startupConnectLocked READ startupConnectLocked CONSTANT)
     Q_PROPERTY(int situation READ situation NOTIFY situationChanged)
 
 public:
@@ -133,6 +139,16 @@ public:
     int situationConnected() const { return Connected; }
     int situationDisconnected() const { return Disconnected; }
     int situationTransportLost() const { return TransportLost; }
+    int situationStandby() const { return Standby; }
+
+    bool startupConnect() const { return m_startupConnect; }
+    void setStartupConnect(bool on);
+    // The user pressed Disconnect: drops the link and waits in Standby until Connect.
+    Q_INVOKABLE void userDisconnect();
+    bool startupConnectLocked() const { return m_startupConnectLocked; }
+    // Called once from main.cpp: resolves startup_connect (system file > saved
+    // choice > config) and, when it is off, leaves the app in Standby.
+    void configureStartup(bool definedBySystem, bool configValue);
     int situation() const;
 
     bool isBluetoothAvailable() const;
@@ -186,6 +202,7 @@ public:
     Q_INVOKABLE void confirmRestoreBattery(bool proceed);
 
 signals:
+    void startupConnectChanged();
     void deviceDiscovered(const QString &name, const QString &address);
     void scanFinished();
     void connectionChanged();
@@ -243,6 +260,11 @@ private:
     // transport stays tied to the registration.
     void persistRegistrationTransport(Transport t);
     Situation m_situation = Demo;
+    // Manual start-up: no connection attempt has been made yet; cleared by the
+    // first attempt (the user pressing Connect, or a wizard registration).
+    bool m_awaitingConnect = false;
+    bool m_startupConnect = false;
+    bool m_startupConnectLocked = false;
 
     // Hotplug / detection.
     void pollTransports();

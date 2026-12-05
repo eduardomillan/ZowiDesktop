@@ -22,6 +22,8 @@ Rectangle {
     property bool connected: false
     property bool connecting: false
     property bool demo: false
+    // Registered Zowi, manual start-up: not connected on purpose, waiting for Connect.
+    property bool standby: false
     property bool transportLost: false
     // A different Zowi than the registered one answered on the USB cable (TB13).
     property bool usbMismatch: false
@@ -42,6 +44,9 @@ Rectangle {
     readonly property string baseAppId: "ZOWI_BASE_v2"
 
     signal reconnectClicked()
+    signal disconnectClicked()
+    // The Zowi can be disconnected by the user now (not while firmware is being installed).
+    property bool canDisconnect: false
 
     // The detail panel, exposed so previews/tests can open it.
     property alias detailsPopup: details
@@ -84,8 +89,9 @@ Rectangle {
         : connected ? (batteryLow ? tr("status_low_battery") : (altered ? tr("status_custom_firmware") : tr("connected")))
         : usbMismatch ? tr("status_usb_mismatch")
         : transportLost ? tr("status_transport_lost").arg(transport === "usb" ? tr("via_usb") : tr("via_bluetooth"))
+        : standby ? tr("not_connected")
         : hasSaved ? tr("status_unavailable")
-        : tr("not_connected")
+        : tr("status_no_zowi")
 
     // ---- Responsive chip visibility ----
     // The whole group (face, name + state, chips) is centred in the bar. Chips
@@ -498,28 +504,31 @@ Rectangle {
 
         Rectangle {
             id: reconnectBtn
-            readonly property bool wanted: root.canReconnect
+            readonly property bool wanted: root.canReconnect || (root.connected && root.canDisconnect)
             visible: root.showReconnect
             height: Math.round(28 * root.k)
             radius: height / 2
             width: rcText.implicitWidth + Math.round(28 * root.k)
-            color: rcArea.pressed ? Qt.darker(Theme.surface, 1.08) : Theme.surface
+            // Connect / Reconnect: outlined. Disconnect: the negative (filled, light text).
+            color: root.connected ? (rcArea.pressed ? Qt.darker(root.cBlue, 1.15) : root.cBlue)
+                                  : (rcArea.pressed ? Qt.darker(Theme.surface, 1.08) : Theme.surface)
             border.width: 1.5
             border.color: root.cBlue
 
             Text {
                 id: rcText
                 anchors.centerIn: parent
-                text: root.tr("status_reconnect")
+                text: root.connected ? root.tr("status_disconnect")
+                    : (root.standby ? root.tr("status_connect") : root.tr("status_reconnect"))
                 font.pixelSize: Math.round(12 * root.k)
                 font.bold: true
-                color: root.cBlue
+                color: root.connected ? Theme.surface : root.cBlue
             }
             MouseArea {
                 id: rcArea
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.reconnectClicked()
+                onClicked: root.connected ? root.disconnectClicked() : root.reconnectClicked()
             }
         }
     }

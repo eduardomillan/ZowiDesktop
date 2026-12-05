@@ -115,11 +115,25 @@ Qt Quick application. Controllers wrap core classes and expose them to QML via c
 platform (`QtBluetoothBackend` on Linux, `NativeBluetoothBackend` on Windows) or the
 serial/USB backend. The transport is **not chosen by the user**: a *situation* state
 machine (`Demo` / `Unregistered` / `Connecting` / `Connected` / `Disconnected` /
-`TransportLost`) is derived from the availability of USB and Bluetooth, whether a Zowi
+`TransportLost` / `Standby`) is derived from the availability of USB and Bluetooth, whether a Zowi
 is registered and the connection state; the registered Zowi's transport
 (`activeZowiTransport`, `usb`/`bt`) wins, and Settings only shows the status and the
 actions that make sense (see `TRANSPORT_HOWTO.md`). Bluetooth availability is probed on
 a background thread so a machine without Bluetooth never stalls the start-up.
+
+**Start-up connection (`startup_connect`).** By default the app does not connect to the
+registered Zowi after the splash screen: the situation is `Standby` and the status bar
+shows the saved name, transport and battery with a **Connect** button (or "No Zowi
+registered"). The rules are in core (`connection_rules.h`): `SituationInputs::awaitingConnect`
+turns an idle registered Zowi into `Standby`, and `resolveStartupConnect()` decides the value
+with this priority: the **system** config file (when it defines the key; Settings locks the
+option) > the user's choice saved in the session (`startupConnect`, set from Settings) >
+the other config layers (`ConfigStore::definedBySystem()` tells the first case apart).
+`RobotController::configureStartup()` applies it once from `main.cpp`; the first connection
+attempt (the Connect button or a wizard registration) clears `Standby`, and from then on the
+retries and the timeout recovery behave as always. While in `Standby` the USB re-plug
+auto-reconnect is off too. `HomeScreen` skips its start-up connect in `Standby`.
+`zowi_cli` is not affected: every command connects explicitly.
 The battery policy is one threshold (`low_battery_threshold`) that drives `batteryLow`, the
 one-off `lowBatteryDetected` signal and the confirmation before installing firmware.
 

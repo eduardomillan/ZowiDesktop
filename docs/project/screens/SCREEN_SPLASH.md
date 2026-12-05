@@ -44,7 +44,7 @@
 
 Same look and structure as [WelcomeScreen](SCREEN_WELCOME.md): **one compact group,
 centred** in the window, in a `ColumnLayout` with an equal flexible gap above and
-below. Top to bottom: Zowi image, "ZOWI", "Desktop", the Continue / Quit pills, the
+below. Top to bottom: Zowi image, "ZOWI" (the registered robot's name instead, when `activeZowiDeviceAddress` and `activeZowiName` are both in the session; shrunk to fit), "Desktop", the Continue / Quit pills, the
 language pills and, when needed, the "no connection" notice. The notice is part of
 the group (it never covers anything and the group stays centred).
 

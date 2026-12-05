@@ -287,6 +287,20 @@ void test_layer_status() {
     std::cout << "OK" << std::endl;
 }
 
+void test_defined_by_system() {
+    std::cout << "test_defined_by_system: " << std::flush;
+    LayerFiles files("defined_by_system");
+    LayerFiles::write(files.systemPath, R"({"log_level": "warn"})");
+    LayerFiles::write(files.userPath, R"({"ranking_enabled": "false"})");
+    zowi::ConfigStore store;
+    store.loadFromString(kCompiled);
+    store.applyOverrides(makeLayers(files, {}));
+    assert(store.definedBySystem("log_level"));
+    assert(!store.definedBySystem("ranking_enabled"));
+    assert(!store.definedBySystem("nope"));
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
     test_config_load();
     test_config_empty_file();
@@ -301,6 +315,7 @@ int main() {
     test_corrupt_and_non_object_layers();
     test_default_paths();
     test_layer_status();
+    test_defined_by_system();
 
     std::cout << "\nAll ConfigStore tests passed!" << std::endl;
     return 0;

@@ -76,6 +76,7 @@ The situation is computed by the pure core function `zowi::computeSituation()` (
 | `Connected` | Live link; robot operational |
 | `Disconnected` | Registered but link down; auto-retry |
 | `TransportLost` | Registered transport unavailable (e.g., Bt adapter gone) |
+| `Standby` | Registered, transport available, and the app waits for the user to connect (`startup_connect` off); no retry, no timeout |
 
 ### State Diagram (simplified)
 
@@ -106,6 +107,7 @@ START
 |-------|---------|
 | `CONNECTED` | None (normal app actions) |
 | `CONNECTING` | Cancel |
+| `STANDBY` | Connect (status bar or Settings); Forget Zowi |
 | `DISCONNECTED` | Retry; Forget Zowi; suggest other transport if available |
 | `TRANSPORT_LOST` | Retry when transport returns; Forget & re-register on available transport; Demo |
 | `UNREGISTERED` | Start registration; if both transports are available, ask the user to choose |

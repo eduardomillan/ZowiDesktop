@@ -600,6 +600,7 @@ RobotController::Situation RobotController::computeSituation() const
     in.connected = isConnected();
     in.connecting = m_connecting;
     in.timedOut = m_connectRule.timedOut();
+    in.awaitingConnect = m_awaitingConnect;
     qDebug() << "[situation] registered=" << in.registered
              << "usb=" << m_transports.usbAvailable() << "bt=" << m_transports.bluetoothAvailable()
              << "connected=" << in.connected << "connecting=" << m_connecting
@@ -615,6 +616,37 @@ void RobotController::maybeEmitSituation()
         m_situation = next;
         emit situationChanged();
     }
+}
+
+// startup_connect: "true" / "false" in the session once the user chose.
+static const char kStartupConnectKey[] = "startupConnect";
+
+void RobotController::configureStartup(bool definedBySystem, bool configValue)
+{
+    const QString saved = m_session ? m_session->getString(kStartupConnectKey) : QString();
+    const bool hasChoice = !saved.isEmpty();
+    m_startupConnectLocked = definedBySystem;
+    m_startupConnect = zowi::resolveStartupConnect(
+        definedBySystem, configValue, hasChoice, saved == QLatin1String("true"));
+    m_awaitingConnect = !m_startupConnect;
+    emit startupConnectChanged();
+    maybeEmitSituation();
+}
+
+void RobotController::userDisconnect()
+{
+    disconnectFromDevice();
+    m_awaitingConnect = true;   // no retries until the user presses Connect
+    maybeEmitSituation();
+}
+
+void RobotController::setStartupConnect(bool on)
+{
+    if (m_startupConnectLocked || m_startupConnect == on) return;
+    m_startupConnect = on;
+    if (m_session)
+        m_session->saveString(kStartupConnectKey, on ? "true" : "false");
+    emit startupConnectChanged();
 }
 
 void RobotController::persistRegistrationTransport(Transport t)
@@ -685,7 +717,7 @@ void RobotController::pollTransports()
             qInfo() << "[conn] USB port vanished while connected, forcing disconnect";
             m_backend->disconnect();
         }
-        if (m_transports.shouldAutoReconnectUsb(usbChanged, f)) {
+        if (!m_awaitingConnect && m_transports.shouldAutoReconnectUsb(usbChanged, f)) {
             qInfo() << "[conn] USB port reappeared, auto-reconnecting";
             connectUsb(usbPort());
         }
@@ -840,6 +872,7 @@ void RobotController::stopScan()
 void RobotController::connectToDevice(const QString &address)
 {
     if (address.isEmpty()) return;
+    m_awaitingConnect = false;   // leaves manual start-up Standby
     // A fresh attempt leaves demo-after-timeout and re-arms the watchdog.
     m_connectRule.clearTimedOut();
     if (m_backendKind != Bluetooth) useBluetoothBackend();
@@ -855,6 +888,7 @@ void RobotController::connectUsb(const QString &port)
     // auto-detection runs an asynchronous probe (startUsbProbe) so the UI —
     // e.g. the splash→home transition — is never blocked. `connecting` must
     // already be true so the UI shows the wait cursor during that window.
+    m_awaitingConnect = false;   // leaves manual start-up Standby
     setConnecting(true);
     QString target = port;
     if (target.isEmpty()) target = usbPort();

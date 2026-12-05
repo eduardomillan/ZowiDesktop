@@ -30,6 +30,7 @@ StatusBarView {
     connected: Robot.connected
     connecting: Robot.connecting
     demo: Robot.situation === Robot.SituationDemo
+    standby: Robot.situation === Robot.SituationStandby
     transportLost: Robot.situation === Robot.SituationTransportLost
     usbMismatch: Robot.usbMismatch === true
     hasSaved: savedAddress !== ""
@@ -49,7 +50,14 @@ StatusBarView {
     userConfig: Config.userConfigFound
     userConfigIgnored: Config.userConfigFound && !Config.userConfigActive
 
-    onReconnectClicked: Robot.connectToDevice(savedAddress)
+    canDisconnect: !Robot.restoring
+    onDisconnectClicked: Robot.userDisconnect()
+
+    // Connect / Reconnect over the transport the Zowi was registered with.
+    onReconnectClicked: {
+        if (savedTransport === "usb") Robot.connectUsb()
+        else Robot.connectToDevice(savedAddress)
+    }
 
     Connections {
         target: Session

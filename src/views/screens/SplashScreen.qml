@@ -415,10 +415,18 @@ FocusScope {
         }
 
         Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: splash.tr("zowi")
+            // The registered robot's name, or "ZOWI" when there is none.
+            // Registered = both activeZowiName and activeZowiDeviceAddress are in the session
+            // (loadActiveZowiName() would answer "Zowi" when unset, so read the raw value).
+            readonly property string robotName: Session.loadActiveZowiDeviceAddress() !== ""
+                ? Session.getString("activeZowiName", "") : ""
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: robotName !== "" ? robotName : splash.tr("zowi")
             color: splash.primary
             font.pixelSize: splash.titleSize
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 12
             font.bold: true
         }
 

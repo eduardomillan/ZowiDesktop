@@ -97,6 +97,9 @@ class PreviewBluetooth final : public QObject
     Q_PROPERTY(int situation READ situation NOTIFY connectionChanged)
     Q_PROPERTY(int SituationDemo READ situationDemo CONSTANT)
     Q_PROPERTY(int SituationTransportLost READ situationTransportLost CONSTANT)
+    Q_PROPERTY(int SituationStandby READ situationStandby CONSTANT)
+    Q_PROPERTY(bool startupConnect READ startupConnect WRITE setStartupConnect NOTIFY connectionChanged)
+    Q_PROPERTY(bool startupConnectLocked READ startupConnectLocked CONSTANT)
 
 public:
     explicit PreviewBluetooth(QObject *parent = nullptr) : QObject(parent) {}
@@ -116,6 +119,10 @@ public:
     int situation() const { return m_connected ? 3 : 1; }
     int situationDemo() const { return 0; }
     int situationTransportLost() const { return 5; }
+    int situationStandby() const { return 6; }
+    bool startupConnect() const { return m_startupConnect; }
+    void setStartupConnect(bool on) { m_startupConnect = on; emit connectionChanged(); }
+    bool startupConnectLocked() const { return false; }
 
     void setInitialConnection(const QString &name, const QString &address)
     {
@@ -223,6 +230,7 @@ signals:
 
 private:
     bool m_connected = false;
+    bool m_startupConnect = false;
     bool m_scanning = false;
     QString m_deviceName;
     QString m_deviceAddress;

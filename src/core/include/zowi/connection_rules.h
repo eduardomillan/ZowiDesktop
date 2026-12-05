@@ -26,7 +26,8 @@ enum class Situation {
     Connecting = 2,    // attempting to (re)connect to the registered Zowi
     Connected = 3,     // registered Zowi connected
     Disconnected = 4,  // registered, transport available, not connected
-    TransportLost = 5  // registered but its transport is unavailable now
+    TransportLost = 5, // registered but its transport is unavailable now
+    Standby = 6        // registered, transport available, waiting for the user to connect
 };
 
 struct SituationInputs {
@@ -37,9 +38,19 @@ struct SituationInputs {
     bool connected = false;
     bool connecting = false;
     bool timedOut = false;   // last attempt outlived connect_timeout
+    // Manual start-up (startup_connect off): no attempt has been made yet and
+    // none will be until the user asks. Only matters while idle.
+    bool awaitingConnect = false;
 };
 
 Situation computeSituation(const SituationInputs &in);
+
+// startup_connect: whether the app connects to the registered Zowi by itself
+// at start-up. Priority: the system config file (when it defines the key, the
+// user cannot change it) > the user's choice saved in the session > the other
+// config layers (environment, user file, compiled default).
+bool resolveStartupConnect(bool definedBySystem, bool configValue,
+                           bool hasSessionChoice, bool sessionChoice);
 
 // Low battery: one threshold, warn once per drop. update() returns true only
 // the first time the level is below the threshold; it re-arms when the level

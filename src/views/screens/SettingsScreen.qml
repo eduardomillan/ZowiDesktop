@@ -216,6 +216,8 @@ ScreenTemplate {
             return tr("status_connecting")
         if (s === Robot.SituationDisconnected)
             return withName(tr("status_disconnected"))
+        if (s === Robot.SituationStandby)
+            return withName(tr("status_standby"))
         if (s === Robot.SituationTransportLost)
             return withName(tr("status_transport_lost").arg(registeredTransportLabel()))
         if (s === Robot.SituationUnregistered)
@@ -239,7 +241,10 @@ ScreenTemplate {
     function connectionActions() {
         var s = Robot.situation
         var acts = []
-        if (s === Robot.SituationDisconnected) {
+        if (s === Robot.SituationStandby) {
+            acts.push({ label: "action_connect", action: settings.connectRegistered })
+            acts.push({ label: "action_forget_reconfigure", action: settings.forgetZowi })
+        } else if (s === Robot.SituationDisconnected) {
             acts.push({ label: "action_retry", action: settings.retryConnection })
             acts.push({ label: "action_forget_reconfigure", action: settings.forgetZowi })
         } else if (s === Robot.SituationTransportLost) {
@@ -287,6 +292,13 @@ ScreenTemplate {
         }
     }
 
+    // Standby (manual start-up): connect to the registered Zowi over its transport.
+    function connectRegistered() {
+        if (msgBar.visible || settings.restoring) return
+        if (Session.loadActiveZowiTransport() === "usb") Robot.connectUsb()
+        else Robot.connectToDevice(Session.loadActiveZowiDeviceAddress())
+    }
+
     function connectUsb() {
         if (msgBar.visible || settings.restoring) return
         Robot.connectUsb()
@@ -314,13 +326,17 @@ ScreenTemplate {
     property var options: [
         { key: "restore",        desc: "restore_desc",        connGated: true,  action: function() { settings.restoreFirmware() }, enabledWhen: function() { return !settings.isBaseFirmware() } },
         { key: "rename",         desc: "rename_desc",         connGated: true,  action: function() { settings.renameRequested() } },
+        { key: "calibrate",      desc: "calibrate_desc",      connGated: true,  enabledWhen: function() { return settings.isBaseFirmware() }, action: function() { settings.calibrationRequested() } },
         { key: "update",         desc: "update_desc",         connGated: false, action: function() { settings.checkUpdates() } },
         { key: "language",       desc: "language_desc",       connGated: false, action: function() { settings.languageRequested() } },
+        { key: "startup_connect", desc: "startup_connect_desc", connGated: false,
+          toggle: function() { return Robot.startupConnect },
+          lockedWhen: function() { return Robot.startupConnectLocked }, lockedDesc: "startup_connect_locked",
+          action: function() { Robot.startupConnect = !Robot.startupConnect } },
         { key: "theme",          desc: "theme_desc",          connGated: false, action: function() { themeDialog.open() } },
         { key: "achievements",   desc: "achievements_desc",   connGated: false, action: function() { deleteAchievementsDialog.open() } },
         { key: "forget",         desc: "forget_desc",         connGated: false, needsRegistration: true, action: function() { settings.forgetZowi() } },
-        { key: "calibrate",      desc: "calibrate_desc",      connGated: true,  enabledWhen: function() { return settings.isBaseFirmware() }, action: function() { settings.calibrationRequested() } },
-        { key: "hospital",       desc: "hospital_desc",       connGated: false, action: function() { Qt.openUrlExternally(Config.get("hospital_url")) } }
+        { key: "help",           desc: "help_desc",           connGated: false, action: function() { Qt.openUrlExternally(Config.get("help_url")) } }
     ].filter(function(o) { return o.key !== "achievements" || Achievements.enabled })
 
     function restoreFirmware() {
@@ -531,6 +547,7 @@ ScreenTemplate {
                         (!settings.restoring) &&
                         (!settings.switching) &&
                         (modelData.connGated ? Robot.connected : true) &&
+                        (modelData.lockedWhen === undefined || !modelData.lockedWhen()) &&
                         (!modelData.needsRegistration || Session.loadActiveZowiDeviceAddress() !== "") &&
                         (modelData.enabledWhen === undefined || modelData.enabledWhen())
 
@@ -567,7 +584,8 @@ ScreenTemplate {
                             color: optionRow.effectiveEnabled ? Theme.primary : Theme.fgDisabled
                         }
                         Text {
-                            text: settings.tr(modelData.desc)
+                            text: settings.tr((modelData.lockedWhen !== undefined && modelData.lockedWhen())
+                                              ? modelData.lockedDesc : modelData.desc)
                             font.pixelSize: 12
                             color: optionRow.effectiveEnabled ? Theme.primary : Theme.fgDisabled
                             opacity: 0.7
@@ -581,10 +599,10 @@ ScreenTemplate {
                             rightMargin: 18
                             verticalCenter: parent.verticalCenter
                         }
-                        text: "›"
+                        text: modelData.toggle !== undefined ? (modelData.toggle() ? "☑" : "☐") : "›"
                         font.pixelSize: 26
                         color: Theme.accent
-                        visible: optionRow.effectiveEnabled
+                        visible: optionRow.effectiveEnabled || modelData.toggle !== undefined
                     }
                 }
             }
