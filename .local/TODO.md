@@ -2,6 +2,24 @@
 
 Item numbering: **TB** = bug, **TN** = new feature, **TC** = change, **TM** = improvement. Each series starts at 1 and numbers are not reused (completed items count too).
 
+## Introduction
+
+Pending items (`[ ]`) and the recommended order to implement them, from most to least priority. There are **no open bugs** (TB) right now, so nothing critical is blocking; the order goes from what is needed for a safe public release, to behaviour changes, to larger design work.
+
+1. **TN9** — Privacy policy and personal data in the README. Small, and needed before the first public 1.0 alpha (the online ranking handles player data).
+2. **TN8** — Alarm threshold at 20% in the new firmware. Small and affects how the robot behaves when the battery is low; best done together with the next firmware build.
+3. **TM2** — Firmware command to read the four trims. Improves calibration (no jump to 90°, cancel restores values); it goes in the same firmware build as TN8, so do both together.
+4. **TN15** — Manual connection at start-up (config option). Changes the start-up flow and the `RobotController` states, so study it first and test it with real robots.
+5. **TN12** — In-app configuration screen (user and system layers). The largest item and mostly about where settings live and how they are edited; leave it for last.
+
+## Contents
+
+- [Introduction](#introduction)
+- [Identified bugs](#identified-bugs) (TB)
+- [Changes](#changes) (TC)
+- [New features](#new-features) (TN)
+- [Improvements](#improvements) (TM)
+
 ## Identified bugs
 
 - [X]  **TB1.** On starting ZowiDesktop, the status bar remains on "Connecting..." indefinitely. It should attempt to connect using the configured transport for a limited time. If connection is not possible (auto, USB or Bluetooth), the status bar should indicate this.
@@ -59,6 +77,7 @@ Item numbering: **TB** = bug, **TN** = new feature, **TC** = change, **TM** = im
 - [ ]  **TN12.** Add a user and system configuration screen inside the app (writes `~/.config/ZowiDesktop/config.json` and `/etc/ZowiDesktop/config.json`). The system must permit settings changes: only settings enabled at system level (`allow_user_config`) may be edited; otherwise the screen prevents editing and explains why. To be decided: editable keys, `/etc` permissions, applying changes live or on restart, and displaying which layer defines each value (see TN10).
 - [-]  **TN13. (Discarded 2026-12-04: not worth it for now. Studied: a 4th component of the total, `round(100 × earned / 28)`, credited to the active player, excluding the easter egg and `unlock all`; it needs a server change (field, D1 column, Worker deploy). Achievements stay apart from the ranking.)** Make achievements give points. Study how first: a fixed bonus per achievement added to the ranking total, or a separate achievements score shown next to it, or keep them apart. Today the total is the normalised sum of the three game bests (`RankingStore`) and achievements live in their own file, so the change touches the total formula and the online ranking server, which validates a plausible maximum score. The status bar already shows the current player and total (`status_bar_show_player`).
 - [x]  **TN14.** Colour themes: let the user change the colours of the app through themes (a named set of the `color_*` keys), and keep the chosen theme between runs (session or user config, not only the compiled `config.json`). TM3 is done: every colour is a `color_*` key read through the `Theme` module (`Theme.setColor(role, value)` repaints the open screens); see `docs/project/COLORS_HOWTO.md`. Decide where themes live (files shipped with the app plus the user's own), how the choice is stored, whether there is a picker in Settings, and a high-contrast theme for accessibility.
+- [ ]  **TN15.** Configurable start-up behaviour in `config.json`: today, after the splash screen, the app tries to connect to the registered robot straight away. Add an option so that the connection is made at the user's discretion: by default (new mode) the app does **not** connect, but shows the registered Zowi's information (name, transport, last known battery) or says that no Zowi is registered, and the user connects when they choose. To study: the key name and values (e.g. automatic / manual) and its default; how it fits the `RobotController` situation state machine (a new "not connected yet" state, or Disconnected with no retry); the status bar text; where the "Connect" action goes (home screen, status bar and/or Settings); what happens to screens that need the robot while not connected; the Demo mode interaction (TB8 timeout); the CLI (probably unaffected); document the key in `docs/project/CONFIG_HOWTO.md` (keys in alphabetical order) and `docs/project/TRANSPORT_HOWTO.md`.
 
 ## Improvements
 

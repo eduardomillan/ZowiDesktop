@@ -5,6 +5,7 @@ Compact guidance for OpenCode sessions in this repo. Read `.github/copilot-instr
 ## Direction of the project
 
 - **The project and its code development must follow what is set out in `docs/project/PLANNING.md` and in `.local/TODO.md`** (milestones, planned features, priorities and decisions). Read both before planning or starting non-trivial work, and do not take the project in a direction that contradicts them. If a request seems to conflict with them, say so before acting.
+- **Any change to `.local/TODO.md` (adding, completing, discarding or editing items) must also update its `## Introduction`** (the list of pending items and their recommended implementation order, most to least priority) so it stays in sync. Edits to the Introduction itself do not trigger this.
 
 ## Repo shape
 
