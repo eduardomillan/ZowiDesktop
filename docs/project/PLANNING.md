@@ -18,7 +18,8 @@
   - [M9 — Advanced projects ✅](#m9--advanced-projects-)
   - [M10 — Games ✅](#m10--games-)
   - [M11 — Ranking ✅](#m11--ranking-)
-  - [M12 — Achievements 🚧](#m12--achievements-)
+  - [M12 — Achievements ✅](#m12--achievements-)
+  - [M13 — Connection control 🚧](#m13--connection-control-)
   - [Future milestones 🕒](#future-milestones-)
   - [Application new features 🕒](#application-new-features-)
 - [Testing](#testing)
@@ -50,7 +51,8 @@ Status:
 | **0.11.1** | M12 | Manual update check in Settings | ✅ |
 | **0.11.2** | M12 | Timeline sequences ending with a movement count, shorter window titles | ✅ |
 | **0.11.3** | M12 | Calibration from zero trims with explanatory texts and a CALIBRATED celebration, player and score in the status bar, USB robot mismatch notice, `calibrated` achievement | ✅ |
-| **0.12.0** | M12 | Ten new achievements with configurable thresholds, nine more start-screen animations with a ready flash, all colors configurable and six color themes (`Theme` module) | 🚧 |
+| **0.12.0** | M12 | Ten new achievements with configurable thresholds, nine more start-screen animations with a ready flash, all colors configurable and six color themes (`Theme` module) | ✅ |
+| **0.13.0** | M13 | The app no longer connects by itself at start-up (`startup_connect`, `Standby` situation), Connect/Disconnect button in the status bar, robot name on the start screen, `help_url` | 🚧 |
 
 
 ## Architecture
@@ -235,7 +237,7 @@ src/
 
 - [x] Low battery management — status bar marker, one-off warning, single configurable threshold (`low_battery_threshold`); the robot-side alarm at 20 % belongs to the new firmware
 
-### M12 — Achievements 🚧
+### M12 — Achievements ✅
 
 - [x] Achievements layer — 28 achievements, unlock rules, collection screen, unlock notice, locked gamepad movements and Mouths Editor, Settings reset, `zowi_cli achievements`, and the `achievements_*` config switches that turn the layer (or only its locking) on or off; see `ACHIEVEMENTS_HOWTO.md`
 
@@ -267,11 +269,22 @@ src/
 - [x] Start screen: 15 logo animations and a flash when the cool-down ends; see [ANIMATIONS.md](ANIMATIONS.md#splash-logo-animation)
 
 
-### Future milestones 🕒
+### M13 — Connection control 🚧
+
+- [x] Manual start-up connection — by default the app waits in the new `Standby` situation instead of connecting after the start screen, showing the registered Zowi (or "Not registered") in the status bar; `startup_connect` in `config.json`, a Settings option, and a system-file lock; see [ARCHITECTURE.md](ARCHITECTURE.md) and [CONFIG_HOWTO.md](CONFIG_HOWTO.md)
+
+- [x] Connect / Disconnect button in the status bar (outlined and filled, one the negative of the other)
+
+- [x] Start screen shows the registered robot's name instead of "ZOWI"
+
+- [x] Settings: Calibrate right after Rename; the `hospital_url` key is now `help_url`
 
 - [ ] Complete CLI with diagnostic commands
 
 - [ ] Improve the CLI shell with history
+
+
+### Future milestones 🕒
 
 - [ ] Projects in CLI. List, show, reset, prefs, etc.
 
