@@ -5,6 +5,48 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Zowi asks before you lose a game.** If a Memory or Draw-the-mouths game is running and you press Back
+  or close the app, a message asks whether you really want to leave and tells you that the round's points
+  would be lost.
+- **A friendly reminder when there is no robot.** In Memory and Draw-the-mouths, pressing Play or the game
+  controls without a connected robot shows a message asking you to connect Zowi first.
+
+- **Two keyboard shortcuts for the achievements.** `Ctrl+Shift+L` makes the achievements lock (or stop locking)
+  the gamepad movements and the Mouths Editor, and `Ctrl+Shift+A` turns the achievements on or off. Each one
+  shows a message at the bottom of the window (blue with yellow letters in the Classic theme). They last until
+  the app is closed. They are off by default: a system administrator turns them on with the new
+  `achievements_allow_shortcuts` setting (only in the system file).
+- **The Gamepad can be opened without a robot.** You can look at it, but pressing a movement, gesture, mouth,
+  sound or speed button shows a message asking you to connect Zowi first.
+
+- **Help texts on the buttons.** When the mouse rests on a button, a small text says what it does: every Gamepad
+  button, the help and ranking buttons of the games, the Home corner buttons and the Back arrow. An installation
+  can turn them all off with the new `tooltips_enabled` setting (on by default). The game and project tiles of
+  the Home screen and the Settings button have them too; a locked tile or one that needs the robot says why.
+  Buttons with a written label (Play, Continue, Install…) have none.
+
+- **The player in the top bar opens the ranking.** Clicking the player and score chip in the status bar shows
+  the ranking from any screen, except in the middle of a game round.
+
+### Changed
+- **Memory and Draw-the-mouths can be opened without a robot, but only played with one.** Each game now has
+  two states, "playing" and "not playing": until you press Play, the move buttons and the drawing grid stay
+  switched off. Without a robot you can look at the game, but Play does not start it.
+- **Clearer messages for everyone.** Many texts (restoring or installing a program, forgetting Zowi,
+  calibration, updates, the timeline, the robot name hint and more) now use shorter, friendlier words and
+  avoid technical terms, in all languages.
+- **Memory and Draw-the-mouths have a better layout.** The Play button and the progress bar sit higher and the bottom strip is kept
+  free for messages.
+
+### Fixed
+- **Restoring the window now returns it to its start-up size.** After maximizing (or double-clicking the title
+  bar), restoring goes back to the size and place the app had when it opened.
+- **Leaving Memory in the middle of a game left Zowi moving and the game stuck.** Now the game ends, and
+  Zowi stops, when you leave the screen, when the connection is lost or when the robot stops answering.
+
 ## [0.13.0] - 2026-12-05
 
 ### Added
