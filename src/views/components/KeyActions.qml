@@ -22,8 +22,8 @@ QtObject {
         switch (token) {
         case "up":        return { cmd: Commands.walkForward(speed), icon: "qrc:/images/android/pad_walk_forward.png", nameKey: "walk_forward" }
         case "down":      return { cmd: Commands.walkBackward(speed), icon: "qrc:/images/android/pad_walk_backward.png", nameKey: "walk_backward" }
-        case "left":      return { cmd: Commands.moonwalkerLeft(speed, 30), icon: "qrc:/images/android/pad_moonwalker_left.png", nameKey: "moonwalker_left" }
-        case "right":     return { cmd: Commands.moonwalkerRight(speed, 30), icon: "qrc:/images/android/pad_moonwalker_right.png", nameKey: "moonwalker_right" }
+        case "left":      return { cmd: Commands.moonwalkerLeft(speed), icon: "qrc:/images/android/pad_moonwalker_left.png", nameKey: "moonwalker_left" }
+        case "right":     return { cmd: Commands.moonwalkerRight(speed), icon: "qrc:/images/android/pad_moonwalker_right.png", nameKey: "moonwalker_right" }
         case "turn_left": return { cmd: Commands.turnLeft(speed), icon: "qrc:/images/android/pad_turn_left_button.png", nameKey: "turn_left" }
         case "turn_right": return { cmd: Commands.turnRight(speed), icon: "qrc:/images/android/pad_turn_right_button.png", nameKey: "turn_right" }
         case "move_5":    return { cmd: Commands.updown(speed, 15), icon: "qrc:/images/android/pad_updown_button.png", nameKey: "updown" }
