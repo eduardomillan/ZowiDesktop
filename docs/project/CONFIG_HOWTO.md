@@ -54,6 +54,20 @@ the next lower layer applies.** The system file wins over everything: a key set
 there cannot be changed by the environment or the user. Only the administrator
 edits it.
 
+**Session choice for three keys.** `achievements_enabled`, `achievements_lock_content` and `projects_quiz_wait`
+also accept a choice saved in the user's session by `zowi_cli achievements layer|locking` and
+`zowi_cli projects quiz-wait` (see [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md)). It sits between the user file and
+the compiled value: system > environment > user file > **session choice** > compiled `config.json`. So it
+only counts when no override layer defines the key. `default` in the command removes it.
+
+| Session key (`ZowiApp.json`) | Values | Written by | Config key it fills in |
+|------------------------------|--------|-----------|------------------------|
+| `adminAchievementsEnabled` | `"true"` / `"false"` | `zowi_cli achievements layer on\|off` | `achievements_enabled` |
+| `adminAchievementsLockContent` | `"true"` / `"false"` | `zowi_cli achievements locking on\|off` | `achievements_lock_content` |
+| `adminQuizBlocking` | `"true"` / `"false"` | `zowi_cli projects quiz-wait on\|off` | `projects_quiz_wait` |
+
+The app reads them once, at start-up (the rule is `zowi::resolveAdminSwitch`); a missing key means no choice.
+
 ### Where the files are
 
 | Layer | Linux | Windows |
@@ -186,6 +200,7 @@ Default values are the ones in `src/config.json`. "Read by" says who uses the ke
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
+| <a id="projects_quiz_wait"></a>`projects_quiz_wait` | `true` | `true` / `false`. After a failed project quiz the project waits for a while before it can be tried again. `false` turns that waiting off for everyone. If no override layer (system file, environment, user file) defines this key, a choice left with `zowi_cli projects quiz-wait on|off` (saved in the user's session) applies instead of the compiled `true`; and `Ctrl+Shift+Q` switches it at run time (only when `achievements_allow_shortcuts` is on). |
 | <a id="ranking_enabled"></a>`ranking_enabled` | `true` | `true` / `false`. When `false` the ranking is hidden everywhere (buttons, dialog, help paragraph, messages) and nothing is recorded; data already saved is kept and returns when it is turned on again. `zowi_cli ranking` still works. See `RANKING_HOWTO.md`. |
 | <a id="ranking_online_allowed"></a>`ranking_online_allowed` | `true` | `true` / `false`. When `false` everything about the **world ranking** is hidden and no request is ever made (set it in the system file to forbid it in a whole installation). Has no effect until the two URLs below are set. |
 | <a id="ranking_online_read_url"></a>`ranking_online_read_url` | `https://zowi-ranking.eduardo-millan.workers.dev/ranking.json` | `https://` address of the public world-ranking JSON (or `http://localhost…` for development). While empty, the "World" tab does not exist. Overrides pointing to the former GitHub Pages URL must be updated separately. |
@@ -198,8 +213,8 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
 | <a id="achievements_allow_shortcuts"></a>`achievements_allow_shortcuts` | `false` | `true` / `false`. Enables the keyboard shortcuts that switch the achievements layer and its content locking at run time (`Ctrl+Shift+A`, `Ctrl+Shift+L`). Like `allow_user_config`, it is read **only** from the system file (`/etc/ZowiDesktop/config.json`) or the compiled default: the user file and the environment cannot turn it on. |
-| <a id="achievements_enabled"></a>`achievements_enabled` | `true` | `true` / `false`. Master switch of the whole layer. When `false` nothing is recorded, shown or locked: the Home button, the Settings entry and the notices are hidden and every movement and the Mouths Editor are available from the start. Saved progress is kept. |
-| <a id="achievements_lock_content"></a>`achievements_lock_content` | `true` | `true` / `false`. When `false` achievements never lock content (the five gamepad movements and the Mouths Editor): they are only collectibles. |
+| <a id="achievements_enabled"></a>`achievements_enabled` | `true` | `true` / `false`. Master switch of the whole layer (a `zowi_cli achievements layer` choice in the session applies only when no override layer sets this key). When `false` nothing is recorded, shown or locked: the Home button, the Settings entry and the notices are hidden and every movement and the Mouths Editor are available from the start. Saved progress is kept. |
+| <a id="achievements_lock_content"></a>`achievements_lock_content` | `true` | `true` / `false`. When `false` achievements never lock content (the five gamepad movements and the Mouths Editor): they are only collectibles. A `zowi_cli achievements locking` choice in the session applies only when no override layer sets this key. |
 | <a id="projects_progressive_unlock"></a>`projects_progressive_unlock` | `true` | `true` / `false`. Projects open one after another, in the order of `projects/index.json`: each one needs the quiz of the previous one to be passed. Only applies while achievements lock content (`achievements_lock_content`, also switched by `Ctrl+Shift+L`); with `false` all projects are open from the start. |
 | <a id="achievements_notify"></a>`achievements_notify` | `true` | `true` / `false`. Show the "You have unlocked" dialog (the achievement is recorded either way). |
 | <a id="achievements_robot_celebration"></a>`achievements_robot_celebration` | `true` | `true` / `false`. The connected robot plays the VICTORY gesture on every unlock. |
@@ -422,6 +437,7 @@ Every key, linked to its description.
 - [`press_effect_scale`](#press_effect_scale) — Window and messages
 - [`press_effect_shade`](#press_effect_shade) — Window and messages
 - [`projects_progressive_unlock`](#projects_progressive_unlock) — Achievements
+- [`projects_quiz_wait`](#projects_quiz_wait) — Achievements
 - [`ranking_enabled`](#ranking_enabled) — Ranking
 - [`ranking_online_allowed`](#ranking_online_allowed) — Ranking
 - [`ranking_online_read_url`](#ranking_online_read_url) — Ranking

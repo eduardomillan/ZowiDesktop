@@ -166,8 +166,13 @@ in `/etc/ZowiDesktop/config.json` (Windows: `%PROGRAMDATA%\ZowiDesktop\config.js
 
 **Keyboard switches (run time).** They exist only when the **system file** sets `achievements_allow_shortcuts` to `true` (default `false`; the user file and the environment cannot turn it on). `Ctrl+Shift+L` turns the content locking on or off (like
 `achievements_lock_content`) and `Ctrl+Shift+A` turns the whole layer on or off (like
-`achievements_enabled`). Each one announces the new state in the message bar (blue background,
+`achievements_enabled`). `Ctrl+Shift+Q` turns the time wait after a failed project quiz on or off (off: nothing is blocked and nothing new gets blocked; the Settings have no such option on purpose, students could use it). Each one announces the new state in the message bar (blue background,
 yellow letters: `color_bg_notice` / `color_text_notice`). They last until the app is closed; the config keys stay the defaults.
+
+**Permanent switches (CLI).** `zowi_cli achievements layer on|off|default`, `zowi_cli achievements locking on|off|default` and
+`zowi_cli projects quiz-wait on|off|default` leave an administrator choice in the user's session (close the app first).
+Priority: system file > environment > user file > session choice > compiled `config.json`; the choice only fills in
+a key that no override layer sets. See [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md) and [CONFIG_HOWTO.md](CONFIG_HOWTO.md).
 
 Thresholds of the unlock rules. Each takes a positive whole number; a missing or invalid value keeps the default.
 

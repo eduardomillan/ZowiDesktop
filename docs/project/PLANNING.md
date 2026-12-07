@@ -287,9 +287,15 @@ src/
 
 - [x] Keyboard control of the robot in the Gamepad screen, with the same keys as the CLI `control` command; the key map is shared (`src/core`), which also fixes the Windows CLI missing the action letters
 
+- [x] Keyboard control from any screen — Settings option (`keyboard_global_control`) that makes the Gamepad keys work on Home, Settings, Sounds, Mouths and Gestures too; each key shows an orange-on-white notice and its button big in the middle of the window (`keyboard_effect_size`, `keyboard_effect_opacity`); 🎮 icon in the status bar while it is on; `Z` for jitter
+
+- [x] Administrator switches for the quizzes and achievements — `zowi_cli projects unblock [id|all]`, `zowi_cli projects quiz-wait`, `zowi_cli achievements layer|locking` (saved in the session; priority system > environment > user > session > compiled) and the run-time shortcut `Ctrl+Shift+Q` for the quiz waiting time (`projects_quiz_wait`)
+
+- [x] Status bar icons for the robot link (🔗 / broken chain) and for "Connect at start-up" (🔌)
+
 - [ ] Game controller support in the Gamepad screen — drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons; study in `.local/GAMEPAD_HOWTO.md` (SDL2 recommended)
 
-- [ ] Settings option for the controller: choose whether the gamepad (or, failing that, the keyboard) can drive the robot from any screen, or only while the Gamepad screen is open
+- [ ] Settings option for the controller: the keyboard part is done (see above); what is left is to let a real gamepad drive the robot from any screen too
 
 - [ ] Complete CLI with diagnostic commands — `doctor`, `logs`, `config sources`, extended `status`, `version --check`; analysis and phased plan in `.local/CLI_DIAGNOSTICS.md` (tracked as TN17) and the plan in [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md#planned-diagnostic-commands)
 

@@ -11,6 +11,7 @@ The `zowi_cli` tool provides terminal access to Zowi Desktop's core functionalit
 - [Session](#session)
 - [Ranking (admin)](#ranking-admin)
 - [Achievements (admin)](#achievements-admin)
+- [Projects (admin)](#projects-admin)
 - [Config](#config)
 - [Ports](#ports)
 - [Translate](#translate)
@@ -48,6 +49,8 @@ zowi_cli <subcommand> [options]
 | `session` | Manage session data (persistent key-value store) |
 | `config` | Read app configuration values |
 | `ports` | List available USB serial ports (`/dev/ttyUSB*`, `/dev/ttyACM*`) |
+| `achievements` | Inspect, unlock or reset the achievements; turn the layer and the locking on or off |
+| `projects` | Lift the waiting time after a failed quiz; turn that waiting on or off |
 | `translate` | Translate strings using the i18n engine |
 | `scan` | Scan for nearby Zowi robots via Bluetooth |
 | `connect` | Connect to a Zowi and receive identification data |
@@ -204,7 +207,41 @@ zowi_cli achievements list             # the 28 achievements: [x] unlocked / [ ]
 zowi_cli achievements unlock crusaito  # unlock one (an unknown id is an error)
 zowi_cli achievements unlock all       # unlock everything
 zowi_cli achievements reset            # back to the initial state (everything locked)
+zowi_cli achievements layer off        # the whole layer off (on | off | default; no argument shows it)
+zowi_cli achievements locking off      # content locking off: everything opens (on | off | default)
 ```
+
+`layer` and `locking` save an administrator choice in the session file. Order of priority: system file >
+environment > user file > **this session choice** > compiled default. So the choice only applies when
+`achievements_enabled` / `achievements_lock_content` is not set by a system, environment or user layer; `default` removes it. The
+app reads it at start-up, so **close the app before running the command** and open it
+again afterwards (the app keeps its own copy of the session and would write it back,
+losing the change). The keyboard switches `Ctrl+Shift+A` and
+`Ctrl+Shift+L` are the run-time version of the same.
+
+## Projects (admin)
+
+After a failed quiz the project waits for a while before the quiz can be tried again.
+This command lifts that waiting time in the session file (the stars and the rest of
+the progress are not touched).
+
+```bash
+zowi_cli projects unblock bio1   # lift the wait of one project (by id, see projects/index.json)
+zowi_cli projects unblock all    # lift every wait (the default when no id is given)
+```
+
+```bash
+zowi_cli projects quiz-wait off   # no waiting time after a failed quiz (on | off | default)
+```
+
+`quiz-wait` follows the same priority (system > environment > user > session choice > compiled `projects_quiz_wait`) and is the permanent version of `Ctrl+Shift+Q` (saved in the session file, read at
+start-up; `default` removes the choice, so the config key `projects_quiz_wait` applies again). With it off nothing is blocked and failing a quiz
+blocks nothing.
+
+`unblock` knows the project ids because they are compiled in from `projects/index.json` when the CLI is built: an
+unknown id is an error that lists the valid ones, wherever the command runs. A wait that **already
+ended** is reported ("the wait is already over") and the command asks `Delete the record anyway? [y/N]`;
+`--yes` / `-y` answers yes to all. It prints `Unblocked <id>.` for each one it cleared, `Kept <id>.` when you answer no, and `Nothing changed for <id>.` / `No quiz was unblocked.` when there was nothing to clear. Close the app first: it keeps its own copy of the session and would write it back, losing the change.
 
 ## Config
 
@@ -1662,7 +1699,7 @@ Open questions before implementing:
 
 ## Future: Projects CLI commands (planned)
 
-The Projects system (see [PROJECTS_HOWTO.md](PROJECTS_HOWTO.md)) adds educational projects with quizzes and persistence. CLI integration is planned:
+The Projects system (see [PROJECTS_HOWTO.md](PROJECTS_HOWTO.md)) adds educational projects with quizzes and persistence. Already done: `projects unblock` and `projects quiz-wait` (see [Projects (admin)](#projects-admin)). The rest of the CLI integration is planned:
 
 | Command | Description |
 |---------|-------------|

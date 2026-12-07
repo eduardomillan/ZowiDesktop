@@ -56,6 +56,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and show a padlock emoticon over them. The Mouths Editor tile had none.
 - **The Timeline movement picker locks the same movements as the Gamepad,** and the keyboard keys for the tiptoe
   swing and the ascending turn wait for their achievements too.
+- **Lift the quiz waiting time.** New command `zowi_cli projects unblock [id|all]` clears the wait after a failed
+  quiz, and `zowi_cli projects quiz-wait on|off` turns the waiting on or off for good (the new `projects_quiz_wait` setting
+  is the default for everyone).
+  `zowi_cli achievements layer on|off` and `zowi_cli achievements locking on|off` do the same for the achievements
+  and their locks. In the app, the keyboard switch `Ctrl+Shift+Q` (only when the administrator allows the shortcuts) turns the
+  quiz waiting time off and on again.
 - **A link icon in the status bar shows if the robot is connected:** 🔗 when it is, a broken
   chain picture when it is not.
 - **A 🔌 icon in the status bar while "Connect at start-up" is on.** It disappears when the option is off.
