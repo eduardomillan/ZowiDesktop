@@ -15,6 +15,20 @@ target_link_libraries(zowi_cli PRIVATE
 )
 target_compile_definitions(zowi_cli PRIVATE ZOWI_VERSION="${PROJECT_VERSION}")
 
+# The project ids (projects/index.json, in order) are compiled in, so `projects unblock`
+# knows them without reading any folder. Re-configures when the file changes.
+set(ZOWI_PROJECTS_INDEX ${CMAKE_SOURCE_DIR}/projects/index.json)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${ZOWI_PROJECTS_INDEX})
+file(READ ${ZOWI_PROJECTS_INDEX} ZOWI_PROJECTS_JSON)
+string(REGEX MATCH "\"projects\"[ \t\r\n]*:[ \t\r\n]*\\[([^]]*)\\]" _projects_array "${ZOWI_PROJECTS_JSON}")
+string(REGEX MATCHALL "\"[A-Za-z0-9_-]+\"" _project_ids "${CMAKE_MATCH_1}")
+string(REPLACE "\"" "" _project_ids "${_project_ids}")
+string(REPLACE ";" "," ZOWI_PROJECT_IDS "${_project_ids}")
+if(ZOWI_PROJECT_IDS STREQUAL "")
+    message(FATAL_ERROR "zowi_cli: no project ids found in ${ZOWI_PROJECTS_INDEX}")
+endif()
+target_compile_definitions(zowi_cli PRIVATE ZOWI_PROJECT_IDS="${ZOWI_PROJECT_IDS}")
+
 # Qt Bluetooth backend (Linux/macOS only)
 if(NOT WIN32)
     target_link_libraries(zowi_cli PRIVATE Zowi::bt_qt Qt${ZOWI_QT_VERSION}::Bluetooth)

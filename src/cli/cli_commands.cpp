@@ -147,8 +147,39 @@ int runRanking(const RankingArgs &a)
     return 0;
 }
 
+// An administrator switch kept in the session file (read by the app at start-up):
+// "true" / "false", or empty for "no choice, use the config default". With no
+// `state` it only shows the current choice.
+static int runAdminSwitch(const std::string &key, const std::string &label,
+                          const std::string &state, const char *configKey)
+{
+    zowi::SessionStore store("ZowiDesktop", "ZowiApp");
+    if (state.empty()) {
+        const std::string v = store.getString(key);
+        std::cout << label << ": " << (v == "true" ? "on" : v == "false" ? "off" : "default")
+                  << (v.empty() && configKey ? std::string(" (config ") + configKey + ")" : "") << std::endl;
+        return 0;
+    }
+    std::string value;
+    if (state == "on") value = "true";
+    else if (state == "off") value = "false";
+    else if (state != "default") {
+        std::cerr << "Use on, off or default (got '" << state << "')." << std::endl;
+        return 1;
+    }
+    if (value.empty()) store.removeKey(key);   // "default": no choice left in the file
+    else store.setString(key, value);
+    std::cout << label << ": " << state << ". Close the app before running this, and open it again for it to apply."
+              << std::endl;
+    return 0;
+}
+
 int runAchievements(const AchievementsArgs &a)
 {
+    if (a.layer)
+        return runAdminSwitch("adminAchievementsEnabled", "Achievements layer", a.layerState, "achievements_enabled");
+    if (a.locking)
+        return runAdminSwitch("adminAchievementsLockContent", "Content locking", a.lockingState, "achievements_lock_content");
     zowi::AchievementsStore store;  // own file (ZowiAchievements.json), not the session
 
     if (a.reset) {
@@ -174,6 +205,72 @@ int runAchievements(const AchievementsArgs &a)
     for (const auto &item : all) {
         std::cout << (item.unlocked ? "[x] " : "[ ] ") << item.id
                   << "  (" << zowi::achievementTypeName(item.type) << ")" << std::endl;
+    }
+    return 0;
+}
+
+int runProjects(const ProjectsArgs &a)
+{
+    if (a.quizWait)
+        return runAdminSwitch("adminQuizBlocking", "Quiz waiting time", a.quizWaitState, nullptr);
+    static const std::string kSuffix = "_project_quiz_blockade";
+    zowi::SessionStore store("ZowiDesktop", "ZowiApp");
+
+    if (a.unblock) {
+        // Project ids compiled in from projects/index.json (comma separated, in order).
+        std::vector<std::string> ids;
+        {
+            std::stringstream list(ZOWI_PROJECT_IDS);
+            std::string id;
+            while (std::getline(list, id, ',')) if (!id.empty()) ids.push_back(id);
+        }
+        if (a.id != "all" && std::find(ids.begin(), ids.end(), a.id) == ids.end()) {
+            std::cerr << "Unknown project '" << a.id << "'. Projects:";
+            for (const auto &id : ids) std::cerr << ' ' << id;
+            std::cerr << std::endl;
+            return 1;
+        }
+
+        const long long now = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+        int cleared = 0;
+        for (const auto &key : store.keys()) {
+            if (key.size() <= kSuffix.size()
+                || key.compare(key.size() - kSuffix.size(), kSuffix.size(), kSuffix) != 0)
+                continue;
+            const std::string id = key.substr(0, key.size() - kSuffix.size());
+            if (a.id != "all" && a.id != id) continue;
+            const std::string value = store.getString(key);
+            if (value.empty()) continue;   // already clear
+
+            // A wait that already ended: say so and ask (--yes answers yes).
+            long long until = 0;
+            try { until = std::stoll(value); } catch (...) { until = 0; }
+            if (until <= now) {
+                const long long agoMin = until > 0 ? (now - until) / 60000 : 0;
+                std::cout << id << ": the wait is already over"
+                          << (until > 0 ? " (ended " + std::to_string(agoMin) + " min ago)" : "")
+                          << ". Delete the record anyway? [y/N] " << std::flush;
+                std::string answer;
+                if (a.yes) {
+                    answer = "y";
+                    std::cout << "y" << std::endl;
+                } else if (!std::getline(std::cin, answer)) {
+                    answer = "n";
+                    std::cout << std::endl;
+                }
+                if (answer != "y" && answer != "Y" && answer != "s" && answer != "S") {
+                    std::cout << "Kept " << id << "." << std::endl;
+                    continue;
+                }
+            }
+            store.removeKey(key);
+            std::cout << "Unblocked " << id << "." << std::endl;
+            ++cleared;
+        }
+        if (cleared == 0)
+            std::cout << (a.id == "all" ? "No quiz was unblocked." : "Nothing changed for " + a.id + ".") << std::endl;
+        return 0;
     }
     return 0;
 }

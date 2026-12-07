@@ -56,6 +56,23 @@ int main(int argc, char **argv)
     achList->final_callback([&]() { achArgs.list = true; });
     achUnlock->final_callback([&]() { achArgs.unlock = true; });
     achReset->final_callback([&]() { achArgs.reset = true; });
+    auto *achLayer = achCmd->add_subcommand("layer", "Turn the whole achievements layer on or off (no argument: show)");
+    auto *achLocking = achCmd->add_subcommand("locking", "Turn the content locking on or off (no argument: show)");
+    achLayer->add_option("state", achArgs.layerState, "on | off | default")->default_val("");
+    achLocking->add_option("state", achArgs.lockingState, "on | off | default")->default_val("");
+    achLayer->final_callback([&]() { achArgs.layer = true; });
+    achLocking->final_callback([&]() { achArgs.locking = true; });
+
+    // ── projects subcommand (admin: lift the time blockade of the quizzes) ──
+    auto *projCmd = app.add_subcommand("projects", "Manage the project quizzes");
+    auto *projUnblock = projCmd->add_subcommand("unblock", "Lift the waiting time after a failed quiz (one project or all)");
+    zowi_cli::ProjectsArgs projArgs;
+    projUnblock->add_option("id", projArgs.id, "Project id (e.g. bio1) | all")->default_val("all");
+    projUnblock->add_flag("--yes,-y", projArgs.yes, "Delete also the waits that already ended, without asking");
+    projUnblock->final_callback([&]() { projArgs.unblock = true; });
+    auto *projWait = projCmd->add_subcommand("quiz-wait", "Turn the waiting time after a failed quiz on or off (no argument: show)");
+    projWait->add_option("state", projArgs.quizWaitState, "on | off | default")->default_val("");
+    projWait->final_callback([&]() { projArgs.quizWait = true; });
 
     // ── translate subcommand ──────────────────────────────────
     auto *translateCmd = app.add_subcommand("translate", "Translate a string");
@@ -251,6 +268,7 @@ int main(int argc, char **argv)
     if (*sessionCmd)    return zowi_cli::runSession(sessionArgs);
     if (*rankingCmd)    return zowi_cli::runRanking(rankingArgs);
     if (*achCmd)        return zowi_cli::runAchievements(achArgs);
+    if (*projCmd)       return zowi_cli::runProjects(projArgs);
     if (*translateCmd)  return zowi_cli::runTranslate(translateArgs);
     if (*configCmd)     return zowi_cli::runConfig(configArgs);
     if (*portsCmd)      return zowi_cli::runPorts();

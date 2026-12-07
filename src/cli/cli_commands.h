@@ -29,6 +29,18 @@ struct AchievementsArgs {
     bool list = false;
     bool unlock = false;
     bool reset = false;
+    bool layer = false;           // layer on|off|default|(show)
+    bool locking = false;         // locking on|off|default|(show)
+    std::string layerState;
+    std::string lockingState;
+};
+
+struct ProjectsArgs {
+    std::string id = "all";  // unblock target: a project id | all
+    bool unblock = false;
+    bool yes = false;             // answer yes to every question
+    bool quizWait = false;        // quiz-wait on|off|default|(show)
+    std::string quizWaitState;
 };
 
 struct TranslateArgs {
@@ -171,6 +183,7 @@ struct ShellArgs {
 int runSession(const SessionArgs &a);
 int runRanking(const RankingArgs &a);
 int runAchievements(const AchievementsArgs &a);
+int runProjects(const ProjectsArgs &a);
 int runTranslate(const TranslateArgs &a);
 int runConfig(const ConfigArgs &a);
 int runPorts();
