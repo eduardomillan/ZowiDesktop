@@ -1655,8 +1655,9 @@ Open questions before implementing:
   technician. This decides how much output must be readable without a terminal.
 - **Should `doctor` repair or only report?** Proposal: only report, and print the
   exact command to run (for example, adding the user to `dialout`).
-- **Diagnostic bundle?** Export logs, the config without personal data and the
-  `doctor` output in one file, to attach to a bug report.
+- **Diagnostic bundle?** (Pending, undecided.) A command that packs logs, the
+  config without personal data and the `doctor` output in one file to attach to a
+  bug report.
 
 ## Future: Projects CLI commands (planned)
 

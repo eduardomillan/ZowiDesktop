@@ -279,7 +279,13 @@ src/
 
 - [x] Settings: Calibrate right after Rename; the `hospital_url` key is now `help_url`
 
-- [ ] Complete CLI with diagnostic commands
+- [ ] Game controller support in the Gamepad screen — drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons; study in `.local/GAMEPAD_HOWTO.md` (SDL2 recommended)
+
+- [ ] Settings option for the controller: choose whether the gamepad (or, failing that, the keyboard) can drive the robot from any screen, or only while the Gamepad screen is open
+
+- [ ] Keyboard control of the robot in the app (same keys as the CLI `control` command: arrows / `W A S D`, `Q E`, `+` `-`, and the action letters), sharing the key-to-action map with the CLI, so Linux and Windows (and the app) run the same keys; today the CLI action letters work only on Linux
+
+- [ ] Complete CLI with diagnostic commands — `doctor`, `logs`, `config sources`, extended `status`, `version --check`; analysis and phased plan in `.local/CLI_DIAGNOSTICS.md` (tracked as TN17) and the plan in [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md#planned-diagnostic-commands)
 
 - [ ] Improve the CLI shell with history
 
@@ -335,7 +341,7 @@ src/
 - Translations are loaded from `.json` files at runtime. Fallback: English.
 - All robot images and UI assets come from the original Android project (`drawable-xxxhdpi`).
 - GUI debug builds load QML from disk with hot-reload; release builds use `resources.qrc`.
-- Runtime logs: `qDebug`/`qWarning` mirrored to stderr + per-day log file at `AppDataLocation`.
+- Runtime logs: `qDebug`/`qWarning` mirrored to stderr + per-day log file `ZowiDesktop-YYYY-MM-DD.log` in `<GenericDataLocation>/ZowiDesktop` (`~/.local/share/ZowiDesktop/` on Linux), appended to and never deleted.
 
 
 ## Repository strategy (monorepo vs. multiple repos)
