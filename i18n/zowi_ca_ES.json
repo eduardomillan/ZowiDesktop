@@ -23,7 +23,7 @@
     "restore_already_base": "Zowi ja està com quan va eixir de fàbrica.",
     "restore_progress": "Restaurant… %1%",
     "restore_battery_low": "La bateria està per sota del %1%. Continuar igualment?",
-    "forget_confirm": "Zowi s'esborrarà de l'app i, si es pot, recuperarà el seu nom de fàbrica. Vols continuar?",
+    "forget_confirm": "Zowi s'esborrarà de l'app i, si es pot, es quedarà sense nom. Vols continuar?",
     "restore_confirm": "El programa que té Zowi ara es canviarà per l'original de fàbrica. Vols continuar?",
     "restore_confirm_low_battery": "El programa que té Zowi ara es canviarà per l'original de fàbrica. A Zowi li queda poca bateria (menys del %1%). Vols continuar igualment?",
     "confirm": "Continuar",
@@ -47,7 +47,7 @@
     "theme_close": "Tanca",
     "language_desc": "Canvia la llengua de l'aplicació. Tornaràs a la pantalla inicial.",
     "delete_achievements_title": "Esborrar assoliments",
-    "delete_achievements_message": "Estàs segur que vols esborrar tots els assoliments que has aconseguit jugant amb Zowi? Si els esborres no podràs recuperar-los i hauràs de tornar a començar, però... pot ser divertit! Els rànquings no es veuen afectats.",
+    "delete_achievements_message": "Estàs segur que vols esborrar tots els assoliments que has aconseguit jugant amb Zowi? També es llevaran les estrelles dels projectes i hauràs de superar els seus quizzes una altra vegada. Si els esborres no podràs recuperar-los i hauràs de tornar a començar, però... pot ser divertit! Els rànquings no es veuen afectats.",
     "delete_achievements_confirm": "Esborrar",
     "delete_achievements_cancel": "No esborrar",
     "delete_achievements_done": "Assoliments esborrats.",
@@ -103,7 +103,13 @@
     "usb_no_ports": "No s'ha detectat cap robot per USB.",
     "usb_refresh": "Actualitzar",
     "usb_connect": "Connectar per USB",
-    "usb_select_port": "Selecciona un port USB"
+    "usb_select_port": "Selecciona un port USB",
+    "reset": "Restablir Zowi",
+    "reset_desc": "Zowi torna al seu estat de fàbrica.",
+    "reset_confirm": "Zowi tornarà al seu estat de fàbrica. Hauràs de reiniciar-lo i posar-li nom de nou. Vols continuar?",
+    "reset_failed": "No s'ha pogut restablir Zowi. Torna-ho a provar.",
+    "reset_info": "Fet! Zowi ha tornat al seu estat de fàbrica.\n\n1. Zowi està a punt de nàixer, per això el veus quiet i amb boca de bebè. És Zowinin!\n2. La pròxima vegada que et connectes, has de batejar-lo! Posa-li un nom.",
+    "reset_info_ok": "Entés"
   },
   "StatusBar.qml": {
     "tip_player": "Veure el rànquing",
@@ -131,7 +137,9 @@
     "detail_battery_value": "%1% (avís per sota del %2%)",
     "config_system_tooltip": "S'usen els ajustos del sistema",
     "config_user_tooltip": "S'usen els teus ajustos personals",
-    "config_user_ignored_tooltip": "Els teus ajustos personals no s'usen: el sistema no ho permet"
+    "config_user_ignored_tooltip": "Els teus ajustos personals no s'usen: el sistema no ho permet",
+    "unknown_name": "Desconegut",
+    "factory_reset_tooltip": "Zowi restablit de fàbrica"
   },
   "WizardRenameScreen.qml": {
     "title": "Posa nom al teu Zowi!",
@@ -148,7 +156,9 @@
     "done": "Fet! El Zowi ara es diu %1.",
     "rename_failed": "No s'ha pogut reanomenar. Torna-ho a provar.",
     "rename_skipped_usb": "Zowi no ha confirmat el canvi de nom. Es queda com «%1».",
-    "waiting_data": "Esperant les dades del robot..."
+    "waiting_data": "Esperant les dades del robot...",
+    "no_name_notice": "Aquest Zowi encara no té nom. Posa-li'n un!",
+    "factory_notice": "Aquest Zowi està com va eixir de fàbrica. Posa-li un nom!"
   },
   "ScanScreen.qml": {
     "searching_title": "Buscant Zowis...",
@@ -188,7 +198,7 @@
     "tip_achievements": "Els meus assoliments",
     "zowi_apps": "Jocs",
     "projects": "Projectes",
-    "gamepad": "Gamepad",
+    "gamepad": "Comandament",
     "timeline": "Cronologia",
     "zowi_says": "Memòria",
     "mouths": "Pintaboques",
@@ -203,7 +213,8 @@
     "adivinawi": "Endevina",
     "gravity": "La gravetat",
     "hello_world": "Bitbloq I - Hello",
-    "bitbloq_sensors": "Bitbloq II - Sensors"
+    "bitbloq_sensors": "Bitbloq II - Sensors",
+    "project_locked": "Primer supera el quiz de «%1»."
   },
   "WelcomeScreen.qml": {
     "zowi": "ZOWI",
@@ -230,7 +241,7 @@
     "tip_sounds": "Triar un so",
     "tip_speed": "Velocitat: %1. Prem-lo per canviar-la.",
     "connect_robot_first": "Connecta primer el robot per poder jugar.",
-    "title": "Gamepad",
+    "title": "Comandament",
     "subtitle": "Controla el teu robot Zowi",
     "walk_forward": "Caminar endavant",
     "walk_backward": "Caminar enrere",
@@ -265,9 +276,9 @@
     "app_coment": "Controla i programa el teu robot Zowi"
   },
   "ForgetController.qml": {
-    "renaming": "Restaurant el nom de fàbrica «%1»…",
-    "renamed": "Zowi ha restaurat el nom de fàbrica «%1».",
-    "rename_skipped": "No s'ha pogut confirmar el reanomenament de fàbrica. Zowi s'ha oblidat igualment.",
+    "renaming": "Deixant Zowi sense nom…",
+    "renamed": "Zowi s'ha quedat sense nom.",
+    "rename_skipped": "No s'ha pogut deixar Zowi sense nom. S'ha oblidat igualment.",
     "reset_no_zowi": "No hi ha cap Zowi registrat a l'app.",
     "unpair_success": "Zowi s'ha esborrat de l'app i del Bluetooth de l'ordinador.",
     "unpair_app_only": "Zowi s'ha esborrat de l'app, però el Bluetooth de l'ordinador encara el recorda."
@@ -278,7 +289,7 @@
     "quit_game_question": "Hi ha una partida en marxa! Si tanques l'aplicació ara, la partida s'acabarà i perdràs els punts d'aquesta ronda. Vols tancar-la?",
     "quit_game_close": "Tancar",
     "quit_game_stay": "Continuar jugant",
-    "achievements_lock_on": "Els assoliments tornen a bloquejar els moviments i l'editor de boques.",
+    "achievements_lock_on": "Els assoliments tornen a bloquejar els elements de l'aplicació no aconseguits.",
     "achievements_lock_off": "Els assoliments ja no bloquegen res: tot està disponible.",
     "achievements_layer_on": "Els assoliments estan activats.",
     "achievements_layer_off": "Els assoliments estan desactivats.",
@@ -367,7 +378,7 @@
     "cond_calibrated": "Calibra Zowi per primera vegada.",
     "cond_second_launch": "Entra per segona vegada a l'aplicació per aconseguir-ho.",
     "cond_days": "Fes servir l'aplicació durant %1 dies diferents.",
-    "cond_both": "Fes servir el Gamepad i la Cronologia una vegada.",
+    "cond_both": "Fes servir el Comandament i la Cronologia una vegada.",
     "cond_anxious": "Reprodueix fins al final una seqüència de %1 elements a la Cronologia.",
     "cond_in_love": "Aconsegueix %1 punts a Memòria.",
     "cond_mouths": "Arriba al nivell %1 a Pintaboques.",

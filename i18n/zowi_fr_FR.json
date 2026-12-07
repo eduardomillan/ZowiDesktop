@@ -23,7 +23,7 @@
     "restore_already_base": "Zowi est déjà comme à la sortie de l'usine.",
     "restore_progress": "Restauration… %1%",
     "restore_battery_low": "La batterie est inférieure à %1 %. Continuer quand même ?",
-    "forget_confirm": "Zowi sera retiré de l'appli et, si possible, retrouvera son nom d'origine. Veux-tu continuer ?",
+    "forget_confirm": "Zowi sera supprimé de l'application et, si possible, perdra son nom. Veux-tu continuer ?",
     "restore_confirm": "Le programme actuel de Zowi sera remplacé par celui d'origine. Veux-tu continuer ?",
     "restore_confirm_low_battery": "Le programme actuel de Zowi sera remplacé par celui d'origine. La batterie de Zowi est faible (moins de %1%). Veux-tu continuer quand même ?",
     "confirm": "Continuer",
@@ -47,7 +47,7 @@
     "theme_close": "Fermer",
     "language_desc": "Changer la langue de l'application. Vous reviendrez à l'écran d'accueil.",
     "delete_achievements_title": "Effacer les récompenses",
-    "delete_achievements_message": "Tu as décidé d’effacer toutes tes récompenses gagnées avec Zowi ? Si tu les effaces, tu ne pourras pas les récupérer et tu devras tout recommencer à zéro... Mais ça peut être amusant ! Les classements ne sont pas touchés.",
+    "delete_achievements_message": "Tu as décidé d’effacer toutes tes récompenses gagnées avec Zowi ? Les étoiles des projets seront aussi effacées et tu devras réussir leurs quiz à nouveau. Si tu les effaces, tu ne pourras pas les récupérer et tu devras tout recommencer à zéro... Mais ça peut être amusant ! Les classements ne sont pas touchés.",
     "delete_achievements_confirm": "Effacer",
     "delete_achievements_cancel": "Ne pas effacer",
     "delete_achievements_done": "Récompenses effacées !",
@@ -103,7 +103,13 @@
     "usb_no_ports": "Aucun robot détecté sur USB.",
     "usb_refresh": "Actualiser",
     "usb_connect": "Connecter via USB",
-    "usb_select_port": "Sélectionner un port USB"
+    "usb_select_port": "Sélectionner un port USB",
+    "reset": "Réinitialiser Zowi",
+    "reset_desc": "Zowi revient à son état d'usine.",
+    "reset_confirm": "Zowi reviendra à son état d'usine. Tu devras le redémarrer et lui donner un nom de nouveau. Veux-tu continuer ?",
+    "reset_failed": "Impossible de réinitialiser Zowi. Réessaie.",
+    "reset_info": "Terminé ! Zowi est revenu à son état d'usine.\n\n1. Zowi est sur le point de naître, c'est pour ça qu'il reste immobile avec une bouche de bébé. C'est Zowinin !\n2. La prochaine fois que tu te connectes, tu dois le baptiser ! Donne-lui un nom.",
+    "reset_info_ok": "Compris"
   },
   "StatusBar.qml": {
     "tip_player": "Voir le classement",
@@ -131,7 +137,9 @@
     "detail_battery_value": "%1 % (alerte sous %2 %)",
     "config_system_tooltip": "Les réglages du système sont utilisés",
     "config_user_tooltip": "Tes réglages personnels sont utilisés",
-    "config_user_ignored_tooltip": "Tes réglages personnels ne sont pas utilisés : le système ne le permet pas"
+    "config_user_ignored_tooltip": "Tes réglages personnels ne sont pas utilisés : le système ne le permet pas",
+    "unknown_name": "Inconnu",
+    "factory_reset_tooltip": "Zowi réinitialisé (état d'usine)"
   },
   "WizardRenameScreen.qml": {
     "title": "Nommez votre Zowi !",
@@ -148,7 +156,9 @@
     "done": "Terminé ! Le Zowi s'appelle désormais %1.",
     "rename_failed": "Impossible de renommer. Réessayez.",
     "rename_skipped_usb": "Zowi n'a pas confirmé le changement de nom. Il reste « %1 ».",
-    "waiting_data": "En attente des données du robot…"
+    "waiting_data": "En attente des données du robot…",
+    "no_name_notice": "Ce Zowi n'a pas encore de nom. Donne-lui-en un !",
+    "factory_notice": "Ce Zowi est comme à sa sortie d'usine. Donne-lui un nom !"
   },
   "ScanScreen.qml": {
     "searching_title": "Recherche de Zowis…",
@@ -203,7 +213,8 @@
     "adivinawi": "Devinette",
     "gravity": "La gravité",
     "hello_world": "Bitbloq I - Hello",
-    "bitbloq_sensors": "Bitbloq II - Capteurs"
+    "bitbloq_sensors": "Bitbloq II - Capteurs",
+    "project_locked": "Réussis d'abord le quiz de « %1 »."
   },
   "WelcomeScreen.qml": {
     "zowi": "ZOWI",
@@ -230,7 +241,7 @@
     "tip_sounds": "Choisir un son",
     "tip_speed": "Vitesse : %1. Appuie pour la changer.",
     "connect_robot_first": "Connectez d'abord le robot pour jouer.",
-    "title": "Gamepad",
+    "title": "Manette",
     "subtitle": "Contrôlez votre robot Zowi",
     "walk_forward": "Marcher en avant",
     "walk_backward": "Marcher en arrière",
@@ -265,9 +276,9 @@
     "app_coment": "Contrôlez et programmez votre robot Zowi"
   },
   "ForgetController.qml": {
-    "renaming": "Restauration du nom d'usine « %1 »…",
-    "renamed": "Zowi a retrouvé son nom d'usine « %1 ».",
-    "rename_skipped": "Impossible de confirmer le renommage d'usine. Zowi a tout de même été oublié.",
+    "renaming": "Zowi perd son nom…",
+    "renamed": "Zowi n'a plus de nom.",
+    "rename_skipped": "Impossible d'enlever le nom de Zowi. Il a quand même été oublié.",
     "reset_no_zowi": "Aucun Zowi n'est actuellement enregistré dans l'application.",
     "unpair_success": "Zowi a été retiré de l'appli et du Bluetooth de l'ordinateur.",
     "unpair_app_only": "Zowi a été retiré de l'appli, mais le Bluetooth de l'ordinateur s'en souvient encore."
@@ -278,7 +289,7 @@
     "quit_game_question": "Une partie est en cours ! Si tu fermes l'application maintenant, la partie s'arrêtera et tu perdras les points de cette manche. Veux-tu la fermer ?",
     "quit_game_close": "Fermer",
     "quit_game_stay": "Continuer à jouer",
-    "achievements_lock_on": "Les récompenses bloquent de nouveau les mouvements et l'éditeur de bouches.",
+    "achievements_lock_on": "Les récompenses bloquent de nouveau les éléments de l'application non gagnés.",
     "achievements_lock_off": "Les récompenses ne bloquent plus rien : tout est disponible.",
     "achievements_layer_on": "Les récompenses sont activées.",
     "achievements_layer_off": "Les récompenses sont désactivées.",

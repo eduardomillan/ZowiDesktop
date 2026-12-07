@@ -23,7 +23,7 @@
     "restore_already_base": "Zowi is already the way it was when it left the factory.",
     "restore_progress": "Restoring… %1%",
     "restore_battery_low": "Battery is below %1%. Continue anyway?",
-    "forget_confirm": "Zowi will be removed from the app and, if possible, get its factory name back. Do you want to continue?",
+    "forget_confirm": "Zowi will be removed from the app and, if possible, will lose its name. Do you want to continue?",
     "restore_confirm": "The program Zowi has now will be swapped for the original one from the factory. Do you want to continue?",
     "restore_confirm_low_battery": "The program Zowi has now will be swapped for the original one from the factory. Zowi's battery is low (below %1%). Do you want to continue anyway?",
     "confirm": "Continue",
@@ -47,7 +47,7 @@
     "theme_close": "Close",
     "language_desc": "Change the language of the app. You will go back to the start screen.",
     "delete_achievements_title": "Delete achievements",
-    "delete_achievements_message": "Are you sure you want to delete everything you have achieved while playing with Zowi? You will not be able to get it back and you will have to start over... though it could be fun! Rankings are not affected.",
+    "delete_achievements_message": "Are you sure you want to delete everything you have achieved while playing with Zowi? The stars of the projects will go too and you will have to pass their quizzes again. You will not be able to get it back and you will have to start over... though it could be fun! Rankings are not affected.",
     "delete_achievements_confirm": "Delete",
     "delete_achievements_cancel": "Keep them",
     "delete_achievements_done": "Achievements deleted.",
@@ -103,7 +103,13 @@
     "transport_unavailable": "Not available",
     "usb_refresh": "Refresh",
     "usb_connect": "Connect via USB",
-    "usb_select_port": "Select a USB port"
+    "usb_select_port": "Select a USB port",
+    "reset": "Reset Zowi",
+    "reset_desc": "Zowi goes back to its factory state.",
+    "reset_confirm": "Zowi will go back to its factory state. You will need to restart it and give it a name again. Do you want to continue?",
+    "reset_failed": "Zowi could not be reset. Try again.",
+    "reset_info": "Done! Zowi is back to its factory state.\n\n1. Zowi is about to be born, that is why you see it still and with a baby mouth. It is Zowinin!\n2. The next time you connect, you must baptize it! Give it a name.",
+    "reset_info_ok": "Got it"
   },
   "StatusBar.qml": {
     "tip_player": "See the ranking",
@@ -131,7 +137,9 @@
     "detail_battery_value": "%1% (warning below %2%)",
     "config_system_tooltip": "Using the system settings",
     "config_user_tooltip": "Using your own settings",
-    "config_user_ignored_tooltip": "Your own settings are not used: the system does not allow it"
+    "config_user_ignored_tooltip": "Your own settings are not used: the system does not allow it",
+    "unknown_name": "Unknown",
+    "factory_reset_tooltip": "Zowi reset to factory state"
   },
   "WizardRenameScreen.qml": {
     "title": "Name your Zowi!",
@@ -148,7 +156,9 @@
     "done": "Done! Zowi is now called %1.",
     "rename_failed": "Could not rename. Try again.",
     "rename_skipped_usb": "Zowi did not confirm the name change. It stays as \"%1\".",
-    "waiting_data": "Waiting for robot data..."
+    "waiting_data": "Waiting for robot data...",
+    "no_name_notice": "This Zowi has no name yet. Give it one!",
+    "factory_notice": "This Zowi is just as it left the factory. Give it a name!"
   },
   "ScanScreen.qml": {
     "searching_title": "Searching for Zowis...",
@@ -203,7 +213,8 @@
     "adivinawi": "Adivinawi",
     "gravity": "Gravity",
     "hello_world": "Bitbloq I - Hello",
-    "bitbloq_sensors": "Bitbloq II - Sensors"
+    "bitbloq_sensors": "Bitbloq II - Sensors",
+    "project_locked": "First pass the quiz of \"%1\"."
   },
   "WelcomeScreen.qml": {
     "zowi": "ZOWI",
@@ -265,9 +276,9 @@
     "app_coment": "Control and program your Zowi robot"
   },
   "ForgetController.qml": {
-    "renaming": "Restoring factory name \"%1\"…",
-    "renamed": "Zowi restored to factory name \"%1\".",
-    "rename_skipped": "Could not confirm the factory reset name. Zowi was still forgotten.",
+    "renaming": "Taking Zowi's name away…",
+    "renamed": "Zowi has no name now.",
+    "rename_skipped": "Could not remove Zowi's name. It was forgotten anyway.",
     "reset_no_zowi": "No Zowi is currently registered in the app.",
     "unpair_success": "Zowi has been removed from the app and from the computer's Bluetooth.",
     "unpair_app_only": "Zowi has been removed from the app, but the computer's Bluetooth still remembers it."
@@ -278,7 +289,7 @@
     "quit_game_question": "A game is in progress! If you close the app now, the game will end and you'll lose this round's points. Do you want to close it?",
     "quit_game_close": "Close",
     "quit_game_stay": "Keep playing",
-    "achievements_lock_on": "Achievements lock the moves and the mouth editor again.",
+    "achievements_lock_on": "Achievements lock the parts of the app you have not earned again.",
     "achievements_lock_off": "Achievements no longer lock anything: everything is available.",
     "achievements_layer_on": "Achievements are turned on.",
     "achievements_layer_off": "Achievements are turned off.",
