@@ -56,13 +56,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and show a padlock emoticon over them. The Mouths Editor tile had none.
 - **The Timeline movement picker locks the same movements as the Gamepad,** and the keyboard keys for the tiptoe
   swing and the ascending turn wait for their achievements too.
+- **Bigger flags on the start screen,** that grow and shrink with the window; the new `splash_flag_size` setting changes their size.
+- **New start screen.** One big Continue button, Quit as a small link under it, and the languages as a row of round
+  flags at the bottom (the name appears when you point at one). The robot and its animations are the same.
 - **Mouths, Gestures and Sounds are laid out like the projects.** The icons are centred, grow and shrink with the
   window and always fit on the screen, with the last row centred.
 - **Gestures also unlock with achievements.** Nine of the Gamepad gestures (and the Timeline picker) stay locked,
   dimmed with a padlock, until you earn their achievement, as in the original Zowi app.
-- **Buttons that need the robot look the same without it.** In the Gamepad, the Settings options that need a
-  robot and the install button of a project are dimmed to 40 % and show the "not allowed" cursor, like the Mouths
-  Editor tile.
+- **Mouths, Gestures and Sounds can be opened without a robot.** From the Gamepad their buttons always work; inside,
+  the icons are dimmed (with the "not allowed" cursor) until a robot is connected, and light up as soon as it is.
+  The movement and action panels of the Gamepad stay dimmed without a robot.
+- **Buttons that need the robot look the same without it.** In the Gamepad (the panels), the Settings options that need a
+  robot and the install button of a project are dimmed to 40 % like the Mouths Editor tile (the Settings rows also show the "not allowed" cursor).
 - **All buttons react when pressed.** While you press a button or tile it shrinks a little and gets a soft shade
   (the Home tiles, the sounds and every button of the app). How much it shrinks and how dark the shade is can be
   changed with the new `press_effect_scale` and `press_effect_shade` settings.
