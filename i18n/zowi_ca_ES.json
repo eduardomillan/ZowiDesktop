@@ -111,7 +111,12 @@
     "reset_info": "Fet! Zowi ha tornat al seu estat de fàbrica.\n\n1. Zowi està a punt de nàixer, per això el veus quiet i amb boca de bebè. És Zowinin!\n2. La pròxima vegada que et connectes, has de batejar-lo! Posa-li un nom.",
     "reset_info_ok": "Entés",
     "keyboard_global": "Controlar amb el teclat des de qualsevol pantalla",
-    "keyboard_global_desc": "Si ho actives, les tecles de fletxes, W A S D, Q E i les altres mouen Zowi també fora del comandament. Si no, només al comandament."
+    "keyboard_global_desc": "Si ho actives, les tecles de fletxes, W A S D, Q E i les altres mouen Zowi també fora del comandament. Si no, només al comandament.",
+    "quit": "Sortir",
+    "quit_desc": "Tanca l'aplicació.",
+    "quit_confirm": "Vols sortir de l'aplicació?",
+    "quit_confirm_yes": "Sortir",
+    "quit_confirm_no": "Quedar-me"
   },
   "StatusBar.qml": {
     "tip_player": "Veure el rànquing",

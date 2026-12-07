@@ -5,7 +5,7 @@
 > plus an option list: restore firmware, rename Zowi, search updates,
 > calibrate, **change language**, **connect at start-up** (checkbox), theme,
 > delete achievements, forget Zowi, **reset Zowi** (enabled only with a robot connected whose name is not `$`) and
-> Help (external link, `help_url`).
+> Help (external link, `help_url`), Quit (closes the app after asking).
 
 - **File:** `src/views/screens/SettingsScreen.qml`
 - **i18n context:** `"SettingsScreen.qml"`

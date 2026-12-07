@@ -111,7 +111,12 @@
     "reset_info": "Done! Zowi is back to its factory state.\n\n1. Zowi is about to be born, that is why you see it still and with a baby mouth. It is Zowinin!\n2. The next time you connect, you must baptize it! Give it a name.",
     "reset_info_ok": "Got it",
     "keyboard_global": "Control with the keyboard from any screen",
-    "keyboard_global_desc": "If you turn it on, the arrow keys, W A S D, Q E and the other keys move Zowi outside the Gamepad too. If not, only in the Gamepad."
+    "keyboard_global_desc": "If you turn it on, the arrow keys, W A S D, Q E and the other keys move Zowi outside the Gamepad too. If not, only in the Gamepad.",
+    "quit": "Quit",
+    "quit_desc": "Close the app.",
+    "quit_confirm": "Do you want to quit the app?",
+    "quit_confirm_yes": "Quit",
+    "quit_confirm_no": "Stay"
   },
   "StatusBar.qml": {
     "tip_player": "See the ranking",

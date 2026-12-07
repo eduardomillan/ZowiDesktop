@@ -54,6 +54,7 @@ Status:
 | **0.12.0** | M12 | Ten new achievements with configurable thresholds, nine more start-screen animations with a ready flash, all colors configurable and six color themes (`Theme` module) | ✅ |
 | **0.13.0** | M13 | The app no longer connects by itself at start-up (`startup_connect`, `Standby` situation), Connect/Disconnect button in the status bar, robot name on the start screen, `help_url` | 🚧 |
 | **0.13.1** | M13 | The Zowi face in the status bar is the connect button (with confirmation to disconnect), `zowi_cli` switches (`projects unblock`, `quiz-wait`, `achievements layer/locking`) that a running app notices, emoticons on buttons, configurable fading and bigger confirmation dialogs | 🚧 |
+| **0.13.2** | M13 | "Quit" option in Settings; fixes the Windows build of 0.13.1 | 🚧 |
 
 
 ## Architecture

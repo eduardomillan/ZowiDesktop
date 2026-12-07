@@ -344,7 +344,8 @@ ScreenTemplate {
         { key: "achievements",   desc: "achievements_desc",   connGated: false, action: function() { deleteAchievementsDialog.open() } },
         { key: "forget",         desc: "forget_desc",         connGated: false, needsRegistration: true, action: function() { settings.forgetZowi() } },
         { key: "reset",          desc: "reset_desc",          connGated: true,  enabledWhen: function() { return Robot.deviceName !== "$" }, action: function() { settings.resetZowi() } },
-        { key: "help",           desc: "help_desc",           connGated: false, action: function() { Qt.openUrlExternally(Config.get("help_url")) } }
+        { key: "help",           desc: "help_desc",           connGated: false, action: function() { Qt.openUrlExternally(Config.get("help_url")) } },
+        { key: "quit",           desc: "quit_desc",           connGated: false, action: function() { quitConfirm.active = true } }
     ].filter(function(o) { return o.key !== "achievements" || Achievements.enabled })
 
     function restoreFirmware() {
@@ -918,6 +919,17 @@ ScreenTemplate {
         confirmText: tr("confirm")
         cancelText: tr("cancel")
         onConfirmed: settings.startRestore(lowBattery)
+    }
+
+    // Leaving the app asks first.
+    ConfirmOverlay {
+        id: quitConfirm
+        parent: settings
+        anchors.fill: parent
+        titleText: tr("quit_confirm")
+        confirmText: tr("quit_confirm_yes")
+        cancelText: tr("quit_confirm_no")
+        onConfirmed: Qt.quit()
     }
 
     // Restore progress (Phase 2) + low-battery confirmation (Phase 3) rendered

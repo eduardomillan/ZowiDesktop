@@ -101,7 +101,12 @@
     "reset_info": "¡Listo! Zowi ha vuelto a su estado de fábrica.\n\n1. Zowi está a punto de nacer, por eso lo ves quieto y con boca de bebé, ¡es Zowinin!\n2. La próxima vez que te conectes, ¡debes bautizarlo! Ponle un nombre.",
     "reset_info_ok": "Entendido",
     "keyboard_global": "Controlar con el teclado desde cualquier pantalla",
-    "keyboard_global_desc": "Si lo activas, las teclas de flechas, W A S D, Q E y las demás mueven a Zowi también fuera del mando. Si no, solo en el mando."
+    "keyboard_global_desc": "Si lo activas, las teclas de flechas, W A S D, Q E y las demás mueven a Zowi también fuera del mando. Si no, solo en el mando.",
+    "quit": "Salir",
+    "quit_desc": "Cierra la aplicación.",
+    "quit_confirm": "¿Quieres salir de la aplicación?",
+    "quit_confirm_yes": "Salir",
+    "quit_confirm_no": "Quedarme"
   },
   "StatusBar.qml": {
     "tip_player": "Ver el ranking",

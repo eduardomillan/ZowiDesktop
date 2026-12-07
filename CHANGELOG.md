@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-07
+
+### Added
+- **A "Quit" option in Settings,** under Help, that closes the app after asking.
+
+### Fixed
+- **The Windows version builds again** (a test used a letter that the Windows compiler did not understand).
+
 ## [0.13.1] - 2026-12-07
 
 ### Added
