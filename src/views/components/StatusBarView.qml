@@ -36,6 +36,7 @@ Rectangle {
     property string appId: ""
     property string playerName: ""     // current ranking player ("" = hidden)
     property int playerScore: 0         // its total score
+    property bool playerClickable: true // clicking the player chip opens the ranking
     // Configuration layers in use (indicators at the end of the chips): the system
     // file in /etc, and the user file (greyed out when the system does not allow it).
     property bool systemConfig: false
@@ -44,6 +45,7 @@ Rectangle {
     readonly property string baseAppId: "ZOWI_BASE_v2"
 
     signal reconnectClicked()
+    signal playerClicked()
     signal disconnectClicked()
     // The Zowi can be disconnected by the user now (not while firmware is being installed).
     property bool canDisconnect: false
@@ -421,6 +423,14 @@ Rectangle {
             width: playerRow.implicitWidth + Math.round(20 * root.k)
             color: Theme.chipPlayer   // teal green: apart from the battery chip, white and orange read well on it
             border.width: 0
+
+            MouseArea {
+                anchors.fill: parent
+                enabled: root.playerClickable
+                cursorShape: root.playerClickable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: root.playerClicked()
+            }
+            HoverTip { text: root.playerClickable ? root.tr("tip_player") : "" }
 
             Row {
                 id: playerRow

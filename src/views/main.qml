@@ -16,10 +16,33 @@ ApplicationWindow {
     // LliureX/KDE) ignore client-side x/y and honour the minimum size.
     minimumWidth: 480
     minimumHeight: 360
-    width: Math.max(minimumWidth, Screen.width * windowSizeRatio)
-    height: Math.max(minimumHeight, Screen.height * windowSizeRatio)
-    x: Screen.virtualX + (Screen.width - width) / 2
-    y: Screen.virtualY + (Screen.height - height) / 2
+    // Start-up size, computed once. It is also the size "Restore" goes back to
+    // after maximizing (a binding would be lost once the compositor resizes us).
+    readonly property real startWidth: Math.max(minimumWidth, Screen.width * windowSizeRatio)
+    readonly property real startHeight: Math.max(minimumHeight, Screen.height * windowSizeRatio)
+    property real normalWidth: 0
+    property real normalHeight: 0
+    width: startWidth
+    height: startHeight
+    x: Screen.virtualX + (Screen.width - startWidth) / 2
+    y: Screen.virtualY + (Screen.height - startHeight) / 2
+    Component.onCompleted: {
+        normalWidth = startWidth
+        normalHeight = startHeight
+    }
+    // Maximized/full screen -> windowed (double click on the title bar, or the
+    // Restore button): go back to the size the app started with.
+    property int previousVisibility: Window.Windowed
+    onVisibilityChanged: function(newVisibility) {
+        if (newVisibility === Window.Windowed && previousVisibility !== Window.Windowed
+                && previousVisibility !== Window.Hidden && normalWidth > 0) {
+            width = normalWidth
+            height = normalHeight
+            x = Screen.virtualX + (Screen.width - normalWidth) / 2
+            y = Screen.virtualY + (Screen.height - normalHeight) / 2
+        }
+        previousVisibility = newVisibility
+    }
     title: "ZowiDesktop - " + AppVersion + (stack.currentItem && stack.currentItem.screenName ? " - " + stack.currentItem.screenName.replace(/Screen/g, "") : "")
     color: Theme.bgApp
 
@@ -29,6 +52,20 @@ ApplicationWindow {
     property bool waitCursor: false
 
     function tr(source) { return Translator.translate("main.qml", source) }
+
+    // Closing the app while a game is running asks first (Memory / Draw-the-mouths).
+    readonly property bool gameRunning:
+        ZowiDice.state === ZowiDice.stateShowingSequence
+        || ZowiDice.state === ZowiDice.stateWaitingForUser
+        || Mouths.state === Mouths.stateRoundActive
+        || Mouths.state === Mouths.stateRoundSolved
+    property bool quitConfirmed: false
+    onClosing: function(close) {
+        if (gameRunning && !quitConfirmed) {
+            close.accepted = false
+            quitGameDialog.active = true
+        }
+    }
 
     // Open the calibration with its standard wiring. When the trims are saved the
     // calibration is replaced by the celebration screen, which returns to the
@@ -390,6 +427,31 @@ ApplicationWindow {
     // Toggle the DEV overlay from every screen (Ctrl+D). Captured at window
     // scope so it works regardless of which screen has active focus, without
     // colliding with typing the letter "d" (e.g. in the rename field).
+    // Run-time switches of the achievements layer, announced in the message bar
+    // (blue background, yellow letters). Ctrl+Shift+L: do achievements lock content
+    // (gamepad movements, Mouths Editor)? Ctrl+Shift+A: is the whole layer on?
+    // Only exist when the system file sets `achievements_allow_shortcuts` to true.
+    Shortcut {
+        sequence: "Ctrl+Shift+L"
+        enabled: Achievements.shortcutsAllowed
+        context: Qt.WindowShortcut
+        onActivated: {
+            var on = Achievements.toggleLockContent()
+            rootNotice.show(tr(on ? "achievements_lock_on" : "achievements_lock_off"),
+                            Theme.bgNotice, Theme.textNotice)
+        }
+    }
+    Shortcut {
+        sequence: "Ctrl+Shift+A"
+        enabled: Achievements.shortcutsAllowed
+        context: Qt.WindowShortcut
+        onActivated: {
+            var on = Achievements.toggleEnabled()
+            rootNotice.show(tr(on ? "achievements_layer_on" : "achievements_layer_off"),
+                            Theme.bgNotice, Theme.textNotice)
+        }
+    }
+
     Shortcut {
         sequence: "Ctrl+D"
         context: Qt.WindowShortcut
@@ -404,6 +466,21 @@ ApplicationWindow {
     // arrive together) and the hint shown when a locked control is pressed.
     AchievementTexts { id: achievementTexts }
     AchievementUnlockDialog { id: achievementDialog }
+
+    ConfirmOverlay {
+        id: quitGameDialog
+        anchors.fill: parent
+        z: 200
+        titleText: main.tr("quit_game_question")
+        confirmText: main.tr("quit_game_close")
+        cancelText: main.tr("quit_game_stay")
+        onConfirmed: {
+            ZowiDice.resetGame()
+            Mouths.resetGame()
+            main.quitConfirmed = true
+            main.close()
+        }
+    }
 
     // TB13: a different Zowi than the registered one answered on the USB cable.
     // Asks on whatever screen the user is; nothing changes until they confirm.

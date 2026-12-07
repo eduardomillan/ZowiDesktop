@@ -44,6 +44,18 @@ StatusBarView {
     appId: connected ? (Robot.appId || "") : ""
     playerName: rankingPlayer
     playerScore: rankingScore
+    // The ranking opens from the player chip, but not in the middle of a game round.
+    readonly property bool gameRunning:
+        (typeof ZowiDice !== "undefined" && (ZowiDice.state === ZowiDice.stateShowingSequence
+                                              || ZowiDice.state === ZowiDice.stateWaitingForUser))
+        || (typeof Mouths !== "undefined" && (Mouths.state === Mouths.stateRoundActive
+                                               || Mouths.state === Mouths.stateRoundSolved))
+    playerClickable: !gameRunning
+    onPlayerClicked: statusRanking.showList()
+    RankingDialog {
+        id: statusRanking
+        onClosed: refresh()
+    }
 
     // Optional configuration files (see CONFIG_HOWTO.md).
     systemConfig: Config.systemConfigFound
