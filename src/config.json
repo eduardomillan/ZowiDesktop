@@ -89,6 +89,7 @@
     "press_effect_scale": "0.95",
     "press_effect_shade": "0.12",
     "projects_progressive_unlock": "true",
+    "projects_quiz_wait": "true",
     "ranking_enabled": "true",
     "ranking_online_allowed": "true",
     "ranking_online_read_url": "https://zowi-ranking.eduardo-millan.workers.dev/ranking.json",

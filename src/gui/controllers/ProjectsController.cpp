@@ -9,6 +9,7 @@
 #include <QFile>
 #include <zowi/project_model.h>
 #include <zowi/projects_progress.h>
+#include <zowi/connection_rules.h>
 
 namespace {
 
@@ -44,6 +45,7 @@ std::optional<QJsonObject> readJsonObject(const QString &rel) {
 ProjectsController::ProjectsController(TranslatorController *translator, SessionController *session, QObject *parent)
     : QObject(parent), m_translator(translator), m_session(session)
 {
+    // `zowi_cli projects quiz-wait off` leaves this choice in the session.
     m_projectsStore.setLogCallback([this](zowi::ProjectsStore::LogLevel level, const std::string &msg) {
         if (level == zowi::ProjectsStore::LogLevel::Warning)
             qWarning("ProjectsStore: %s", msg.c_str());
@@ -236,7 +238,21 @@ bool ProjectsController::isCompleted(const QString &id) const {
     return m_session->getString(QString::fromStdString(key)) == "true";
 }
 
+void ProjectsController::configureQuizBlocking(bool configValue, bool definedByOverride) {
+    const QString choice = m_session->getString(QStringLiteral("adminQuizBlocking"));
+    const bool has = choice == QLatin1String("true") || choice == QLatin1String("false");
+    m_quizBlocking = zowi::resolveAdminSwitch(definedByOverride, configValue, has, choice == QLatin1String("true"));
+}
+
+bool ProjectsController::toggleQuizBlocking() {
+    m_quizBlocking = !m_quizBlocking;
+    ++m_revision;
+    emit projectsChanged();
+    return m_quizBlocking;
+}
+
 bool ProjectsController::isQuizBlocked(const QString &id) const {
+    if (!m_quizBlocking) return false;
     std::string key = id.toStdString() + "_project_quiz_blockade";
     QString value = m_session->getString(QString::fromStdString(key));
     if (value.isEmpty()) return false;
@@ -247,6 +263,7 @@ bool ProjectsController::isQuizBlocked(const QString &id) const {
 }
 
 int ProjectsController::getBlockadeRemainingMs(const QString &id) const {
+    if (!m_quizBlocking) return 0;
     std::string key = id.toStdString() + "_project_quiz_blockade";
     QString value = m_session->getString(QString::fromStdString(key));
     if (value.isEmpty()) return 0;
@@ -259,6 +276,7 @@ int ProjectsController::getBlockadeRemainingMs(const QString &id) const {
 }
 
 void ProjectsController::blockQuiz(const QString &id, int durationMs) {
+    if (!m_quizBlocking) return;
     std::string key = id.toStdString() + "_project_quiz_blockade";
     long long until = QDateTime::currentMSecsSinceEpoch() + durationMs;
     m_session->saveString(QString::fromStdString(key), QString::number(until));

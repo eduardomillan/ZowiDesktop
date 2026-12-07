@@ -48,6 +48,13 @@ bool resolveStartupConnect(bool definedBySystem, bool configValue,
     return sessionChoice;
 }
 
+bool resolveAdminSwitch(bool definedByOverride, bool configValue,
+                        bool hasSessionChoice, bool sessionChoice)
+{
+    if (definedByOverride || !hasSessionChoice) return configValue;
+    return sessionChoice;
+}
+
 bool LowBatteryRule::update(float level)
 {
     if (!isLow(level)) {

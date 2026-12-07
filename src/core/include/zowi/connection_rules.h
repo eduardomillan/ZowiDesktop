@@ -52,6 +52,12 @@ Situation computeSituation(const SituationInputs &in);
 bool resolveStartupConnect(bool definedBySystem, bool configValue,
                            bool hasSessionChoice, bool sessionChoice);
 
+// Administrator switches (achievements layer / content locking / quiz waiting time).
+// Priority: system file > environment > user file (any of them defining the key wins)
+// > the choice left in the session by `zowi_cli` > the compiled default.
+bool resolveAdminSwitch(bool definedByOverride, bool configValue,
+                        bool hasSessionChoice, bool sessionChoice);
+
 // Low battery: one threshold, warn once per drop. update() returns true only
 // the first time the level is below the threshold; it re-arms when the level
 // recovers or becomes unknown (negative), or on rearm() (e.g. disconnect).

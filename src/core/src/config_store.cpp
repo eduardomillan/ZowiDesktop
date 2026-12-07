@@ -222,7 +222,14 @@ void ConfigStore::applyOverrides(const ConfigLayers &layers) {
     const bool allowUser = switchValue(kAllowUserKey);
     const bool allowEnv = switchValue(kAllowEnvKey);
 
-    if (allowUser) mergeObject(m_data, readObject(userPath), true);
+    m_overrideKeys.clear();
+    if (allowUser) {
+        const nlohmann::json user = readObject(userPath);
+        mergeObject(m_data, user, true);
+        if (user.is_object())
+            for (auto it = user.begin(); it != user.end(); ++it)
+                if (!isAllowKey(it.key())) m_overrideKeys.insert(it.key());
+    }
 
     if (allowEnv) {
         std::set<std::string> candidates;
@@ -231,7 +238,7 @@ void ConfigStore::applyOverrides(const ConfigLayers &layers) {
         for (const auto &key : candidates) {
             if (isAllowKey(key)) continue;
             const std::string value = getEnv(envNameFor(key));
-            if (!value.empty()) m_data[key] = value;
+            if (!value.empty()) { m_data[key] = value; m_overrideKeys.insert(key); }
         }
     }
 
@@ -239,6 +246,7 @@ void ConfigStore::applyOverrides(const ConfigLayers &layers) {
     for (auto it = system.begin(); it != system.end(); ++it) {
         m_data[it.key()] = it.value();
         m_systemKeys.insert(it.key());
+        m_overrideKeys.insert(it.key());
     }
 }
 

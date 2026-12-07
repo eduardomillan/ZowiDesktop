@@ -33,6 +33,15 @@ public:
     Q_INVOKABLE QString projectTitleForAchievement(const QString &achievementId) const;
     // Ids of the achievements that passing a project quiz awards.
     QStringList quizAchievementIds() const;
+    // Run-time switch of the time blockade after failing a quiz (Ctrl+Shift+Q, only when
+    // the system file allows the achievements shortcuts). Off: nothing is blocked and
+    // nothing new gets blocked. Not saved.
+    Q_PROPERTY(bool quizBlocking READ quizBlocking NOTIFY projectsChanged)
+    bool quizBlocking() const { return m_quizBlocking; }
+    Q_INVOKABLE bool toggleQuizBlocking();
+    // `projects_quiz_wait` and where it comes from: an override layer (system > environment > user) wins over
+    // the choice `zowi_cli projects quiz-wait` left in the session, which wins over the compiled default.
+    void configureQuizBlocking(bool configValue, bool definedByOverride);
     Q_INVOKABLE bool isQuizBlocked(const QString &id) const;
     Q_INVOKABLE int getBlockadeRemainingMs(const QString &id) const;
     Q_INVOKABLE void blockQuiz(const QString &id, int durationMs);
@@ -63,4 +72,5 @@ private:
     SessionController *m_session;
     QString m_baseUrl;
     int m_revision = 0;
+    bool m_quizBlocking = true;
 };

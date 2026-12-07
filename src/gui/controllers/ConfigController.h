@@ -22,6 +22,7 @@ public:
     Q_INVOKABLE QString get(const QString &key) const;
     // The system config file defines this key (nothing below it can change it).
     bool definedBySystem(const QString &key) const { return m_store.definedBySystem(key.toStdString()); }
+    bool definedByOverride(const QString &key) const { return m_store.definedByOverride(key.toStdString()); }
     // Every key of the merged configuration (compiled defaults and the override layers).
     QStringList keys() const;
     bool devMode() const;

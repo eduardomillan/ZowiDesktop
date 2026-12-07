@@ -67,6 +67,11 @@ public:
     // no lower layer or user choice can change it.
     bool definedBySystem(const std::string &key) const { return m_systemKeys.count(key) > 0; }
 
+    // True when any override layer in effect (system file, environment or user file) defines the key
+    // (the last applyOverrides()). Used for the switches that a session choice may only
+    // fill in: system > environment > user > session choice > compiled default.
+    bool definedByOverride(const std::string &key) const { return m_overrideKeys.count(key) > 0; }
+
     static std::string defaultSystemConfigPath();  // /etc/ZowiDesktop/config.json
     static std::string defaultUserConfigPath();    // <config dir>/ZowiDesktop/config.json
     static std::string envNameFor(const std::string &key);  // "ranking_enabled" -> ZOWI_RANKING_ENABLED
@@ -74,6 +79,7 @@ public:
 private:
     nlohmann::json m_data;
     std::set<std::string> m_systemKeys;
+    std::set<std::string> m_overrideKeys;
 };
 
 } // namespace zowi

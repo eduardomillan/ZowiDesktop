@@ -169,6 +169,14 @@ static void testStandbyAndStartupConnect()
     un.awaitingConnect = true;
     assert(computeSituation(un) == Situation::Unregistered);
 
+    // resolveAdminSwitch: a config override layer > session choice > compiled default.
+    assert(resolveAdminSwitch(true, true, true, false) == true);    // override wins over the session
+    assert(resolveAdminSwitch(true, false, true, true) == false);
+    assert(resolveAdminSwitch(false, true, true, false) == false);  // no override: the session choice
+    assert(resolveAdminSwitch(false, false, true, true) == true);
+    assert(resolveAdminSwitch(false, true, false, false) == true);  // no choice: the config value
+    assert(resolveAdminSwitch(false, false, false, true) == false);
+
     // resolveStartupConnect: system > session choice > config layers.
     assert(resolveStartupConnect(false, false, false, false) == false);
     assert(resolveStartupConnect(false, true, false, false) == true);

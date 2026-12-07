@@ -106,6 +106,7 @@ QString openLogFile()
 #include "controllers/CalibrationSessionController.h"
 #include "controllers/CommandsController.h"
 #include "controllers/ProjectsController.h"
+#include <zowi/connection_rules.h>
 #include "controllers/ZowiDiceController.h"
 #include "controllers/MouthsGameController.h"
 #include "controllers/TimelineController.h"
@@ -183,11 +184,25 @@ int main(int argc, char *argv[])
     CalibrationSessionController calibration;
     CommandsController commands;
     ProjectsController projects(&translator, &session);
+    projects.configureQuizBlocking(zowi::ConfigStore::parseBool(config.get("projects_quiz_wait").toStdString(), true),
+                                   config.definedByOverride("projects_quiz_wait"));
     ZowiDiceController zowiDice;
     MouthsGameController mouths;
     TimelineController timeline;
     RankingController ranking(zowi::ConfigStore::parseBool(config.get("ranking_enabled").toStdString(), true));
-    AchievementsController achievements(AchievementsController::settingsFrom(config));
+    // `zowi_cli achievements layer|locking on|off` leave a choice in the session ("true" /
+    // "false"). It only fills in what no override layer (system file, environment, user
+    // file) defines: system > user > session > compiled default (zowi::resolveAdminSwitch).
+    auto achievementsSettings = AchievementsController::settingsFrom(config);
+    const auto adminChoice = [&session, &config](const char *sessionKey, const char *configKey, bool &value) {
+        const QString v = session.getString(QString::fromLatin1(sessionKey));
+        const bool has = v == QLatin1String("true") || v == QLatin1String("false");
+        value = zowi::resolveAdminSwitch(config.definedByOverride(QString::fromLatin1(configKey)), value,
+                                         has, v == QLatin1String("true"));
+    };
+    adminChoice("adminAchievementsEnabled", "achievements_enabled", achievementsSettings.enabled);
+    adminChoice("adminAchievementsLockContent", "achievements_lock_content", achievementsSettings.lockContent);
+    AchievementsController achievements(achievementsSettings);
     achievements.setRobotController(&robot);
     achievements.setQuizAchievementIds(projects.quizAchievementIds());
     // Game results that can unlock achievements (Memory, Draw the mouths, Timeline).
