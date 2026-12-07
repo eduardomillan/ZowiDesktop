@@ -106,6 +106,16 @@ Dialog {
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
     }
 
+    ConfirmOverlay {
+        id: deleteConfirm
+        parent: root.contentItem
+        anchors.fill: parent
+        titleText: root.tr("share_delete_question")
+        confirmText: root.tr("share_delete_confirm")
+        cancelText: root.tr("share_delete_keep")
+        onConfirmed: OnlineRanking.deleteEntry()
+    }
+
     ColumnLayout {
         id: dialogContent
         parent: dialogScroll.contentItem
@@ -124,37 +134,45 @@ Dialog {
         }
 
         // ── Tabs: Local / World (only when the world ranking is available) ──
-        Row {
+        Rectangle {
             id: tabRow
             visible: root.mode === "list" && OnlineRanking.available
             Layout.alignment: Qt.AlignHCenter
-            spacing: 8
+            implicitWidth: 300
+            implicitHeight: 44
+            radius: 22
+            color: "transparent"
+            border.color: Theme.accent
+            border.width: 2
 
-            Repeater {
-                model: [ { key: "local", label: root.tr("tab_local") },
-                         { key: "world", label: root.tr("tab_world") } ]
+            Row {
+                anchors.fill: parent
+                anchors.margins: 2
 
-                delegate: Rectangle {
-                    width: 120
-                    height: 34
-                    radius: 17
-                    color: root.tab === modelData.key ? (Theme.accent) : "transparent"
-                    border.color: Theme.accent
-                    border.width: 2
+                Repeater {
+                    model: [ { key: "local", label: "\uD83C\uDFE0  " + root.tr("tab_local") },
+                             { key: "world", label: "\uD83C\uDF0D  " + root.tr("tab_world") } ]
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: modelData.label
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: root.tab === modelData.key ? Theme.textInverse : (Theme.primary)
-                    }
-                    MouseArea {
-                        cursorShape: Qt.PointingHandCursor
-                        anchors.fill: parent
-                        onClicked: {
-                            root.tab = modelData.key
-                            if (modelData.key === "world") OnlineRanking.refresh()
+                    delegate: Rectangle {
+                        width: parent.width / 2
+                        height: parent.height
+                        radius: 20
+                        color: root.tab === modelData.key ? Theme.accent : "transparent"
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            font.pixelSize: 15
+                            font.bold: true
+                            color: root.tab === modelData.key ? Theme.textInverse : Theme.primary
+                        }
+                        MouseArea {
+                            cursorShape: Qt.PointingHandCursor
+                            anchors.fill: parent
+                            onClicked: {
+                                root.tab = modelData.key
+                                if (modelData.key === "world") OnlineRanking.refresh()
+                            }
                         }
                     }
                 }
@@ -191,7 +209,7 @@ Dialog {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: OnlineRanking.worldState === 3
                     implicitWidth: 150
-                    implicitHeight: 40
+                    implicitHeight: 44
                     text: root.tr("world_retry")
                     contentItem: Text {
                         text: retryBtn.text
@@ -202,7 +220,7 @@ Dialog {
                         verticalAlignment: Text.AlignVCenter
                     }
                     background: Rectangle {
-                        radius: 20
+                        radius: 22
                         color: retryBtn.pressed ? Theme.accentPressed
                                                 : (Theme.accent)
                     }
@@ -324,7 +342,7 @@ Dialog {
                     id: changeBtn
                     visible: OnlineRanking.sharing && OnlineRanking.shareState === 3
                     implicitWidth: 150
-                    implicitHeight: 40
+                    implicitHeight: 44
                     text: root.tr("share_change")
                     contentItem: Text {
                         text: changeBtn.text
@@ -335,7 +353,7 @@ Dialog {
                         verticalAlignment: Text.AlignVCenter
                     }
                     background: Rectangle {
-                        radius: 20
+                        radius: 22
                         color: changeBtn.pressed ? Theme.accentPressed
                                                  : (Theme.accent)
                     }
@@ -343,29 +361,6 @@ Dialog {
                         OnlineRanking.changeTakenNumber()
                         root.refresh()
                     }
-                }
-
-                HandButton {
-                    id: deleteBtn
-                    visible: OnlineRanking.registered
-                    implicitWidth: 220
-                    implicitHeight: 40
-                    text: root.tr("share_delete")
-                    contentItem: Text {
-                        text: deleteBtn.text
-                        color: Theme.dangerStrong
-                        font.bold: true
-                        font.pixelSize: 14
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Rectangle {
-                        radius: 20
-                        color: deleteBtn.pressed ? Theme.bgDangerPressed : "transparent"
-                        border.color: Theme.dangerStrong
-                        border.width: 2
-                    }
-                    onClicked: OnlineRanking.deleteEntry()
                 }
             }
         }
@@ -475,7 +470,7 @@ Dialog {
 
             HandButton {
                 id: newBtn
-                implicitWidth: root.allPlayers.length > 1 ? 150 : 200
+                implicitWidth: 150
                 implicitHeight: 44
                 text: root.tr("new_player")
                 contentItem: Text {
@@ -678,32 +673,59 @@ Dialog {
             }
         }
 
-        HandButton {
-            id: closeBtn
+        Row {
             Layout.alignment: Qt.AlignHCenter
-            implicitWidth: 160
-            implicitHeight: 44
-            text: root.mode === "list" ? root.tr("close") : root.tr("back")
+            spacing: 12
 
-            contentItem: Text {
-                text: closeBtn.text
-                color: Theme.primary
-                font.bold: true
-                font.pixelSize: 16
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
+            HandButton {
+                id: deleteBtn
+                visible: root.worldTab && OnlineRanking.canShare && OnlineRanking.registered
+                implicitWidth: 150
+                implicitHeight: 44
+                text: root.tr("share_delete")
+                contentItem: Text {
+                    text: deleteBtn.text
+                    color: Theme.dangerStrong
+                    font.bold: true
+                    font.pixelSize: 15
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    radius: 22
+                    color: deleteBtn.pressed ? Theme.bgDangerPressed : "transparent"
+                    border.color: Theme.dangerStrong
+                    border.width: 2
+                }
+                onClicked: deleteConfirm.active = true
             }
 
-            background: Rectangle {
-                radius: 22
-                color: closeBtn.pressed ? Theme.bgHover : "transparent"
-                border.color: Theme.accent
-                border.width: 2
-            }
+            HandButton {
+                id: closeBtn
+                implicitWidth: 150
+                implicitHeight: 44
+                text: root.mode === "list" ? root.tr("close") : root.tr("back")
 
-            onClicked: {
-                if (root.mode === "list") root.close()
-                else root.mode = "list"
+                contentItem: Text {
+                    text: closeBtn.text
+                    color: Theme.primary
+                    font.bold: true
+                    font.pixelSize: 15
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                background: Rectangle {
+                    radius: 22
+                    color: closeBtn.pressed ? Theme.bgHover : "transparent"
+                    border.color: Theme.accent
+                    border.width: 2
+                }
+
+                onClicked: {
+                    if (root.mode === "list") root.close()
+                    else root.mode = "list"
+                }
             }
         }
     }
