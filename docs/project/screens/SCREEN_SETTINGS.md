@@ -26,6 +26,7 @@
 | `forgetCompleted()` | "Forget" flow finished | `main.qml`: replace→ Welcome |
 | `calibrationRequested()` | "Calibrate" option | `main.qml`: push→ Calibration |
 | `themeDialog` | "Theme" option | Dialog in `SettingsScreen.qml`: one row per theme (`Theme.themeIds()`) with five sample colors; choosing applies it (`Theme.applyTheme`), saves `theme` in `Session` and closes. See `COLORS_HOWTO.md` |
+| `keyboard_global` option | "Control with the keyboard from any screen" row | Toggle row (☐/☑); the state lives in `main.qml` (`GlobalKeyControl`), saved in the session as `keyboardGlobalControl`, default `keyboard_global_control`. See `SCREEN_PAD.md` |
 | `startup_connect` option | "Connect to the robot at start-up" row | Toggle row (☐/☑) bound to `Robot.startupConnect`, saved in the session; locked (with an explanation) when the system config file defines `startup_connect`. See `CONFIG_HOWTO.md` |
 | `languageRequested()` | "Language" option | `main.qml`: replace the **whole stack** (`stack.replace(null, …)`) with Splash, where the language is picked; "Continue" then goes to Home again (registered Zowi, wizard flag and connection untouched) |
 

@@ -91,7 +91,7 @@ the robot **even when the Gamepad screen is not on screen**.
 
 ## Keyboard control
 
-> **Done (TN16):** the shared map is `zowi::keyTokenForChar` in `src/core`, used by both CLI readers and by `PadScreen.qml`. What is left is the "from any screen" Settings option below.
+> **Done (TN16):** the shared map is `zowi::keyTokenForChar` in `src/core`, used by both CLI readers and by `PadScreen.qml`. The "from any screen" Settings option is done too (TC32: `GlobalKeyControl`, `KeyActions`, keys `keyboard_global_control` / session `keyboardGlobalControl`); it is for the keyboard only, the physical controller is still open.
 
 A second feature, independent of having a controller: drive the robot from the
 **keyboard** in the app, with the same keys as the CLI `control` command.
@@ -101,7 +101,7 @@ A second feature, independent of having a controller: drive the robot from the
   them into logical tokens (`up`, `down`, `left`, `right`, `turn_left`,
   `turn_right`, `speed_up`, `speed_down`, `quit`); the minigame in
   `src/cli/main.cpp` adds the mnemonic action letters (`j` jump, `u` up/down,
-  `v` swing, `t` tiptoe swing, `f`/`r` flapping, `b`/`g` bend, `k`/`o` shake leg,
+  `v` swing, `t` tiptoe swing, `f`/`r` flapping, `b`/`g` bend, `k`/`o` shake leg, `z` jitter,
   `1`/`2`/`3` crusaito / ascending turn).
 - **Why the primitives cannot be called as they are:** they read the terminal,
   which only exists in the CLI. The GUI receives Qt key events

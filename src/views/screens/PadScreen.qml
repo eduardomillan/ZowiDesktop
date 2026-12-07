@@ -104,40 +104,16 @@ ScreenTemplate {
     }
     onActiveFocusChanged: if (!activeFocus) releaseHeldKey()
 
+    KeyActions { id: keyActions }
+
     function keyActionFor(token) {
-        switch (token) {
-        case "up":        return { cmd: Commands.walkForward(currentSpeed), name: tr("walk_forward") }
-        case "down":      return { cmd: Commands.walkBackward(currentSpeed), name: tr("walk_backward") }
-        case "left":      return { cmd: Commands.moonwalkerLeft(currentSpeed, 30), name: tr("moonwalker_left") }
-        case "right":     return { cmd: Commands.moonwalkerRight(currentSpeed, 30), name: tr("moonwalker_right") }
-        case "turn_left": return { cmd: Commands.turnLeft(currentSpeed), name: tr("turn_left") }
-        case "turn_right":return { cmd: Commands.turnRight(currentSpeed), name: tr("turn_right") }
-        case "move_5":    return { cmd: Commands.updown(currentSpeed, 15), name: tr("updown") }
-        case "move_8":    return { cmd: Commands.swing(currentSpeed, 15), name: tr("swing"), ach: "swing" }
-        case "move_9":    return { cmd: Commands.crusaitoForward(currentSpeed, 30), name: tr("crusaito"), ach: "crusaito" }
-        case "move_10":   return { cmd: Commands.crusaitoBackward(currentSpeed, 30), name: tr("crusaito"), ach: "crusaito" }
-        case "move_11":   return { cmd: Commands.jump(currentSpeed), name: token }
-        case "move_12":   return { cmd: Commands.flappingLeft(currentSpeed, 30), name: tr("flapping"), ach: "flapping" }
-        case "move_13":   return { cmd: Commands.flappingRight(currentSpeed, 30), name: tr("flapping"), ach: "flapping" }
-        case "move_14":   return { cmd: Commands.tiptoeSwing(currentSpeed, 15), name: token, ach: "tip_toe" }
-        case "move_15":   return { cmd: Commands.bendForward(currentSpeed), name: tr("bend") }
-        case "move_16":   return { cmd: Commands.bendBackward(currentSpeed), name: tr("bend") }
-        case "move_17":   return { cmd: Commands.shakeLegLeft(currentSpeed), name: tr("shake_leg"), ach: "shake_leg" }
-        case "move_18":   return { cmd: Commands.shakeLegRight(currentSpeed), name: tr("shake_leg"), ach: "shake_leg" }
-        case "move_20":   return { cmd: Commands.ascendingTurn(currentSpeed, 15), name: token, ach: "ascending_turn" }
-        }
-        return null
+        var a = keyActions.actionFor(token, currentSpeed)
+        if (!a) return null
+        a.name = tr(a.nameKey)
+        return a
     }
 
-    function tokenForKeyEvent(event) {
-        switch (event.key) {
-        case Qt.Key_Up:    return "up"
-        case Qt.Key_Down:  return "down"
-        case Qt.Key_Left:  return "left"
-        case Qt.Key_Right: return "right"
-        }
-        return Commands.keyToken(event.text)
-    }
+    function tokenForKeyEvent(event) { return keyActions.tokenFor(event) }
 
     function changeSpeed(faster) {
         var order = [2000, 1000, 700]
@@ -157,7 +133,12 @@ ScreenTemplate {
         if (token === "") return
         event.accepted = true
         if (!Robot.connected) { noRobotNotice.show(tr("connect_robot_first")); return }
-        if (token === "speed_up" || token === "speed_down") { changeSpeed(token === "speed_up"); return }
+        if (token === "speed_up" || token === "speed_down") {
+            changeSpeed(token === "speed_up")
+            keyNotice.show(tr("key_speed").arg(speedName), Theme.bgKeyNotice, Theme.textKeyNotice)
+            if (keyEffectOn) keyEffect.play(keyActions.speedIcon(currentSpeed))
+            return
+        }
         if (heldKey !== -1) return          // one key at a time, like the buttons
         var action = keyActionFor(token)
         if (!action) return
@@ -167,6 +148,8 @@ ScreenTemplate {
         }
         heldKey = event.key
         heldToken = token
+        keyNotice.show(action.name, Theme.bgKeyNotice, Theme.textKeyNotice)
+        if (keyEffectOn && action.icon) keyEffect.play(action.icon)
         startHold(action.cmd, action.name)
     }
     Keys.onReleased: function(event) {
@@ -510,6 +493,9 @@ ScreenTemplate {
                     height: 80
                     Image {
                         id: jitterBtn
+                        // Lit while its keyboard key is held (same image as a mouse press).
+                        property bool keyHeld: pad.heldToken === "move_19"
+                        onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_jitter_button.png" : "qrc:/images/android/pad_jitter_button.png"
                         HoverTip { text: tr("jitter") }
                         width: 80
                         height: 80
@@ -810,6 +796,16 @@ ScreenTemplate {
 
     // Without a robot the screen can be looked at but not used: every press on
     // it explains why (movements, gestures, mouths, sounds, speed).
+    KeyEffect { id: keyEffect }
+    readonly property bool keyEffectOn: Session.getString("keyboardGlobalControl", Config.get("keyboard_global_control")) === "true"
+
+    // One notice per key pressed: orange letters on white, naming what the robot is doing.
+    MessageBar {
+        id: keyNotice
+        parent: pad
+        z: 100
+        duration: 1200
+    }
     MessageBar {
         id: noRobotNotice
         parent: pad

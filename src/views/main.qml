@@ -214,6 +214,11 @@ ApplicationWindow {
     }
 
     function connectSettings(settings) {
+        settings.keyboardGlobal = keyControl.userEnabled
+        settings.keyboardGlobalChanged2.connect(function(on) {
+            keyControl.userEnabled = on
+            Session.saveString("keyboardGlobalControl", on ? "true" : "false")
+        })
         settings.backClicked.connect(function() {
             stack.pop()
         })
@@ -448,9 +453,22 @@ ApplicationWindow {
         }
     }
 
+    // Keyboard control from any screen (Settings option): the keys that no control
+    // used reach this handler through the stack.
+    GlobalKeyControl {
+        id: keyControl
+        onKeyIcon: function(source) { keyEffect.play(source) }
+        onKeyNotice: function(text) { rootNotice.duration = 1200; rootNotice.show(text, Theme.bgKeyNotice, Theme.textKeyNotice) }
+        screenName: stack.currentItem && stack.currentItem.screenName ? stack.currentItem.screenName : ""
+        // Dialogs live in the overlay, outside the stack, so their keys never get here.
+    }
+
     StackView {
         id: stack
         anchors.fill: parent
+        focus: true
+        Keys.onPressed: function(event) { keyControl.handlePressed(event) }
+        Keys.onReleased: function(event) { keyControl.handleReleased(event) }
         initialItem: SplashScreen {
             Component.onCompleted: connectSplash(this)
         }
@@ -512,6 +530,8 @@ ApplicationWindow {
         context: Qt.WindowShortcut
         onActivated: Config.devOverlayVisible = !Config.devOverlayVisible
     }
+
+    KeyEffect { id: keyEffect }
 
     MessageBar {
         id: rootNotice

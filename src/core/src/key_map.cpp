@@ -26,6 +26,7 @@ std::string keyTokenForChar(char32_t ch)
         case U'g': return "move_16";  // bend-backward
         case U'k': return "move_17";  // shake-leg-left
         case U'o': return "move_18";  // shake-leg-right
+        case U'z': return "move_19";  // jitter
         // The three actions without a mnemonic letter.
         case U'1': return "move_9";   // crusaito-forward
         case U'2': return "move_10";  // crusaito-backward

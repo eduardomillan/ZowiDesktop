@@ -72,6 +72,7 @@ are mapped in `PadScreen.qml`.
 | `F` · `R` | Flapping left · right |
 | `B` · `G` | Bend forward · backward |
 | `K` · `O` | Shake leg left · right |
+| `Z` | Jitter |
 | `1` · `2` · `3` | Crusaito forward · backward · ascending turn |
 
 - Hold a key to repeat, like holding a button; one key at a time. Keys with
@@ -85,8 +86,7 @@ are mapped in `PadScreen.qml`.
 - **Visual feedback:** the button of a held key shows its pressed image (the same as a mouse press: direction, turn and action buttons; `heldToken` / `keyHeld`), and the speed button bumps briefly (`speedFlash`) when `+` / `-` change the speed. Moves without a button (jump, tiptoe swing, ascending turn) show nothing.
 - **Locked buttons:** an action whose achievement is not earned (only while the achievements layer locks content: shake leg, jitter, swing, flapping, crusaito) is dimmed (40 %) and shows a padlock emoticon (🔒, the `LockBadge` component) over it: 50 % of the button size (it follows the window size), centred and not dimmed. Each locked button sits inside a plain `Item` so the dimming does not reach the padlock (a child inherits its parent's `opacity`).
 - **Stuck keys:** the held key is released (robot stopped) when the screen loses focus or is closed; pressing a button with the mouse gives the focus back to the keyboard.
-- Still pending (M13): the Settings option to drive the robot from any screen
-  (see `.local/GAMEPAD_HOWTO.md`).
+- **From other screens:** the Settings option "Control with the keyboard from any screen" (`keyboard_global_control`, off by default) makes the same keys work on Home, Settings, Sounds, Mouths and Gestures (`GlobalKeyControl`; never in games, projects, the wizard, dialogs or text fields, and only with a robot). The key table is shared in `KeyActions.qml`. With the option on, every key also shows a notice (orange on white) and the button of the key, big in the middle of the window (`KeyEffect`, size `keyboard_effect_size`), also on this screen. The speed set with `+` / `-` is kept separately from this screen's. Still pending: a physical game controller (see `.local/GAMEPAD_HOWTO.md`).
 
 ## Implementation notes
 

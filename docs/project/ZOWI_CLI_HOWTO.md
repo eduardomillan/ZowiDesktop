@@ -799,6 +799,7 @@ and the robot stops 1 s after you release). Letter keys are case-insensitive. Th
 | `G`            | Bend backward       | `M 16 <T>`                 |
 | `K`            | Shake leg left      | `M 17 <T>`                 |
 | `O`            | Shake leg right     | `M 18 <T>`                 |
+| `Z`            | Jitter              | `M 19 <T> 15`              |
 | `1`            | Crusaito forward    | `M 9 <T> 30`               |
 | `2`            | Crusaito backward   | `M 10 <T> 30`              |
 | `3`            | Ascending turn      | `M 20 <T> 15`              |

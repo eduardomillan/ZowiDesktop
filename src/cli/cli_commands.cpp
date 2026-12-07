@@ -898,7 +898,7 @@ int runControl(int argc, char **argv, const ControlArgs &a)
                  "  Actions (hold): j jump  u updown  v swing  t tiptoe-swing\n"
                  "                f flapping-L  r flapping-R  b bend-F  g bend-B\n"
                  "                k shake-leg-L  o shake-leg-R  1 crusaito-F  2 crusaito-B\n"
-                 "                3 ascending-turn\n"
+                 "                z jitter  3 ascending-turn\n"
                  "  +/- speed   ESC/Ctrl+C quit\n";
 
     using clock = std::chrono::steady_clock;

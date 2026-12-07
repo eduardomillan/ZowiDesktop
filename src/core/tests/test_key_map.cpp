@@ -34,10 +34,11 @@ int main()
     expectKey(U'g', "move_16");
     expectKey(U'k', "move_17");
     expectKey(U'o', "move_18");
+    expectKey(U'z', "move_19");
     expectKey(U'3', "move_20");
 
     // Keys with no action.
-    for (char32_t c : {U' ', U'x', U'z', U'0', U'4', U'9', U'\n', U'\x1b', U'ñ'})
+    for (char32_t c : {U' ', U'x', U'y', U'0', U'4', U'9', U'\n', U'\x1b', U'ñ'})
         assert(keyTokenForChar(c).empty());
     return 0;
 }

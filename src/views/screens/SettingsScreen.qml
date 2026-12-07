@@ -323,6 +323,10 @@ ScreenTemplate {
         return Robot.appId === "ZOWI_BASE_v2"
     }
 
+    // Keyboard control of the robot from any screen (see GlobalKeyControl); main.qml owns the state.
+    property bool keyboardGlobal: false
+    signal keyboardGlobalChanged2(bool on)
+
     property var options: [
         { key: "restore",        desc: "restore_desc",        connGated: true,  action: function() { settings.restoreFirmware() }, enabledWhen: function() { return !settings.isBaseFirmware() } },
         { key: "rename",         desc: "rename_desc",         connGated: true,  action: function() { settings.renameRequested() } },
@@ -333,6 +337,9 @@ ScreenTemplate {
           toggle: function() { return Robot.startupConnect },
           lockedWhen: function() { return Robot.startupConnectLocked }, lockedDesc: "startup_connect_locked",
           action: function() { Robot.startupConnect = !Robot.startupConnect } },
+        { key: "keyboard_global", desc: "keyboard_global_desc", connGated: false,
+          toggle: function() { return settings.keyboardGlobal },
+          action: function() { settings.keyboardGlobal = !settings.keyboardGlobal; settings.keyboardGlobalChanged2(settings.keyboardGlobal) } },
         { key: "theme",          desc: "theme_desc",          connGated: false, action: function() { themeDialog.open() } },
         { key: "achievements",   desc: "achievements_desc",   connGated: false, action: function() { deleteAchievementsDialog.open() } },
         { key: "forget",         desc: "forget_desc",         connGated: false, needsRegistration: true, action: function() { settings.forgetZowi() } },

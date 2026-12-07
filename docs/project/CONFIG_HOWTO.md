@@ -250,6 +250,9 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
+| <a id="keyboard_effect_opacity"></a>`keyboard_effect_opacity` | `0.7` | Opacity of that big button (`1` = solid, lower = more transparent). Between `0.1` and `1`; invalid values fall back to `0.7`. While it shows, it looks pressed (pressed image and a small shrink). |
+| <a id="keyboard_effect_size"></a>`keyboard_effect_size` | `0.5` | With the keyboard control option on, the button of the key pressed appears in the middle of the window and grows up to this fraction of the window's shorter side, then fades away. Between `0.1` and `1`; invalid values fall back to `0.5`. |
+| <a id="keyboard_global_control"></a>`keyboard_global_control` | `false` | Default of the Settings option "Control Zowi with the keyboard from any screen". Off: the keys (arrows / `W A S D`, `Q E`, `+` `-` and the action letters) drive the robot only on the Gamepad screen. On: they also work on Home, Settings, Sounds, Mouths and Gestures (never in games, projects, the wizard, dialogs or text fields). The person's own choice is saved in the session and wins over this default. |
 | <a id="know_more"></a>`know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
 | <a id="help_url"></a>`help_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. |
 | <a id="splash_flag_size"></a>`splash_flag_size` | `60` | Diameter, in logical pixels, of the round language flags on the start screen when the window is 600 px tall; it grows and shrinks with the window (from half to 1.6 times this value, and always small enough for the five flags to fit). The selected flag is a little bigger. Kept between `24` and `120`; invalid values fall back to `60`. |
@@ -283,6 +286,7 @@ the developer-only screens. See [COLORS_HOWTO.md](COLORS_HOWTO.md).
 | <a id="color_bg_hover"></a>`color_bg_hover` | `#e0f0e0` | Hover / highlighted rows. |
 | <a id="color_bg_connecting"></a>`color_bg_connecting` | `#eaf2fb` | Status bar while connecting. |
 | <a id="color_bg_connected"></a>`color_bg_connected` | `#e8f5e8` | Connected state backgrounds. |
+| <a id="color_bg_key_notice"></a>`color_bg_key_notice` | `#ffffff` | Message bar background of the notice that names the action of each key pressed (keyboard control). |
 | <a id="color_bg_low_battery"></a>`color_bg_low_battery` | `#fdecea` | Status bar with low battery. |
 | <a id="color_bg_disconnected"></a>`color_bg_disconnected` | `#fff3e0` | Status bar when disconnected. |
 | <a id="color_bg_disabled"></a>`color_bg_disabled` | `#e6e6e6` | Disabled controls. |
@@ -298,6 +302,7 @@ the developer-only screens. See [COLORS_HOWTO.md](COLORS_HOWTO.md).
 | <a id="color_text"></a>`color_text` | `#222222` | Main dark text (the status bar details). |
 | <a id="color_text_secondary"></a>`color_text_secondary` | `#666666` | Secondary grey text (labels). |
 | <a id="color_text_inverse"></a>`color_text_inverse` | `#ffffff` | Text and icons over coloured fills (white). |
+| <a id="color_text_key_notice"></a>`color_text_key_notice` | `#e67e22` | Letters of the keyboard-control notice (orange) on `color_bg_key_notice`. |
 | <a id="color_text_notice"></a>`color_text_notice` | `#f1c40f` | Letters of the informational notices on `color_bg_notice`. |
 | <a id="color_text_on_neutral"></a>`color_text_on_neutral` | `#333333` | Text on neutral buttons. |
 | <a id="color_text_on_warning"></a>`color_text_on_warning` | `#5d3a1a` | Dark brown text on the yellow buttons. |
@@ -359,6 +364,7 @@ Every key, linked to its description.
 - [`color_bg_disabled`](#color_bg_disabled) — Colors
 - [`color_bg_disconnected`](#color_bg_disconnected) — Colors
 - [`color_bg_hover`](#color_bg_hover) — Colors
+- [`color_bg_key_notice`](#color_bg_key_notice) — Colors
 - [`color_bg_low_battery`](#color_bg_low_battery) — Colors
 - [`color_bg_neutral`](#color_bg_neutral) — Colors
 - [`color_bg_notice`](#color_bg_notice) — Colors
@@ -390,6 +396,7 @@ Every key, linked to its description.
 - [`color_surface`](#color_surface) — Colors
 - [`color_text`](#color_text) — Colors
 - [`color_text_inverse`](#color_text_inverse) — Colors
+- [`color_text_key_notice`](#color_text_key_notice) — Colors
 - [`color_text_notice`](#color_text_notice) — Colors
 - [`color_text_on_neutral`](#color_text_on_neutral) — Colors
 - [`color_text_on_warning`](#color_text_on_warning) — Colors
@@ -402,6 +409,9 @@ Every key, linked to its description.
 - [`dev_mode`](#dev_mode) — Logging and development
 - [`factory_firmware_path`](#factory_firmware_path) — Firmware restore
 - [`help_url`](#help_url) — Links and images
+- [`keyboard_effect_opacity`](#keyboard_effect_opacity) — Gamepad and robot
+- [`keyboard_effect_size`](#keyboard_effect_size) — Gamepad and robot
+- [`keyboard_global_control`](#keyboard_global_control) — Gamepad and robot
 - [`know_more`](#know_more) — Links and images
 - [`log_level`](#log_level) — Logging and development
 - [`low_battery_threshold`](#low_battery_threshold) — Connection and robot
