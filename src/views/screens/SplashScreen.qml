@@ -1,8 +1,7 @@
 // SplashScreen: initial screen shown on app launch (also reached from
-// Settings -> Language). Same look and structure as WelcomeScreen: one compact
-// group centred in the window (Zowi image, title, "Desktop", Continue / Quit
-// pills, a row of language pills with their flag, and the "no connection"
-// notice), with the image as the only elastic piece. Sizes scale with the
+// Settings -> Language). A compact layout in three levels (Zowi image, title and "Desktop" on top; one Continue
+// pill with Quit as a quiet text link; at the bottom the "no connection" notice
+// and a row of round language flags), with the image as the only elastic piece. Sizes scale with the
 // window (see `unit`) between sane limits. Everything is in logical pixels and
 // there is no popup, so it behaves the same on X11 and Wayland (incl.
 // fractional scaling).
@@ -37,9 +36,13 @@ FocusScope {
     readonly property int pillHeight: Math.round(clamp(unit * 0.075, 38, 52)) // 45 at 600
     readonly property int pillWidth: Math.round(clamp(width * 0.15, 130, 200)) // 154 at 1024
     readonly property int chipHeight: Math.round(clamp(unit * 0.058, 30, 40))
+    // `splash_flag_size` is the diameter at a 600 px window (unit = 600); it scales with
+    // the window (0.5x to 1.6x) and never so big that the five flags do not fit the width.
+    readonly property int flagBase: { var v = parseInt(Config.get("splash_flag_size")); return isNaN(v) ? 60 : clamp(v, 24, 120) }
+    readonly property int flagSize: Math.round(Math.max(20, Math.min(
+        clamp(flagBase * unit / 600, flagBase * 0.5, flagBase * 1.6),
+        (width - 2 * margin) / 6.6)))
     readonly property int chipFont: Math.round(clamp(unit * 0.023, 12, 17))
-    readonly property bool stackButtons: width < 2 * pillWidth + gap + 2 * margin
-    readonly property bool wideChips: width - 2 * margin >= 640
 
     readonly property var languages: [
         { text: "Español", locale: "es_ES" },
@@ -438,136 +441,51 @@ FocusScope {
             opacity: 0.8
         }
 
-        // Primary / secondary pills, exactly the WelcomeScreen ones.
-        GridLayout {
+        // One main action: Continue. Quit is a quiet text link under it.
+        HandButton {
+            id: continueButton
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: Math.round(splash.gap / 2)
-            columns: splash.stackButtons ? 1 : 2
-            columnSpacing: splash.gap
-            rowSpacing: splash.gap
+            Layout.preferredWidth: splash.pillWidth + Math.round(splash.pillWidth * 0.25)
+            Layout.preferredHeight: splash.pillHeight
+            text: splash.tr("continue")
 
-            HandButton {
-                id: continueButton
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: splash.pillWidth
-                Layout.preferredHeight: splash.pillHeight
-                text: splash.tr("continue")
-
-                contentItem: Text {
-                    text: continueButton.text
-                    font.pixelSize: Math.round(splash.pillHeight * 0.36)
-                    font.bold: true
-                    color: Theme.textInverse
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                background: Rectangle {
-                    radius: height / 2
-                    color: continueButton.pressed ? splash.accentPressed : splash.accent
-                }
-                onClicked: splash.splashFinished()
+            contentItem: Text {
+                text: continueButton.text
+                font.pixelSize: Math.round(splash.pillHeight * 0.38)
+                font.bold: true
+                color: Theme.textInverse
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
             }
-
-            HandButton {
-                id: quitButton
-                visible: Config.get("button_quit_visible") === "true"
-                Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: splash.pillWidth
-                Layout.preferredHeight: splash.pillHeight
-                text: splash.tr("quit")
-
-                contentItem: Text {
-                    text: quitButton.text
-                    font.pixelSize: Math.round(splash.pillHeight * 0.30)
-                    font.bold: true
-                    color: splash.primary
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    opacity: 0.8
-                }
-                background: Rectangle {
-                    radius: height / 2
-                    color: "transparent"
-                    border.color: splash.primary
-                    border.width: 2
-                    opacity: 0.5
-                }
-                onClicked: splash.quitRequested()
+            background: Rectangle {
+                radius: height / 2
+                color: continueButton.pressed ? splash.accentPressed : splash.accent
             }
+            onClicked: splash.splashFinished()
         }
 
-        // Language pills: the selected one is highlighted.
-        ColumnLayout {
+        HandButton {
+            id: quitButton
+            visible: Config.get("button_quit_visible") === "true"
             Layout.alignment: Qt.AlignHCenter
-            spacing: Math.round(splash.gap / 2)
+            text: splash.tr("quit")
+            flat: true
 
-            Text {
-                Layout.alignment: Qt.AlignHCenter
-                text: splash.tr("select_language")
-                color: splash.primary
+            contentItem: Text {
+                text: quitButton.text
                 font.pixelSize: splash.chipFont
+                font.underline: quitButton.hovered
+                color: splash.primary
                 opacity: 0.7
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
             }
-
-            GridLayout {
-                Layout.alignment: Qt.AlignHCenter
-                columns: splash.wideChips ? 5 : 3
-                columnSpacing: 8
-                rowSpacing: 8
-
-                Repeater {
-                    model: splash.languages
-                    delegate: HandButton {
-                        id: chip
-                        readonly property bool selected: splash.currentLocale === modelData.locale
-                        Layout.preferredHeight: splash.chipHeight
-                        Layout.preferredWidth: chipContent.implicitWidth + 2 * Math.round(splash.chipHeight * 0.5)
-                        Layout.alignment: Qt.AlignHCenter
-                        text: modelData.text
-
-                        // Flag first, then the language name.
-                        contentItem: Item {
-                            implicitWidth: chipContent.implicitWidth
-                            Row {
-                                id: chipContent
-                                anchors.centerIn: parent
-                                spacing: Math.round(splash.chipHeight * 0.25)
-
-                                FlagIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    locale: modelData.locale
-                                    width: Math.round(splash.chipHeight * 0.72)
-                                    height: Math.round(width * 2 / 3)
-                                    opacity: chip.selected ? 1.0 : 0.85
-                                }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: chip.text
-                                    font.pixelSize: splash.chipFont
-                                    font.bold: chip.selected
-                                    color: splash.primary
-                                    opacity: chip.selected ? 1.0 : 0.8
-                                }
-                            }
-                        }
-                        background: Rectangle {
-                            radius: height / 2
-                            color: chip.selected ? splash.hover : (chip.hovered ? Qt.lighter(splash.hover, 1.15) : "transparent")
-                            border.color: splash.primary
-                            border.width: chip.selected ? 2 : 1
-                            opacity: chip.selected ? 0.9 : 0.5
-                        }
-                        onClicked: {
-                            if (Translator.currentLocale() !== modelData.locale) {
-                                Translator.load(modelData.locale)
-                                Session.saveString("locale", modelData.locale)
-                            }
-                            splash.currentLocale = Translator.currentLocale()
-                        }
-                    }
-                }
-            }
+            background: Item {}
+            onClicked: splash.quitRequested()
         }
+
+        Item { Layout.fillHeight: true }
 
         // No-connection notice: inside the group (it never covers anything and
         // the group stays centred), same style as before.
@@ -591,6 +509,53 @@ FocusScope {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
+            }
+        }
+
+        // Language: a row of round flags at the bottom. The selected one has an
+        // accent ring and is a little bigger; the name shows as a tooltip.
+        Row {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: Math.round(splash.gap * 0.8)
+
+            Repeater {
+                model: splash.languages
+                delegate: HandButton {
+                    id: chip
+                    readonly property bool selected: splash.currentLocale === modelData.locale
+                    property real d: splash.flagSize + (selected ? Math.round(splash.flagSize * 0.12) : 0)
+                    width: d
+                    height: d
+                    text: modelData.text
+                    anchors.verticalCenter: parent.verticalCenter
+                    Behavior on d { NumberAnimation { duration: 120 } }
+
+                    contentItem: Item {
+                        FlagIcon {
+                            anchors.centerIn: parent
+                            locale: modelData.locale
+                            width: Math.round(chip.d * 0.72)
+                            height: Math.round(width * 2 / 3)
+                            opacity: chip.selected ? 1.0 : (chip.hovered ? 1.0 : 0.7)
+                        }
+                    }
+                    background: Rectangle {
+                        radius: width / 2
+                        color: chip.selected ? splash.hover : (chip.hovered ? Qt.lighter(splash.hover, 1.15) : "transparent")
+                        border.color: chip.selected ? splash.accent : splash.primary
+                        border.width: chip.selected ? 3 : 1
+                        opacity: chip.selected ? 1.0 : 0.5
+                    }
+                    HoverTip { text: chip.text }
+                    Accessible.name: chip.text
+                    onClicked: {
+                        if (Translator.currentLocale() !== modelData.locale) {
+                            Translator.load(modelData.locale)
+                            Session.saveString("locale", modelData.locale)
+                        }
+                        splash.currentLocale = Translator.currentLocale()
+                    }
+                }
             }
         }
 

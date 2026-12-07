@@ -1,7 +1,7 @@
 # SCREEN_SPLASH — SplashScreen.qml
 
-> Initial launch screen: Zowi image/title, Continue / Quit pills, a row of language
-> pills with flags (ES/CA/EN/FR/BG), a "no connection available" banner when neither
+> Initial launch screen: Zowi image/title, a Continue pill with Quit as a text link, a row of round
+> language flags (ES/CA/EN/FR/BG), a "no connection available" banner when neither
 > Bluetooth nor USB is present, and a dev-only "reset" (forget Zowi) button.
 
 - **File:** `src/views/screens/SplashScreen.qml`
@@ -42,21 +42,21 @@
 
 ## Layout and resizing
 
-Same look and structure as [WelcomeScreen](SCREEN_WELCOME.md): **one compact group,
-centred** in the window, in a `ColumnLayout` with an equal flexible gap above and
-below. Top to bottom: Zowi image, "ZOWI" (the registered robot's name instead, when `activeZowiDeviceAddress` and `activeZowiName` are both in the session; shrunk to fit), "Desktop", the Continue / Quit pills, the
-language pills and, when needed, the "no connection" notice. The notice is part of
-the group (it never covers anything and the group stays centred).
+Three levels in one `ColumnLayout`: **top** (the group, slightly above the centre) the Zowi
+image, "ZOWI" (the registered robot's name instead, when `activeZowiDeviceAddress` and
+`activeZowiName` are both in the session; shrunk to fit), "Desktop", the Continue pill and
+the Quit link; a flexible gap; **bottom** the "no connection" notice (when needed) and the
+row of language flags. The notice no longer pushes the robot, because it sits in the bottom
+part. The previous layout is kept as `.local/backups/SplashScreen.qml.bak`.
 
 - **Image:** the only elastic piece; it is big (up to `unit × 0.44`, 264 px at
   1024×600) and shrinks first when the window is short (minimum 40 px). It is loaded
   at its source size (960×960), so it stays sharp with fractional scaling.
-- **Pills:** Continue is the filled accent pill, Quit (only if
-  `button_quit_visible`) the outlined one, as in the Welcome but smaller (≈ 154×45 at
-  1024×600). They sit side by side, or stacked when the window is narrow.
-- **Language:** a row of five pills, **flag + name** (Español, Valencià, English,
-  Français, Български), with the current one highlighted. It wraps to two rows when
-  the window is narrow. Flags are drawn in code by `FlagIcon.qml` (no image files).
+- **Continue / Quit:** Continue is the only filled accent pill (a bit wider than before).
+  Quit (only if `button_quit_visible`) is a quiet text link under it, underlined on hover.
+- **Language:** a row of five **round flags** (diameter `splash_flag_size`, 60 px at a 600 px window, scaled with the window) (no names; the name is a tooltip and the
+  accessible name). The current one has an accent ring and is a little bigger; the others
+  are dimmed and light up on hover. Flags are drawn in code by `FlagIcon.qml`.
 - **Scale:** `unit = min(width, height)`; title `clamp(unit × 0.06, 26, 64)`
   (36 px at 600), tagline `clamp(unit × 0.027, 13, 24)`, gaps, margins and pills
   scale between sane limits.

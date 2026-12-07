@@ -252,6 +252,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 |-----|---------|--------------------|
 | <a id="know_more"></a>`know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
 | <a id="help_url"></a>`help_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. |
+| <a id="splash_flag_size"></a>`splash_flag_size` | `60` | Diameter, in logical pixels, of the round language flags on the start screen when the window is 600 px tall; it grows and shrinks with the window (from half to 1.6 times this value, and always small enough for the five flags to fit). The selected flag is a little bigger. Kept between `24` and `120`; invalid values fall back to `60`. |
 | <a id="splash_image"></a>`splash_image` | `qrc:/images/android/hello_image.png` | Logo on the start screen. |
 | <a id="splash_anim_enabled"></a>`splash_anim_enabled` | `true` | `false` turns off the logo animation on the start screen. |
 | <a id="splash_anim_delay"></a>`splash_anim_delay` | `1000` | Milliseconds between opening the start screen and the first logo animation. |
@@ -419,6 +420,7 @@ Every key, linked to its description.
 - [`splash_anim_cooldown`](#splash_anim_cooldown) — Links and images
 - [`splash_anim_delay`](#splash_anim_delay) — Links and images
 - [`splash_anim_enabled`](#splash_anim_enabled) — Links and images
+- [`splash_flag_size`](#splash_flag_size) — Links and images
 - [`splash_image`](#splash_image) — Links and images
 - [`start_image`](#start_image) — Links and images
 - [`startup_connect`](#startup_connect) — Connection and robot

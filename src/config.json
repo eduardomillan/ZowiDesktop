@@ -92,6 +92,7 @@
     "splash_anim_cooldown": 3000,
     "splash_anim_delay": 1000,
     "splash_anim_enabled": "true",
+    "splash_flag_size": "60",
     "splash_image": "qrc:/images/android/hello_image.png",
     "start_image": "qrc:/images/android/pressed_animation_sleppy_button.png",
     "startup_connect": "false",
