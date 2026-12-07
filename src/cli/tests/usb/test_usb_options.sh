@@ -3,6 +3,8 @@
 # argument parsing (--backend usb, --baud, --tty) and the clean-failure path
 # when no robot is reachable, without requiring real hardware.
 set -euo pipefail
+# `grep -q` closes the pipe early; without this the CLI would die with SIGPIPE (flaky under pipefail).
+trap '' PIPE
 
 CLI="${CLI:-./build/src/cli/zowi_cli}"
 

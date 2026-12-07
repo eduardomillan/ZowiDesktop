@@ -164,7 +164,7 @@ ScreenTemplate {
 
     Rectangle {
         id: movementPad
-        opacity: Robot.connected ? 1.0 : 0.4   // dimmed without a robot, like the Mouths Editor tile
+        opacity: Robot.connected ? 1.0 : Config.dimOpacity   // dimmed without a robot, like the Mouths Editor tile
         anchors {
             left: parent.left
             verticalCenter: parent.verticalCenter
@@ -368,7 +368,7 @@ ScreenTemplate {
 
     Rectangle {
         id: actionPad
-        opacity: Robot.connected ? 1.0 : 0.4
+        opacity: Robot.connected ? 1.0 : Config.dimOpacity
         anchors {
             right: parent.right
             verticalCenter: parent.verticalCenter

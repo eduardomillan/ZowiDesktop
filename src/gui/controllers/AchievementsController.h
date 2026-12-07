@@ -93,6 +93,8 @@ public:
     // It also watches the connection: the first one earns "hello", and the first
     // one over each transport (USB, Bluetooth) counts for "both_ways".
     void setRobotController(RobotController *robot);
+    // Applies the administrator switches (layer on/off, content locking), e.g. after the session changed.
+    void setAdminSwitches(bool enabled, bool lockContent);
     // Achievement ids that passing a project quiz awards (for "top_student").
     void setQuizAchievementIds(const QStringList &ids);
 

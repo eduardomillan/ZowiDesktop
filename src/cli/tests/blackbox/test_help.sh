@@ -2,6 +2,8 @@
 # Black-box smoke test: every CLI subcommand must be documented via --help and
 # must list its expected options. No robot or hardware required.
 set -euo pipefail
+# `grep -q` closes the pipe early; without this the CLI would die with SIGPIPE (flaky under pipefail).
+trap '' PIPE
 
 CLI="${ZOWI_CLI:-build/src/cli/zowi_cli}"
 
@@ -10,8 +12,10 @@ fail() { echo "FAIL: $1" >&2; exit 1; }
 command -v "$CLI" >/dev/null 2>&1 || fail "zowi_cli not found at $CLI (build it first: ./build.sh --cli)"
 
 # Every subcommand must appear in the top-level help.
+# (Captured first: `grep -q` closing the pipe early would kill the CLI with SIGPIPE under pipefail.)
+TOP_HELP="$("$CLI" --help 2>&1)"
 for sub in session translate config ports scan connect rename restore alarm adivinawi disconnect status control calibrate; do
-    "$CLI" --help 2>&1 | grep -qw -- "$sub" \
+    grep -qw -- "$sub" <<<"$TOP_HELP" \
         || fail "top-level --help missing '$sub' subcommand"
 done
 echo "ok: all 14 subcommands are listed in top-level --help"

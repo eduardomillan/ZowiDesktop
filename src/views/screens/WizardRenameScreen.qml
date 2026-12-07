@@ -140,8 +140,8 @@ ScreenTemplate {
             anchors.horizontalCenter: parent.horizontalCenter
             implicitWidth: 260
             height: 56
-            text: wizardRename.renaming ? tr("renaming")
-                  : (Robot.connected ? tr("rename") : tr("wait_pairing"))
+            text: Config.btn("✏️", wizardRename.renaming ? tr("renaming")
+                  : (Robot.connected ? tr("rename") : tr("wait_pairing")))
             enabled: Robot.connected && !wizardRename.renaming && !wizardRename.locked
                      && wizardRename.isValidName(nameField.text.trim())
 

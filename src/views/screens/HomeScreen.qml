@@ -317,7 +317,7 @@ FocusScope {
                                               ? (Theme.borderDisabled)
                                               : (Theme.accent)
                                 border.width: 1
-                                opacity: (!achievementLocked && (isDisabled || (name !== tr("mouths") && name !== tr("timeline") && name !== tr("zowi_says") && name !== tr("gamepad") && !home.robotReady))) ? 0.4 : 1.0
+                                opacity: (!achievementLocked && (isDisabled || (name !== tr("mouths") && name !== tr("timeline") && name !== tr("zowi_says") && name !== tr("gamepad") && !home.robotReady))) ? Config.dimOpacity : 1.0
 
                                 Image {
                                     anchors.centerIn: parent
@@ -465,7 +465,7 @@ FocusScope {
                                                           ? (Theme.accent)
                                                           : (Theme.borderDisabled)
                                             border.width: 1
-                                            opacity: modelData.enabled ? 1.0 : 0.4
+                                            opacity: modelData.enabled ? 1.0 : Config.dimOpacity
 
                                             Image {
                                                 anchors.centerIn: parent

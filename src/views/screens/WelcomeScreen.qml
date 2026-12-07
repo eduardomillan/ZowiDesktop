@@ -54,7 +54,7 @@ Rectangle {
                 id: startButton
                 implicitWidth: 200
                 height: 56
-                text: tr("start")
+                text: Config.btn("🚀", tr("start"))
 
                 contentItem: Text {
                     text: parent.text
@@ -77,7 +77,7 @@ Rectangle {
                 id: knowMoreButton
                 implicitWidth: 200
                 height: 56
-                text: tr("learn_more")
+                text: Config.btn("ℹ️", tr("learn_more"))
 
                 contentItem: Text {
                     text: parent.text

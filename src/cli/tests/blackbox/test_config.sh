@@ -3,6 +3,8 @@
 # The CLI reads src/config.json relative to the current working directory, so
 # this must run from the repository root (the orchestrator ensures that).
 set -euo pipefail
+# `grep -q` closes the pipe early; without this the CLI would die with SIGPIPE (flaky under pipefail).
+trap '' PIPE
 
 CLI="${ZOWI_CLI:-build/src/cli/zowi_cli}"
 

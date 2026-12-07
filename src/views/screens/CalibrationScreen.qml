@@ -216,7 +216,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         id: cancelButton
                         implicitWidth: 200
                         height: root.buttonHeight
-                        text: root.tr("cancel")
+                        text: Config.btn("✖️", root.tr("cancel"))
                         background: Rectangle {
                             color: cancelButton.pressed ? Theme.dangerPressed : Theme.danger
                             radius: 28
@@ -236,7 +236,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         id: continueButton
                         implicitWidth: 200
                         height: root.buttonHeight
-                        text: root.tr("continue")
+                        text: Config.btn("▶️", root.tr("continue"))
                         background: Rectangle {
                             color: continueButton.pressed ? Theme.accentPressed : Theme.accent
                             radius: 28
@@ -313,7 +313,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     anchors.horizontalCenter: parent.horizontalCenter
                     implicitWidth: 260
                     height: 56
-                    text: root.tr("next_step")
+                    text: Config.btn("➡️", root.tr("next_step"))
                     background: Rectangle {
                         color: nextStepButton.pressed ? Theme.accentPressed : Theme.accent
                         radius: 28
@@ -386,7 +386,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                     anchors.horizontalCenter: parent.horizontalCenter
                     implicitWidth: 260
                     height: 56
-                    text: root.tr("finish")
+                    text: Config.btn("✅", root.tr("finish"))
                     background: Rectangle {
                         color: finishButton.pressed ? Theme.accentPressed : Theme.accent
                         radius: 28
@@ -437,7 +437,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         id: testButton
                         implicitWidth: 190
                         height: root.buttonHeight
-                        text: root.tr("test_movement")
+                        text: Config.btn("🧪", root.tr("test_movement"))
                         background: Rectangle {
                             color: testButton.pressed ? Theme.accentPressed : Theme.accent
                             radius: 28
@@ -457,7 +457,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         id: restartButton
                         implicitWidth: 190
                         height: root.buttonHeight
-                        text: root.tr("restart")
+                        text: Config.btn("🔄", root.tr("restart"))
                         background: Rectangle {
                             color: restartButton.pressed ? Theme.warningPressed : Theme.warning
                             radius: 28
@@ -480,7 +480,7 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                         id: confirmButton
                         implicitWidth: 190
                         height: root.buttonHeight
-                        text: root.tr("confirm")
+                        text: Config.btn("✅", root.tr("confirm"))
                         background: Rectangle {
                             color: confirmButton.pressed ? Theme.primaryPressed : Theme.primary
                             radius: 28

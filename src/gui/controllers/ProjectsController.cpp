@@ -239,9 +239,17 @@ bool ProjectsController::isCompleted(const QString &id) const {
 }
 
 void ProjectsController::configureQuizBlocking(bool configValue, bool definedByOverride) {
+    m_quizConfigValue = configValue;
+    m_quizDefinedByOverride = definedByOverride;
     const QString choice = m_session->getString(QStringLiteral("adminQuizBlocking"));
     const bool has = choice == QLatin1String("true") || choice == QLatin1String("false");
     m_quizBlocking = zowi::resolveAdminSwitch(definedByOverride, configValue, has, choice == QLatin1String("true"));
+}
+
+void ProjectsController::sessionChangedExternally() {
+    configureQuizBlocking(m_quizConfigValue, m_quizDefinedByOverride);
+    ++m_revision;
+    emit projectsChanged();
 }
 
 bool ProjectsController::toggleQuizBlocking() {

@@ -200,9 +200,25 @@ int main(int argc, char *argv[])
         value = zowi::resolveAdminSwitch(config.definedByOverride(QString::fromLatin1(configKey)), value,
                                          has, v == QLatin1String("true"));
     };
-    adminChoice("adminAchievementsEnabled", "achievements_enabled", achievementsSettings.enabled);
-    adminChoice("adminAchievementsLockContent", "achievements_lock_content", achievementsSettings.lockContent);
+    // The two switches as they resolve now (config layers, then the session choice).
+    const auto resolveAchievementSwitches = [&](bool &enabled, bool &lockContent) {
+        const auto base = AchievementsController::settingsFrom(config);
+        enabled = base.enabled;
+        lockContent = base.lockContent;
+        adminChoice("adminAchievementsEnabled", "achievements_enabled", enabled);
+        adminChoice("adminAchievementsLockContent", "achievements_lock_content", lockContent);
+    };
+    resolveAchievementSwitches(achievementsSettings.enabled, achievementsSettings.lockContent);
     AchievementsController achievements(achievementsSettings);
+    // `zowi_cli` changed the session file while the app runs: read the switches again.
+    QObject::connect(&session, &SessionController::externalChange, &achievements, [&]() {
+        bool enabled = false, lockContent = false;
+        resolveAchievementSwitches(enabled, lockContent);
+        achievements.setAdminSwitches(enabled, lockContent);
+    });
+    QObject::connect(&session, &SessionController::externalChange, &projects, [&]() {
+        projects.sessionChangedExternally();
+    });
     achievements.setRobotController(&robot);
     achievements.setQuizAchievementIds(projects.quizAchievementIds());
     // Game results that can unlock achievements (Memory, Draw the mouths, Timeline).

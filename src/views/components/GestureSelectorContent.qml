@@ -97,7 +97,7 @@ Item {
                         source: modelData.normal
                         sourceSize: Qt.size(grid.iconSize * 2, grid.iconSize * 2)
                         fillMode: Image.PreserveAspectFit
-                        opacity: (parent.locked || root.noRobot) ? 0.4 : 1.0
+                        opacity: (parent.locked || root.noRobot) ? Config.dimOpacity : 1.0
 
                         MouseArea {
                             cursorShape: (parent.parent.locked || root.noRobot) ? Qt.ForbiddenCursor : Qt.PointingHandCursor

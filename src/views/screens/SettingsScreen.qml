@@ -152,7 +152,7 @@ ScreenTemplate {
                 visible: settings.updateLinkVisible
                 width: Math.min(parent.width, 240)
                 height: 44
-                text: settings.tr("update_downloads")
+                text: Config.btn("⬇️", settings.tr("update_downloads"))
                 onClicked: Qt.openUrlExternally("https://github.com/eduardomillan/ZowiDesktop/releases/latest")
                 contentItem: Text {
                     text: parent.text
@@ -170,7 +170,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.min(parent.width, 240)
                 height: 44
-                text: settings.tr("update_close")
+                text: Config.btn("✖️", settings.tr("update_close"))
                 onClicked: updateDialog.close()
                 contentItem: Text {
                     text: parent.text
@@ -659,7 +659,7 @@ ScreenTemplate {
                     // No `enabled` here: the row's MouseArea must stay alive to show the
                     // "not allowed" cursor; its click handler already checks effectiveEnabled.
                     color: (rowMouse.pressed && optionRow.effectiveEnabled) ? Theme.bgHover : (index % 2 ? Theme.surface : Theme.bgApp)
-                    opacity: optionRow.effectiveEnabled ? 1.0 : 0.4
+                    opacity: optionRow.effectiveEnabled ? 1.0 : Config.dimOpacity
 
                     MouseArea {
                         cursorShape: optionRow.effectiveEnabled ? Qt.PointingHandCursor : Qt.ForbiddenCursor
@@ -794,7 +794,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 150
                 height: 44
-                text: settings.tr("theme_close")
+                text: Config.btn("✖️", settings.tr("theme_close"))
                 onClicked: themeDialog.close()
                 contentItem: Text {
                     text: parent.text
@@ -857,7 +857,7 @@ ScreenTemplate {
                 HandButton {
                     width: 150
                     height: 46
-                    text: settings.tr("delete_achievements_cancel")
+                    text: Config.btn("✋", settings.tr("delete_achievements_cancel"))
                     onClicked: deleteAchievementsDialog.close()
                     contentItem: Text {
                         text: parent.text
@@ -877,7 +877,7 @@ ScreenTemplate {
                 HandButton {
                     width: 150
                     height: 46
-                    text: settings.tr("delete_achievements_confirm")
+                    text: Config.btn("🗑️", settings.tr("delete_achievements_confirm"))
                     onClicked: {
                         deleteAchievementsDialog.close()
                         Achievements.resetAll()

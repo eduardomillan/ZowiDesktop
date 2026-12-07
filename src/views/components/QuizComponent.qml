@@ -106,10 +106,11 @@ Item {
     }
 
     // Computed: is quiz blocked?
-    readonly property bool isBlocked: Projects.isQuizBlocked(projectId)
+    // (reads Projects.revision so it is re-evaluated when the blockade changes, e.g. Ctrl+Shift+Q)
+    readonly property bool isBlocked: { var r = Projects.revision; return Projects.isQuizBlocked(projectId) }
 
     // Computed: blockade remaining time (ms)
-    readonly property int blockadeRemainingMs: Projects.getBlockadeRemainingMs(projectId)
+    readonly property int blockadeRemainingMs: { var r = Projects.revision; return Projects.getBlockadeRemainingMs(projectId) }
 
     // Format ms to mm:ss
     function formatCountdown(ms) {
@@ -127,8 +128,11 @@ Item {
         target: Projects
         function onProjectsChanged() {
             // Re-evaluate blockade state
-            if (isBlocked && blockadeRemainingMsInternal <= 0) {
-                blockadeRemainingMsInternal = blockadeRemainingMs
+            // (asks the controller directly: the bindings above may not have been updated yet)
+            if (!Projects.isQuizBlocked(projectId)) {
+                blockadeRemainingMsInternal = 0   // lifted (Ctrl+Shift+Q, unblock, reset)
+            } else if (blockadeRemainingMsInternal <= 0) {
+                blockadeRemainingMsInternal = Projects.getBlockadeRemainingMs(projectId)
             }
         }
     }

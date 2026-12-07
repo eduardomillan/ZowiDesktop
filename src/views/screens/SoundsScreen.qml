@@ -112,7 +112,7 @@ ScreenTemplate {
                     fillMode: Image.PreserveAspectFit
                     anchors.horizontalCenter: parent.horizontalCenter
                     opacity: (!Robot.connected || (root.playingMelody !== ""
-                              && root.playingMelody !== modelData.name)) ? 0.4 : 1.0
+                              && root.playingMelody !== modelData.name)) ? Config.dimOpacity : 1.0
 
                     MouseArea {
                         id: melodyMouse

@@ -106,7 +106,7 @@ ScreenTemplate {
                     HandButton {
                         width: 150
                         height: 50
-                        text: tr("transport_bt")
+                        text: Config.btn("📶", tr("transport_bt"))
                         background: Rectangle {
                             radius: 10
                             color: Theme.primary
@@ -125,7 +125,7 @@ ScreenTemplate {
                     HandButton {
                         width: 150
                         height: 50
-                        text: tr("transport_usb")
+                        text: Config.btn("🔌", tr("transport_usb"))
                         background: Rectangle {
                             radius: 10
                             color: Theme.warningText
@@ -146,7 +146,7 @@ ScreenTemplate {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 120
                     height: 40
-                    text: tr("cancel")
+                    text: Config.btn("✖️", tr("cancel"))
                     background: Rectangle {
                         radius: 8
                         color: "transparent"
@@ -188,7 +188,7 @@ ScreenTemplate {
                 id: startButton
                 implicitWidth: 200
                 height: 56
-                text: tr("already_on")
+                text: Config.btn("💡", tr("already_on"))
 
                 contentItem: Text {
                     text: parent.text
@@ -230,7 +230,7 @@ ScreenTemplate {
                 id: notReadyButton
                 implicitWidth: 200
                 height: 56
-                text: tr("no_zowi")
+                text: Config.btn("❓", tr("no_zowi"))
 
                 contentItem: Text {
                     text: parent.text

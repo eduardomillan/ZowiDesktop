@@ -6,6 +6,8 @@
 # Note: the CLI prints an "[i18n] Loaded ..." notice on stderr; the translated
 # result goes to stdout, so we assert on stdout only.
 set -euo pipefail
+# `grep -q` closes the pipe early; without this the CLI would die with SIGPIPE (flaky under pipefail).
+trap '' PIPE
 
 CLI="${ZOWI_CLI:-build/src/cli/zowi_cli}"
 

@@ -76,7 +76,7 @@ Item {
                 spacing: 16
 
                 HandButton {
-                    text: root.confirmText
+                    text: Config.btn("✅", root.confirmText)
                     background: Rectangle {
                         color: Theme.accent
                         radius: 6
@@ -94,7 +94,7 @@ Item {
 
                 HandButton {
                     visible: root.cancelText !== ""   // empty: information dialog, one button
-                    text: root.cancelText
+                    text: Config.btn("✖️", root.cancelText)
                     background: Rectangle {
                         color: Theme.danger
                         radius: 6

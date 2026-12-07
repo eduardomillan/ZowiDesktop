@@ -51,6 +51,14 @@ AchievementsController::AchievementsController(const Settings &settings, QObject
     refresh();
 }
 
+void AchievementsController::setAdminSwitches(bool enabled, bool lockContent)
+{
+    if (m_settings.enabled == enabled && m_settings.lockContent == lockContent) return;
+    m_settings.enabled = enabled;
+    m_settings.lockContent = lockContent;
+    emit settingsChanged();
+}
+
 void AchievementsController::setRobotController(RobotController *robot)
 {
     m_robot = robot;

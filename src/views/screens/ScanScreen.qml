@@ -196,7 +196,7 @@ ScreenTemplate {
             implicitHeight: 44
             visible: scan.searchStarted && ((!Robot.scanning && devicesModel.count === 0)
                      || Config.get("button_scan_visible") === "true")
-            text: Robot.scanning ? tr("stop_search") : tr("search_again")
+            text: Config.btn(Robot.scanning ? "⏹️" : "🔄", Robot.scanning ? tr("stop_search") : tr("search_again"))
 
             contentItem: Text {
                 id: buttonLabel

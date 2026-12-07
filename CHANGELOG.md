@@ -56,6 +56,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and show a padlock emoticon over them. The Mouths Editor tile had none.
 - **The Timeline movement picker locks the same movements as the Gamepad,** and the keyboard keys for the tiptoe
   swing and the ascending turn wait for their achievements too.
+- **How faded the controls look without a robot can be changed** with the new `disabled_opacity` setting
+  (65 % by default).
+- **Emoticons on the buttons.** The text buttons of the app show an emoticon in front (`▶️ Continuar`, `✖️ Cerrar`,
+  `🗑️ Borrar`…) so they are easier to recognise. Buttons that are only a picture are not touched. The new
+  `button_emojis` setting (on by default) turns them off.
+- **Project screens are better laid out.** The buttons now sit right under the text (instead of at the bottom of
+  the window) when the text is short, the picture grows with the window and the buttons narrow down in small
+  windows.
+- **The app notices changes made by `zowi_cli`.** It watches its session file, so `zowi_cli projects unblock`,
+  `quiz-wait`, `achievements layer` and `achievements locking` take effect in a running app without restarting it,
+  and the app no longer overwrites what the command wrote.
+- **Fixed:** the quiz waiting time kept showing after it was lifted (or after it ended) until the project was closed
+  and opened again; it now updates at once.
 - **Lift the quiz waiting time.** New command `zowi_cli projects unblock [id|all]` clears the wait after a failed
   quiz, and `zowi_cli projects quiz-wait on|off` turns the waiting on or off for good (the new `projects_quiz_wait` setting
   is the default for everyone).

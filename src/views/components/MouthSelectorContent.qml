@@ -97,7 +97,7 @@ Item {
                     width: grid.iconSize
                     height: grid.iconSize
                     source: modelData.normal
-                    opacity: root.noRobot ? 0.4 : 1.0
+                    opacity: root.noRobot ? Config.dimOpacity : 1.0
                     sourceSize: Qt.size(grid.iconSize * 2, grid.iconSize * 2)
                     fillMode: Image.PreserveAspectFit
                     anchors.horizontalCenter: parent.horizontalCenter

@@ -147,7 +147,7 @@ int runRanking(const RankingArgs &a)
     return 0;
 }
 
-// An administrator switch kept in the session file (read by the app at start-up):
+// An administrator switch kept in the session file (read by the app at start-up and again whenever the file changes):
 // "true" / "false", or empty for "no choice, use the config default". With no
 // `state` it only shows the current choice.
 static int runAdminSwitch(const std::string &key, const std::string &label,
@@ -169,7 +169,7 @@ static int runAdminSwitch(const std::string &key, const std::string &label,
     }
     if (value.empty()) store.removeKey(key);   // "default": no choice left in the file
     else store.setString(key, value);
-    std::cout << label << ": " << state << ". Close the app before running this, and open it again for it to apply."
+    std::cout << label << ": " << state << ". A running app picks it up by itself."
               << std::endl;
     return 0;
 }

@@ -126,7 +126,7 @@ ScreenTemplate {
                 id: clearBtn
                 implicitWidth: 170
                 height: 44
-                text: root.tr("clear_all")
+                text: Config.btn("🗑️", root.tr("clear_all"))
 
                 contentItem: Text {
                     text: parent.text
@@ -149,7 +149,7 @@ ScreenTemplate {
                 id: selectAllBtn
                 implicitWidth: 170
                 height: 44
-                text: root.tr("select_all")
+                text: Config.btn("☑️", root.tr("select_all"))
 
                 contentItem: Text {
                     text: parent.text

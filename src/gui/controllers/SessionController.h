@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QObject>
+#include <QFileSystemWatcher>
+#include <QTimer>
 #include <zowi/session_store.h>
 
 class SessionController : public QObject
@@ -40,8 +42,13 @@ public:
 
 signals:
     void sessionChanged();
+    // The file was changed by another process (e.g. `zowi_cli`) and has been read again.
+    void externalChange();
 
 
 private:
     zowi::SessionStore m_store;
+    QFileSystemWatcher m_watcher;
+    QTimer m_reloadTimer;   // debounce: a save can fire several file events
+    void watchFile();
 };

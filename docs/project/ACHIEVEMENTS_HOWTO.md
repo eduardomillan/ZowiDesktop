@@ -170,7 +170,7 @@ in `/etc/ZowiDesktop/config.json` (Windows: `%PROGRAMDATA%\ZowiDesktop\config.js
 yellow letters: `color_bg_notice` / `color_text_notice`). They last until the app is closed; the config keys stay the defaults.
 
 **Permanent switches (CLI).** `zowi_cli achievements layer on|off|default`, `zowi_cli achievements locking on|off|default` and
-`zowi_cli projects quiz-wait on|off|default` leave an administrator choice in the user's session (close the app first).
+`zowi_cli projects quiz-wait on|off|default` leave an administrator choice in the user's session (a running app notices it by itself).
 Priority: system file > environment > user file > session choice > compiled `config.json`; the choice only fills in
 a key that no override layer sets. See [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md) and [CONFIG_HOWTO.md](CONFIG_HOWTO.md).
 

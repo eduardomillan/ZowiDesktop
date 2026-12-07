@@ -213,10 +213,8 @@ zowi_cli achievements locking off      # content locking off: everything opens (
 
 `layer` and `locking` save an administrator choice in the session file. Order of priority: system file >
 environment > user file > **this session choice** > compiled default. So the choice only applies when
-`achievements_enabled` / `achievements_lock_content` is not set by a system, environment or user layer; `default` removes it. The
-app reads it at start-up, so **close the app before running the command** and open it
-again afterwards (the app keeps its own copy of the session and would write it back,
-losing the change). The keyboard switches `Ctrl+Shift+A` and
+`achievements_enabled` / `achievements_lock_content` is not set by a system, environment or user layer; `default` removes it. A running app notices
+the change by itself (it watches the session file), so there is no need to restart it. The keyboard switches `Ctrl+Shift+A` and
 `Ctrl+Shift+L` are the run-time version of the same.
 
 ## Projects (admin)
@@ -235,13 +233,13 @@ zowi_cli projects quiz-wait off   # no waiting time after a failed quiz (on | of
 ```
 
 `quiz-wait` follows the same priority (system > environment > user > session choice > compiled `projects_quiz_wait`) and is the permanent version of `Ctrl+Shift+Q` (saved in the session file, read at
-start-up; `default` removes the choice, so the config key `projects_quiz_wait` applies again). With it off nothing is blocked and failing a quiz
+start-up and whenever the file changes; `default` removes the choice, so the config key `projects_quiz_wait` applies again). With it off nothing is blocked and failing a quiz
 blocks nothing.
 
 `unblock` knows the project ids because they are compiled in from `projects/index.json` when the CLI is built: an
 unknown id is an error that lists the valid ones, wherever the command runs. A wait that **already
 ended** is reported ("the wait is already over") and the command asks `Delete the record anyway? [y/N]`;
-`--yes` / `-y` answers yes to all. It prints `Unblocked <id>.` for each one it cleared, `Kept <id>.` when you answer no, and `Nothing changed for <id>.` / `No quiz was unblocked.` when there was nothing to clear. Close the app first: it keeps its own copy of the session and would write it back, losing the change.
+`--yes` / `-y` answers yes to all. It prints `Unblocked <id>.` for each one it cleared, `Kept <id>.` when you answer no, and `Nothing changed for <id>.` / `No quiz was unblocked.` when there was nothing to clear. A running app notices the change by itself and shows the quiz as open again.
 
 ## Config
 

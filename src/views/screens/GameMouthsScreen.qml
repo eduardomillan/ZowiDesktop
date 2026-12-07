@@ -278,7 +278,7 @@ ScreenTemplate {
                 // Not playing (Idle / GameOver): the panel is disabled until Play.
                 touchEnabled: Mouths.state === Mouths.stateRoundActive
                                 || Mouths.state === Mouths.stateRoundSolved
-                opacity: touchEnabled ? 1.0 : 0.4
+                opacity: touchEnabled ? 1.0 : Config.dimOpacity
 
                 // Without a robot the grid is inert: clicking it explains why.
                 MouseArea {
@@ -352,7 +352,7 @@ ScreenTemplate {
             height: 50
             text: root.tr("play_button")
             // Without a robot the game can be viewed but not played.
-            opacity: Robot.connected ? 1.0 : 0.4
+            opacity: Robot.connected ? 1.0 : Config.dimOpacity
 
             contentItem: Text {
                 text: parent.text
@@ -468,7 +468,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitWidth: 160
                 implicitHeight: 44
-                text: root.tr("close")
+                text: Config.btn("✖️", root.tr("close"))
 
                 contentItem: Text {
                     text: parent.text
@@ -560,7 +560,7 @@ ScreenTemplate {
                     id: gameOverCloseBtn
                     implicitWidth: 130
                     implicitHeight: 44
-                    text: root.tr("close")
+                    text: Config.btn("✖️", root.tr("close"))
 
                     contentItem: Text {
                         text: parent.text
@@ -589,7 +589,7 @@ ScreenTemplate {
                     id: gameOverRetryBtn
                     implicitWidth: 130
                     implicitHeight: 44
-                    text: root.tr("retry_button")
+                    text: Config.btn("🔄", root.tr("retry_button"))
 
                     contentItem: Text {
                         text: parent.text

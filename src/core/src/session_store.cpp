@@ -31,18 +31,21 @@ int SessionStore::getInt(const std::string &key, int defaultValue) const {
 }
 
 void SessionStore::setString(const std::string &key, const std::string &value) {
+    refreshSilently();   // do not overwrite what another process wrote meanwhile
     m_data[key] = value;
     save();
     if (m_onChanged) m_onChanged();
 }
 
 void SessionStore::setBool(const std::string &key, bool value) {
+    refreshSilently();   // do not overwrite what another process wrote meanwhile
     m_data[key] = value;
     save();
     if (m_onChanged) m_onChanged();
 }
 
 void SessionStore::setInt(const std::string &key, int value) {
+    refreshSilently();   // do not overwrite what another process wrote meanwhile
     m_data[key] = value;
     save();
     if (m_onChanged) m_onChanged();
@@ -73,11 +76,39 @@ std::vector<std::string> SessionStore::keys() const {
 }
 
 void SessionStore::removeKey(const std::string &key) {
+    refreshSilently();   // do not overwrite what another process wrote meanwhile
     if (!m_data.contains(key))
         return;
     m_data.erase(key);
     save();
     if (m_onChanged) m_onChanged();
+}
+
+bool SessionStore::readFresh(nlohmann::json &out) const {
+    std::ifstream file(m_filePath);
+    if (!file.is_open()) return false;
+    try {
+        out = nlohmann::json::parse(file);
+    } catch (...) {
+        return false;
+    }
+    return out.is_object();
+}
+
+void SessionStore::refreshSilently() {
+    nlohmann::json fresh;
+    if (!readFresh(fresh) || fresh == m_data) return;
+    m_data = std::move(fresh);
+    if (m_onExternalChange) m_onExternalChange();
+}
+
+bool SessionStore::reload() {
+    nlohmann::json fresh;
+    if (!readFresh(fresh) || fresh == m_data) return false;
+    m_data = std::move(fresh);
+    if (m_onChanged) m_onChanged();
+    if (m_onExternalChange) m_onExternalChange();
+    return true;
 }
 
 void SessionStore::load() {

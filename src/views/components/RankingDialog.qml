@@ -210,7 +210,7 @@ Dialog {
                     visible: OnlineRanking.worldState === 3
                     implicitWidth: 150
                     implicitHeight: 44
-                    text: root.tr("world_retry")
+                    text: Config.btn("🔄", root.tr("world_retry"))
                     contentItem: Text {
                         text: retryBtn.text
                         color: Theme.textInverse
@@ -343,7 +343,7 @@ Dialog {
                     visible: OnlineRanking.sharing && OnlineRanking.shareState === 3
                     implicitWidth: 150
                     implicitHeight: 44
-                    text: root.tr("share_change")
+                    text: Config.btn("🔁", root.tr("share_change"))
                     contentItem: Text {
                         text: changeBtn.text
                         color: Theme.textInverse
@@ -472,7 +472,7 @@ Dialog {
                 id: newBtn
                 implicitWidth: 150
                 implicitHeight: 44
-                text: root.tr("new_player")
+                text: Config.btn("➕", root.tr("new_player"))
                 contentItem: Text {
                     text: newBtn.text
                     color: Theme.textInverse
@@ -494,7 +494,7 @@ Dialog {
                 visible: root.allPlayers.length > 1
                 implicitWidth: 150
                 implicitHeight: 44
-                text: root.tr("switch_player")
+                text: Config.btn("🔁", root.tr("switch_player"))
                 contentItem: Text {
                     text: switchBtn.text
                     color: Theme.primary
@@ -588,7 +588,7 @@ Dialog {
                     id: otherBtn
                     implicitWidth: 150
                     implicitHeight: 44
-                    text: root.tr("other_number")
+                    text: Config.btn("🎲", root.tr("other_number"))
                     contentItem: Text {
                         text: otherBtn.text
                         color: Theme.primary
@@ -611,8 +611,8 @@ Dialog {
                     implicitWidth: 150
                     implicitHeight: 44
                     enabled: root.typedValid && !root.typedTaken
-                    opacity: enabled ? 1.0 : 0.4
-                    text: root.tr("save")
+                    opacity: enabled ? 1.0 : Config.dimOpacity
+                    text: Config.btn("💾", root.tr("save"))
                     contentItem: Text {
                         text: saveBtn.text
                         color: Theme.textInverse
@@ -682,7 +682,7 @@ Dialog {
                 visible: root.worldTab && OnlineRanking.canShare && OnlineRanking.registered
                 implicitWidth: 150
                 implicitHeight: 44
-                text: root.tr("share_delete")
+                text: Config.btn("🗑️", root.tr("share_delete"))
                 contentItem: Text {
                     text: deleteBtn.text
                     color: Theme.dangerStrong
@@ -704,7 +704,7 @@ Dialog {
                 id: closeBtn
                 implicitWidth: 150
                 implicitHeight: 44
-                text: root.mode === "list" ? root.tr("close") : root.tr("back")
+                text: Config.btn(root.mode === "list" ? "✖️" : "⬅️", root.mode === "list" ? root.tr("close") : root.tr("back"))
 
                 contentItem: Text {
                     text: closeBtn.text

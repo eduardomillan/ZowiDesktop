@@ -117,7 +117,7 @@ Item {
                     spacing: 16
 
                     HandButton {
-                        text: root.confirmText
+                        text: Config.btn("✅", root.confirmText)
                         background: Rectangle {
                             color: Theme.accent
                             radius: 6
@@ -137,7 +137,7 @@ Item {
                     }
 
                     HandButton {
-                        text: root.cancelText
+                        text: Config.btn("✖️", root.cancelText)
                         background: Rectangle {
                             color: Theme.danger
                             radius: 6

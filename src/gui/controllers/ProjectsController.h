@@ -42,6 +42,9 @@ public:
     // `projects_quiz_wait` and where it comes from: an override layer (system > environment > user) wins over
     // the choice `zowi_cli projects quiz-wait` left in the session, which wins over the compiled default.
     void configureQuizBlocking(bool configValue, bool definedByOverride);
+    // The session was changed by another process (`zowi_cli projects unblock`, `quiz-wait`): read the
+    // switch again and make QML re-evaluate the blockades.
+    void sessionChangedExternally();
     Q_INVOKABLE bool isQuizBlocked(const QString &id) const;
     Q_INVOKABLE int getBlockadeRemainingMs(const QString &id) const;
     Q_INVOKABLE void blockQuiz(const QString &id, int durationMs);
@@ -73,4 +76,6 @@ private:
     QString m_baseUrl;
     int m_revision = 0;
     bool m_quizBlocking = true;
+    bool m_quizConfigValue = true;
+    bool m_quizDefinedByOverride = false;
 };

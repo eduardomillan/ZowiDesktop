@@ -61,7 +61,8 @@ ScreenTemplate {
     property bool completed: false
     property bool quizStarted: false
     property string contentHtml: ""
-    property real thumbHeight: 120
+    // The picture grows with the window (a fifth of the content height, between 90 and 180).
+    property real thumbHeight: Math.max(90, Math.min(180, contentPanel.height * 0.2))
     footerHeight: 0
 
     property string doneIconSource: completed
@@ -151,9 +152,24 @@ ScreenTemplate {
         anchors.fill: parent
         visible: !projectScreen.quizStarted
 
-        // Parametrizable vertical gap between the article Flickable and the
-        // buttons row below it.
-        property real buttonsTopGap: 0
+        // Vertical gap between the article and the buttons row below it.
+        property real buttonsTopGap: 24
+        readonly property real sideMargin: 20
+        readonly property real bottomMargin: 16
+        // The buttons share the width: 200 px each at most, narrower when the window is.
+        readonly property int visibleButtons: Math.max(1, (learnMoreButton.visible ? 1 : 0)
+            + (testButton.visible ? 1 : 0) + (actionButton.visible ? 1 : 0) + (installButton.visible ? 1 : 0))
+        readonly property real buttonWidth: Math.max(110, Math.min(200,
+            (width - 2 * sideMargin - buttonsRow.spacing * (visibleButtons - 1)) / visibleButtons))
+
+        // The article and the buttons form one group, centred: a short text leaves the
+        // buttons right under it (not stuck to the bottom of the window); a long text
+        // takes all the room, scrolls, and the buttons stay at the bottom, always visible.
+        Item {
+            id: group
+            width: parent.width
+            height: articleFlick.height + contentPanel.buttonsTopGap + buttonsRow.height
+            anchors.verticalCenter: parent.verticalCenter
 
         Flickable {
             id: articleFlick
@@ -161,9 +177,10 @@ ScreenTemplate {
                 top: parent.top
                 left: parent.left
                 right: parent.right
-                bottom: buttonsRow.top
-                bottomMargin: contentPanel.buttonsTopGap
             }
+            height: Math.min(articleCol.height,
+                             contentPanel.height - buttonsRow.height - contentPanel.buttonsTopGap
+                             - contentPanel.bottomMargin)
             clip: true
             contentWidth: width
             contentHeight: articleCol.height
@@ -214,16 +231,16 @@ ScreenTemplate {
             id: buttonsRow
             anchors {
                 horizontalCenter: parent.horizontalCenter
-                bottom: parent.bottom
-                bottomMargin: 16
+                top: articleFlick.bottom
+                topMargin: contentPanel.buttonsTopGap
             }
             spacing: 15
 
             HandButton {
                 id: learnMoreButton
-                implicitWidth: 200
+                implicitWidth: contentPanel.buttonWidth
                 height: projectScreen.buttonHeight
-                text: projectScreen.tr("learn_more")
+                text: Config.btn("📖", projectScreen.tr("learn_more"))
                 background: Rectangle {
                     color: learnMoreButton.pressed ? Theme.accentPressed : Theme.accent
                     radius: 28
@@ -241,9 +258,9 @@ ScreenTemplate {
 
             HandButton {
                 id: testButton
-                implicitWidth: 200
+                implicitWidth: contentPanel.buttonWidth
                 height: projectScreen.buttonHeight
-                text: projectScreen.tr("test")
+                text: Config.btn("❓", projectScreen.tr("test"))
                 enabled: !projectScreen.quizStarted && Projects.isQuizEnabled()
                 background: Rectangle {
                     color: testButton.pressed ? Theme.warningPressed : Theme.warning
@@ -274,7 +291,7 @@ ScreenTemplate {
             HandButton {
                 id: actionButton
                 visible: project.actionTarget && project.actionTarget !== ""
-                implicitWidth: 200
+                implicitWidth: contentPanel.buttonWidth
                 height: projectScreen.buttonHeight
                 text: project.actionLabel || project.actionTarget || ""
                 background: Rectangle {
@@ -299,14 +316,14 @@ ScreenTemplate {
             HandButton {
                 id: installButton
                 visible: project.hexPath && project.hexPath !== ""
-                implicitWidth: 200
+                implicitWidth: contentPanel.buttonWidth
                 height: projectScreen.buttonHeight
-                text: projectScreen.fwText("install_firmware")
+                text: Config.btn("💾", projectScreen.fwText("install_firmware"))
                 enabled: Robot.connected && !projectScreen.installing && !projectScreen.quizStarted
                 background: Rectangle {
                     color: installButton.pressed ? Theme.primaryPressed : Theme.primary
                     radius: 28
-                    opacity: installButton.enabled ? 1 : 0.4
+                    opacity: installButton.enabled ? 1 : Config.dimOpacity
                 }
                 contentItem: Text {
                     text: parent.text
@@ -322,6 +339,7 @@ ScreenTemplate {
                 }
             }
         }
+        }   // group
     }
 
     QuizComponent {

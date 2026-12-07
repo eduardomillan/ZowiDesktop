@@ -66,7 +66,7 @@ only counts when no override layer defines the key. `default` in the command rem
 | `adminAchievementsLockContent` | `"true"` / `"false"` | `zowi_cli achievements locking on\|off` | `achievements_lock_content` |
 | `adminQuizBlocking` | `"true"` / `"false"` | `zowi_cli projects quiz-wait on\|off` | `projects_quiz_wait` |
 
-The app reads them once, at start-up (the rule is `zowi::resolveAdminSwitch`); a missing key means no choice.
+The app reads them at start-up and again whenever the session file is changed by another program such as `zowi_cli` (the rule is `zowi::resolveAdminSwitch`); a missing key means no choice. A switch made with a shortcut (`Ctrl+Shift+A/L/Q`) lasts until the app is closed or the file changes.
 
 ### Where the files are
 
@@ -195,6 +195,7 @@ Default values are the ones in `src/config.json`. "Read by" says who uses the ke
 |-----|---------|--------------------|
 | <a id="log_level"></a>`log_level` | `info` | Minimum severity shown in the terminal: `debug`, `info`, `warn` (or `warning`), `error`. The daily log file always keeps the full history. In `zowi_cli`, only `debug` changes anything (it shows debug messages). The Debian package sets `warn`. |
 | <a id="dev_mode"></a>`dev_mode` | `false` | `true` / `false`. Shows the development overlay (reset buttons and similar). The `DEV_MODE` environment variable overrides it. The Debian package sets `false`. |
+| <a id="disabled_opacity"></a>`disabled_opacity` | `0.65` | How faded the controls look when they cannot be used right now: no robot connected (Gamepad panels, Mouths, Gestures, Sounds, games, Settings options that need a robot), the project install button and other disabled buttons. `1` = not faded, lower = more faded. Between `0.1` and `1`; invalid values fall back to `0.65`. Locked achievements keep their own 0.4. |
 
 ### Ranking
 
@@ -241,6 +242,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | <a id="message_duration"></a>`message_duration` | `2000` | Milliseconds a transient message bar stays visible (Settings, Splash, Timeline). Invalid values fall back to `2000`. |
 | <a id="press_effect_scale"></a>`press_effect_scale` | `0.95` | Size of a button or tile while it is pressed, as a fraction of its normal size (`1` = it does not shrink; values are kept between `0.5` and `1`). |
 | <a id="press_effect_shade"></a>`press_effect_shade` | `0.12` | How dark the soft shade over a pressed button or tile is, from `0` (no shade) to `1` (black). |
+| <a id="button_emojis"></a>`button_emojis` | `true` | `true` / `false`. Shows an emoticon in front of the text of the buttons (e.g. `▶️ Continuar`, `✖️ Cerrar`) to make them easier to recognise. `false` leaves only the text. Buttons that are only a picture (Gamepad, flags, arrows) are not affected. |
 | <a id="button_quit_visible"></a>`button_quit_visible` | `false` | `true` shows a **Quit** button on the start screen. |
 | <a id="button_scan_visible"></a>`button_scan_visible` | `false` | `true` also shows the scan/stop button while searching or when results are present. Retry is always available when a search finishes without results. |
 | <a id="calibrated_close_delay"></a>`calibrated_close_delay` | `5000` | Milliseconds the "Zowi is calibrated" celebration stays on screen after a calibration is saved, before going back (a tap closes it earlier). `0` closes it at once. |
@@ -265,7 +267,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| <a id="keyboard_effect_opacity"></a>`keyboard_effect_opacity` | `0.7` | Opacity of that big button (`1` = solid, lower = more transparent). Between `0.1` and `1`; invalid values fall back to `0.7`. While it shows, it looks pressed (pressed image and a small shrink). |
+| <a id="keyboard_effect_opacity"></a>`keyboard_effect_opacity` | `0.7` | Opacity of that big button (`1` = solid, lower = more transparent). Between `0.1` and `1`; invalid values fall back to `0.65`. While it shows, it looks pressed (pressed image and a small shrink). |
 | <a id="keyboard_effect_size"></a>`keyboard_effect_size` | `0.5` | With the keyboard control option on, the button of the key pressed appears in the middle of the window and grows up to this fraction of the window's shorter side, then fades away. Between `0.1` and `1`; invalid values fall back to `0.5`. |
 | <a id="keyboard_global_control"></a>`keyboard_global_control` | `false` | Default of the Settings option "Control Zowi with the keyboard from any screen". Off: the keys (arrows / `W A S D`, `Q E`, `+` `-` and the action letters) drive the robot only on the Gamepad screen. On: they also work on Home, Settings, Sounds, Mouths and Gestures (never in games, projects, the wizard, dialogs or text fields). The person's own choice is saved in the session and wins over this default. |
 | <a id="know_more"></a>`know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
@@ -365,6 +367,7 @@ Every key, linked to its description.
 - [`achievements_timeline_chips`](#achievements_timeline_chips) — Achievements
 - [`allow_environment_config`](#allow_environment_config) — Configuration layers
 - [`allow_user_config`](#allow_user_config) — Configuration layers
+- [`button_emojis`](#button_emojis) — Window and messages
 - [`button_quit_visible`](#button_quit_visible) — Window and messages
 - [`button_scan_visible`](#button_scan_visible) — Window and messages
 - [`calibrated_close_delay`](#calibrated_close_delay) — Window and messages
@@ -422,6 +425,7 @@ Every key, linked to its description.
 - [`color_warning_text`](#color_warning_text) — Colors
 - [`connect_timeout`](#connect_timeout) — Connection and robot
 - [`dev_mode`](#dev_mode) — Logging and development
+- [`disabled_opacity`](#disabled_opacity) — Window and messages
 - [`factory_firmware_path`](#factory_firmware_path) — Firmware restore
 - [`help_url`](#help_url) — Links and images
 - [`keyboard_effect_opacity`](#keyboard_effect_opacity) — Gamepad and robot

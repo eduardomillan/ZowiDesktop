@@ -6,6 +6,8 @@
 # which the orchestrator points at a fresh temp dir so this never touches the
 # user's real session data.
 set -euo pipefail
+# `grep -q` closes the pipe early; without this the CLI would die with SIGPIPE (flaky under pipefail).
+trap '' PIPE
 
 CLI="${ZOWI_CLI:-build/src/cli/zowi_cli}"
 

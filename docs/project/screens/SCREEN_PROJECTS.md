@@ -174,6 +174,11 @@ HomeScreen (Projects page, tile "XXX") ──projectRequested("xxx")──▶ Pr
     will clear the project's completed status…". Yes clears the completed status
     (the star goes off and is disabled again); No leaves it on. The achievement
     already earned is not revoked.
+- **Layout (`ProjectScreen`, on `ScreenTemplate`):** the article (picture + text) and the buttons form one
+  group, centred vertically in the content area. A short text leaves the buttons right under it (24 px gap,
+  `buttonsTopGap`); a long text takes all the room and scrolls, and the buttons stay at the bottom, always
+  visible. The picture grows with the window (a fifth of the content height, 90–180 px, `thumbHeight`). The
+  buttons share the width: up to 200 px each, narrower in a narrow window (never under 110 px).
 - **Footer buttons** (in order):
   1. **Learn more** (`learn_more`) — opens `project_url` in the system browser.
   2. **Questions** (`test` — "Preguntas" / "Questions" / …) — the project quiz,

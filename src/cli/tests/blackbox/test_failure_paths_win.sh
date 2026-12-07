@@ -12,6 +12,8 @@
 # State isolation is handled by the orchestrator setting a fresh APPDATA dir, so
 # `rename`/`status` see an empty session.
 set -euo pipefail
+# `grep -q` closes the pipe early; without this the CLI would die with SIGPIPE (flaky under pipefail).
+trap '' PIPE
 
 CLI="${ZOWI_CLI:-build/src/cli/Release/zowi_cli}"
 

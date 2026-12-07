@@ -155,7 +155,7 @@ ScreenTemplate {
                 sourceSize.width: parent.btnSize
                 sourceSize.height: parent.btnSize
                 fillMode: Image.PreserveAspectFit
-                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
+                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? Config.dimOpacity : 1.0
 
                 MouseArea {
                     cursorShape: Qt.PointingHandCursor
@@ -179,7 +179,7 @@ ScreenTemplate {
                 sourceSize.width: parent.btnSize
                 sourceSize.height: parent.btnSize
                 fillMode: Image.PreserveAspectFit
-                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
+                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? Config.dimOpacity : 1.0
 
                 MouseArea {
                     cursorShape: Qt.PointingHandCursor
@@ -203,7 +203,7 @@ ScreenTemplate {
                 sourceSize.width: parent.btnSize
                 sourceSize.height: parent.btnSize
                 fillMode: Image.PreserveAspectFit
-                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
+                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? Config.dimOpacity : 1.0
 
                 MouseArea {
                     cursorShape: Qt.PointingHandCursor
@@ -227,7 +227,7 @@ ScreenTemplate {
                 sourceSize.width: parent.btnSize
                 sourceSize.height: parent.btnSize
                 fillMode: Image.PreserveAspectFit
-                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
+                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? Config.dimOpacity : 1.0
 
                 MouseArea {
                     cursorShape: Qt.PointingHandCursor
@@ -334,9 +334,9 @@ ScreenTemplate {
                      || ZowiDice.state === ZowiDice.stateGameOver
             implicitWidth: 200
             Layout.preferredHeight: 50
-            text: tr("play_button")
+            text: Config.btn("▶️", tr("play_button"))
             // Without a robot the game can be viewed but not played.
-            opacity: Robot.connected ? 1.0 : 0.4
+            opacity: Robot.connected ? 1.0 : Config.dimOpacity
 
             contentItem: Text {
                 text: parent.text
@@ -490,7 +490,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitWidth: 160
                 implicitHeight: 44
-                text: tr("close")
+                text: Config.btn("✖️", tr("close"))
 
                 contentItem: Text {
                     text: parent.text
@@ -595,7 +595,7 @@ ScreenTemplate {
                     id: gameOverCloseBtn
                     implicitWidth: 130
                     implicitHeight: 44
-                    text: tr("close")
+                    text: Config.btn("✖️", tr("close"))
 
                     contentItem: Text {
                         text: parent.text
@@ -624,7 +624,7 @@ ScreenTemplate {
                     id: gameOverRetryBtn
                     implicitWidth: 130
                     implicitHeight: 44
-                    text: tr("retry_button")
+                    text: Config.btn("🔄", tr("retry_button"))
 
                     contentItem: Text {
                         text: parent.text

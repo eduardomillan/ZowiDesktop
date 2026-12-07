@@ -75,8 +75,35 @@ void test_json_roundtrip() {
     std::cout << "OK" << std::endl;
 }
 
+void test_reload() {
+    std::cout << "test_reload: " << std::flush;
+    const std::string dir = std::string(std::tmpnam(nullptr)) + "_session";
+    zowi::SessionStore a("Org", "App", dir);
+    zowi::SessionStore b("Org", "App", dir);
+    int changed = 0, external = 0;
+    b.onChanged([&]() { ++changed; });
+    b.onExternalChange([&]() { ++external; });
+
+    a.setString("adminQuizBlocking", "false");        // another process writes
+    assert(b.getString("adminQuizBlocking").empty());  // b has not looked yet
+    assert(b.reload());
+    assert(b.getString("adminQuizBlocking") == "false");
+    assert(changed == 1 && external == 1);
+    assert(!b.reload());                               // nothing new: no signal
+    assert(changed == 1 && external == 1);
+
+    // A write of b keeps what a wrote in the meantime (and reports it as external).
+    a.setString("other", "x");
+    b.setString("mine", "y");
+    assert(b.getString("other") == "x" && b.getString("mine") == "y");
+    assert(external == 2);
+    assert(a.reload() && a.getString("mine") == "y");
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
     test_defaults();
+    test_reload();
     test_set_get_string();
     test_set_get_bool();
     test_json_roundtrip();

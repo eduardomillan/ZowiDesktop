@@ -93,7 +93,7 @@ Rectangle {
         id: rightBtn
         visible: root.showRightButton
         enabled: root.rightButtonEnabled
-        opacity: root.rightButtonEnabled ? 1.0 : 0.4
+        opacity: root.rightButtonEnabled ? 1.0 : Config.dimOpacity
         width: 88
         height: 88
         anchors {

@@ -102,7 +102,7 @@ Dialog {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 200
             height: 48
-            text: root.tr("achievement_continue")
+            text: Config.btn("▶️", root.tr("achievement_continue"))
             onClicked: root.close()
             contentItem: Text {
                 text: parent.text

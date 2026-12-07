@@ -30,20 +30,32 @@ public:
 
     void removeKey(const std::string &key);
 
+    // Reads the file again (another process, like `zowi_cli`, may have changed it). Returns
+    // true and calls the changed callback only when the content really differs; an
+    // unreadable or half-written file is ignored and the data in memory is kept.
+    bool reload();
+    const std::string &filePath() const { return m_filePath; }
+
     // Keep the file readable/writable by its owner only (POSIX 0600): for files
     // that hold a secret. Applied now and on every save; no-op on Windows.
     void restrictToOwner();
 
     using ChangedCallback = std::function<void()>;
     void onChanged(ChangedCallback cb) { m_onChanged = std::move(cb); }
+    // Called when the content changed because of ANOTHER process (found by reload(), or
+    // picked up just before one of our own writes).
+    void onExternalChange(ChangedCallback cb) { m_onExternalChange = std::move(cb); }
 
 private:
     std::string m_filePath;
     nlohmann::json m_data;
     ChangedCallback m_onChanged;
+    ChangedCallback m_onExternalChange;
     bool m_ownerOnly = false;
 
     void load();
+    bool readFresh(nlohmann::json &out) const;   // false if missing/invalid
+    void refreshSilently();                       // pick up outside changes before a write
     void save();
     static std::string resolveConfigPath(const std::string &org, const std::string &app,
                                          const std::string &configDir);

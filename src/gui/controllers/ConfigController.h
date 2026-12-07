@@ -8,6 +8,8 @@ class ConfigController : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(bool devMode READ devMode CONSTANT)
+    // Opacity of the controls that cannot be used now (no robot, disabled): `disabled_opacity`.
+    Q_PROPERTY(qreal dimOpacity READ dimOpacity CONSTANT)
     // Which optional configuration files exist (status bar indicators). Read once at
     // start: the layers are applied at start too, so a change needs a restart.
     Q_PROPERTY(bool systemConfigFound READ systemConfigFound CONSTANT)
@@ -20,12 +22,15 @@ public:
     explicit ConfigController(QObject *parent = nullptr);
 
     Q_INVOKABLE QString get(const QString &key) const;
+    // Label of a text button: the emoticon in front of the text, unless `button_emojis` is false.
+    Q_INVOKABLE QString btn(const QString &emoji, const QString &text) const;
     // The system config file defines this key (nothing below it can change it).
     bool definedBySystem(const QString &key) const { return m_store.definedBySystem(key.toStdString()); }
     bool definedByOverride(const QString &key) const { return m_store.definedByOverride(key.toStdString()); }
     // Every key of the merged configuration (compiled defaults and the override layers).
     QStringList keys() const;
     bool devMode() const;
+    qreal dimOpacity() const;
 
     bool systemConfigFound() const { return m_layers.systemFound; }
     bool userConfigFound() const { return m_layers.userFound; }

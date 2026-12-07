@@ -10,6 +10,8 @@
 # a session with "(not received)" and exits 0), so the reachability failure is
 # exercised through `control`, which does exit non-zero when it cannot connect.
 set -euo pipefail
+# `grep -q` closes the pipe early; without this the CLI would die with SIGPIPE (flaky under pipefail).
+trap '' PIPE
 
 CLI="${ZOWI_CLI:-build/src/cli/zowi_cli}"
 

@@ -40,6 +40,18 @@ QStringList ConfigController::keys() const
     return out;
 }
 
+qreal ConfigController::dimOpacity() const
+{
+    bool ok = false;
+    const qreal v = get(QStringLiteral("disabled_opacity")).toDouble(&ok);
+    return ok ? qBound<qreal>(0.1, v, 1.0) : 0.65;
+}
+
+QString ConfigController::btn(const QString &emoji, const QString &text) const
+{
+    return m_store.getBool("button_emojis", true) ? emoji + QLatin1Char(' ') + text : text;
+}
+
 QString ConfigController::get(const QString &key) const
 {
     return QString::fromStdString(m_store.get(key.toStdString()));

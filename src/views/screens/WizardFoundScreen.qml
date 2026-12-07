@@ -92,7 +92,7 @@ ScreenTemplate {
             anchors.horizontalCenter: parent.horizontalCenter
             implicitWidth: 260
             height: 56
-            text: wizardFound.usbMode ? tr("pair_usb_button") : tr("pair_button").arg(wizardFound.pairingCode)
+            text: Config.btn("🔗", wizardFound.usbMode ? tr("pair_usb_button") : tr("pair_button").arg(wizardFound.pairingCode))
 
             contentItem: Text {
                 text: parent.text

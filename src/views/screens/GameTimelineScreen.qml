@@ -517,7 +517,7 @@ ScreenTemplate {
                 implicitWidth: root.playClearButtonSize
                 implicitHeight: root.playClearButtonSize
                 enabled: !root.isPlayingTimeline && timelineModel.count > 0
-                opacity: enabled ? 1.0 : 0.4
+                opacity: enabled ? 1.0 : Config.dimOpacity
                 Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } }
                 contentItem: Image {
                     source: parent.down ? "qrc:/images/android/pressed_delete_timeline_button.png"
@@ -540,7 +540,7 @@ ScreenTemplate {
                 implicitWidth: root.playClearButtonSize
                 implicitHeight: root.playClearButtonSize
                 enabled: root.isPlayingTimeline || (Robot.connected && timelineModel.count > 0)
-                opacity: enabled ? 1.0 : 0.4
+                opacity: enabled ? 1.0 : Config.dimOpacity
                 Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.InOutQuad } }
                 contentItem: Image {
                     source: root.isPlayingTimeline
@@ -604,7 +604,7 @@ ScreenTemplate {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: 12
                 HandButton {
-                    text: root.tr("cancel")
+                    text: Config.btn("✖️", root.tr("cancel"))
                     implicitWidth: 160
                     implicitHeight: 44
                     onClicked: clearConfirmDialog.close()
@@ -615,7 +615,7 @@ ScreenTemplate {
                     }
                 }
                 HandButton {
-                    text: root.tr("confirm_clear_action")
+                    text: Config.btn("🗑️", root.tr("confirm_clear_action"))
                     implicitWidth: 160
                     implicitHeight: 44
                     onClicked: { root.clearTimeline(); clearConfirmDialog.close() }
@@ -739,7 +739,7 @@ ScreenTemplate {
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitWidth: 160
                 implicitHeight: 44
-                text: root.tr("close")
+                text: Config.btn("✖️", root.tr("close"))
 
                 contentItem: Text {
                     text: parent.text

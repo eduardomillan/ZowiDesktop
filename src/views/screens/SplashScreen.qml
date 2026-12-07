@@ -448,7 +448,7 @@ FocusScope {
             Layout.topMargin: Math.round(splash.gap / 2)
             Layout.preferredWidth: splash.pillWidth + Math.round(splash.pillWidth * 0.25)
             Layout.preferredHeight: splash.pillHeight
-            text: splash.tr("continue")
+            text: Config.btn("▶️", splash.tr("continue"))
 
             contentItem: Text {
                 text: continueButton.text
@@ -469,7 +469,7 @@ FocusScope {
             id: quitButton
             visible: Config.get("button_quit_visible") === "true"
             Layout.alignment: Qt.AlignHCenter
-            text: splash.tr("quit")
+            text: Config.btn("🚪", splash.tr("quit"))
             flat: true
 
             contentItem: Text {

@@ -1,10 +1,32 @@
 #include "SessionController.h"
+#include <QFileInfo>
 
 SessionController::SessionController(QObject *parent)
     : QObject(parent)
     , m_store("ZowiDesktop", "ZowiApp")
 {
     m_store.onChanged([this]() { emit sessionChanged(); });
+    m_store.onExternalChange([this]() { emit externalChange(); });
+
+    // Watch the session file (and its folder, for when it is created or replaced) so a change made
+    // by `zowi_cli` reaches the running app. Our own writes find no difference and signal nothing.
+    m_reloadTimer.setSingleShot(true);
+    m_reloadTimer.setInterval(150);
+    connect(&m_reloadTimer, &QTimer::timeout, this, [this]() {
+        m_store.reload();
+        watchFile();   // a replaced file loses its watch
+    });
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, &m_reloadTimer, qOverload<>(&QTimer::start));
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, &m_reloadTimer, qOverload<>(&QTimer::start));
+    watchFile();
+}
+
+void SessionController::watchFile()
+{
+    const QString path = QString::fromStdString(m_store.filePath());
+    const QString dir = QFileInfo(path).absolutePath();
+    if (!m_watcher.directories().contains(dir)) m_watcher.addPath(dir);
+    if (QFileInfo::exists(path) && !m_watcher.files().contains(path)) m_watcher.addPath(path);
 }
 
 QString SessionController::loadActiveZowiDeviceAddress()
