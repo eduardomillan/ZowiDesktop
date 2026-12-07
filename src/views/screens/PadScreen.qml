@@ -106,6 +106,7 @@ ScreenTemplate {
 
             Image {
                 id: turnLeftBtn
+                HoverTip { text: tr("turn_left") }
                 width: 80
                 height: 80
                 source: "qrc:/images/android/pad_turn_left_button.png"
@@ -129,6 +130,7 @@ ScreenTemplate {
 
             Image {
                 id: turnRightBtn
+                HoverTip { text: tr("turn_right") }
                 width: 80
                 height: 80
                 source: "qrc:/images/android/pad_turn_right_button.png"
@@ -157,6 +159,7 @@ ScreenTemplate {
 
             Image {
                 id: upBtn
+                HoverTip { text: tr("walk_forward") }
                 width: buttonPadSize
                 height: buttonPadSize
                 transform: Translate { y: 40 }
@@ -186,6 +189,7 @@ ScreenTemplate {
 
                 Image {
                     id: leftBtn
+                    HoverTip { text: tr("moonwalker_left") }
                     width: buttonPadSize
                     height: buttonPadSize
                     transform: Translate { x: 10 }
@@ -210,6 +214,7 @@ ScreenTemplate {
 
                 Image {
                     id: rightBtn
+                    HoverTip { text: tr("moonwalker_right") }
                     width: buttonPadSize
                     height: buttonPadSize
                     transform: Translate { x: -10 }
@@ -235,6 +240,7 @@ ScreenTemplate {
 
             Image {
                 id: downBtn
+                HoverTip { text: tr("walk_backward") }
                 width: buttonPadSize
                 height: buttonPadSize
                 transform: Translate { y: -40 }
@@ -284,6 +290,7 @@ ScreenTemplate {
 
                 Image {
                     id: bendBtn
+                    HoverTip { text: tr("bend") }
                     width: 80
                     height: 80
                     source: "qrc:/images/android/pad_bend_button.png"
@@ -307,6 +314,7 @@ ScreenTemplate {
 
                 Image {
                     id: shakeLegBtn
+                    HoverTip { text: tr("shake_leg") }
                     width: 80
                     height: 80
                     source: "qrc:/images/android/pad_shake_leg_button.png"
@@ -342,6 +350,7 @@ ScreenTemplate {
 
                 Image {
                     id: updownBtn
+                    HoverTip { text: tr("updown") }
                     width: 80
                     height: 80
                     source: "qrc:/images/android/pad_updown_button.png"
@@ -365,6 +374,7 @@ ScreenTemplate {
 
                 Image {
                     id: jitterBtn
+                    HoverTip { text: tr("jitter") }
                     width: 80
                     height: 80
                     source: "qrc:/images/android/pad_jitter_button.png"
@@ -395,6 +405,7 @@ ScreenTemplate {
 
                 Image {
                     id: swingBtn
+                    HoverTip { text: tr("swing") }
                     width: 80
                     height: 80
                     source: "qrc:/images/android/pad_swing_button.png"
@@ -430,6 +441,7 @@ ScreenTemplate {
 
                 Image {
                     id: flappingBtn
+                    HoverTip { text: tr("flapping") }
                     width: 80
                     height: 80
                     source: "qrc:/images/android/pad_flapping_button.png"
@@ -460,6 +472,7 @@ ScreenTemplate {
 
                 Image {
                     id: crusaitoBtn
+                    HoverTip { text: tr("crusaito") }
                     width: 80
                     height: 80
                     source: "qrc:/images/android/pad_crusaito_button.png"
@@ -509,6 +522,7 @@ ScreenTemplate {
 
             Image {
                 id: mouthsBtn
+                HoverTip { text: tr("tip_mouths") }
                 width: buttonExtraSize
                 height: buttonExtraSize
                 source: "qrc:/images/android/smile_button.png"
@@ -525,6 +539,7 @@ ScreenTemplate {
 
             Image {
                 id: animsBtn
+                HoverTip { text: tr("tip_gestures") }
                 width: buttonExtraSize
                 height: buttonExtraSize
                 source: "qrc:/images/android/animation_happy_button.png"
@@ -541,6 +556,7 @@ ScreenTemplate {
 
             Image {
                 id: soundsBtn
+                HoverTip { text: tr("tip_sounds") }
                 width: buttonExtraSize
                 height: buttonExtraSize
                 source: "qrc:/images/sounds/sound_button_sing.png"
@@ -562,6 +578,7 @@ ScreenTemplate {
 
                 Image {
                     id: speedSlowBtn
+                    HoverTip { text: tr("tip_speed").arg(tr("speed_slow")) }
                     anchors.fill: parent
                     source: "qrc:/images/android/pad_speed_slow_button.png"
                     sourceSize.width: buttonExtraSize
@@ -581,6 +598,7 @@ ScreenTemplate {
 
                 Image {
                     id: speedMediumBtn
+                    HoverTip { text: tr("tip_speed").arg(tr("speed_medium")) }
                     anchors.fill: parent
                     source: "qrc:/images/android/pad_speed_medium_button.png"
                     sourceSize.width: buttonExtraSize
@@ -600,6 +618,7 @@ ScreenTemplate {
 
                 Image {
                     id: speedFastBtn
+                    HoverTip { text: tr("tip_speed").arg(tr("speed_fast")) }
                     anchors.fill: parent
                     source: "qrc:/images/android/pad_speed_fast_button.png"
                     sourceSize.width: buttonExtraSize
@@ -618,5 +637,19 @@ ScreenTemplate {
                 }
             }
         }
+    }
+
+    // Without a robot the screen can be looked at but not used: every press on
+    // it explains why (movements, gestures, mouths, sounds, speed).
+    MessageBar {
+        id: noRobotNotice
+        parent: pad
+        z: 100
+    }
+    MouseArea {
+        anchors.fill: parent
+        z: 50
+        enabled: !Robot.connected
+        onPressed: noRobotNotice.show(pad.tr("connect_robot_first"))
     }
 }

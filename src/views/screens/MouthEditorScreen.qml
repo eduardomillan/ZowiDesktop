@@ -115,7 +115,7 @@ ScreenTemplate {
         // Buttons below pattern text with 10% window height spacing
         Item {
             width: 1
-            height: root.height * 0.1
+            height: Math.min(root.height * 0.1, 24)
         }
 
         Row {

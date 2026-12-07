@@ -29,6 +29,17 @@ FocusScope {
 
     function tr(source) { return Translator.translate("HomeScreen.qml", source) }
 
+    // Tooltip of a game tile: what it is, or why it cannot be opened yet.
+    function gameTip(name, locked) {
+        if (locked) return tr("tip_locked")
+        if (name === tr("gamepad")) return tr("tip_gamepad")
+        if (name === tr("timeline")) return tr("tip_timeline")
+        if (name === tr("zowi_says")) return tr("tip_zowi_says")
+        if (name === tr("mouths")) return tr("tip_mouths")
+        if (name === tr("mouths_editor")) return home.robotReady ? tr("tip_mouths_editor") : tr("tip_need_robot")
+        return ""
+    }
+
     Rectangle {
         id: home
         anchors.fill: parent
@@ -67,6 +78,7 @@ FocusScope {
 
         HandButton {
             id: settingsBtn
+            HoverTip { text: tr("tip_settings") }
             width: 88
             height: 88
 
@@ -105,6 +117,7 @@ FocusScope {
         // Global ranking (same dialog as the games' corner button).
         HandButton {
             id: rankingBtn
+            HoverTip { text: tr("tip_ranking") }
             width: 88
             height: 88
             visible: Ranking.enabled
@@ -129,6 +142,7 @@ FocusScope {
         // Achievements collection (hidden when `achievements_enabled` is false).
         HandButton {
             id: achievementsBtn
+            HoverTip { text: tr("tip_achievements") }
             width: 88
             height: 88
             visible: Achievements.enabled
@@ -276,7 +290,7 @@ FocusScope {
                                               ? (Theme.borderDisabled)
                                               : (Theme.accent)
                                 border.width: 1
-                                opacity: (isDisabled || (name !== tr("mouths") && name !== tr("timeline") && !home.robotReady)) ? 0.4 : 1.0
+                                opacity: (isDisabled || (name !== tr("mouths") && name !== tr("timeline") && name !== tr("zowi_says") && name !== tr("gamepad") && !home.robotReady)) ? 0.4 : 1.0
 
                                 Image {
                                     anchors.centerIn: parent
@@ -291,9 +305,9 @@ FocusScope {
                                     id: appMouse
                                     anchors.fill: parent
                                     hoverEnabled: true
-                                    cursorShape: (isDisabled || (name !== tr("mouths") && name !== tr("timeline") && !home.robotReady)) ? Qt.ForbiddenCursor : Qt.PointingHandCursor
+                                    cursorShape: (isDisabled || (name !== tr("mouths") && name !== tr("timeline") && name !== tr("zowi_says") && name !== tr("gamepad") && !home.robotReady)) ? Qt.ForbiddenCursor : Qt.PointingHandCursor
                                     // A locked tile still takes the click, to explain how to unlock it.
-                                    enabled: achievementLocked || (!isDisabled && (name === tr("mouths") || name === tr("timeline") ? true : home.robotReady))
+                                    enabled: achievementLocked || (!isDisabled && (name === tr("mouths") || name === tr("timeline") || name === tr("zowi_says") || name === tr("gamepad") ? true : home.robotReady))
                                     onClicked: {
                                         if (achievementLocked) {
                                             Achievements.showLockedHint("mouths_editor")
@@ -314,6 +328,10 @@ FocusScope {
                                         }
                                     }
                                 }
+
+                                // After the MouseArea: it must sit above it, or the
+                                // hover never reaches the tooltip.
+                                HoverTip { text: homeScope.gameTip(name, achievementLocked) }
                             }
 
                             Text {
@@ -388,6 +406,9 @@ FocusScope {
                                             homeScope.projectRequested(modelData.id)
                                         }
                                     }
+
+                                    // After the MouseArea, so the hover reaches it.
+                                    HoverTip { text: tr("tip_project").arg(modelData.name) }
 
                                     Column {
                                         anchors.centerIn: parent

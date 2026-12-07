@@ -64,6 +64,7 @@ Rectangle {
 
     HandButton {
         id: leftBtn
+        HoverTip { text: Translator.translate("ScreenTemplate.qml", "tip_back") }
         visible: root.showBackButton
         width: 88
         height: 88
@@ -141,7 +142,7 @@ Rectangle {
             margins: 12
         }
 
-        text: root.tr("disconnect")
+        text: Translator.translate("ScreenTemplate.qml", "disconnect")
 
         contentItem: Text {
             text: parent.text
