@@ -3,6 +3,7 @@
 // does the drawing (face icon, name, state, chips, detail panel).
 // See docs/project/STATUSBAR_HOWTO.md.
 import QtQuick 2.15
+import QtQuick.Window 2.15
 
 StatusBarView {
     id: root
@@ -88,7 +89,17 @@ StatusBarView {
     userConfigIgnored: Config.userConfigFound && !Config.userConfigActive
 
     canDisconnect: !Robot.restoring
-    onDisconnectClicked: Robot.userDisconnect()
+    // Disconnecting asks first (a hard-to-undo action for a child).
+    onDisconnectClicked: disconnectConfirm.active = true
+    ConfirmOverlay {
+        id: disconnectConfirm
+        parent: root.Window.contentItem   // the whole window, not just the status bar
+        anchors.fill: parent
+        titleText: Translator.translate("StatusBar.qml", "disconnect_confirm")
+        confirmText: Translator.translate("StatusBar.qml", "disconnect_confirm_yes")
+        cancelText: Translator.translate("StatusBar.qml", "disconnect_confirm_no")
+        onConfirmed: Robot.userDisconnect()
+    }
 
     // Connect / Reconnect over the transport the Zowi was registered with.
     onReconnectClicked: {

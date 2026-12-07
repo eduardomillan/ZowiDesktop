@@ -48,17 +48,17 @@ Item {
 
     Rectangle {
         anchors.centerIn: parent
-        width: Math.min(parent.width - 48, 360)
-        height: confirmColumn.height + 36
-        radius: 12
-        color: Theme.bgDialog
-        border.color: Theme.primary
+        width: Math.round(Math.min(parent.width * 0.9, 440))
+        height: confirmColumn.height + 48
+        radius: 20
+        color: Theme.surface
+        border.color: Theme.accent
         border.width: 2
 
         Column {
             id: confirmColumn
             anchors.centerIn: parent
-            width: parent.width - 36
+            width: parent.width - 48
             spacing: 14
 
             Text {
@@ -67,24 +67,26 @@ Item {
                 wrapMode: Text.WordWrap
                 text: root.titleText
                 color: Theme.primary
-                font.pixelSize: 14
+                font.pixelSize: 16
                 font.bold: true
             }
 
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 16
+                spacing: 12
 
                 HandButton {
+                    width: 150
+                    height: 46
                     text: Config.btn("✅", root.confirmText)
                     background: Rectangle {
                         color: Theme.accent
-                        radius: 6
+                        radius: height / 2
                     }
                     contentItem: Text {
                         text: parent.text
                         color: Theme.textInverse
-                        font.pixelSize: 13
+                        font.pixelSize: 15
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
@@ -93,16 +95,18 @@ Item {
                 }
 
                 HandButton {
+                    width: 150
+                    height: 46
                     visible: root.cancelText !== ""   // empty: information dialog, one button
                     text: Config.btn("✖️", root.cancelText)
                     background: Rectangle {
                         color: Theme.danger
-                        radius: 6
+                        radius: height / 2
                     }
                     contentItem: Text {
                         text: parent.text
                         color: Theme.textInverse
-                        font.pixelSize: 13
+                        font.pixelSize: 15
                         font.bold: true
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter

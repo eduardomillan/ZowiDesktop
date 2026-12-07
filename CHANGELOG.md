@@ -56,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and show a padlock emoticon over them. The Mouths Editor tile had none.
 - **The Timeline movement picker locks the same movements as the Gamepad,** and the keyboard keys for the tiptoe
   swing and the ascending turn wait for their achievements too.
+- **The Zowi face in the status bar is now the connect button.** It shrinks when pressed and connects, reconnects or
+  (after asking) disconnects the robot. The Connect / Disconnect button and the link icon were removed, as the face
+  already shows the state.
+- **Confirmation dialogs are bigger and rounder**, the same size as the one for deleting achievements.
 - **How faded the controls look without a robot can be changed** with the new `disabled_opacity` setting
   (65 % by default).
 - **Emoticons on the buttons.** The text buttons of the app show an emoticon in front (`▶️ Continuar`, `✖️ Cerrar`,

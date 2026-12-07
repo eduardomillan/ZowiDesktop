@@ -122,8 +122,6 @@
     "status_connecting": "Свързване…",
     "status_unavailable": "Zowi недостъпен",
     "status_reconnect": "Свържи отново",
-    "status_connect": "Свържи",
-    "status_disconnect": "Изключи",
     "status_no_zowi": "Не е регистриран",
     "via_bluetooth": "Bluetooth",
     "via_usb": "USB",
@@ -144,8 +142,12 @@
     "factory_reset_tooltip": "Zowi е нулиран до фабричното състояние",
     "keyboard_control_tooltip": "Клавиатурата е включена: движи Зоуи от всеки екран",
     "startup_connect_tooltip": "Свързва се сама със Зоуи при стартиране",
-    "link_connected_tooltip": "Зоуи е свързан",
-    "link_disconnected_tooltip": "Зоуи не е свързан"
+    "face_click_disconnect": "Натисни, за да изключиш Зоуи",
+    "face_click_connect": "Натисни, за да свържеш Зоуи",
+    "face_click_reconnect": "Натисни, за да свържеш Зоуи отново",
+    "disconnect_confirm": "Искаш ли да изключиш Зоуи?",
+    "disconnect_confirm_yes": "Изключи",
+    "disconnect_confirm_no": "Остани свързан"
   },
   "WizardRenameScreen.qml": {
     "title": "Наречете вашия Zowi!",

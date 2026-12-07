@@ -23,7 +23,7 @@
 | File | Role |
 |---|---|
 | `src/views/components/StatusBarView.qml` | Pure presentation. Takes plain properties (`connected`, `connecting`, `demo`, `transportLost`, `hasSaved`, `name`, `mac`, `battery`, `lowBatteryThreshold`, `transport`, `appId`) and draws everything. Knows nothing about `Robot` or `Session`. |
-| `src/views/components/StatusBar.qml` | Thin adapter: binds `Robot` and `Session` onto `StatusBarView` and handles *Reconnect*. This is what `ScreenTemplate` and `HomeScreen` instantiate. |
+| `src/views/components/StatusBar.qml` | Thin adapter: binds `Robot` and `Session` onto `StatusBarView` and handles connect / reconnect / disconnect (with confirmation). This is what `ScreenTemplate` and `HomeScreen` instantiate. |
 | `src/views/screens/StatusBarPreviewScreen.qml` | Dev preview that drives `StatusBarView` with every state and several widths. |
 | `images/android/zowi_{connected,low_battery,altered,disconnected}_icon.png` | The original faces. |
 
@@ -68,12 +68,20 @@ spacing), so the contents follow the height and always spans the full window wid
 - The demo face is drawn with a `Canvas` (coordinates of the 224 px original), so it
   stays sharp at any size and needs no image.
 
+## The face is the connect button
+
+The Zowi face on the left shows the state (connected, disconnected, low battery, altered firmware, demo) and is also the
+**Connect / Reconnect / Disconnect button**: it shrinks a little while pressed. Connected → asks "Do you want to
+disconnect Zowi?" (`ConfirmOverlay` in `StatusBar.qml`; not available during a firmware install) and then disconnects.
+Not connected with a saved Zowi → connects (`face_click_connect` in `Standby`, `face_click_reconnect` otherwise).
+While connecting, in demo mode, with the transport lost or with no saved Zowi it is not a button and a click opens the
+detail panel as anywhere else on the bar. The old 🔗 / broken-chain chip and the text button were removed (redundant).
+
 ## Chips
 
 In this order, each shown only when it has data:
 
 0. **Factory reset** — small round chip with 🤖 (tooltip `factory_reset_tooltip`), right after the Connect/Disconnect button. Shown after Settings > Reset Zowi (session key `activeZowiReset`) or while the connected robot is named `$`; cleared when the robot starts again (name `#`) or is renamed, and by forgetting Zowi.
-0. **Link** — round chip with 🔗, always shown, right after the Connect/Disconnect button: green border and full colour while the robot is connected (tooltip `link_connected_tooltip`), the broken-chain picture (`images/misc/broken_chain.png`) with a red border when not (`link_disconnected_tooltip`). A picture is used because the "broken chain" emoji is missing from many fonts.
 0. **Connect at start-up** — small round chip with 🔌 (tooltip `startup_connect_tooltip`), after the keyboard-control chip. Shown while `Robot.startupConnect` is on (Settings option); hidden when off.
 0. **Keyboard control** — small round chip with 🎮 (tooltip `keyboard_control_tooltip`), right after the factory-reset chip. Shown while the Settings option "Control with the keyboard from any screen" is on (session key `keyboardGlobalControl`, default `keyboard_global_control`).
 1. **Battery** — filled chip: green, or red when low. Icon drawn in code (no
@@ -83,10 +91,7 @@ In this order, each shown only when it has data:
    is not the base firmware.
 4. **MAC** — blue bold text, blue border. Always visible while known (the saved
    address is kept while disconnected).
-5. **Reconnect** — bordered button, only when a Zowi is saved, the robot is not
-   connected/connecting and the transport is not lost. It reads **Connect** while the app waits
-   for the user (`Standby`, see `startup_connect`). While the robot is connected the same button
-   reads **Disconnect** (hidden during a firmware install) and sends the app back to `Standby`.
+5. *(There is no Connect / Disconnect button: the face on the left does that job, see below.)*
 
 6. **Player** — current ranking player and its total score: teal-green chip (`color_chip_player`, `#2f6f5e`), the player
    ("Player-971") in white and the score ("175") bigger, in bright orange. Shown whether or not a Zowi is connected, after the
@@ -115,7 +120,7 @@ Battery, transport and firmware only appear while connected.
 
 The group is centred horizontally and its parts are vertically centred. When the
 whole group does not fit in the window width (minus a 12 px margin on each side),
-chips are kept by priority — Reconnect, battery, MAC, transport, firmware, player, system config, user config — and the first one that
+chips are kept by priority — battery, MAC, transport, firmware, player, system config, user config — and the first one that
 does not fit hides itself **and every lower-priority one** (so no lonely chip is
 left). In the narrowest case only the face, the name and the state remain.
 
@@ -123,8 +128,7 @@ left). In the narrowest case only the face, the name and the state remain.
 
 A click anywhere on the bar opens an **in-window popup** (not a window-type popup,
 because of Wayland), placed right under the bar and **centred horizontally** on it with the state, MAC, transport, firmware (marking whether it is
-the base one) and battery with its warning threshold. If *Reconnect* does not fit in
-the bar, the button is shown inside this panel so the action is never lost.
+the base one) and battery with its warning threshold. The panel also has a *Reconnect* button when a Zowi is saved and the robot is not connected.
 
 ## Original iconography
 

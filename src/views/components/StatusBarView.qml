@@ -119,17 +119,10 @@ Rectangle {
     readonly property real groupX: Math.max(sideMargin, (width - groupWidth) / 2)
     // Strict cut-off: once a chip does not fit, every lower-priority one is
     // hidden too (no lonely chip left after a bigger one disappears).
-    readonly property bool showReconnect: reconnectBtn.wanted
-        && reconnectBtn.width <= availableForChips
-    readonly property bool cutAfterReconnect: reconnectBtn.wanted && !showReconnect
-    readonly property real usedAfterReconnect: showReconnect ? reconnectBtn.width + 6 : 0
-    readonly property bool showLink: linkChip.wanted && !cutAfterReconnect
-        && usedAfterReconnect + linkChip.width <= availableForChips
-    readonly property bool cutAfterLink: cutAfterReconnect || (linkChip.wanted && !showLink)
-    readonly property real usedAfterLink: usedAfterReconnect + (showLink ? linkChip.width + 6 : 0)
-    readonly property bool showReset: resetChip.wanted && !cutAfterLink
-        && usedAfterLink + resetChip.width <= availableForChips
-    readonly property bool cutAfterReset: cutAfterLink || (resetChip.wanted && !showReset)
+    readonly property bool showReset: resetChip.wanted
+        && resetChip.width <= availableForChips
+    readonly property real usedAfterLink: 0
+    readonly property bool cutAfterReset: resetChip.wanted && !showReset
     readonly property real usedAfterReset: usedAfterLink + (showReset ? resetChip.width + 6 : 0)
     readonly property bool showKeys: keysChip.wanted && !cutAfterReset
         && usedAfterReset + keysChip.width <= availableForChips
@@ -171,7 +164,7 @@ Rectangle {
         && usedAfterSystemCfg + userCfgChip.width <= availableForChips
 
     // Click anywhere on the bar -> detail panel (declared first so the
-    // Reconnect button, on top, keeps its own clicks).
+    // face button, on top, keeps its own clicks).
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
@@ -185,6 +178,9 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: root.faceSize
         height: root.faceSize
+        scale: faceArea.pressed ? 0.85 : 1.0
+        Behavior on scale { NumberAnimation { duration: 80 } }
+        readonly property bool clickable: root.connected ? root.canDisconnect : root.canReconnect
 
         Image {
             visible: !root.demo
@@ -245,6 +241,9 @@ Rectangle {
             }
         }
 
+        // The face is the connect / reconnect / disconnect button: it presses in when
+        // clicked. When there is nothing to do (connecting, demo, transport lost, no
+        // saved Zowi) it is disabled and the click opens the detail panel.
         Rectangle {
             id: ring
             visible: root.connecting || root.transportLost
@@ -263,6 +262,20 @@ Rectangle {
                 NumberAnimation { to: 1.0; duration: 650; easing.type: Easing.InOutQuad }
                 onRunningChanged: if (!running) ring.opacity = 1.0
             }
+        }
+
+        MouseArea {
+            id: faceArea
+            anchors.fill: parent
+            anchors.margins: -4
+            enabled: faceBox.clickable
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.connected ? root.disconnectClicked() : root.reconnectClicked()
+            ToolTip.visible: containsMouse
+            ToolTip.delay: 300
+            ToolTip.text: root.connected ? root.tr("face_click_disconnect")
+                        : root.tr(root.standby ? "face_click_connect" : "face_click_reconnect")
         }
     }
 
@@ -301,45 +314,6 @@ Rectangle {
         spacing: Math.round(6 * root.k)
 
         // Battery: icon drawn in code (there is no original battery bitmap).
-        // Link: 🔗 while the robot is connected, the same link broken by a red slash when not.
-        Rectangle {
-            id: linkChip
-            readonly property bool wanted: true
-            visible: root.showLink
-            height: Math.round(24 * root.k)
-            width: height
-            radius: height / 2
-            color: Theme.surface
-            border.width: 1
-            border.color: root.connected ? root.cOk : root.cError
-
-            // Connected: the 🔗 emoji. Not connected: the broken-chain picture.
-            Text {
-                id: linkWhole
-                anchors.centerIn: parent
-                visible: root.connected
-                text: "\uD83D\uDD17"   // link
-                font.pixelSize: Math.round(13 * root.k)
-            }
-            Image {
-                anchors.centerIn: parent
-                visible: !root.connected
-                width: Math.round(parent.width * 0.78)
-                height: width
-                source: "qrc:/images/misc/broken_chain.png"
-                sourceSize: Qt.size(width * 2, width * 2)
-                fillMode: Image.PreserveAspectFit
-            }
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                acceptedButtons: Qt.NoButton
-                ToolTip.visible: containsMouse
-                ToolTip.delay: 300
-                ToolTip.text: root.tr(root.connected ? "link_connected_tooltip" : "link_disconnected_tooltip")
-            }
-        }
-
         // Factory reset: shown after "Reset Zowi" until the robot is switched on again.
         Rectangle {
             id: resetChip
@@ -651,36 +625,6 @@ Rectangle {
                                                      : root.tr("config_user_tooltip")
             }
         }
-
-        Rectangle {
-            id: reconnectBtn
-            readonly property bool wanted: root.canReconnect || (root.connected && root.canDisconnect)
-            visible: root.showReconnect
-            height: Math.round(28 * root.k)
-            radius: height / 2
-            width: rcText.implicitWidth + Math.round(28 * root.k)
-            // Connect / Reconnect: outlined. Disconnect: the negative (filled, light text).
-            color: root.connected ? (rcArea.pressed ? Qt.darker(root.cBlue, 1.15) : root.cBlue)
-                                  : (rcArea.pressed ? Qt.darker(Theme.surface, 1.08) : Theme.surface)
-            border.width: 1.5
-            border.color: root.cBlue
-
-            Text {
-                id: rcText
-                anchors.centerIn: parent
-                text: root.connected ? root.tr("status_disconnect")
-                    : (root.standby ? root.tr("status_connect") : root.tr("status_reconnect"))
-                font.pixelSize: Math.round(12 * root.k)
-                font.bold: true
-                color: root.connected ? Theme.surface : root.cBlue
-            }
-            MouseArea {
-                id: rcArea
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.connected ? root.disconnectClicked() : root.reconnectClicked()
-            }
-        }
     }
 
     // ---- Detail panel (in-window popup, no window-type popup: Wayland) ----
@@ -716,7 +660,7 @@ Rectangle {
             }
 
             Rectangle {
-                visible: root.canReconnect && !root.showReconnect
+                visible: root.canReconnect
                 height: 28
                 radius: 14
                 width: rc2.implicitWidth + 28

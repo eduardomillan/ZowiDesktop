@@ -112,8 +112,6 @@
     "status_connecting": "Conectando…",
     "status_unavailable": "Zowi no disponible",
     "status_reconnect": "Reconectar",
-    "status_connect": "Conectar",
-    "status_disconnect": "Desconectar",
     "status_no_zowi": "No registrado",
     "via_bluetooth": "Bluetooth",
     "via_usb": "USB",
@@ -134,8 +132,12 @@
     "factory_reset_tooltip": "Zowi restablecido de fábrica",
     "keyboard_control_tooltip": "Teclado activado: mueve a Zowi desde cualquier pantalla",
     "startup_connect_tooltip": "Se conecta sola con Zowi al empezar",
-    "link_connected_tooltip": "Zowi está conectado",
-    "link_disconnected_tooltip": "Zowi no está conectado"
+    "face_click_disconnect": "Pulsa para desconectar a Zowi",
+    "face_click_connect": "Pulsa para conectar a Zowi",
+    "face_click_reconnect": "Pulsa para reconectar a Zowi",
+    "disconnect_confirm": "¿Quieres desconectar a Zowi?",
+    "disconnect_confirm_yes": "Desconectar",
+    "disconnect_confirm_no": "Seguir conectado"
   },
   "WizardRenameScreen.qml": {
     "title": "¡Dale un nombre!",
