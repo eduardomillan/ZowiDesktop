@@ -156,6 +156,11 @@ in `/etc/ZowiDesktop/config.json` (Windows: `%PROGRAMDATA%\ZowiDesktop\config.js
 | `achievements_robot_celebration` | `true` | `false`: the robot does not play VICTORY on an unlock. |
 | `achievements_easter_egg` | `true` | `false`: the hidden corner buttons do nothing. |
 
+**Keyboard switches (run time).** They exist only when the **system file** sets `achievements_allow_shortcuts` to `true` (default `false`; the user file and the environment cannot turn it on). `Ctrl+Shift+L` turns the content locking on or off (like
+`achievements_lock_content`) and `Ctrl+Shift+A` turns the whole layer on or off (like
+`achievements_enabled`). Each one announces the new state in the message bar (blue background,
+yellow letters: `color_bg_notice` / `color_text_notice`). They last until the app is closed; the config keys stay the defaults.
+
 Thresholds of the unlock rules. Each takes a positive whole number; a missing or invalid value keeps the default.
 
 | Key | Default | Achievement and meaning |

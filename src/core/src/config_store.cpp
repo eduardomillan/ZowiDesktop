@@ -13,10 +13,13 @@ namespace {
 
 constexpr const char *kAllowEnvKey = "allow_environment_config";
 constexpr const char *kAllowUserKey = "allow_user_config";
+// Also decided only by the system file / compiled defaults: whether the
+// achievements keyboard shortcuts exist at all (the administrator's call).
+constexpr const char *kAllowAchievementShortcutsKey = "achievements_allow_shortcuts";
 
 bool isAllowKey(const std::string &key)
 {
-    return key == kAllowEnvKey || key == kAllowUserKey;
+    return key == kAllowEnvKey || key == kAllowUserKey || key == kAllowAchievementShortcutsKey;
 }
 
 // Reads a JSON object from a file; empty object when missing or invalid.

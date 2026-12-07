@@ -17,19 +17,22 @@ Rectangle {
     property alias message: msgText.text
     property color textColor: Theme.warningText
     property int duration: 2000
+    property color _fg: textColor
 
     signal dismissed()
 
     Text {
         id: msgText
         anchors.centerIn: parent
-        color: root.textColor
+        color: root._fg
         font.pixelSize: 13
         font.bold: true
     }
 
-    function show(text, bg) {
+    // `fg` (optional) overrides the text color for this message only.
+    function show(text, bg, fg) {
         msgText.text = text || ""
+        root._fg = (fg !== undefined) ? fg : root.textColor
         if (msgText.text === "") return
         root.color = (bg !== undefined) ? bg : Theme.accentPressed
         root.visible = true

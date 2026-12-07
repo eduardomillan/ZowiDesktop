@@ -140,8 +140,8 @@ static void watchQmlDir(QFileSystemWatcher &watcher, const QString &dir)
 int main(int argc, char *argv[])
 {
     // Create the application and set its identity first: QStandardPaths
-    // (and thus the AppDataLocation used for the daily log) depend on the
-    // application/organization names being set.
+    // (e.g. the config and session folders) depend on the application and
+    // organization names being set. The daily log folder does not.
     QQuickStyle::setStyle("Basic");
     QGuiApplication app(argc, argv);
     app.setApplicationName("ZowiDesktop");
@@ -166,7 +166,7 @@ int main(int argc, char *argv[])
         }
     });
     if (logPath.isEmpty())
-        qWarning() << "Logging: could not open daily log file under AppDataLocation";
+        qWarning() << "Logging: could not open the daily log file";
     else
         qInfo() << "ZowiDesktop started; logging to" << logPath;
 

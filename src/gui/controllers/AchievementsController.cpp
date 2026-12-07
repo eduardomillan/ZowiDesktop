@@ -23,6 +23,7 @@ AchievementsController::Settings AchievementsController::settingsFrom(const Conf
     s.notify = flag("achievements_notify", true);
     s.robotCelebration = flag("achievements_robot_celebration", true);
     s.easterEgg = flag("achievements_easter_egg", true);
+    s.allowShortcuts = flag("achievements_allow_shortcuts", false);
     // Thresholds: a positive whole number replaces the default, anything else is ignored.
     auto threshold = [&](const char *key, int &target) {
         bool ok = false;
@@ -128,6 +129,22 @@ bool AchievementsController::unlock(const QString &id)
     emit achievementUnlocked(id);
     celebrate();
     return true;
+}
+
+bool AchievementsController::toggleEnabled()
+{
+    if (!m_settings.allowShortcuts) return m_settings.enabled;
+    m_settings.enabled = !m_settings.enabled;
+    emit settingsChanged();
+    return m_settings.enabled;
+}
+
+bool AchievementsController::toggleLockContent()
+{
+    if (!m_settings.allowShortcuts) return m_settings.lockContent;
+    m_settings.lockContent = !m_settings.lockContent;
+    emit settingsChanged();
+    return m_settings.lockContent;
 }
 
 void AchievementsController::celebrate()

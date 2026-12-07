@@ -185,13 +185,14 @@ void test_allow_switches_only_from_system() {
     std::cout << "test_allow_switches_only_from_system: " << std::flush;
     LayerFiles files("switches");
     // The user file and the environment try to switch the layers on for themselves.
-    LayerFiles::write(files.userPath, R"({"allow_user_config": "true", "allow_environment_config": "true", "window_size_ratio": "0.5"})");
+    LayerFiles::write(files.userPath, R"({"allow_user_config": "true", "allow_environment_config": "true", "achievements_allow_shortcuts": "true", "window_size_ratio": "0.5"})");
 
     zowi::ConfigStore store;
     store.loadFromString(kCompiled);
     store.applyOverrides(makeLayers(files, {{"ZOWI_ALLOW_USER_CONFIG", "true"}, {"ZOWI_ALLOW_ENVIRONMENT_CONFIG", "true"}, {"ZOWI_WINDOW_SIZE_RATIO", "0.9"}}));
     assert(store.get("window_size_ratio") == "0.75");   // nothing was allowed
     assert(!store.getBool("allow_user_config", true));
+    assert(!store.getBool("achievements_allow_shortcuts", false));
 
     // Allowed by the system file, the user file still cannot change the switches.
     LayerFiles::write(files.systemPath, R"({"allow_user_config": "true", "allow_environment_config": "false"})");
@@ -200,6 +201,7 @@ void test_allow_switches_only_from_system() {
     second.applyOverrides(makeLayers(files));
     assert(second.get("window_size_ratio") == "0.5");
     assert(!second.getBool("allow_environment_config", true));
+    assert(!second.getBool("achievements_allow_shortcuts", false));   // the user file cannot enable the shortcuts
     std::cout << "OK" << std::endl;
 }
 

@@ -70,7 +70,7 @@ A file that does not exist, is not valid JSON or is not a JSON object is ignored
 
 ### Switches that enable the lower layers
 
-`allow_environment_config` and `allow_user_config` are **`false` in the compiled
+`allow_environment_config` and `allow_user_config` (and, for the achievements shortcuts, `achievements_allow_shortcuts`) are **`false` in the compiled
 config**: the environment and the user file are ignored until the **system file**
 turns them on. These two keys are read **only** from the system file (or the
 compiled defaults); the user file and the environment cannot set them.
@@ -197,6 +197,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
+| <a id="achievements_allow_shortcuts"></a>`achievements_allow_shortcuts` | `false` | `true` / `false`. Enables the keyboard shortcuts that switch the achievements layer and its content locking at run time (`Ctrl+Shift+A`, `Ctrl+Shift+L`). Like `allow_user_config`, it is read **only** from the system file (`/etc/ZowiDesktop/config.json`) or the compiled default: the user file and the environment cannot turn it on. |
 | <a id="achievements_enabled"></a>`achievements_enabled` | `true` | `true` / `false`. Master switch of the whole layer. When `false` nothing is recorded, shown or locked: the Home button, the Settings entry and the notices are hidden and every movement and the Mouths Editor are available from the start. Saved progress is kept. |
 | <a id="achievements_lock_content"></a>`achievements_lock_content` | `true` | `true` / `false`. When `false` achievements never lock content (the five gamepad movements and the Mouths Editor): they are only collectibles. |
 | <a id="achievements_notify"></a>`achievements_notify` | `true` | `true` / `false`. Show the "You have unlocked" dialog (the achievement is recorded either way). |
@@ -217,6 +218,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
+| <a id="tooltips_enabled"></a>`tooltips_enabled` | `true` | `true` / `false`. Small help texts that appear when the mouse rests on a button (gamepad, games, Home and back buttons). `false` turns them all off. Read once at start-up. |
 | <a id="window_size_ratio"></a>`window_size_ratio` | `0.75` | Number. Window size at start as a fraction of the screen (width and height). Invalid values fall back to `0.75`. The window never gets smaller than 480×360. |
 | <a id="status_bar_height"></a>`status_bar_height` | `64` | Integer, in logical pixels. Height of the status bar at the top of the screens; the face, texts and labels inside scale with it. Values outside 36–96 are clamped; an invalid value falls back to `64`. |
 | <a id="status_bar_show_player"></a>`status_bar_show_player` | `true` | `true` / `false`. Shows the current ranking player and its total score ("Player-971" and "175") in the status bar. Hidden anyway when `ranking_enabled` is `false` or there is no player yet. |
@@ -292,6 +294,7 @@ the developer-only screens. See [COLORS_HOWTO.md](COLORS_HOWTO.md).
 | <a id="color_text"></a>`color_text` | `#222222` | Main dark text (the status bar details). |
 | <a id="color_text_secondary"></a>`color_text_secondary` | `#666666` | Secondary grey text (labels). |
 | <a id="color_text_inverse"></a>`color_text_inverse` | `#ffffff` | Text and icons over coloured fills (white). |
+| <a id="color_text_notice"></a>`color_text_notice` | `#f1c40f` | Letters of the informational notices on `color_bg_notice`. |
 | <a id="color_text_on_neutral"></a>`color_text_on_neutral` | `#333333` | Text on neutral buttons. |
 | <a id="color_text_on_warning"></a>`color_text_on_warning` | `#5d3a1a` | Dark brown text on the yellow buttons. |
 | <a id="color_text_warning"></a>`color_text_warning` | `#a0522d` | Brown text of the start screen notice. |
@@ -303,6 +306,7 @@ the developer-only screens. See [COLORS_HOWTO.md](COLORS_HOWTO.md).
 | <a id="color_bg_soft"></a>`color_bg_soft` | `#dff3ea` | Soft green panels (the scan and pairing banners). |
 | <a id="color_bg_pressed"></a>`color_bg_pressed` | `#d9eee8` | Device buttons of the scan list while pressed. |
 | <a id="color_bg_neutral"></a>`color_bg_neutral` | `#f0f1f2` | Status bar when there is no registered or connected robot. |
+| <a id="color_bg_notice"></a>`color_bg_notice` | `#1f5f9e` | Message bar background for informational notices (e.g. the achievements shortcuts). |
 | <a id="color_bg_danger_pressed"></a>`color_bg_danger_pressed` | `#fde8e8` | Red outlined buttons while pressed (ranking delete). |
 | <a id="color_accent_dark"></a>`color_accent_dark` | `#0f4f4a` | Dark teal of the progress track in the firmware install window. |
 | <a id="color_fg_demo"></a>`color_fg_demo` | `#616161` | Status bar face in demo mode. |
@@ -323,6 +327,7 @@ Every key, linked to its description.
 - [`achievements_dance_movements`](#achievements_dance_movements) — Achievements
 - [`achievements_days_of_use`](#achievements_days_of_use) — Achievements
 - [`achievements_easter_egg`](#achievements_easter_egg) — Achievements
+- [`achievements_allow_shortcuts`](#achievements_allow_shortcuts) — Achievements
 - [`achievements_enabled`](#achievements_enabled) — Achievements
 - [`achievements_lock_content`](#achievements_lock_content) — Achievements
 - [`achievements_memory_elephant_score`](#achievements_memory_elephant_score) — Achievements
@@ -352,6 +357,7 @@ Every key, linked to its description.
 - [`color_bg_hover`](#color_bg_hover) — Colors
 - [`color_bg_low_battery`](#color_bg_low_battery) — Colors
 - [`color_bg_neutral`](#color_bg_neutral) — Colors
+- [`color_bg_notice`](#color_bg_notice) — Colors
 - [`color_bg_pressed`](#color_bg_pressed) — Colors
 - [`color_bg_soft`](#color_bg_soft) — Colors
 - [`color_border`](#color_border) — Colors
@@ -380,6 +386,7 @@ Every key, linked to its description.
 - [`color_surface`](#color_surface) — Colors
 - [`color_text`](#color_text) — Colors
 - [`color_text_inverse`](#color_text_inverse) — Colors
+- [`color_text_notice`](#color_text_notice) — Colors
 - [`color_text_on_neutral`](#color_text_on_neutral) — Colors
 - [`color_text_on_warning`](#color_text_on_warning) — Colors
 - [`color_text_secondary`](#color_text_secondary) — Colors
@@ -414,6 +421,7 @@ Every key, linked to its description.
 - [`timeline_help`](#timeline_help) — Help dialogs and games
 - [`timeline_selector_dialog_size_ratio`](#timeline_selector_dialog_size_ratio) — Timeline
 - [`timeline_selectors_as_dialogs`](#timeline_selectors_as_dialogs) — Timeline
+- [`tooltips_enabled`](#tooltips_enabled) — Window and messages
 - [`transport`](#transport) — Connection and robot
 - [`usb_baud`](#usb_baud) — Connection and robot
 - [`usb_bootloader_baud`](#usb_bootloader_baud) — Connection and robot

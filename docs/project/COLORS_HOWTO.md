@@ -48,7 +48,7 @@ The full list, with default values, is in [CONFIG_HOWTO.md](CONFIG_HOWTO.md#colo
 |---------|------|
 | Main palette | `primary`, `primary_pressed`, `accent`, `accent_pressed`, `accent_dark`, `danger`, `danger_pressed`, `danger_strong`, `error`, `warning`, `warning_pressed`, `warning_text` |
 | Backgrounds | `bg_app`, `bg_dialog`, `bg_soft`, `bg_hover`, `bg_pressed`, `bg_neutral`, `bg_danger_pressed`, `surface`, `neutral`, `scrim` |
-| Status bar states | `bg_connecting`, `bg_connected`, `bg_disconnected`, `bg_low_battery`, `fg_connecting`, `fg_demo`, `firmware`, `chip_player`, `chip_score` |
+| Status bar states | `bg_connecting`, `bg_connected`, `bg_disconnected`, `bg_low_battery`, `bg_notice`, `text_notice` (message bar notices), `fg_connecting`, `fg_demo`, `firmware`, `chip_player`, `chip_score` |
 | Text | `text`, `text_secondary`, `text_inverse`, `text_on_neutral`, `text_on_warning`, `text_warning` |
 | Disabled controls and borders | `bg_disabled`, `fg_disabled`, `border_disabled`, `border` |
 | Timeline chips | `chip_animation`, `chip_animation_dark`, `chip_mouth`, `chip_mouth_dark` (movements use `accent`) |

@@ -33,6 +33,7 @@ public:
         bool notify = true;
         bool robotCelebration = true;
         bool easterEgg = true;
+        bool allowShortcuts = false;   // `achievements_allow_shortcuts` (system file only)
         // Thresholds of the unlock rules (`achievements_*` keys); the defaults are
         // those of AchievementRules, a bad or missing value keeps the default.
         zowi::AchievementRules rules;
@@ -42,10 +43,11 @@ public:
     // Reads the `achievements_*` keys of config.json (with its override layers).
     static Settings settingsFrom(const ConfigController &config);
 
-    Q_PROPERTY(bool enabled READ enabled CONSTANT)
-    Q_PROPERTY(bool locking READ locking CONSTANT)  // enabled and achievements gate content
+    Q_PROPERTY(bool enabled READ enabled NOTIFY settingsChanged)
+    Q_PROPERTY(bool locking READ locking NOTIFY settingsChanged)  // enabled and achievements gate content
+    Q_PROPERTY(bool shortcutsAllowed READ shortcutsAllowed CONSTANT)
     Q_PROPERTY(bool notifyEnabled READ notifyEnabled CONSTANT)
-    Q_PROPERTY(bool easterEggEnabled READ easterEggEnabled CONSTANT)
+    Q_PROPERTY(bool easterEggEnabled READ easterEggEnabled NOTIFY settingsChanged)
     Q_PROPERTY(QStringList unlockedIds READ unlockedIds NOTIFY achievementsChanged)
     Q_PROPERTY(int unlockedCount READ unlockedCount NOTIFY achievementsChanged)
     Q_PROPERTY(int total READ total CONSTANT)
@@ -64,6 +66,7 @@ public:
 
     bool enabled() const { return m_settings.enabled; }
     bool locking() const { return m_settings.enabled && m_settings.lockContent; }
+    bool shortcutsAllowed() const { return m_settings.allowShortcuts; }
     bool notifyEnabled() const { return m_settings.notify; }
     bool easterEggEnabled() const { return m_settings.enabled && m_settings.easterEgg; }
     QStringList unlockedIds() const { return m_unlocked; }
@@ -79,6 +82,12 @@ public:
     int memoryElephantScore() const { return m_rules.memoryElephant; }
     int podiumPlaces() const { return m_rules.podiumPlaces; }
     int quizCount() const;
+
+    // Run-time switches (keyboard shortcuts of main.qml). They only last until the
+    // app closes: the config keys `achievements_enabled` / `achievements_lock_content`
+    // stay the defaults. Both return the new value.
+    Q_INVOKABLE bool toggleEnabled();
+    Q_INVOKABLE bool toggleLockContent();
 
     // The robot celebrates every unlock with the VICTORY gesture (when connected).
     // It also watches the connection: the first one earns "hello", and the first
@@ -127,6 +136,7 @@ public slots:
 
 signals:
     void achievementsChanged();
+    void settingsChanged();
     void achievementUnlocked(const QString &id);
     void lockedHint(const QString &id);
 
