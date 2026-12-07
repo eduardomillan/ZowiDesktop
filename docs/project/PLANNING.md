@@ -279,11 +279,17 @@ src/
 
 - [x] Settings: Calibrate right after Rename; the `hospital_url` key is now `help_url`
 
+- [x] Robot names on forgetting and resetting — forgetting a connected Zowi leaves it without a name (`R #`) instead of renaming it to the default; the rename screen shows `Zowi` in the field for a robot named `#` or `$`, with a notice saying that it has no name or is in factory state; new Settings option "Reset Zowi" (enabled only with a robot connected that is not already `$`, asks first) sends `R $` to return it to factory state
+
+- [x] Status bar shows "Zowinin" for a robot named `$` and "Unknown" for `#`; a registered robot left as `#` is named `Zowi` after 4 s and the rename screen opens
+
+- [x] Projects unlock one after another (the quiz of the previous one in `projects/index.json` must be passed; `projects_progressive_unlock`, follows the achievements lock) and every locked button or tile shows a padlock
+
+- [x] Keyboard control of the robot in the Gamepad screen, with the same keys as the CLI `control` command; the key map is shared (`src/core`), which also fixes the Windows CLI missing the action letters
+
 - [ ] Game controller support in the Gamepad screen — drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons; study in `.local/GAMEPAD_HOWTO.md` (SDL2 recommended)
 
 - [ ] Settings option for the controller: choose whether the gamepad (or, failing that, the keyboard) can drive the robot from any screen, or only while the Gamepad screen is open
-
-- [ ] Keyboard control of the robot in the app (same keys as the CLI `control` command: arrows / `W A S D`, `Q E`, `+` `-`, and the action letters), sharing the key-to-action map with the CLI, so Linux and Windows (and the app) run the same keys; today the CLI action letters work only on Linux
 
 - [ ] Complete CLI with diagnostic commands — `doctor`, `logs`, `config sources`, extended `status`, `version --check`; analysis and phased plan in `.local/CLI_DIAGNOSTICS.md` (tracked as TN17) and the plan in [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md#planned-diagnostic-commands)
 

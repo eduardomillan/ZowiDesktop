@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   controls without a connected robot shows a message asking you to connect Zowi first.
 
 - **Two keyboard shortcuts for the achievements.** `Ctrl+Shift+L` makes the achievements lock (or stop locking)
-  the gamepad movements and the Mouths Editor, and `Ctrl+Shift+A` turns the achievements on or off. Each one
+  the gamepad movements, the Mouths Editor and the projects, and `Ctrl+Shift+A` turns the achievements on or off. Each one
   shows a message at the bottom of the window (blue with yellow letters in the Classic theme). They last until
   the app is closed. They are off by default: a system administrator turns them on with the new
   `achievements_allow_shortcuts` setting (only in the system file).
@@ -31,10 +31,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The player in the top bar opens the ranking.** Clicking the player and score chip in the status bar shows
   the ranking from any screen, except in the middle of a game round.
 
+- **Drive Zowi with the keyboard in the Gamepad.** Arrows or `W A S D` walk, `Q` and `E` turn, `+` and `-` change
+  the speed, and the action letters do the rest, with the same keys as the `zowi_cli control` command. Holding a key
+  repeats the movement. It follows the same rules as the buttons: without a robot it asks you to connect Zowi, and
+  the locked movements stay locked. The button of the key you hold lights up, the speed button bumps when you change
+  the speed, and the locked movements now show a see-through padlock over their button.
+
+- **A new "Reset Zowi" option in Settings.** It sits right under "Forget Zowi", works only while a robot is connected
+  that is not already in factory state, and it asks first. Zowi goes back to its factory state, the app disconnects from it, and it is born again the next time you
+  turn it on. A message explains the steps: Zowi is
+  about to be born (it stays still) and the next time you connect you must give it a name.
+
 ### Changed
 - **Memory and Draw-the-mouths can be opened without a robot, but only played with one.** Each game now has
   two states, "playing" and "not playing": until you press Play, the move buttons and the drawing grid stay
   switched off. Without a robot you can look at the game, but Play does not start it.
+- **Forgetting Zowi leaves it without a name.** If the robot is connected when you forget it, it loses its name
+  instead of going back to "Zowi". The rename screen shows "Zowi" as the suggested name and tells you whether the
+  robot has no name or is as it left the factory.
+- **Projects open one after another.** Each project unlocks when you pass the quiz of the previous one; the
+  locked ones show a padlock and tell you which quiz comes first. It follows the achievements lock
+  (`Ctrl+Shift+L`) and an installation can turn it off with the new `projects_progressive_unlock` setting.
+- **Padlocks on locked buttons.** The locked Gamepad actions, the Mouths Editor and the locked projects are dimmed
+  and show a padlock emoticon over them. The Mouths Editor tile had none.
+- **The Timeline movement picker locks the same movements as the Gamepad,** and the keyboard keys for the tiptoe
+  swing and the ascending turn wait for their achievements too.
+- **Mouths, Gestures and Sounds are laid out like the projects.** The icons are centred, grow and shrink with the
+  window and always fit on the screen, with the last row centred.
+- **Gestures also unlock with achievements.** Nine of the Gamepad gestures (and the Timeline picker) stay locked,
+  dimmed with a padlock, until you earn their achievement, as in the original Zowi app.
+- **Buttons that need the robot look the same without it.** In the Gamepad, the Settings options that need a
+  robot and the install button of a project are dimmed to 40 % and show the "not allowed" cursor, like the Mouths
+  Editor tile.
+- **All buttons react when pressed.** While you press a button or tile it shrinks a little and gets a soft shade
+  (the Home tiles, the sounds and every button of the app). How much it shrinks and how dark the shade is can be
+  changed with the new `press_effect_scale` and `press_effect_shade` settings.
+- **Locked buttons show the "not allowed" cursor** when the mouse rests on them, like the locked Mouths Editor.
+- **The projects appear in the order they unlock.** The Home screen follows the same order as the unlock order.
+- **A robot emoticon after resetting Zowi.** The top bar shows a small robot icon until Zowi is switched on
+  again or gets a new name.
+- **Deleting the achievements also removes the stars of the projects.** The projects start again: only the first one
+  is open and their quizzes have to be passed again. The message says so.
+- **Zowi's name is checked on every connection.** If another app or program renamed the robot, the app picks up the
+  new name.
+- **Robots without a name.** If Zowi has no name, the top bar shows "Unknown"; a moment later the app calls it
+  "Zowi" and opens the rename screen so you can choose a name.
 - **Clearer messages for everyone.** Many texts (restoring or installing a program, forgetting Zowi,
   calibration, updates, the timeline, the robot name hint and more) now use shorter, friendlier words and
   avoid technical terms, in all languages.
@@ -42,6 +83,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   free for messages.
 
 ### Fixed
+- **Zowi kept walking if you left the Gamepad or lost the keyboard focus while holding a key.** Now it stops.
+- **The action keys of `zowi_cli control` did nothing on Windows.** Only the movement keys worked there; now the
+  jump, swing, flapping and the other action keys work the same as on Linux.
 - **Restoring the window now returns it to its start-up size.** After maximizing (or double-clicking the title
   bar), restoring goes back to the size and place the app had when it opened.
 - **Leaving Memory in the middle of a game left Zowi moving and the game stuck.** Now the game ends, and
