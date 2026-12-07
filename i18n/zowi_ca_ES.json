@@ -143,7 +143,9 @@
     "unknown_name": "Desconegut",
     "factory_reset_tooltip": "Zowi restablit de fàbrica",
     "keyboard_control_tooltip": "Teclat activat: mou Zowi des de qualsevol pantalla",
-    "startup_connect_tooltip": "Es connecta sola amb Zowi en començar"
+    "startup_connect_tooltip": "Es connecta sola amb Zowi en començar",
+    "link_connected_tooltip": "Zowi està connectat",
+    "link_disconnected_tooltip": "Zowi no està connectat"
   },
   "WizardRenameScreen.qml": {
     "title": "Posa nom al teu Zowi!",

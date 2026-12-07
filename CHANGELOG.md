@@ -56,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and show a padlock emoticon over them. The Mouths Editor tile had none.
 - **The Timeline movement picker locks the same movements as the Gamepad,** and the keyboard keys for the tiptoe
   swing and the ascending turn wait for their achievements too.
+- **A link icon in the status bar shows if the robot is connected:** 🔗 when it is, a broken
+  chain picture when it is not.
 - **A 🔌 icon in the status bar while "Connect at start-up" is on.** It disappears when the option is off.
 - **`Z` makes Zowi jitter** in the Gamepad and in `zowi_cli control`.
 - **Control Zowi with the keyboard from other screens.** A new Settings option, "Control with the keyboard from any

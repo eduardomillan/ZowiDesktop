@@ -143,7 +143,9 @@
     "unknown_name": "Unknown",
     "factory_reset_tooltip": "Zowi reset to factory state",
     "keyboard_control_tooltip": "Keyboard on: move Zowi from any screen",
-    "startup_connect_tooltip": "Connects to Zowi by itself at start-up"
+    "startup_connect_tooltip": "Connects to Zowi by itself at start-up",
+    "link_connected_tooltip": "Zowi is connected",
+    "link_disconnected_tooltip": "Zowi is not connected"
   },
   "WizardRenameScreen.qml": {
     "title": "Name your Zowi!",
