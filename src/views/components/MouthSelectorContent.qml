@@ -15,8 +15,6 @@ Item {
     Component.onDestruction: Robot.setDataPollingEnabled(true)
 
     property string selectedMouth: ""
-    property real iconSize: 80
-    property real cellSpacing: 20
     property bool executePreviewed: true  // Whether to execute mouth immediately when selected (false in timeline editors)
 
     readonly property var mouthIdByName: ({
@@ -77,63 +75,48 @@ Item {
         mouthSelected(name)
     }
 
-    Item {
-        anchors {
-            horizontalCenter: parent.horizontalCenter
-            verticalCenter: parent.verticalCenter
-        }
-        width: parent.width * 0.8
-        height: parent.height
+    IconGrid {
+        id: grid
+        anchors.fill: parent
+        anchors.margins: 16
+        model: root.mouthOptions
 
-        clip: true
+        delegate: Item {
+            width: grid.cellW
+            height: grid.cellH
 
-        Flow {
-            anchors.centerIn: parent
-            width: parent.width
-            spacing: root.cellSpacing
+            Column {
+                anchors.centerIn: parent
+                spacing: 4
 
-            Repeater {
-                model: root.mouthOptions
+                Image {
+                    id: mouthImg
+                    width: grid.iconSize
+                    height: grid.iconSize
+                    source: modelData.normal
+                    sourceSize: Qt.size(grid.iconSize * 2, grid.iconSize * 2)
+                    fillMode: Image.PreserveAspectFit
+                    anchors.horizontalCenter: parent.horizontalCenter
 
-                Rectangle {
-                    width: root.iconSize + 8
-                    height: root.iconSize + 24
-                    color: "transparent"
-
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 4
-
-                        Image {
-                            id: mouthImg
-                            width: root.iconSize
-                            height: root.iconSize
-                            source: modelData.normal
-                            sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
-                            fillMode: Image.PreserveAspectFit
-                            anchors.horizontalCenter: parent.horizontalCenter
-
-                            MouseArea {
-                                cursorShape: Qt.PointingHandCursor
-                                anchors.fill: parent
-                                onPressed: mouthImg.source = modelData.pressed
-                                onReleased: {
-                                    mouthImg.source = modelData.normal
-                                    root.selectMouth(modelData.name)
-                                }
-                            }
-                        }
-
-                        Text {
-                            text: modelData.name
-                            color: Theme.primary
-                            font.pixelSize: Math.max(9, root.iconSize * 0.16)
-                            horizontalAlignment: Text.AlignHCenter
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: root.iconSize + 8
-                            elide: Text.ElideRight
+                    MouseArea {
+                        cursorShape: Qt.PointingHandCursor
+                        anchors.fill: parent
+                        onPressed: mouthImg.source = modelData.pressed
+                        onReleased: {
+                            mouthImg.source = modelData.normal
+                            root.selectMouth(modelData.name)
                         }
                     }
+                }
+
+                Text {
+                    text: modelData.name
+                    color: Theme.primary
+                    font.pixelSize: Math.max(9, grid.iconSize * 0.16)
+                    horizontalAlignment: Text.AlignHCenter
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: grid.cellW
+                    elide: Text.ElideRight
                 }
             }
         }

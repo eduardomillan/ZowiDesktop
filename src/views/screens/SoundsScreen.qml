@@ -18,8 +18,6 @@ ScreenTemplate {
     Component.onDestruction: Robot.setDataPollingEnabled(true)
 
     property string playingMelody: ""
-    property real iconSize: 80
-    property real cellSpacing: 16
 
     readonly property var melodyIdByName: ({
         "Connection": Commands.MelodyConnection,
@@ -89,63 +87,51 @@ ScreenTemplate {
         }
     }
 
-    Item {
-        anchors {
-            horizontalCenter: parent.horizontalCenter
-            verticalCenter: parent.verticalCenter
-        }
-        width: parent.width * 0.85
-        height: parent.height
-        clip: true
+    IconGrid {
+        id: grid
+        anchors.fill: parent
+        anchors.margins: 16
+        model: root.melodyOptions
 
-        Flow {
-            anchors.centerIn: parent
-            width: parent.width
-            spacing: root.cellSpacing
+        delegate: Item {
+            width: grid.cellW
+            height: grid.cellH
 
-            Repeater {
-                model: root.melodyOptions
+            Column {
+                anchors.centerIn: parent
+                spacing: 4
 
-                Rectangle {
-                    width: root.iconSize + 8
-                    height: root.iconSize + 24
-                    color: "transparent"
+                Image {
+                    id: melodyImg
+                    width: grid.iconSize
+                    height: grid.iconSize
+                    source: root.playingMelody === modelData.name
+                            ? modelData.face
+                            : modelData.badge
+                    sourceSize: Qt.size(grid.iconSize * 2, grid.iconSize * 2)
+                    fillMode: Image.PreserveAspectFit
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    opacity: (root.playingMelody !== ""
+                              && root.playingMelody !== modelData.name) ? 0.45 : 1.0
 
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 4
-
-                        Image {
-                            id: melodyImg
-                            width: root.iconSize
-                            height: root.iconSize
-                            source: root.playingMelody === modelData.name
-                                    ? modelData.face
-                                    : modelData.badge
-                            sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
-                            fillMode: Image.PreserveAspectFit
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            opacity: (root.playingMelody !== ""
-                                      && root.playingMelody !== modelData.name) ? 0.45 : 1.0
-
-                            MouseArea {
-                                cursorShape: Qt.PointingHandCursor
-                                anchors.fill: parent
-                                enabled: root.playingMelody === ""
-                                onClicked: root.selectMelody(modelData.name)
-                            }
-                        }
-
-                        Text {
-                            text: root.tr(modelData.label)
-                            color: Theme.primary
-                            font.pixelSize: Math.max(9, root.iconSize * 0.16)
-                            horizontalAlignment: Text.AlignHCenter
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: root.iconSize + 8
-                            elide: Text.ElideRight
-                        }
+                    MouseArea {
+                        id: melodyMouse
+                        cursorShape: Qt.PointingHandCursor
+                        anchors.fill: parent
+                        enabled: root.playingMelody === ""
+                        onClicked: root.selectMelody(modelData.name)
                     }
+                    PressEffect { active: melodyMouse.pressed; shade: false }
+                }
+
+                Text {
+                    text: root.tr(modelData.label)
+                    color: Theme.primary
+                    font.pixelSize: Math.max(9, grid.iconSize * 0.16)
+                    horizontalAlignment: Text.AlignHCenter
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: grid.cellW
+                    elide: Text.ElideRight
                 }
             }
         }

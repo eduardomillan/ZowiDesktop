@@ -17,8 +17,9 @@ ScreenTemplate {
     Component.onCompleted: {
         Robot.setDataPollingEnabled(true)
         Achievements.gamepadOpened()   // first visit (counts towards "shake_leg")
+        pad.forceActiveFocus()
     }
-    Component.onDestruction: Robot.setDataPollingEnabled(true)
+    Component.onDestruction: { releaseHeldKey(); Robot.setDataPollingEnabled(true) }
 
     function tr(source) { return Translator.translate("PadScreen.qml", source) }
 
@@ -46,6 +47,7 @@ ScreenTemplate {
     }
 
     function startHold(cmd, actionName) {
+        pad.forceActiveFocus()          // keep the keyboard working after a mouse click
         currentCommand = cmd
         currentAction = actionName
         Robot.setDataPollingEnabled(false)
@@ -81,8 +83,105 @@ ScreenTemplate {
         speedName = name
     }
 
+    // ── Keyboard control ────────────────────────────────────────────────────
+    // Same keys as the CLI `control` command (the map lives in the core:
+    // Commands.keyToken). Arrows / W A S D walk and moonwalk, Q E turn, + - change
+    // the speed, the action letters and 1 2 3 do the rest. Hold a key to repeat,
+    // like holding a button. Same rules as the buttons: no robot → notice; locked
+    // movements stay locked (each family uses the achievement of its button).
+    focus: true
+    property int heldKey: -1
+    property string heldToken: ""      // token of the held key (lights its button)
+    property bool speedFlash: false     // brief highlight of the speed button
+
+    // A key released while the screen lost focus (or was closed) would leave the
+    // robot walking: stop as soon as the focus goes.
+    function releaseHeldKey() {
+        if (heldKey === -1) return
+        heldKey = -1
+        heldToken = ""
+        stopHold()
+    }
+    onActiveFocusChanged: if (!activeFocus) releaseHeldKey()
+
+    function keyActionFor(token) {
+        switch (token) {
+        case "up":        return { cmd: Commands.walkForward(currentSpeed), name: tr("walk_forward") }
+        case "down":      return { cmd: Commands.walkBackward(currentSpeed), name: tr("walk_backward") }
+        case "left":      return { cmd: Commands.moonwalkerLeft(currentSpeed, 30), name: tr("moonwalker_left") }
+        case "right":     return { cmd: Commands.moonwalkerRight(currentSpeed, 30), name: tr("moonwalker_right") }
+        case "turn_left": return { cmd: Commands.turnLeft(currentSpeed), name: tr("turn_left") }
+        case "turn_right":return { cmd: Commands.turnRight(currentSpeed), name: tr("turn_right") }
+        case "move_5":    return { cmd: Commands.updown(currentSpeed, 15), name: tr("updown") }
+        case "move_8":    return { cmd: Commands.swing(currentSpeed, 15), name: tr("swing"), ach: "swing" }
+        case "move_9":    return { cmd: Commands.crusaitoForward(currentSpeed, 30), name: tr("crusaito"), ach: "crusaito" }
+        case "move_10":   return { cmd: Commands.crusaitoBackward(currentSpeed, 30), name: tr("crusaito"), ach: "crusaito" }
+        case "move_11":   return { cmd: Commands.jump(currentSpeed), name: token }
+        case "move_12":   return { cmd: Commands.flappingLeft(currentSpeed, 30), name: tr("flapping"), ach: "flapping" }
+        case "move_13":   return { cmd: Commands.flappingRight(currentSpeed, 30), name: tr("flapping"), ach: "flapping" }
+        case "move_14":   return { cmd: Commands.tiptoeSwing(currentSpeed, 15), name: token, ach: "tip_toe" }
+        case "move_15":   return { cmd: Commands.bendForward(currentSpeed), name: tr("bend") }
+        case "move_16":   return { cmd: Commands.bendBackward(currentSpeed), name: tr("bend") }
+        case "move_17":   return { cmd: Commands.shakeLegLeft(currentSpeed), name: tr("shake_leg"), ach: "shake_leg" }
+        case "move_18":   return { cmd: Commands.shakeLegRight(currentSpeed), name: tr("shake_leg"), ach: "shake_leg" }
+        case "move_20":   return { cmd: Commands.ascendingTurn(currentSpeed, 15), name: token, ach: "ascending_turn" }
+        }
+        return null
+    }
+
+    function tokenForKeyEvent(event) {
+        switch (event.key) {
+        case Qt.Key_Up:    return "up"
+        case Qt.Key_Down:  return "down"
+        case Qt.Key_Left:  return "left"
+        case Qt.Key_Right: return "right"
+        }
+        return Commands.keyToken(event.text)
+    }
+
+    function changeSpeed(faster) {
+        var order = [2000, 1000, 700]
+        var names = [tr("speed_slow"), tr("speed_medium"), tr("speed_fast")]
+        var i = order.indexOf(currentSpeed)
+        i = Math.max(0, Math.min(2, i + (faster ? 1 : -1)))
+        setSpeed(order[i], names[i])
+        speedFlash = true
+        speedFlashTimer.restart()
+    }
+    Timer { id: speedFlashTimer; interval: 250; onTriggered: pad.speedFlash = false }
+
+    Keys.onPressed: function(event) {
+        if (event.isAutoRepeat) { event.accepted = true; return }
+        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
+        var token = tokenForKeyEvent(event)
+        if (token === "") return
+        event.accepted = true
+        if (!Robot.connected) { noRobotNotice.show(tr("connect_robot_first")); return }
+        if (token === "speed_up" || token === "speed_down") { changeSpeed(token === "speed_up"); return }
+        if (heldKey !== -1) return          // one key at a time, like the buttons
+        var action = keyActionFor(token)
+        if (!action) return
+        if (action.ach && Achievements.locking && Achievements.unlockedIds.indexOf(action.ach) < 0) {
+            Achievements.showLockedHint(action.ach)
+            return
+        }
+        heldKey = event.key
+        heldToken = token
+        startHold(action.cmd, action.name)
+    }
+    Keys.onReleased: function(event) {
+        if (event.isAutoRepeat) { event.accepted = true; return }
+        if (event.key === heldKey) {
+            heldKey = -1
+            heldToken = ""
+            stopHold()
+            event.accepted = true
+        }
+    }
+
     Rectangle {
         id: movementPad
+        opacity: Robot.connected ? 1.0 : 0.4   // dimmed without a robot, like the Mouths Editor tile
         anchors {
             left: parent.left
             verticalCenter: parent.verticalCenter
@@ -106,6 +205,9 @@ ScreenTemplate {
 
             Image {
                 id: turnLeftBtn
+                // Lit while its keyboard key is held (same image as a mouse press).
+                property bool keyHeld: pad.heldToken === "turn_left"
+                onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_turn_left_button.png" : "qrc:/images/android/pad_turn_left_button.png"
                 HoverTip { text: tr("turn_left") }
                 width: 80
                 height: 80
@@ -130,6 +232,9 @@ ScreenTemplate {
 
             Image {
                 id: turnRightBtn
+                // Lit while its keyboard key is held (same image as a mouse press).
+                property bool keyHeld: pad.heldToken === "turn_right"
+                onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_turn_right_button.png" : "qrc:/images/android/pad_turn_right_button.png"
                 HoverTip { text: tr("turn_right") }
                 width: 80
                 height: 80
@@ -159,6 +264,9 @@ ScreenTemplate {
 
             Image {
                 id: upBtn
+                // Lit while its keyboard key is held (same image as a mouse press).
+                property bool keyHeld: pad.heldToken === "up"
+                onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_walk_forward.png" : "qrc:/images/android/pad_walk_forward.png"
                 HoverTip { text: tr("walk_forward") }
                 width: buttonPadSize
                 height: buttonPadSize
@@ -189,6 +297,9 @@ ScreenTemplate {
 
                 Image {
                     id: leftBtn
+                    // Lit while its keyboard key is held (same image as a mouse press).
+                    property bool keyHeld: pad.heldToken === "left"
+                    onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_moonwalker_left.png" : "qrc:/images/android/pad_moonwalker_left.png"
                     HoverTip { text: tr("moonwalker_left") }
                     width: buttonPadSize
                     height: buttonPadSize
@@ -214,6 +325,9 @@ ScreenTemplate {
 
                 Image {
                     id: rightBtn
+                    // Lit while its keyboard key is held (same image as a mouse press).
+                    property bool keyHeld: pad.heldToken === "right"
+                    onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_moonwalker_right.png" : "qrc:/images/android/pad_moonwalker_right.png"
                     HoverTip { text: tr("moonwalker_right") }
                     width: buttonPadSize
                     height: buttonPadSize
@@ -240,6 +354,9 @@ ScreenTemplate {
 
             Image {
                 id: downBtn
+                // Lit while its keyboard key is held (same image as a mouse press).
+                property bool keyHeld: pad.heldToken === "down"
+                onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_walk_backward.png" : "qrc:/images/android/pad_walk_backward.png"
                 HoverTip { text: tr("walk_backward") }
                 width: buttonPadSize
                 height: buttonPadSize
@@ -268,6 +385,7 @@ ScreenTemplate {
 
     Rectangle {
         id: actionPad
+        opacity: Robot.connected ? 1.0 : 0.4
         anchors {
             right: parent.right
             verticalCenter: parent.verticalCenter
@@ -290,6 +408,9 @@ ScreenTemplate {
 
                 Image {
                     id: bendBtn
+                    // Lit while its keyboard key is held (same image as a mouse press).
+                    property bool keyHeld: pad.heldToken === "move_15" || pad.heldToken === "move_16"
+                    onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_bend_button.png" : "qrc:/images/android/pad_bend_button.png"
                     HoverTip { text: tr("bend") }
                     width: 80
                     height: 80
@@ -312,35 +433,44 @@ ScreenTemplate {
                     }
                 }
 
-                Image {
-                    id: shakeLegBtn
-                    HoverTip { text: tr("shake_leg") }
+                Item {
                     width: 80
                     height: 80
-                    source: "qrc:/images/android/pad_shake_leg_button.png"
-                    sourceSize.width: 80
-                    sourceSize.height: 80
-                    fillMode: Image.PreserveAspectFit
+                    Image {
+                        id: shakeLegBtn
+                        // Lit while its keyboard key is held (same image as a mouse press).
+                        property bool keyHeld: pad.heldToken === "move_17" || pad.heldToken === "move_18"
+                        onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_shake_leg_button.png" : "qrc:/images/android/pad_shake_leg_button.png"
+                        HoverTip { text: tr("shake_leg") }
+                        width: 80
+                        height: 80
+                        source: "qrc:/images/android/pad_shake_leg_button.png"
+                        sourceSize.width: 80
+                        sourceSize.height: 80
+                        fillMode: Image.PreserveAspectFit
 
-                    // Locked until its achievement is earned (only while the achievements layer locks content).
-                    readonly property string achievementId: "shake_leg"
-                    readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
-                    opacity: unlocked ? 1.0 : 0.35
+                        // Locked until its achievement is earned (only while the achievements layer locks content).
+                        readonly property string achievementId: "shake_leg"
+                        readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                        opacity: unlocked ? 1.0 : 0.4
 
-                    MouseArea {
-                        cursorShape: Qt.PointingHandCursor
-                        anchors.fill: parent
-                        onPressed: {
-                            if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
-                            parent.source = "qrc:/images/android/pressed_pad_shake_leg_button.png"
-                            startHold(Commands.shakeLegLeft(currentSpeed), tr("shake_leg"))
-                        }
-                        onReleased: {
-                            if (!parent.unlocked) return
-                            parent.source = "qrc:/images/android/pad_shake_leg_button.png"
-                            stopHold()
+                        MouseArea {
+                            cursorShape: parent.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                            anchors.fill: parent
+                            onPressed: {
+                                if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
+                                parent.source = "qrc:/images/android/pressed_pad_shake_leg_button.png"
+                                startHold(Commands.shakeLegLeft(currentSpeed), tr("shake_leg"))
+                            }
+                            onReleased: {
+                                if (!parent.unlocked) return
+                                parent.source = "qrc:/images/android/pad_shake_leg_button.png"
+                                stopHold()
+                            }
                         }
                     }
+                    // Outside the dimmed button, so the padlock keeps full colour.
+                    LockBadge { visible: !shakeLegBtn.unlocked }
                 }
             }
 
@@ -350,6 +480,9 @@ ScreenTemplate {
 
                 Image {
                     id: updownBtn
+                    // Lit while its keyboard key is held (same image as a mouse press).
+                    property bool keyHeld: pad.heldToken === "move_5"
+                    onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_updown_button.png" : "qrc:/images/android/pad_updown_button.png"
                     HoverTip { text: tr("updown") }
                     width: 80
                     height: 80
@@ -372,66 +505,81 @@ ScreenTemplate {
                     }
                 }
 
-                Image {
-                    id: jitterBtn
-                    HoverTip { text: tr("jitter") }
+                Item {
                     width: 80
                     height: 80
-                    source: "qrc:/images/android/pad_jitter_button.png"
-                    sourceSize.width: 80
-                    sourceSize.height: 80
-                    fillMode: Image.PreserveAspectFit
+                    Image {
+                        id: jitterBtn
+                        HoverTip { text: tr("jitter") }
+                        width: 80
+                        height: 80
+                        source: "qrc:/images/android/pad_jitter_button.png"
+                        sourceSize.width: 80
+                        sourceSize.height: 80
+                        fillMode: Image.PreserveAspectFit
 
-                    // Locked until its achievement is earned (only while the achievements layer locks content).
-                    readonly property string achievementId: "jitter"
-                    readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
-                    opacity: unlocked ? 1.0 : 0.35
+                        // Locked until its achievement is earned (only while the achievements layer locks content).
+                        readonly property string achievementId: "jitter"
+                        readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                        opacity: unlocked ? 1.0 : 0.4
 
-                    MouseArea {
-                        cursorShape: Qt.PointingHandCursor
-                        anchors.fill: parent
-                        onPressed: {
-                            if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
-                            parent.source = "qrc:/images/android/pressed_pad_jitter_button.png"
-                            startHold(Commands.jitter(currentSpeed, 15), tr("jitter"))
-                        }
-                        onReleased: {
-                            if (!parent.unlocked) return
-                            parent.source = "qrc:/images/android/pad_jitter_button.png"
-                            stopHold()
+                        MouseArea {
+                            cursorShape: parent.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                            anchors.fill: parent
+                            onPressed: {
+                                if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
+                                parent.source = "qrc:/images/android/pressed_pad_jitter_button.png"
+                                startHold(Commands.jitter(currentSpeed, 15), tr("jitter"))
+                            }
+                            onReleased: {
+                                if (!parent.unlocked) return
+                                parent.source = "qrc:/images/android/pad_jitter_button.png"
+                                stopHold()
+                            }
                         }
                     }
+                    // Outside the dimmed button, so the padlock keeps full colour.
+                    LockBadge { visible: !jitterBtn.unlocked }
                 }
 
-                Image {
-                    id: swingBtn
-                    HoverTip { text: tr("swing") }
+                Item {
                     width: 80
                     height: 80
-                    source: "qrc:/images/android/pad_swing_button.png"
-                    sourceSize.width: 80
-                    sourceSize.height: 80
-                    fillMode: Image.PreserveAspectFit
+                    Image {
+                        id: swingBtn
+                        // Lit while its keyboard key is held (same image as a mouse press).
+                        property bool keyHeld: pad.heldToken === "move_8"
+                        onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_swing_button.png" : "qrc:/images/android/pad_swing_button.png"
+                        HoverTip { text: tr("swing") }
+                        width: 80
+                        height: 80
+                        source: "qrc:/images/android/pad_swing_button.png"
+                        sourceSize.width: 80
+                        sourceSize.height: 80
+                        fillMode: Image.PreserveAspectFit
 
-                    // Locked until its achievement is earned (only while the achievements layer locks content).
-                    readonly property string achievementId: "swing"
-                    readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
-                    opacity: unlocked ? 1.0 : 0.35
+                        // Locked until its achievement is earned (only while the achievements layer locks content).
+                        readonly property string achievementId: "swing"
+                        readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                        opacity: unlocked ? 1.0 : 0.4
 
-                    MouseArea {
-                        cursorShape: Qt.PointingHandCursor
-                        anchors.fill: parent
-                        onPressed: {
-                            if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
-                            parent.source = "qrc:/images/android/pressed_pad_swing_button.png"
-                            startHold(Commands.swing(currentSpeed, 15), tr("swing"))
-                        }
-                        onReleased: {
-                            if (!parent.unlocked) return
-                            parent.source = "qrc:/images/android/pad_swing_button.png"
-                            stopHold()
+                        MouseArea {
+                            cursorShape: parent.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                            anchors.fill: parent
+                            onPressed: {
+                                if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
+                                parent.source = "qrc:/images/android/pressed_pad_swing_button.png"
+                                startHold(Commands.swing(currentSpeed, 15), tr("swing"))
+                            }
+                            onReleased: {
+                                if (!parent.unlocked) return
+                                parent.source = "qrc:/images/android/pad_swing_button.png"
+                                stopHold()
+                            }
                         }
                     }
+                    // Outside the dimmed button, so the padlock keeps full colour.
+                    LockBadge { visible: !swingBtn.unlocked }
                 }
             }
 
@@ -439,66 +587,84 @@ ScreenTemplate {
                 spacing: 5
                 anchors.horizontalCenter: parent.horizontalCenter
 
-                Image {
-                    id: flappingBtn
-                    HoverTip { text: tr("flapping") }
+                Item {
                     width: 80
                     height: 80
-                    source: "qrc:/images/android/pad_flapping_button.png"
-                    sourceSize.width: 80
-                    sourceSize.height: 80
-                    fillMode: Image.PreserveAspectFit
+                    Image {
+                        id: flappingBtn
+                        // Lit while its keyboard key is held (same image as a mouse press).
+                        property bool keyHeld: pad.heldToken === "move_12" || pad.heldToken === "move_13"
+                        onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_flapping_button.png" : "qrc:/images/android/pad_flapping_button.png"
+                        HoverTip { text: tr("flapping") }
+                        width: 80
+                        height: 80
+                        source: "qrc:/images/android/pad_flapping_button.png"
+                        sourceSize.width: 80
+                        sourceSize.height: 80
+                        fillMode: Image.PreserveAspectFit
 
-                    // Locked until its achievement is earned (only while the achievements layer locks content).
-                    readonly property string achievementId: "flapping"
-                    readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
-                    opacity: unlocked ? 1.0 : 0.35
+                        // Locked until its achievement is earned (only while the achievements layer locks content).
+                        readonly property string achievementId: "flapping"
+                        readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                        opacity: unlocked ? 1.0 : 0.4
 
-                    MouseArea {
-                        cursorShape: Qt.PointingHandCursor
-                        anchors.fill: parent
-                        onPressed: {
-                            if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
-                            parent.source = "qrc:/images/android/pressed_pad_flapping_button.png"
-                            startHold(Commands.flappingLeft(currentSpeed, 30), tr("flapping"))
-                        }
-                        onReleased: {
-                            if (!parent.unlocked) return
-                            parent.source = "qrc:/images/android/pad_flapping_button.png"
-                            stopHold()
+                        MouseArea {
+                            cursorShape: parent.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                            anchors.fill: parent
+                            onPressed: {
+                                if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
+                                parent.source = "qrc:/images/android/pressed_pad_flapping_button.png"
+                                startHold(Commands.flappingLeft(currentSpeed, 30), tr("flapping"))
+                            }
+                            onReleased: {
+                                if (!parent.unlocked) return
+                                parent.source = "qrc:/images/android/pad_flapping_button.png"
+                                stopHold()
+                            }
                         }
                     }
+                    // Outside the dimmed button, so the padlock keeps full colour.
+                    LockBadge { visible: !flappingBtn.unlocked }
                 }
 
-                Image {
-                    id: crusaitoBtn
-                    HoverTip { text: tr("crusaito") }
+                Item {
                     width: 80
                     height: 80
-                    source: "qrc:/images/android/pad_crusaito_button.png"
-                    sourceSize.width: 80
-                    sourceSize.height: 80
-                    fillMode: Image.PreserveAspectFit
+                    Image {
+                        id: crusaitoBtn
+                        // Lit while its keyboard key is held (same image as a mouse press).
+                        property bool keyHeld: pad.heldToken === "move_9" || pad.heldToken === "move_10"
+                        onKeyHeldChanged: source = keyHeld ? "qrc:/images/android/pressed_pad_crusaito_button.png" : "qrc:/images/android/pad_crusaito_button.png"
+                        HoverTip { text: tr("crusaito") }
+                        width: 80
+                        height: 80
+                        source: "qrc:/images/android/pad_crusaito_button.png"
+                        sourceSize.width: 80
+                        sourceSize.height: 80
+                        fillMode: Image.PreserveAspectFit
 
-                    // Locked until its achievement is earned (only while the achievements layer locks content).
-                    readonly property string achievementId: "crusaito"
-                    readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
-                    opacity: unlocked ? 1.0 : 0.35
+                        // Locked until its achievement is earned (only while the achievements layer locks content).
+                        readonly property string achievementId: "crusaito"
+                        readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                        opacity: unlocked ? 1.0 : 0.4
 
-                    MouseArea {
-                        cursorShape: Qt.PointingHandCursor
-                        anchors.fill: parent
-                        onPressed: {
-                            if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
-                            parent.source = "qrc:/images/android/pressed_pad_crusaito_button.png"
-                            startHold(Commands.crusaitoForward(currentSpeed, 30), tr("crusaito"))
-                        }
-                        onReleased: {
-                            if (!parent.unlocked) return
-                            parent.source = "qrc:/images/android/pad_crusaito_button.png"
-                            stopHold()
+                        MouseArea {
+                            cursorShape: parent.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                            anchors.fill: parent
+                            onPressed: {
+                                if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
+                                parent.source = "qrc:/images/android/pressed_pad_crusaito_button.png"
+                                startHold(Commands.crusaitoForward(currentSpeed, 30), tr("crusaito"))
+                            }
+                            onReleased: {
+                                if (!parent.unlocked) return
+                                parent.source = "qrc:/images/android/pad_crusaito_button.png"
+                                stopHold()
+                            }
                         }
                     }
+                    // Outside the dimmed button, so the padlock keeps full colour.
+                    LockBadge { visible: !crusaitoBtn.unlocked }
                 }
             }
         }
@@ -506,6 +672,7 @@ ScreenTemplate {
 
     Rectangle {
         id: controlPad
+        opacity: Robot.connected ? 1.0 : 0.4
         anchors {
             horizontalCenter: parent.horizontalCenter
             verticalCenter: parent.verticalCenter
@@ -575,6 +742,9 @@ ScreenTemplate {
                 id: speedControl
                 width: buttonExtraSize
                 height: buttonExtraSize
+                // Bumps while the speed is changed from the keyboard.
+                scale: pad.speedFlash ? 1.2 : 1.0
+                Behavior on scale { NumberAnimation { duration: 100 } }
 
                 Image {
                     id: speedSlowBtn
@@ -650,6 +820,7 @@ ScreenTemplate {
         anchors.fill: parent
         z: 50
         enabled: !Robot.connected
+        cursorShape: Qt.ForbiddenCursor   // like the locked Mouths Editor tile
         onPressed: noRobotNotice.show(pad.tr("connect_robot_first"))
     }
 }

@@ -87,12 +87,11 @@ time without touching structure):
 
 ## Project grid ordering
 
-The order in which project tiles appear is the positional order of the
-hard-coded array `projectsData` inside `HomeScreen.qml` —
-left-to-right, then top-to-bottom in a `Grid`. There is no dynamic
-sorting; reorder the entries in that array to change the on-screen order. Each
-entry carries `id`, translated `name`, `icon` and an `enabled` flag (the ids
-should match `projects/index.json`).
+The tiles follow the order of `projects/index.json` (`Projects.orderedIds()`),
+which is also the progressive unlock order, so reorder that file to change both.
+`HomeScreen.qml` only holds the data of each project (`id`, translated `name`,
+`icon`, `enabled`), looked up by id; ids missing from `index.json` are not shown.
+The tiles fill two rows, left to right (first row: half of them, rounded up).
 
 ### Layout of the project tiles
 
@@ -108,6 +107,8 @@ Rows are separated by `cellSpacing`; the last row is left-aligned in the same co
 - The **Achievements** button (the "D" half of the pair) opens the collection and is
   hidden when the layer is off (`achievements_enabled`); then the Ranking button swaps to
   its round art (`ranking_round_button.png`) so it does not look cut in half.
+- Locked tiles (Mouths Editor and projects) show a padlock (`LockBadge`) over them.
+- **Projects unlock in order** (`projects_progressive_unlock`): a project tile is locked while the quiz of the previous project in `projects/index.json` is not passed (only while achievements lock content); clicking it shows `project_locked` ("First pass the quiz of …"). The check is `Projects.blockingProjectId(id)`, re-evaluated with `Projects.revision`.
 - The **Mouths Editor** tile stays greyed out until the `mouths_editor` achievement is
   earned (`achievementLocked`), only while the layer locks content
   (`achievements_lock_content`); pressing it shows how to unlock it

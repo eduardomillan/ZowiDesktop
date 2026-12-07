@@ -40,6 +40,27 @@ FocusScope {
         return ""
     }
 
+    // Progressive unlock of the projects: each one needs the quiz of the previous
+    // one (order of projects/index.json). Only while the achievements layer locks
+    // content (same switch as the rest) and `projects_progressive_unlock` is on.
+    function projectLocked(id) {
+        return Achievements.locking
+               && Config.get("projects_progressive_unlock") !== "false"
+               && Projects.revision >= 0
+               && Projects.blockingProjectId(id) !== ""
+    }
+    function projectName(id) {
+        for (var i = 0; i < home.projectsData.length; ++i)
+            if (home.projectsData[i].id === id) return home.projectsData[i].name
+        return id
+    }
+
+    MessageBar {
+        id: lockNotice
+        parent: homeScope
+        z: 100
+    }
+
     Rectangle {
         id: home
         anchors.fill: parent
@@ -48,7 +69,7 @@ FocusScope {
         color: Theme.bgApp
 
         property var projectsData: (function() {
-            var data = [
+            var info = [
                 { id: "form", name: tr("robot_form"),      icon: "qrc:/images/android/robot_form_button.png",   enabled: true },
                 { id: "gravity", name: tr("gravity"),         icon: "qrc:/images/android/gravity_button.png",      enabled: true },
                 { id: "bio1", name: tr("robot_eyes"),      icon: "qrc:/images/android/eyes_button.png",         enabled: true },
@@ -61,7 +82,13 @@ FocusScope {
                 { id: "helloworld", name: tr("hello_world"),     icon: "qrc:/images/android/bitbloq_button.png",      enabled: true },
                 { id: "bitbloq2", name: tr("bitbloq_sensors"), icon: "qrc:/images/android/bitbloq2_button.png",     enabled: true }
             ];
-            console.log("HomeScreen: projectsData initialized, first item:", data[0].id, data[0].name, data[0].enabled);
+            // Tiles follow the order of projects/index.json (also the unlock order).
+            var byId = {};
+            for (var n = 0; n < info.length; ++n) byId[info[n].id] = info[n];
+            var data = [];
+            var ids = Projects.orderedIds();
+            for (var k = 0; k < ids.length; ++k)
+                if (byId[ids[k]]) data.push(byId[ids[k]]);
             return data;
         })()
 
@@ -290,7 +317,7 @@ FocusScope {
                                               ? (Theme.borderDisabled)
                                               : (Theme.accent)
                                 border.width: 1
-                                opacity: (isDisabled || (name !== tr("mouths") && name !== tr("timeline") && name !== tr("zowi_says") && name !== tr("gamepad") && !home.robotReady)) ? 0.4 : 1.0
+                                opacity: (!achievementLocked && (isDisabled || (name !== tr("mouths") && name !== tr("timeline") && name !== tr("zowi_says") && name !== tr("gamepad") && !home.robotReady))) ? 0.4 : 1.0
 
                                 Image {
                                     anchors.centerIn: parent
@@ -298,8 +325,12 @@ FocusScope {
                                     sourceSize.width: Math.min(btnSize * 0.6, 50)
                                     sourceSize.height: Math.min(btnSize * 0.6, 50)
                                     fillMode: Image.PreserveAspectFit
-                                    opacity: isDisabled ? 0.5 : 1.0
+                                    opacity: achievementLocked ? 0.4 : (isDisabled ? 0.5 : 1.0)
                                 }
+
+                                LockBadge { visible: achievementLocked }
+
+                                PressEffect { active: appMouse.pressed && appMouse.enabled }
 
                                 MouseArea {
                                     id: appMouse
@@ -391,24 +422,31 @@ FocusScope {
                                        : home.projectsData.slice(projectsGrid.columns)
 
                                 Rectangle {
+                                    id: projectCell
                                     width: projectsGrid.columnWidth
                                     height: projectsGrid.iconSize + 28
                                     color: "transparent"
+                                    readonly property bool locked: homeScope.projectLocked(modelData.id)
 
                                     MouseArea {
                                         id: projectMouse
                                         anchors.fill: parent
                                         hoverEnabled: true
-                                        cursorShape: modelData.enabled ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                                        cursorShape: (modelData.enabled && !projectCell.locked) ? Qt.PointingHandCursor : Qt.ForbiddenCursor
                                         enabled: modelData.enabled
                                         onClicked: {
                                             console.log("HomeScreen: project clicked, id:", modelData.id, "enabled:", modelData.enabled)
+                                            if (projectCell.locked) {
+                                                lockNotice.show(tr("project_locked").arg(
+                                                    homeScope.projectName(Projects.blockingProjectId(modelData.id))))
+                                                return
+                                            }
                                             homeScope.projectRequested(modelData.id)
                                         }
                                     }
 
                                     // After the MouseArea, so the hover reaches it.
-                                    HoverTip { text: tr("tip_project").arg(modelData.name) }
+                                    HoverTip { text: projectCell.locked ? tr("tip_locked") : tr("tip_project").arg(modelData.name) }
 
                                     Column {
                                         anchors.centerIn: parent
@@ -420,10 +458,10 @@ FocusScope {
                                             height: projectsGrid.iconSize
                                             radius: Math.min(projectsGrid.iconSize * 0.2, 16)
                                             anchors.horizontalCenter: parent.horizontalCenter
-                                            color: modelData.enabled
+                                            color: (modelData.enabled && !projectCell.locked)
                                                    ? (projectMouse.containsMouse ? Theme.bgHover : Theme.surface)
                                                    : (Theme.bgDisabled)
-                                            border.color: modelData.enabled
+                                            border.color: (modelData.enabled && !projectCell.locked)
                                                           ? (Theme.accent)
                                                           : (Theme.borderDisabled)
                                             border.width: 1
@@ -436,8 +474,12 @@ FocusScope {
                                                 source: modelData.icon
                                                 sourceSize: Qt.size(projectsGrid.iconSize * 2, projectsGrid.iconSize * 2)
                                                 fillMode: Image.PreserveAspectFit
-                                                opacity: modelData.enabled ? 1.0 : 0.5
+                                                opacity: projectCell.locked ? 0.4 : (modelData.enabled ? 1.0 : 0.5)
                                             }
+
+                                            LockBadge { visible: projectCell.locked }
+
+                                            PressEffect { active: projectMouse.pressed }
                                         }
 
                                         Text {

@@ -13,6 +13,7 @@
 - [Signals](#signals)
 - [QML context used](#qml-context-used)
 - [Commands sent](#commands-sent)
+- [Keyboard control](#keyboard-control)
 - [Implementation notes](#implementation-notes)
 - [Related pickers](#related-pickers)
 
@@ -52,6 +53,40 @@
 
 All **hold-repeating**: `startHold()` sends immediately and restarts
 `repeatTimer` (200 ms) while held; `stopHold()` stops the timer and sends `S`.
+
+## Keyboard control
+
+The screen takes the keyboard as well (TN16), with the same keys as the CLI
+`zowi_cli control` command. The key → action map is shared: printable keys are
+resolved by `zowi::keyTokenForChar` in `src/core` (`key_map.h`, covered by
+`test_key_map`) and reach QML through `Commands.keyToken(text)`; the arrow keys
+are mapped in `PadScreen.qml`.
+
+| Keys | Action |
+|------|--------|
+| Up / `W` · Down / `S` | Walk forward · backward |
+| Left / `A` · Right / `D` | Moonwalker left · right |
+| `Q` · `E` | Turn left · right |
+| `+` · `-` | Speed up · down (slow → medium → fast) |
+| `U` · `V` · `J` · `T` | Up/down · swing · jump · tiptoe swing |
+| `F` · `R` | Flapping left · right |
+| `B` · `G` | Bend forward · backward |
+| `K` · `O` | Shake leg left · right |
+| `1` · `2` · `3` | Crusaito forward · backward · ascending turn |
+
+- Hold a key to repeat, like holding a button; one key at a time. Keys with
+  Ctrl / Alt / Meta are ignored (the `Ctrl+Shift` shortcuts keep working).
+- Same rules as the buttons: no robot → "connect the robot first"; locked
+  movements stay locked (each family uses the achievement of its button:
+  `swing`, `crusaito`, `flapping`, `shake_leg`).
+- Moves without an on-screen button (jump, tiptoe swing, bend backward,
+  ascending turn, and the right/backward variants) are only reachable with the
+  keyboard.
+- **Visual feedback:** the button of a held key shows its pressed image (the same as a mouse press: direction, turn and action buttons; `heldToken` / `keyHeld`), and the speed button bumps briefly (`speedFlash`) when `+` / `-` change the speed. Moves without a button (jump, tiptoe swing, ascending turn) show nothing.
+- **Locked buttons:** an action whose achievement is not earned (only while the achievements layer locks content: shake leg, jitter, swing, flapping, crusaito) is dimmed (40 %) and shows a padlock emoticon (🔒, the `LockBadge` component) over it: 50 % of the button size (it follows the window size), centred and not dimmed. Each locked button sits inside a plain `Item` so the dimming does not reach the padlock (a child inherits its parent's `opacity`).
+- **Stuck keys:** the held key is released (robot stopped) when the screen loses focus or is closed; pressing a button with the mouse gives the focus back to the keyboard.
+- Still pending (M13): the Settings option to drive the robot from any screen
+  (see `.local/GAMEPAD_HOWTO.md`).
 
 ## Implementation notes
 

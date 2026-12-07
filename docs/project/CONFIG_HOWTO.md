@@ -200,6 +200,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | <a id="achievements_allow_shortcuts"></a>`achievements_allow_shortcuts` | `false` | `true` / `false`. Enables the keyboard shortcuts that switch the achievements layer and its content locking at run time (`Ctrl+Shift+A`, `Ctrl+Shift+L`). Like `allow_user_config`, it is read **only** from the system file (`/etc/ZowiDesktop/config.json`) or the compiled default: the user file and the environment cannot turn it on. |
 | <a id="achievements_enabled"></a>`achievements_enabled` | `true` | `true` / `false`. Master switch of the whole layer. When `false` nothing is recorded, shown or locked: the Home button, the Settings entry and the notices are hidden and every movement and the Mouths Editor are available from the start. Saved progress is kept. |
 | <a id="achievements_lock_content"></a>`achievements_lock_content` | `true` | `true` / `false`. When `false` achievements never lock content (the five gamepad movements and the Mouths Editor): they are only collectibles. |
+| <a id="projects_progressive_unlock"></a>`projects_progressive_unlock` | `true` | `true` / `false`. Projects open one after another, in the order of `projects/index.json`: each one needs the quiz of the previous one to be passed. Only applies while achievements lock content (`achievements_lock_content`, also switched by `Ctrl+Shift+L`); with `false` all projects are open from the start. |
 | <a id="achievements_notify"></a>`achievements_notify` | `true` | `true` / `false`. Show the "You have unlocked" dialog (the achievement is recorded either way). |
 | <a id="achievements_robot_celebration"></a>`achievements_robot_celebration` | `true` | `true` / `false`. The connected robot plays the VICTORY gesture on every unlock. |
 | <a id="achievements_days_of_use"></a>`achievements_days_of_use` | `4` | Distinct days the app must be opened to unlock `fart`. Positive integer; invalid values fall back to `4`. |
@@ -223,6 +224,8 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | <a id="status_bar_height"></a>`status_bar_height` | `64` | Integer, in logical pixels. Height of the status bar at the top of the screens; the face, texts and labels inside scale with it. Values outside 36–96 are clamped; an invalid value falls back to `64`. |
 | <a id="status_bar_show_player"></a>`status_bar_show_player` | `true` | `true` / `false`. Shows the current ranking player and its total score ("Player-971" and "175") in the status bar. Hidden anyway when `ranking_enabled` is `false` or there is no player yet. |
 | <a id="message_duration"></a>`message_duration` | `2000` | Milliseconds a transient message bar stays visible (Settings, Splash, Timeline). Invalid values fall back to `2000`. |
+| <a id="press_effect_scale"></a>`press_effect_scale` | `0.95` | Size of a button or tile while it is pressed, as a fraction of its normal size (`1` = it does not shrink; values are kept between `0.5` and `1`). |
+| <a id="press_effect_shade"></a>`press_effect_shade` | `0.12` | How dark the soft shade over a pressed button or tile is, from `0` (no shade) to `1` (black). |
 | <a id="button_quit_visible"></a>`button_quit_visible` | `false` | `true` shows a **Quit** button on the start screen. |
 | <a id="button_scan_visible"></a>`button_scan_visible` | `false` | `true` also shows the scan/stop button while searching or when results are present. Retry is always available when a search finishes without results. |
 | <a id="calibrated_close_delay"></a>`calibrated_close_delay` | `5000` | Milliseconds the "Zowi is calibrated" celebration stays on screen after a calibration is saved, before going back (a tap closes it earlier). `0` closes it at once. |
@@ -405,6 +408,9 @@ Every key, linked to its description.
 - [`message_duration`](#message_duration) — Window and messages
 - [`mouths_help`](#mouths_help) — Help dialogs and games
 - [`mouths_target_onscreen`](#mouths_target_onscreen) — Help dialogs and games
+- [`press_effect_scale`](#press_effect_scale) — Window and messages
+- [`press_effect_shade`](#press_effect_shade) — Window and messages
+- [`projects_progressive_unlock`](#projects_progressive_unlock) — Achievements
 - [`ranking_enabled`](#ranking_enabled) — Ranking
 - [`ranking_online_allowed`](#ranking_online_allowed) — Ranking
 - [`ranking_online_read_url`](#ranking_online_read_url) — Ranking
