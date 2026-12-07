@@ -123,10 +123,14 @@ Rectangle {
         && reconnectBtn.width <= availableForChips
     readonly property bool cutAfterReconnect: reconnectBtn.wanted && !showReconnect
     readonly property real usedAfterReconnect: showReconnect ? reconnectBtn.width + 6 : 0
-    readonly property bool showReset: resetChip.wanted && !cutAfterReconnect
-        && usedAfterReconnect + resetChip.width <= availableForChips
-    readonly property bool cutAfterReset: cutAfterReconnect || (resetChip.wanted && !showReset)
-    readonly property real usedAfterReset: usedAfterReconnect + (showReset ? resetChip.width + 6 : 0)
+    readonly property bool showLink: linkChip.wanted && !cutAfterReconnect
+        && usedAfterReconnect + linkChip.width <= availableForChips
+    readonly property bool cutAfterLink: cutAfterReconnect || (linkChip.wanted && !showLink)
+    readonly property real usedAfterLink: usedAfterReconnect + (showLink ? linkChip.width + 6 : 0)
+    readonly property bool showReset: resetChip.wanted && !cutAfterLink
+        && usedAfterLink + resetChip.width <= availableForChips
+    readonly property bool cutAfterReset: cutAfterLink || (resetChip.wanted && !showReset)
+    readonly property real usedAfterReset: usedAfterLink + (showReset ? resetChip.width + 6 : 0)
     readonly property bool showKeys: keysChip.wanted && !cutAfterReset
         && usedAfterReset + keysChip.width <= availableForChips
     readonly property bool cutAfterKeys: cutAfterReset || (keysChip.wanted && !showKeys)
@@ -297,6 +301,45 @@ Rectangle {
         spacing: Math.round(6 * root.k)
 
         // Battery: icon drawn in code (there is no original battery bitmap).
+        // Link: 🔗 while the robot is connected, the same link broken by a red slash when not.
+        Rectangle {
+            id: linkChip
+            readonly property bool wanted: true
+            visible: root.showLink
+            height: Math.round(24 * root.k)
+            width: height
+            radius: height / 2
+            color: Theme.surface
+            border.width: 1
+            border.color: root.connected ? root.cOk : root.cError
+
+            // Connected: the 🔗 emoji. Not connected: the broken-chain picture.
+            Text {
+                id: linkWhole
+                anchors.centerIn: parent
+                visible: root.connected
+                text: "\uD83D\uDD17"   // link
+                font.pixelSize: Math.round(13 * root.k)
+            }
+            Image {
+                anchors.centerIn: parent
+                visible: !root.connected
+                width: Math.round(parent.width * 0.78)
+                height: width
+                source: "qrc:/images/misc/broken_chain.png"
+                sourceSize: Qt.size(width * 2, width * 2)
+                fillMode: Image.PreserveAspectFit
+            }
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                ToolTip.visible: containsMouse
+                ToolTip.delay: 300
+                ToolTip.text: root.tr(root.connected ? "link_connected_tooltip" : "link_disconnected_tooltip")
+            }
+        }
+
         // Factory reset: shown after "Reset Zowi" until the robot is switched on again.
         Rectangle {
             id: resetChip

@@ -73,6 +73,7 @@ spacing), so the contents follow the height and always spans the full window wid
 In this order, each shown only when it has data:
 
 0. **Factory reset** — small round chip with 🤖 (tooltip `factory_reset_tooltip`), right after the Connect/Disconnect button. Shown after Settings > Reset Zowi (session key `activeZowiReset`) or while the connected robot is named `$`; cleared when the robot starts again (name `#`) or is renamed, and by forgetting Zowi.
+0. **Link** — round chip with 🔗, always shown, right after the Connect/Disconnect button: green border and full colour while the robot is connected (tooltip `link_connected_tooltip`), the broken-chain picture (`images/misc/broken_chain.png`) with a red border when not (`link_disconnected_tooltip`). A picture is used because the "broken chain" emoji is missing from many fonts.
 0. **Connect at start-up** — small round chip with 🔌 (tooltip `startup_connect_tooltip`), after the keyboard-control chip. Shown while `Robot.startupConnect` is on (Settings option); hidden when off.
 0. **Keyboard control** — small round chip with 🎮 (tooltip `keyboard_control_tooltip`), right after the factory-reset chip. Shown while the Settings option "Control with the keyboard from any screen" is on (session key `keyboardGlobalControl`, default `keyboard_global_control`).
 1. **Battery** — filled chip: green, or red when low. Icon drawn in code (no
