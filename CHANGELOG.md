@@ -56,6 +56,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and show a padlock emoticon over them. The Mouths Editor tile had none.
 - **The Timeline movement picker locks the same movements as the Gamepad,** and the keyboard keys for the tiptoe
   swing and the ascending turn wait for their achievements too.
+- **A 🔌 icon in the status bar while "Connect at start-up" is on.** It disappears when the option is off.
+- **`Z` makes Zowi jitter** in the Gamepad and in `zowi_cli control`.
+- **Control Zowi with the keyboard from other screens.** A new Settings option, "Control with the keyboard from any
+  screen", lets the arrow keys, `W A S D`, `Q E` and the other Gamepad keys move the robot on Home, Settings, Sounds,
+  Mouths and Gestures too. It is off by default (`keyboard_global_control`), and it stays quiet in text fields,
+  dialogs, games, projects and the setup wizard. While it is on, a 🎮 icon shows in the status bar. Each key pressed (also on the Gamepad) shows a short notice
+  with what Zowi is doing, in orange letters on white (`color_text_key_notice`, `color_bg_key_notice`), and the button of that key appears
+  big in the middle of the window, looks pressed and fades away (`keyboard_effect_size`, half of the window by
+  default, and `keyboard_effect_opacity` for its transparency). The jump, tiptoe swing and ascending turn keys have new
+  button pictures too.
 - **Bigger flags on the start screen,** that grow and shrink with the window; the new `splash_flag_size` setting changes their size.
 - **New start screen.** One big Continue button, Quit as a small link under it, and the languages as a row of round
   flags at the bottom (the name appears when you point at one). The robot and its animations are the same.
