@@ -15,7 +15,11 @@ ScreenTemplate {
     showBackButton: !renaming
 
     property string defaultName: Config.get("zowi_default_name") || "OpenZowi"
-    property string robotName: Robot.deviceName || defaultName
+    // Shown in the field: a robot without a name ("#") or in factory state ("$")
+    // appears as the default name, with a notice that explains it.
+    property string robotName: isSpecialName(Robot.deviceName) ? defaultName : (Robot.deviceName || defaultName)
+    readonly property bool unnamed: Robot.deviceName === "#"
+    readonly property bool factoryState: Robot.deviceName === "$"
     property bool renaming: false
     property bool renameDone: false
     // The command is re-sent once if nothing confirms it in time (see retryTimer).
@@ -113,6 +117,20 @@ ScreenTemplate {
             text: tr("name_hint")
             font.pixelSize: 13
             color: Theme.textSecondary
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+        }
+
+        // The robot has no name yet ("#") or is as it left the factory ("$").
+        Text {
+            id: nameStateNotice
+            visible: wizardRename.unnamed || wizardRename.factoryState
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 340
+            text: wizardRename.unnamed ? tr("no_name_notice") : tr("factory_notice")
+            font.pixelSize: 14
+            font.bold: true
+            color: Theme.primary
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
         }
@@ -238,6 +256,7 @@ ScreenTemplate {
         statusText.text = tr("done").arg(name)
         statusText.color = Theme.primary
         statusText.visible = true
+        Session.saveString("activeZowiReset", "")
         Robot.setDeviceName(name)
         Achievements.robotRenamed()
         wizardRename.renamed(name)

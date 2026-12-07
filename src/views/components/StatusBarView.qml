@@ -39,6 +39,8 @@ Rectangle {
     property bool playerClickable: true // clicking the player chip opens the ranking
     // Configuration layers in use (indicators at the end of the chips): the system
     // file in /etc, and the user file (greyed out when the system does not allow it).
+    // Zowi was reset to factory state (name "$") and has not been switched on again yet.
+    property bool factoryReset: false
     property bool systemConfig: false
     property bool userConfig: false
     property bool userConfigIgnored: false
@@ -119,10 +121,14 @@ Rectangle {
         && reconnectBtn.width <= availableForChips
     readonly property bool cutAfterReconnect: reconnectBtn.wanted && !showReconnect
     readonly property real usedAfterReconnect: showReconnect ? reconnectBtn.width + 6 : 0
-    readonly property bool showBattery: batteryChip.wanted && !cutAfterReconnect
-        && usedAfterReconnect + batteryChip.width <= availableForChips
-    readonly property bool cutAfterBattery: cutAfterReconnect || (batteryChip.wanted && !showBattery)
-    readonly property real usedAfterBattery: usedAfterReconnect + (showBattery ? batteryChip.width + 6 : 0)
+    readonly property bool showReset: resetChip.wanted && !cutAfterReconnect
+        && usedAfterReconnect + resetChip.width <= availableForChips
+    readonly property bool cutAfterReset: cutAfterReconnect || (resetChip.wanted && !showReset)
+    readonly property real usedAfterReset: usedAfterReconnect + (showReset ? resetChip.width + 6 : 0)
+    readonly property bool showBattery: batteryChip.wanted && !cutAfterReset
+        && usedAfterReset + batteryChip.width <= availableForChips
+    readonly property bool cutAfterBattery: cutAfterReset || (batteryChip.wanted && !showBattery)
+    readonly property real usedAfterBattery: usedAfterReset + (showBattery ? batteryChip.width + 6 : 0)
     readonly property bool showMac: macChip.wanted && !cutAfterBattery
         && usedAfterBattery + macChip.width <= availableForChips
     readonly property bool cutAfterMac: cutAfterBattery || (macChip.wanted && !showMac)
@@ -281,6 +287,33 @@ Rectangle {
         spacing: Math.round(6 * root.k)
 
         // Battery: icon drawn in code (there is no original battery bitmap).
+        // Factory reset: shown after "Reset Zowi" until the robot is switched on again.
+        Rectangle {
+            id: resetChip
+            readonly property bool wanted: root.factoryReset
+            visible: root.showReset
+            height: Math.round(24 * root.k)
+            width: height
+            radius: height / 2
+            color: Theme.surface
+            border.width: 1
+            border.color: root.cBlue
+
+            Text {
+                anchors.centerIn: parent
+                text: "\uD83E\uDD16"   // robot face
+                font.pixelSize: Math.round(13 * root.k)
+            }
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                ToolTip.visible: containsMouse
+                ToolTip.delay: 300
+                ToolTip.text: root.tr("factory_reset_tooltip")
+            }
+        }
+
         Rectangle {
             id: batteryChip
             readonly property bool wanted: root.connected && root.battery >= 0

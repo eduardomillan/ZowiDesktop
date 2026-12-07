@@ -354,7 +354,8 @@ ApplicationWindow {
 
     function _routeAfterNameCheck() {
         var defaultName = Config.get("zowi_default_name") || "Zowi"
-        if (Robot.deviceName && Robot.deviceName.toLowerCase() !== defaultName.toLowerCase()) {
+        var special = (Robot.deviceName === "#" || Robot.deviceName === "$")
+        if (!special && Robot.deviceName && Robot.deviceName.toLowerCase() !== defaultName.toLowerCase()) {
             Session.saveActiveZowiName(Robot.deviceName)
             rootNotice.show(tr("already_named").arg(Robot.deviceName))
             homeTransitionTimer.start()
@@ -393,6 +394,60 @@ ApplicationWindow {
         safetyTimer.start()
     }
 
+    // A connected robot named "#" (not baptized) shows as "Unknown" in the status
+    // bar. After a short while the app names it with the default name ("Zowi")
+    // and opens the rename screen so the child can choose a real name. Once per
+    // connection, only for a registered robot, and never while a rename screen
+    // is already open.
+    property bool _unnamedHandled: false
+    function checkUnnamed() {
+        if (Robot.connected && Robot.deviceName === "#" && !main._unnamedHandled
+                && Session.loadActiveZowiDeviceAddress() !== "")
+            unnamedTimer.start()
+        else
+            unnamedTimer.stop()
+    }
+    // Another app or program may have renamed the robot since it was registered:
+    // whenever the connected robot reports its name, keep the session in step.
+    // ("#" and "$" are start-up names, not real names: checkUnnamed handles them.)
+    function syncRobotName() {
+        var name = Robot.deviceName
+        if (!Robot.connected || !name || name === "#" || name === "$") return
+        if (Robot.usbMismatch === true) return                  // not the registered robot
+        if (Session.loadActiveZowiDeviceAddress() === "") return // nothing registered
+        if (Session.loadActiveZowiName() !== name)
+            Session.saveActiveZowiName(name)
+    }
+    Connections {
+        target: Robot
+        function onDeviceChanged() { main.syncRobotName(); main.checkUnnamed() }
+        function onConnectedChanged() {
+            if (!Robot.connected) main._unnamedHandled = false
+            main.syncRobotName()
+            main.checkUnnamed()
+        }
+    }
+    Timer {
+        id: unnamedTimer
+        interval: 4000
+        onTriggered: {
+            if (!Robot.connected || Robot.deviceName !== "#" || Robot.restoring) return
+            var cur = stack.currentItem
+            if (cur && cur.renameDone !== undefined) return   // already on the rename screen
+            main._unnamedHandled = true
+            var def = Config.get("zowi_default_name") || "Zowi"
+            Robot.sendData("R " + def + "\r")
+            Robot.setDeviceName(def)
+            Session.saveActiveZowiName(def)
+            var rename = stack.push("qrc:/src/views/screens/WizardRenameScreen.qml")
+            rename.backClicked.connect(function() { stack.pop() })
+            rename.renamed.connect(function(name) {
+                Session.saveActiveZowiName(name)
+                stack.pop()
+            })
+        }
+    }
+
     StackView {
         id: stack
         anchors.fill: parent
@@ -429,7 +484,7 @@ ApplicationWindow {
     // colliding with typing the letter "d" (e.g. in the rename field).
     // Run-time switches of the achievements layer, announced in the message bar
     // (blue background, yellow letters). Ctrl+Shift+L: do achievements lock content
-    // (gamepad movements, Mouths Editor)? Ctrl+Shift+A: is the whole layer on?
+    // (gamepad movements, Mouths Editor, projects)? Ctrl+Shift+A: is the whole layer on?
     // Only exist when the system file sets `achievements_allow_shortcuts` to true.
     Shortcut {
         sequence: "Ctrl+Shift+L"

@@ -1,7 +1,7 @@
 // ForgetController: shared, non-visual helper that "forgets" the registered
-// Zowi. As part of forgetting it attempts a factory reset of the robot's name
-// (back to zowi_default_name from config.json) by connecting if needed, sending
-// the "R <name>\r" command, and waiting for the firmware ACK (&&F). The rename
+// Zowi. As part of forgetting it attempts to leave the robot without a name
+// ("#", the firmware's "not baptized" name) by connecting if needed, sending
+// the "R #\r" command, and waiting for the firmware ACK (&&F). The rename
 // is best-effort: if the robot can't be reached or does not ACK, forgetting
 // still completes (the device is unpaired and the session is cleared).
 import QtQuick 2.15
@@ -12,7 +12,8 @@ Item {
     signal forgetFinished(bool unpaired, string message)
     signal statusMessage(string text)
 
-    property string defaultName: Config.get("zowi_default_name") || "Zowi"
+    // "#" = robot without a name (not baptized); the rename screen shows it as "Zowi".
+    readonly property string defaultName: "#"
 
     // Internal state.
     property string _address: ""
@@ -31,10 +32,10 @@ Item {
             finalize(true, "")
             return
         }
-        statusMessage(tr("renaming").arg(defaultName))
+        statusMessage(tr("renaming"))
         if (Robot.connected) {
-            // Skip rename if the robot already has the target name.
-            if (Robot.deviceName && Robot.deviceName.toLowerCase() === defaultName.toLowerCase()) {
+            // Skip rename if the robot already has no name.
+            if (Robot.deviceName && Robot.deviceName === defaultName) {
                 doUnpair()
                 return
             }
@@ -62,7 +63,7 @@ Item {
         _waitingAck = false
         ackTimer.stop()
         Robot.setDeviceName(defaultName)
-        statusMessage(tr("renamed").arg(defaultName))
+        statusMessage(tr("renamed"))
         doUnpair()
     }
 
@@ -114,7 +115,7 @@ Item {
             if (Robot.connected && _initiatedConnect) {
                 _initiatedConnect = false
                 connectTimer.stop()
-                if (Robot.deviceName && Robot.deviceName.toLowerCase() === defaultName.toLowerCase()) {
+                if (Robot.deviceName && Robot.deviceName === defaultName) {
                     doUnpair()
                     return
                 }

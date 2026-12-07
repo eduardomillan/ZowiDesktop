@@ -192,10 +192,11 @@ When a previously renamed / re-flashed robot is registered again:
 - **Name** — if robot reports name ≠ `zowi_default_name` (case-insensitive),
   `WizardRenameScreen` is **skipped** and name is kept. A `MessageBar` shows:
   *"Robot already named 'X'. Keeping it."*
+- **Name refresh** — whenever the connected robot reports its name (on every connection and identity poll), `main.qml` (`syncRobotName`) compares it with `activeZowiName` and saves the new one if another app or program changed it. Ignored for `#` / `$` (start-up names, see the rename flow), when another robot is plugged by USB (`usbMismatch`) and when nothing is registered.
 - **Firmware (`appId`)** — read from `&&I <appId>%%`, persisted as
   `activeZowiAppId`. **Never restored** on re-registration.
 - **Forget** — clears the registration and attempts to unpair. It also tries to
-  restore the default name if the robot can be reached; forgetting completes
+  leave the robot without a name (`R #`) if it can be reached; forgetting completes
   even if the rename or unpairing fails. It does not restore the firmware.
 
 ---

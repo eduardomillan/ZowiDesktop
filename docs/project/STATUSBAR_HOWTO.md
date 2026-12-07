@@ -72,6 +72,7 @@ spacing), so the contents follow the height and always spans the full window wid
 
 In this order, each shown only when it has data:
 
+0. **Factory reset** — small round chip with 🤖 (tooltip `factory_reset_tooltip`), right after the Connect/Disconnect button. Shown after Settings > Reset Zowi (session key `activeZowiReset`) or while the connected robot is named `$`; cleared when the robot starts again (name `#`) or is renamed, and by forgetting Zowi.
 1. **Battery** — filled chip: green, or red when low. Icon drawn in code (no
    original bitmap exists) plus the percentage, in white.
 2. **Transport** — `BT`: yellow text on blue. `USB`: brown text on yellow.

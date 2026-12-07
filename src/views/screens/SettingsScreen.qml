@@ -336,6 +336,7 @@ ScreenTemplate {
         { key: "theme",          desc: "theme_desc",          connGated: false, action: function() { themeDialog.open() } },
         { key: "achievements",   desc: "achievements_desc",   connGated: false, action: function() { deleteAchievementsDialog.open() } },
         { key: "forget",         desc: "forget_desc",         connGated: false, needsRegistration: true, action: function() { settings.forgetZowi() } },
+        { key: "reset",          desc: "reset_desc",          connGated: true,  enabledWhen: function() { return Robot.deviceName !== "$" }, action: function() { settings.resetZowi() } },
         { key: "help",           desc: "help_desc",           connGated: false, action: function() { Qt.openUrlExternally(Config.get("help_url")) } }
     ].filter(function(o) { return o.key !== "achievements" || Achievements.enabled })
 
@@ -372,6 +373,101 @@ ScreenTemplate {
     function forgetZowi() {
         if (msgBar.visible || settings.forgetting) return
         forgetConfirm.active = true
+    }
+
+    // Reset to factory state ("$"): asks first; enabled only with a connected robot
+    // that is not already in factory state.
+    property bool resetting: false
+    function resetZowi() {
+        if (msgBar.visible || settings.resetting || !Robot.connected || Robot.deviceName === "$") return
+        resetConfirm.active = true
+    }
+    function doResetZowi() {
+        if (!Robot.connected) return
+        settings.resetting = true
+        resetTimer.restart()
+        Robot.sendData("R $\r")
+    }
+    function resetFinished(ok) {
+        if (!settings.resetting) return
+        settings.resetting = false
+        resetTimer.stop()
+        if (ok) {
+            // The robot now has the factory name "$": drop the link and connect
+            // again a moment later over the registered transport.
+            resetInfo.active = true
+            Session.saveString("activeZowiReset", "1")   // status bar shows the factory chip
+            settings._resetAddress = Session.loadActiveZowiDeviceAddress()
+            settings._resetTransport = Session.loadActiveZowiTransport()
+            Robot.userDisconnect()
+            reconnectTimer.restart()
+        } else {
+            msgBar.show(tr("reset_failed"), Theme.error)
+        }
+    }
+    property string _resetAddress: ""
+    property string _resetTransport: ""
+    // Last step of the reset: once the app is connected again, disconnect it
+    // for good (the user reconnects when they want). Gives up after 15 s.
+    property bool _resetFinalDisconnect: false
+    Timer {
+        id: finalDisconnectTimer
+        interval: 1500
+        onTriggered: Robot.userDisconnect()
+    }
+    Timer {
+        id: finalDisconnectGiveUp
+        interval: 15000
+        onTriggered: settings._resetFinalDisconnect = false
+    }
+    Connections {
+        target: Robot
+        function onConnectedChanged() {
+            if (Robot.connected && settings._resetFinalDisconnect) {
+                settings._resetFinalDisconnect = false
+                finalDisconnectGiveUp.stop()
+                finalDisconnectTimer.restart()
+            }
+        }
+    }
+    Timer {
+        id: reconnectTimer
+        interval: 1500
+        onTriggered: {
+            if (Robot.connected || Robot.connecting) return
+            settings._resetFinalDisconnect = true
+            finalDisconnectGiveUp.restart()
+            if (settings._resetTransport === "usb") Robot.connectUsb()
+            else if (settings._resetAddress !== "") Robot.connectToDevice(settings._resetAddress)
+        }
+    }
+    Timer {
+        id: resetTimer
+        interval: 3000
+        // Over USB the robot often sends no ack: do not report a failure there.
+        onTriggered: settings.resetFinished(Robot.connected && Robot.activeTransport === Robot.TransportUsb)
+    }
+    Connections {
+        target: Robot
+        function onFinalAckReceived() { settings.resetFinished(true) }
+    }
+    // Information after the reset: what happens next (one button).
+    ConfirmOverlay {
+        id: resetInfo
+        parent: settings
+        anchors.fill: parent
+        titleText: tr("reset_info")
+        confirmText: tr("reset_info_ok")
+        cancelText: ""
+    }
+    ConfirmOverlay {
+        id: resetConfirm
+        parent: settings
+        anchors.fill: parent
+        titleText: tr("reset_confirm")
+        confirmText: tr("confirm")
+        cancelText: tr("cancel")
+        onConfirmed: settings.doResetZowi()
     }
 
     function doForgetZowi() {
@@ -553,12 +649,13 @@ ScreenTemplate {
 
                     width: optionCol.width
                     height: 76
-                    enabled: optionRow.effectiveEnabled
-                    color: rowMouse.pressed ? Theme.bgHover : (index % 2 ? Theme.surface : Theme.bgApp)
-                    opacity: optionRow.effectiveEnabled ? 1.0 : 0.45
+                    // No `enabled` here: the row's MouseArea must stay alive to show the
+                    // "not allowed" cursor; its click handler already checks effectiveEnabled.
+                    color: (rowMouse.pressed && optionRow.effectiveEnabled) ? Theme.bgHover : (index % 2 ? Theme.surface : Theme.bgApp)
+                    opacity: optionRow.effectiveEnabled ? 1.0 : 0.4
 
                     MouseArea {
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: optionRow.effectiveEnabled ? Qt.PointingHandCursor : Qt.ForbiddenCursor
                         id: rowMouse
                         anchors.fill: parent
                         onClicked: {
@@ -777,6 +874,7 @@ ScreenTemplate {
                     onClicked: {
                         deleteAchievementsDialog.close()
                         Achievements.resetAll()
+                        Projects.resetAll()   // the stars of the projects start again too
                         msgBar.show(settings.tr("delete_achievements_done"))
                     }
                     contentItem: Text {

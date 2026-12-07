@@ -340,6 +340,14 @@ Item {
                 text: "Firmware (appId): " + (Robot.appId !== "" ? Robot.appId : "N/A")
             }
 
+            Text {
+                Layout.fillWidth: true
+                color: "#ddd"
+                font.pixelSize: root.defaultPixelSize
+                wrapMode: Text.WordWrap
+                text: "Ctrl+Shift+L: locking\nCtrl+Shift+A: achievements"
+            }
+
             Rectangle {
                 height: 1
                 color: "#555"

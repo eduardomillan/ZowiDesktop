@@ -83,3 +83,5 @@
   best-effort and still fires `renamed(name)`; otherwise it shows
   `rename_failed`.
 - Skips the rename when the robot already carries the requested name.
+- A robot named `#` (no name) or `$` (factory state) shows the default name (`Zowi`) in the field and a notice under it (`no_name_notice` / `factory_notice`) explaining which one it is.
+- `main.qml` opens this screen by itself 4 s after a registered robot connects with the name `#` (it first sends `R Zowi`); once per connection.

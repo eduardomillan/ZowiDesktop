@@ -19,6 +19,7 @@ StatusBarView {
 
     function refresh() {
         savedName = Session.loadActiveZowiName() || ""
+        resetFlag = Session.getString("activeZowiReset") !== ""
         savedAddress = Session.loadActiveZowiDeviceAddress() || ""
         savedTransport = Session.loadActiveZowiTransport() || ""
         rankingPlayer = (Ranking.enabled && Config.get("status_bar_show_player") !== "false")
@@ -27,6 +28,18 @@ StatusBarView {
     }
     Component.onCompleted: refresh()
 
+    // Set by Settings > Reset Zowi; cleared when the robot starts again (its
+    // name goes from "$" to "#") or is renamed. Forgetting Zowi removes it too.
+    property bool resetFlag: false
+    factoryReset: resetFlag || (Robot.connected && Robot.deviceName === "$")
+    Connections {
+        target: Robot
+        function onDeviceChanged() {
+            if (Robot.connected && Robot.deviceName === "#" && Session.getString("activeZowiReset") !== "")
+                Session.saveString("activeZowiReset", "")
+        }
+    }
+
     connected: Robot.connected
     connecting: Robot.connecting
     demo: Robot.situation === Robot.SituationDemo
@@ -34,7 +47,17 @@ StatusBarView {
     transportLost: Robot.situation === Robot.SituationTransportLost
     usbMismatch: Robot.usbMismatch === true
     hasSaved: savedAddress !== ""
-    name: connected ? (savedName || Robot.deviceName || "") : savedName
+    // "$" (factory) should never be a robot's name: show "Zowinin" if it happens.
+    // "#" (not baptized) shows as "Unknown" until the app names it (see main.qml).
+    function shownName(n) {
+        if (n === "$") return "Zowinin"
+        if (n === "#") return Translator.translate("StatusBar.qml", "unknown_name")
+        return n
+    }
+    name: shownName(connected
+          ? ((Robot.deviceName === "#" || Robot.deviceName === "$") ? Robot.deviceName
+                                                                    : (Robot.deviceName || savedName || ""))
+          : savedName)
     mac: connected ? (Robot.deviceAddress || "") : savedAddress
     battery: Robot.battery !== undefined ? Robot.battery : -1
     lowBatteryThreshold: Robot.lowBatteryThreshold !== undefined ? Robot.lowBatteryThreshold : 50

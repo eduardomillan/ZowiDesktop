@@ -13,6 +13,7 @@ import QtQuick.Controls 2.15
 //       onConfirmed: …
 //       onCancelled: …
 //   }
+// With an empty cancelText only the confirm button is shown (information dialog).
 Item {
     id: root
     visible: root.active
@@ -92,6 +93,7 @@ Item {
                 }
 
                 HandButton {
+                    visible: root.cancelText !== ""   // empty: information dialog, one button
                     text: root.cancelText
                     background: Rectangle {
                         color: Theme.danger
