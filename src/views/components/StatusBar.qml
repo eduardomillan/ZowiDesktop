@@ -20,6 +20,7 @@ StatusBarView {
     function refresh() {
         savedName = Session.loadActiveZowiName() || ""
         resetFlag = Session.getString("activeZowiReset") !== ""
+        keyboardControl = Session.getString("keyboardGlobalControl", Config.get("keyboard_global_control")) === "true"
         savedAddress = Session.loadActiveZowiDeviceAddress() || ""
         savedTransport = Session.loadActiveZowiTransport() || ""
         rankingPlayer = (Ranking.enabled && Config.get("status_bar_show_player") !== "false")
@@ -31,6 +32,7 @@ StatusBarView {
     // Set by Settings > Reset Zowi; cleared when the robot starts again (its
     // name goes from "$" to "#") or is renamed. Forgetting Zowi removes it too.
     property bool resetFlag: false
+    startupConnect: Robot.startupConnect
     factoryReset: resetFlag || (Robot.connected && Robot.deviceName === "$")
     Connections {
         target: Robot

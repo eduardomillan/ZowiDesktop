@@ -41,6 +41,8 @@ Rectangle {
     // file in /etc, and the user file (greyed out when the system does not allow it).
     // Zowi was reset to factory state (name "$") and has not been switched on again yet.
     property bool factoryReset: false
+    property bool startupConnect: false     // "connect at start-up" is on (🔌 chip)
+    property bool keyboardControl: false   // keyboard control from any screen is on (🎮 chip)
     property bool systemConfig: false
     property bool userConfig: false
     property bool userConfigIgnored: false
@@ -125,10 +127,18 @@ Rectangle {
         && usedAfterReconnect + resetChip.width <= availableForChips
     readonly property bool cutAfterReset: cutAfterReconnect || (resetChip.wanted && !showReset)
     readonly property real usedAfterReset: usedAfterReconnect + (showReset ? resetChip.width + 6 : 0)
-    readonly property bool showBattery: batteryChip.wanted && !cutAfterReset
-        && usedAfterReset + batteryChip.width <= availableForChips
-    readonly property bool cutAfterBattery: cutAfterReset || (batteryChip.wanted && !showBattery)
-    readonly property real usedAfterBattery: usedAfterReset + (showBattery ? batteryChip.width + 6 : 0)
+    readonly property bool showKeys: keysChip.wanted && !cutAfterReset
+        && usedAfterReset + keysChip.width <= availableForChips
+    readonly property bool cutAfterKeys: cutAfterReset || (keysChip.wanted && !showKeys)
+    readonly property real usedAfterKeys: usedAfterReset + (showKeys ? keysChip.width + 6 : 0)
+    readonly property bool showAuto: autoChip.wanted && !cutAfterKeys
+        && usedAfterKeys + autoChip.width <= availableForChips
+    readonly property bool cutAfterAuto: cutAfterKeys || (autoChip.wanted && !showAuto)
+    readonly property real usedAfterAuto: usedAfterKeys + (showAuto ? autoChip.width + 6 : 0)
+    readonly property bool showBattery: batteryChip.wanted && !cutAfterAuto
+        && usedAfterAuto + batteryChip.width <= availableForChips
+    readonly property bool cutAfterBattery: cutAfterAuto || (batteryChip.wanted && !showBattery)
+    readonly property real usedAfterBattery: usedAfterAuto + (showBattery ? batteryChip.width + 6 : 0)
     readonly property bool showMac: macChip.wanted && !cutAfterBattery
         && usedAfterBattery + macChip.width <= availableForChips
     readonly property bool cutAfterMac: cutAfterBattery || (macChip.wanted && !showMac)
@@ -311,6 +321,60 @@ Rectangle {
                 ToolTip.visible: containsMouse
                 ToolTip.delay: 300
                 ToolTip.text: root.tr("factory_reset_tooltip")
+            }
+        }
+
+        // Keyboard control from any screen is on (Settings option).
+        Rectangle {
+            id: keysChip
+            readonly property bool wanted: root.keyboardControl
+            visible: root.showKeys
+            height: Math.round(24 * root.k)
+            width: height
+            radius: height / 2
+            color: Theme.surface
+            border.width: 1
+            border.color: root.cBlue
+
+            Text {
+                anchors.centerIn: parent
+                text: "\uD83C\uDFAE"   // video game controller
+                font.pixelSize: Math.round(13 * root.k)
+            }
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                ToolTip.visible: containsMouse
+                ToolTip.delay: 300
+                ToolTip.text: root.tr("keyboard_control_tooltip")
+            }
+        }
+
+        // "Connect at start-up" is on (Settings option).
+        Rectangle {
+            id: autoChip
+            readonly property bool wanted: root.startupConnect
+            visible: root.showAuto
+            height: Math.round(24 * root.k)
+            width: height
+            radius: height / 2
+            color: Theme.surface
+            border.width: 1
+            border.color: root.cBlue
+
+            Text {
+                anchors.centerIn: parent
+                text: "\uD83D\uDD0C"   // electric plug
+                font.pixelSize: Math.round(13 * root.k)
+            }
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                ToolTip.visible: containsMouse
+                ToolTip.delay: 300
+                ToolTip.text: root.tr("startup_connect_tooltip")
             }
         }
 
