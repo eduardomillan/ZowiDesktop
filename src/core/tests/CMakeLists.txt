@@ -94,3 +94,11 @@ add_test(NAME test_usb_probe COMMAND test_usb_probe)
 add_executable(test_firmware_restore test_firmware_restore.cpp)
 target_link_libraries(test_firmware_restore PRIVATE Zowi::core)
 add_test(NAME test_firmware_restore COMMAND test_firmware_restore)
+
+add_executable(test_key_map test_key_map.cpp)
+target_link_libraries(test_key_map PRIVATE Zowi::core)
+add_test(NAME test_key_map COMMAND test_key_map)
+
+add_executable(test_projects_progress test_projects_progress.cpp)
+target_link_libraries(test_projects_progress PRIVATE Zowi::core)
+add_test(NAME test_projects_progress COMMAND test_projects_progress)

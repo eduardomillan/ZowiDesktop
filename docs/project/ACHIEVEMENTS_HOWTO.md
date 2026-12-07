@@ -112,12 +112,20 @@ the three hidden corner areas in order — **bottom-left, top-right, top-left**.
 
 ## What achievements lock
 
+All of it follows `Ctrl+Shift+L` (available when the system file sets `achievements_allow_shortcuts`): switching the locking off opens every locked element at once, switching it on locks them again, with no restart.
+
 Only while the layer **locks content** (`achievements_lock_content`):
 
 - The five gamepad movement buttons — **Shake leg, Jitter, Swing, Flapping and
   Crusaito** — are greyed out and do nothing until their achievement is earned.
   Pressing one shows how to unlock it.
+  The Timeline's movement picker locks the same five, and the keyboard keys `T` (tiptoe swing, `tip_toe`) and `3`
+  (ascending turn, `ascending_turn`) are locked too.
+- Nine of the **gestures** (animations) of the Gamepad and of the Timeline picker — Super happy (`super_happy`), Sleeping (`sleepy`), Fart (`fart`), Confused (`confused`), Love (`in_love`), Angry (`angry`), Fretful (`anxious`), Magic (`magic`) and Wave (`wave`). Happy, Sad, Victory and Fail are always available (as in the Android app).
 - The **Mouths Editor** tile on the home screen stays greyed out until `mouths_editor`.
+- The **projects** open one after another (`projects_progressive_unlock`, on by default): each needs the quiz of the previous one in `projects/index.json` to be passed (`zowi::blockingProject`); with nothing passed only the first is open, and a quiz passed out of order does not open its own project. A locked tile says which quiz comes first. Deleting the achievements (Settings) also clears the stars of the projects, so this chain starts again.
+
+Every locked button or tile shows the "not allowed" cursor on hover (like the locked Mouths Editor tile) and is dimmed (40 %) and shows a padlock emoticon 🔒 over it, not dimmed (`LockBadge`: centred, 50 % of its size, scales with the window).
 
 With locking off (or the layer off) everything is available from the start, as before
 the layer existed.

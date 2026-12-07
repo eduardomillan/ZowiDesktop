@@ -306,7 +306,7 @@ ScreenTemplate {
                 background: Rectangle {
                     color: installButton.pressed ? Theme.primaryPressed : Theme.primary
                     radius: 28
-                    opacity: installButton.enabled ? 1 : 0.5
+                    opacity: installButton.enabled ? 1 : 0.4
                 }
                 contentItem: Text {
                     text: parent.text

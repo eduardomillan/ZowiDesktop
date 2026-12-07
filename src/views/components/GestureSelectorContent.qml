@@ -15,8 +15,6 @@ Item {
     Component.onDestruction: Robot.setDataPollingEnabled(true)
 
     property string selectedGesture: ""
-    property real iconSize: 80
-    property real cellSpacing: 20
     property bool executePreviewed: true  // Whether to execute gesture immediately when selected (false in timeline editors)
 
     readonly property var gestureIdByName: ({
@@ -28,6 +26,19 @@ Item {
         "Wave": Commands.GestureWave,
         "Victory": Commands.GestureVictory, "Fail": Commands.GestureFail
     })
+
+    // Gestures that an achievement unlocks (same as the Android app: the other
+    // four, Happy, Sad, Victory and Fail, are always available). Locked only
+    // while the achievements layer locks content.
+    readonly property var achievementByName: ({
+        "SuperHappy": "super_happy", "Sleeping": "sleepy", "Fart": "fart",
+        "Confused": "confused", "Love": "in_love", "Angry": "angry",
+        "Fretful": "anxious", "Magic": "magic", "Wave": "wave"
+    })
+    function isLocked(name) {
+        var id = achievementByName[name]
+        return id !== undefined && Achievements.locking && Achievements.unlockedIds.indexOf(id) < 0
+    }
 
     readonly property var gestureOptions: [
         { name: "Happy",      normal: "qrc:/images/android/animation_happy_button.png",       pressed: "qrc:/images/android/pressed_animation_happy_button.png" },
@@ -56,63 +67,64 @@ Item {
         gestureSelected(name)
     }
 
-    Item {
-        anchors {
-            horizontalCenter: parent.horizontalCenter
-            verticalCenter: parent.verticalCenter
-        }
-        width: parent.width * 0.8
-        height: parent.height
+    IconGrid {
+        id: grid
+        anchors.fill: parent
+        anchors.margins: 16
+        model: root.gestureOptions
 
-        clip: true
+        delegate: Item {
+            width: grid.cellW
+            height: grid.cellH
 
-        Flow {
-            anchors.centerIn: parent
-            width: parent.width
-            spacing: root.cellSpacing
+            Column {
+                anchors.centerIn: parent
+                spacing: 4
 
-            Repeater {
-                model: root.gestureOptions
+                // The padlock is a sibling of the dimmed image so it keeps its colour.
+                Item {
+                    width: grid.iconSize
+                    height: grid.iconSize
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    readonly property bool locked: root.isLocked(modelData.name)
 
-                Rectangle {
-                    width: root.iconSize + 8
-                    height: root.iconSize + 24
-                    color: "transparent"
+                    Image {
+                        id: gestureImg
+                        anchors.fill: parent
+                        source: modelData.normal
+                        sourceSize: Qt.size(grid.iconSize * 2, grid.iconSize * 2)
+                        fillMode: Image.PreserveAspectFit
+                        opacity: parent.locked ? 0.4 : 1.0
 
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 4
-
-                        Image {
-                            id: gestureImg
-                            width: root.iconSize
-                            height: root.iconSize
-                            source: modelData.normal
-                            sourceSize: Qt.size(root.iconSize * 2, root.iconSize * 2)
-                            fillMode: Image.PreserveAspectFit
-                            anchors.horizontalCenter: parent.horizontalCenter
-
-                            MouseArea {
-                                cursorShape: Qt.PointingHandCursor
-                                anchors.fill: parent
-                                onPressed: gestureImg.source = modelData.pressed
-                                onReleased: {
-                                    gestureImg.source = modelData.normal
-                                    root.selectGesture(modelData.name)
+                        MouseArea {
+                            cursorShape: parent.parent.locked ? Qt.ForbiddenCursor : Qt.PointingHandCursor
+                            anchors.fill: parent
+                            onPressed: {
+                                if (parent.parent.locked) {
+                                    Achievements.showLockedHint(root.achievementByName[modelData.name])
+                                    return
                                 }
+                                gestureImg.source = modelData.pressed
+                            }
+                            onReleased: {
+                                if (parent.parent.locked) return
+                                gestureImg.source = modelData.normal
+                                root.selectGesture(modelData.name)
                             }
                         }
-
-                        Text {
-                            text: modelData.name
-                            color: Theme.primary
-                            font.pixelSize: Math.max(9, root.iconSize * 0.16)
-                            horizontalAlignment: Text.AlignHCenter
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: root.iconSize + 8
-                            elide: Text.ElideRight
-                        }
                     }
+
+                    LockBadge { visible: parent.locked }
+                }
+
+                Text {
+                    text: modelData.name
+                    color: Theme.primary
+                    font.pixelSize: Math.max(9, grid.iconSize * 0.16)
+                    horizontalAlignment: Text.AlignHCenter
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: grid.cellW
+                    elide: Text.ElideRight
                 }
             }
         }

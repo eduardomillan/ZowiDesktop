@@ -257,28 +257,43 @@ Item {
                             ToolTip.text: "Bend Forward"
                         }
 
-                        Image {
-                            id: shakeLegBtn
+                        Item {
                             width: root.actionButtonSize
                             height: root.actionButtonSize
-                            source: "qrc:/images/android/pad_shake_leg_button.png"
-                            sourceSize.width: root.actionButtonSize
-                            sourceSize.height: root.actionButtonSize
-                            fillMode: Image.PreserveAspectFit
+                            Image {
+                                id: shakeLegBtn
+                                width: root.actionButtonSize
+                                height: root.actionButtonSize
+                                source: "qrc:/images/android/pad_shake_leg_button.png"
+                                sourceSize.width: root.actionButtonSize
+                                sourceSize.height: root.actionButtonSize
+                                fillMode: Image.PreserveAspectFit
 
-                            MouseArea {
-                                cursorShape: Qt.PointingHandCursor
-                                id: shakeLegArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onPressed: shakeLegBtn.source = "qrc:/images/android/pressed_pad_shake_leg_button.png"
-                                onReleased: {
-                                    shakeLegBtn.source = "qrc:/images/android/pad_shake_leg_button.png"
-                                    root.movementSelected("Shake Leg", "movement")
+                                // Locked until its achievement is earned (only while the achievements layer locks content).
+                                readonly property string achievementId: "shake_leg"
+                                readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                                opacity: unlocked ? 1.0 : 0.4
+
+                                MouseArea {
+                                    cursorShape: shakeLegBtn.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                                    id: shakeLegArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onPressed: {
+                                        if (!shakeLegBtn.unlocked) { Achievements.showLockedHint(shakeLegBtn.achievementId); return }
+                                        shakeLegBtn.source = "qrc:/images/android/pressed_pad_shake_leg_button.png"
+                                    }
+                                    onReleased: {
+                                        if (!shakeLegBtn.unlocked) return
+                                        shakeLegBtn.source = "qrc:/images/android/pad_shake_leg_button.png"
+                                        root.movementSelected("Shake Leg", "movement")
+                                    }
                                 }
+                                ToolTip.visible: shakeLegArea.containsMouse
+                                ToolTip.text: "Shake Leg"
                             }
-                            ToolTip.visible: shakeLegArea.containsMouse
-                            ToolTip.text: "Shake Leg"
+                            // Outside the dimmed button, so the padlock keeps full colour.
+                            LockBadge { visible: !shakeLegBtn.unlocked }
                         }
                     }
 
@@ -310,52 +325,82 @@ Item {
                             ToolTip.text: "Up/Down"
                         }
 
-                        Image {
-                            id: jitterBtn
+                        Item {
                             width: root.actionButtonSize
                             height: root.actionButtonSize
-                            source: "qrc:/images/android/pad_jitter_button.png"
-                            sourceSize.width: root.actionButtonSize
-                            sourceSize.height: root.actionButtonSize
-                            fillMode: Image.PreserveAspectFit
+                            Image {
+                                id: jitterBtn
+                                width: root.actionButtonSize
+                                height: root.actionButtonSize
+                                source: "qrc:/images/android/pad_jitter_button.png"
+                                sourceSize.width: root.actionButtonSize
+                                sourceSize.height: root.actionButtonSize
+                                fillMode: Image.PreserveAspectFit
 
-                            MouseArea {
-                                cursorShape: Qt.PointingHandCursor
-                                id: jitterArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onPressed: jitterBtn.source = "qrc:/images/android/pressed_pad_jitter_button.png"
-                                onReleased: {
-                                    jitterBtn.source = "qrc:/images/android/pad_jitter_button.png"
-                                    root.movementSelected("Jitter", "movement")
+                                // Locked until its achievement is earned (only while the achievements layer locks content).
+                                readonly property string achievementId: "jitter"
+                                readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                                opacity: unlocked ? 1.0 : 0.4
+
+                                MouseArea {
+                                    cursorShape: jitterBtn.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                                    id: jitterArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onPressed: {
+                                        if (!jitterBtn.unlocked) { Achievements.showLockedHint(jitterBtn.achievementId); return }
+                                        jitterBtn.source = "qrc:/images/android/pressed_pad_jitter_button.png"
+                                    }
+                                    onReleased: {
+                                        if (!jitterBtn.unlocked) return
+                                        jitterBtn.source = "qrc:/images/android/pad_jitter_button.png"
+                                        root.movementSelected("Jitter", "movement")
+                                    }
                                 }
+                                ToolTip.visible: jitterArea.containsMouse
+                                ToolTip.text: "Jitter"
                             }
-                            ToolTip.visible: jitterArea.containsMouse
-                            ToolTip.text: "Jitter"
+                            // Outside the dimmed button, so the padlock keeps full colour.
+                            LockBadge { visible: !jitterBtn.unlocked }
                         }
 
-                        Image {
-                            id: swingBtn
+                        Item {
                             width: root.actionButtonSize
                             height: root.actionButtonSize
-                            source: "qrc:/images/android/pad_swing_button.png"
-                            sourceSize.width: root.actionButtonSize
-                            sourceSize.height: root.actionButtonSize
-                            fillMode: Image.PreserveAspectFit
+                            Image {
+                                id: swingBtn
+                                width: root.actionButtonSize
+                                height: root.actionButtonSize
+                                source: "qrc:/images/android/pad_swing_button.png"
+                                sourceSize.width: root.actionButtonSize
+                                sourceSize.height: root.actionButtonSize
+                                fillMode: Image.PreserveAspectFit
 
-                            MouseArea {
-                                cursorShape: Qt.PointingHandCursor
-                                id: swingArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onPressed: swingBtn.source = "qrc:/images/android/pressed_pad_swing_button.png"
-                                onReleased: {
-                                    swingBtn.source = "qrc:/images/android/pad_swing_button.png"
-                                    root.movementSelected("Swing", "movement")
+                                // Locked until its achievement is earned (only while the achievements layer locks content).
+                                readonly property string achievementId: "swing"
+                                readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                                opacity: unlocked ? 1.0 : 0.4
+
+                                MouseArea {
+                                    cursorShape: swingBtn.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                                    id: swingArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onPressed: {
+                                        if (!swingBtn.unlocked) { Achievements.showLockedHint(swingBtn.achievementId); return }
+                                        swingBtn.source = "qrc:/images/android/pressed_pad_swing_button.png"
+                                    }
+                                    onReleased: {
+                                        if (!swingBtn.unlocked) return
+                                        swingBtn.source = "qrc:/images/android/pad_swing_button.png"
+                                        root.movementSelected("Swing", "movement")
+                                    }
                                 }
+                                ToolTip.visible: swingArea.containsMouse
+                                ToolTip.text: "Swing"
                             }
-                            ToolTip.visible: swingArea.containsMouse
-                            ToolTip.text: "Swing"
+                            // Outside the dimmed button, so the padlock keeps full colour.
+                            LockBadge { visible: !swingBtn.unlocked }
                         }
                     }
 
@@ -363,52 +408,82 @@ Item {
                         spacing: root.actionRowSpacing
                         anchors.horizontalCenter: parent.horizontalCenter
 
-                        Image {
-                            id: flappingBtn
+                        Item {
                             width: root.actionButtonSize
                             height: root.actionButtonSize
-                            source: "qrc:/images/android/pad_flapping_button.png"
-                            sourceSize.width: root.actionButtonSize
-                            sourceSize.height: root.actionButtonSize
-                            fillMode: Image.PreserveAspectFit
+                            Image {
+                                id: flappingBtn
+                                width: root.actionButtonSize
+                                height: root.actionButtonSize
+                                source: "qrc:/images/android/pad_flapping_button.png"
+                                sourceSize.width: root.actionButtonSize
+                                sourceSize.height: root.actionButtonSize
+                                fillMode: Image.PreserveAspectFit
 
-                            MouseArea {
-                                cursorShape: Qt.PointingHandCursor
-                                id: flappingArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onPressed: flappingBtn.source = "qrc:/images/android/pressed_pad_flapping_button.png"
-                                onReleased: {
-                                    flappingBtn.source = "qrc:/images/android/pad_flapping_button.png"
-                                    root.movementSelected("Flapping", "movement")
+                                // Locked until its achievement is earned (only while the achievements layer locks content).
+                                readonly property string achievementId: "flapping"
+                                readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                                opacity: unlocked ? 1.0 : 0.4
+
+                                MouseArea {
+                                    cursorShape: flappingBtn.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                                    id: flappingArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onPressed: {
+                                        if (!flappingBtn.unlocked) { Achievements.showLockedHint(flappingBtn.achievementId); return }
+                                        flappingBtn.source = "qrc:/images/android/pressed_pad_flapping_button.png"
+                                    }
+                                    onReleased: {
+                                        if (!flappingBtn.unlocked) return
+                                        flappingBtn.source = "qrc:/images/android/pad_flapping_button.png"
+                                        root.movementSelected("Flapping", "movement")
+                                    }
                                 }
+                                ToolTip.visible: flappingArea.containsMouse
+                                ToolTip.text: "Flapping"
                             }
-                            ToolTip.visible: flappingArea.containsMouse
-                            ToolTip.text: "Flapping"
+                            // Outside the dimmed button, so the padlock keeps full colour.
+                            LockBadge { visible: !flappingBtn.unlocked }
                         }
 
-                        Image {
-                            id: crusaitoBtn
+                        Item {
                             width: root.actionButtonSize
                             height: root.actionButtonSize
-                            source: "qrc:/images/android/pad_crusaito_button.png"
-                            sourceSize.width: root.actionButtonSize
-                            sourceSize.height: root.actionButtonSize
-                            fillMode: Image.PreserveAspectFit
+                            Image {
+                                id: crusaitoBtn
+                                width: root.actionButtonSize
+                                height: root.actionButtonSize
+                                source: "qrc:/images/android/pad_crusaito_button.png"
+                                sourceSize.width: root.actionButtonSize
+                                sourceSize.height: root.actionButtonSize
+                                fillMode: Image.PreserveAspectFit
 
-                            MouseArea {
-                                cursorShape: Qt.PointingHandCursor
-                                id: crusaitoArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onPressed: crusaitoBtn.source = "qrc:/images/android/pressed_pad_crusaito_button.png"
-                                onReleased: {
-                                    crusaitoBtn.source = "qrc:/images/android/pad_crusaito_button.png"
-                                    root.movementSelected("Crusaito", "movement")
+                                // Locked until its achievement is earned (only while the achievements layer locks content).
+                                readonly property string achievementId: "crusaito"
+                                readonly property bool unlocked: !Achievements.locking || Achievements.unlockedIds.indexOf(achievementId) >= 0
+                                opacity: unlocked ? 1.0 : 0.4
+
+                                MouseArea {
+                                    cursorShape: crusaitoBtn.unlocked ? Qt.PointingHandCursor : Qt.ForbiddenCursor
+                                    id: crusaitoArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onPressed: {
+                                        if (!crusaitoBtn.unlocked) { Achievements.showLockedHint(crusaitoBtn.achievementId); return }
+                                        crusaitoBtn.source = "qrc:/images/android/pressed_pad_crusaito_button.png"
+                                    }
+                                    onReleased: {
+                                        if (!crusaitoBtn.unlocked) return
+                                        crusaitoBtn.source = "qrc:/images/android/pad_crusaito_button.png"
+                                        root.movementSelected("Crusaito", "movement")
+                                    }
                                 }
+                                ToolTip.visible: crusaitoArea.containsMouse
+                                ToolTip.text: "Crusaito"
                             }
-                            ToolTip.visible: crusaitoArea.containsMouse
-                            ToolTip.text: "Crusaito"
+                            // Outside the dimmed button, so the padlock keeps full colour.
+                            LockBadge { visible: !crusaitoBtn.unlocked }
                         }
                     }
                 }

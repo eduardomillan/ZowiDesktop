@@ -8,6 +8,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <zowi/project_model.h>
+#include <zowi/projects_progress.h>
 
 namespace {
 
@@ -49,9 +50,9 @@ ProjectsController::ProjectsController(TranslatorController *translator, Session
         else
             qInfo("ProjectsStore: %s", msg.c_str());
     });
-    m_projectsStore.onChanged([this]() { emit projectsChanged(); });
+    m_projectsStore.onChanged([this]() { ++m_revision; emit projectsChanged(); });
 
-    m_prefsStore.onChanged([this]() { emit projectsChanged(); });
+    m_prefsStore.onChanged([this]() { ++m_revision; emit projectsChanged(); });
 
     if (auto index = readJsonObject(QStringLiteral("index.json")))
         m_baseUrl = index->value(QStringLiteral("base_url")).toString();
@@ -98,6 +99,24 @@ QString ProjectsController::resolveUrl(const QString &rel) const {
     while (path.startsWith(QLatin1Char('/')))
         path.remove(0, 1);
     return base + QLatin1Char('/') + path;
+}
+
+QStringList ProjectsController::orderedIds() const {
+    QStringList out;
+    if (auto index = readJsonObject(QStringLiteral("index.json"))) {
+        const QJsonArray ids = index->value(QStringLiteral("projects")).toArray();
+        for (const auto &v : ids)
+            if (v.isString()) out << v.toString();
+    }
+    return out;
+}
+
+QString ProjectsController::blockingProjectId(const QString &id) const {
+    std::vector<std::string> order;
+    for (const QString &p : orderedIds()) order.push_back(p.toStdString());
+    return QString::fromStdString(zowi::blockingProject(
+        order, id.toStdString(),
+        [this](const std::string &p) { return isCompleted(QString::fromStdString(p)); }));
 }
 
 QVariant ProjectsController::getProject(const QString &id) const {
@@ -243,12 +262,25 @@ void ProjectsController::blockQuiz(const QString &id, int durationMs) {
     std::string key = id.toStdString() + "_project_quiz_blockade";
     long long until = QDateTime::currentMSecsSinceEpoch() + durationMs;
     m_session->saveString(QString::fromStdString(key), QString::number(until));
+    ++m_revision;
     emit projectsChanged();
 }
 
 void ProjectsController::setCompleted(const QString &id, bool completed) {
     std::string key = id.toStdString() + "_project_completeness";
     m_session->saveString(QString::fromStdString(key), completed ? "true" : "");
+    ++m_revision;
+    emit projectsChanged();
+}
+
+void ProjectsController::resetAll() {
+    const QStringList keys = m_session->keys();
+    for (const QString &key : keys) {
+        if (key.endsWith(QStringLiteral("_project_completeness"))
+            || key.endsWith(QStringLiteral("_project_quiz_blockade")))
+            m_session->saveString(key, QString());
+    }
+    ++m_revision;
     emit projectsChanged();
 }
 
