@@ -99,7 +99,9 @@
     "reset_confirm": "Zowi volverá a su estado de fábrica. Tendrás que reiniciarlo y ponerle nombre de nuevo. ¿Quieres continuar?",
     "reset_failed": "No se pudo restablecer a Zowi. Inténtalo de nuevo.",
     "reset_info": "¡Listo! Zowi ha vuelto a su estado de fábrica.\n\n1. Zowi está a punto de nacer, por eso lo ves quieto y con boca de bebé, ¡es Zowinin!\n2. La próxima vez que te conectes, ¡debes bautizarlo! Ponle un nombre.",
-    "reset_info_ok": "Entendido"
+    "reset_info_ok": "Entendido",
+    "keyboard_global": "Controlar con el teclado desde cualquier pantalla",
+    "keyboard_global_desc": "Si lo activas, las teclas de flechas, W A S D, Q E y las demás mueven a Zowi también fuera del mando. Si no, solo en el mando."
   },
   "StatusBar.qml": {
     "tip_player": "Ver el ranking",
@@ -129,7 +131,9 @@
     "config_user_tooltip": "Se usan tus ajustes personales",
     "config_user_ignored_tooltip": "Tus ajustes personales no se usan: el sistema no lo permite",
     "unknown_name": "Desconocido",
-    "factory_reset_tooltip": "Zowi restablecido de fábrica"
+    "factory_reset_tooltip": "Zowi restablecido de fábrica",
+    "keyboard_control_tooltip": "Teclado activado: mueve a Zowi desde cualquier pantalla",
+    "startup_connect_tooltip": "Se conecta sola con Zowi al empezar"
   },
   "WizardRenameScreen.qml": {
     "title": "¡Dale un nombre!",
@@ -248,7 +252,11 @@
     "crusaito": "Crusaito",
     "speed_slow": "Lento",
     "speed_medium": "Medio",
-    "speed_fast": "Rápido"
+    "speed_fast": "Rápido",
+    "jump": "Saltar",
+    "tiptoe_swing": "Balanceo de puntillas",
+    "ascending_turn": "Giro ascendente",
+    "key_speed": "Velocidad: %1"
   },
   "WizardScreen.qml": {
     "welcome": "¡Bienvenido!",

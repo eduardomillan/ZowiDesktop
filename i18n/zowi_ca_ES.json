@@ -109,7 +109,9 @@
     "reset_confirm": "Zowi tornarà al seu estat de fàbrica. Hauràs de reiniciar-lo i posar-li nom de nou. Vols continuar?",
     "reset_failed": "No s'ha pogut restablir Zowi. Torna-ho a provar.",
     "reset_info": "Fet! Zowi ha tornat al seu estat de fàbrica.\n\n1. Zowi està a punt de nàixer, per això el veus quiet i amb boca de bebè. És Zowinin!\n2. La pròxima vegada que et connectes, has de batejar-lo! Posa-li un nom.",
-    "reset_info_ok": "Entés"
+    "reset_info_ok": "Entés",
+    "keyboard_global": "Controlar amb el teclat des de qualsevol pantalla",
+    "keyboard_global_desc": "Si ho actives, les tecles de fletxes, W A S D, Q E i les altres mouen Zowi també fora del comandament. Si no, només al comandament."
   },
   "StatusBar.qml": {
     "tip_player": "Veure el rànquing",
@@ -139,7 +141,9 @@
     "config_user_tooltip": "S'usen els teus ajustos personals",
     "config_user_ignored_tooltip": "Els teus ajustos personals no s'usen: el sistema no ho permet",
     "unknown_name": "Desconegut",
-    "factory_reset_tooltip": "Zowi restablit de fàbrica"
+    "factory_reset_tooltip": "Zowi restablit de fàbrica",
+    "keyboard_control_tooltip": "Teclat activat: mou Zowi des de qualsevol pantalla",
+    "startup_connect_tooltip": "Es connecta sola amb Zowi en començar"
   },
   "WizardRenameScreen.qml": {
     "title": "Posa nom al teu Zowi!",
@@ -258,7 +262,11 @@
     "crusaito": "Crusaito",
     "speed_slow": "Lent",
     "speed_medium": "Mitjà",
-    "speed_fast": "Ràpid"
+    "speed_fast": "Ràpid",
+    "jump": "Saltar",
+    "tiptoe_swing": "Balanceig de puntetes",
+    "ascending_turn": "Gir ascendent",
+    "key_speed": "Velocitat: %1"
   },
   "WizardScreen.qml": {
     "welcome": "Benvingut!",

@@ -109,7 +109,9 @@
     "reset_confirm": "Zowi will go back to its factory state. You will need to restart it and give it a name again. Do you want to continue?",
     "reset_failed": "Zowi could not be reset. Try again.",
     "reset_info": "Done! Zowi is back to its factory state.\n\n1. Zowi is about to be born, that is why you see it still and with a baby mouth. It is Zowinin!\n2. The next time you connect, you must baptize it! Give it a name.",
-    "reset_info_ok": "Got it"
+    "reset_info_ok": "Got it",
+    "keyboard_global": "Control with the keyboard from any screen",
+    "keyboard_global_desc": "If you turn it on, the arrow keys, W A S D, Q E and the other keys move Zowi outside the Gamepad too. If not, only in the Gamepad."
   },
   "StatusBar.qml": {
     "tip_player": "See the ranking",
@@ -139,7 +141,9 @@
     "config_user_tooltip": "Using your own settings",
     "config_user_ignored_tooltip": "Your own settings are not used: the system does not allow it",
     "unknown_name": "Unknown",
-    "factory_reset_tooltip": "Zowi reset to factory state"
+    "factory_reset_tooltip": "Zowi reset to factory state",
+    "keyboard_control_tooltip": "Keyboard on: move Zowi from any screen",
+    "startup_connect_tooltip": "Connects to Zowi by itself at start-up"
   },
   "WizardRenameScreen.qml": {
     "title": "Name your Zowi!",
@@ -258,7 +262,11 @@
     "crusaito": "Crusaito",
     "speed_slow": "Slow",
     "speed_medium": "Medium",
-    "speed_fast": "Fast"
+    "speed_fast": "Fast",
+    "jump": "Jump",
+    "tiptoe_swing": "Tiptoe swing",
+    "ascending_turn": "Ascending turn",
+    "key_speed": "Speed: %1"
   },
   "WizardScreen.qml": {
     "welcome": "Welcome!",

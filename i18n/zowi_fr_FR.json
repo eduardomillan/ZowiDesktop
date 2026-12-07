@@ -109,7 +109,9 @@
     "reset_confirm": "Zowi reviendra à son état d'usine. Tu devras le redémarrer et lui donner un nom de nouveau. Veux-tu continuer ?",
     "reset_failed": "Impossible de réinitialiser Zowi. Réessaie.",
     "reset_info": "Terminé ! Zowi est revenu à son état d'usine.\n\n1. Zowi est sur le point de naître, c'est pour ça qu'il reste immobile avec une bouche de bébé. C'est Zowinin !\n2. La prochaine fois que tu te connectes, tu dois le baptiser ! Donne-lui un nom.",
-    "reset_info_ok": "Compris"
+    "reset_info_ok": "Compris",
+    "keyboard_global": "Piloter au clavier depuis n'importe quel écran",
+    "keyboard_global_desc": "Si tu l'actives, les flèches, W A S D, Q E et les autres touches font bouger Zowi aussi hors de la manette. Sinon, seulement dans la manette."
   },
   "StatusBar.qml": {
     "tip_player": "Voir le classement",
@@ -139,7 +141,9 @@
     "config_user_tooltip": "Tes réglages personnels sont utilisés",
     "config_user_ignored_tooltip": "Tes réglages personnels ne sont pas utilisés : le système ne le permet pas",
     "unknown_name": "Inconnu",
-    "factory_reset_tooltip": "Zowi réinitialisé (état d'usine)"
+    "factory_reset_tooltip": "Zowi réinitialisé (état d'usine)",
+    "keyboard_control_tooltip": "Clavier activé : fais bouger Zowi depuis n'importe quel écran",
+    "startup_connect_tooltip": "Se connecte toute seule à Zowi au démarrage"
   },
   "WizardRenameScreen.qml": {
     "title": "Nommez votre Zowi !",
@@ -258,7 +262,11 @@
     "crusaito": "Crusaito",
     "speed_slow": "Lent",
     "speed_medium": "Moyen",
-    "speed_fast": "Rapide"
+    "speed_fast": "Rapide",
+    "jump": "Sauter",
+    "tiptoe_swing": "Balancement sur la pointe des pieds",
+    "ascending_turn": "Virage ascendant",
+    "key_speed": "Vitesse : %1"
   },
   "WizardScreen.qml": {
     "welcome": "Bienvenue !",
