@@ -779,7 +779,7 @@ regardless of `--backend`.
 ### Controls
 
 All keys are **hold-repeating** (kept held, the command is re-sent every ~200 ms
-and the robot stops 1 s after you release). Letter keys are case-insensitive.
+and the robot stops 1 s after you release). Letter keys are case-insensitive. The letter and digit keys come from the same map the app's Gamepad screen uses (`zowi::keyTokenForChar`), so they work the same on Linux and Windows.
 
 | Key            | Action              | Firmware command           |
 |----------------|---------------------|----------------------------|

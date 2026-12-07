@@ -175,6 +175,11 @@ public:
     Q_INVOKABLE QString jitter(int speed = 1000, int size = 15) const;
     Q_INVOKABLE QString ascendingTurn(int speed = 1000, int size = 15) const;
 
+    // ── Keyboard ────────────────────────────────────────────────────────────
+    // Token of a typed character from the shared key map (zowi::keyTokenForChar,
+    // the same one the CLI `control` command uses); "" when it has no action.
+    Q_INVOKABLE QString keyToken(const QString &text) const;
+
     // ── Stop ────────────────────────────────────────────────────────────────
     Q_INVOKABLE QString stop() const;
 

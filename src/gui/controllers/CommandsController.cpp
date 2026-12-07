@@ -1,4 +1,5 @@
 #include "CommandsController.h"
+#include "zowi/key_map.h"
 
 #include <QString>
 
@@ -151,4 +152,12 @@ QString CommandsController::setTrims(int yl, int yr, int rl, int rr) const
 QString CommandsController::servoAt(int yl, int yr, int rl, int rr) const
 {
     return QString::fromStdString(zowi::commandServoAt(yl, yr, rl, rr));
+}
+
+QString CommandsController::keyToken(const QString &text) const
+{
+    if (text.size() != 1 && !(text.size() == 2 && text[0].isHighSurrogate()))
+        return QString();
+    const char32_t ch = text.toUcs4().value(0);
+    return QString::fromStdString(zowi::keyTokenForChar(ch));
 }

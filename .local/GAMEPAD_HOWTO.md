@@ -91,6 +91,8 @@ the robot **even when the Gamepad screen is not on screen**.
 
 ## Keyboard control
 
+> **Done (TN16):** the shared map is `zowi::keyTokenForChar` in `src/core`, used by both CLI readers and by `PadScreen.qml`. What is left is the "from any screen" Settings option below.
+
 A second feature, independent of having a controller: drive the robot from the
 **keyboard** in the app, with the same keys as the CLI `control` command.
 

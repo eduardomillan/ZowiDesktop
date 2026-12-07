@@ -23,6 +23,8 @@ add_library(zowi_core STATIC
     src/transport_manager.cpp
     src/usb_probe.cpp
     src/firmware_restore.cpp
+    src/key_map.cpp
+    src/projects_progress.cpp
 )
 
 target_include_directories(zowi_core

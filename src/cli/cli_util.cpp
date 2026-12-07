@@ -1,5 +1,6 @@
 #include "cli_util.h"
 #include "cli_state.h"
+#include "zowi/key_map.h"
 
 #include <iostream>
 #include <vector>
@@ -107,17 +108,8 @@ static std::string keyNameFromRecord(const KEY_EVENT_RECORD &ke)
     if (vk == VK_LEFT)  return "left";
     if (vk == VK_RIGHT) return "right";
 
-    // WASD + Q/E fallback
-    if (ch == 'w' || ch == 'W') return "up";
-    if (ch == 's' || ch == 'S') return "down";
-    if (ch == 'a' || ch == 'A') return "left";
-    if (ch == 'd' || ch == 'D') return "right";
-    if (ch == 'q' || ch == 'Q') return "turn_left";
-    if (ch == 'e' || ch == 'E') return "turn_right";
-    if (ch == '+') return "speed_up";
-    if (ch == '-') return "speed_down";
-
-    return "";
+    // Printable keys: the shared map (src/core key_map), same as the GUI and POSIX.
+    return zowi::keyTokenForChar(static_cast<char32_t>(ch));
 }
 
 std::string readKey()
@@ -231,31 +223,8 @@ std::string readKey()
 
     if (c == 3) return "quit";  // Ctrl-C
     if (c != 0x1b) {
-        if (c == 'w' || c == 'W') return "up";
-        if (c == 's' || c == 'S') return "down";
-        if (c == 'a' || c == 'A') return "left";
-        if (c == 'd' || c == 'D') return "right";
-        if (c == 'q' || c == 'Q') return "turn_left";
-        if (c == 'e' || c == 'E') return "turn_right";
-        if (c == '+') return "speed_up";
-        if (c == '-') return "speed_down";
-        // Mnemonic action keys (case-insensitive).
-        if (c == 'j' || c == 'J') return "move_11";  // jump
-        if (c == 'u' || c == 'U') return "move_5";   // updown
-        if (c == 'v' || c == 'V') return "move_8";   // swing
-        if (c == 'f' || c == 'F') return "move_12";  // flapping-left
-        if (c == 'r' || c == 'R') return "move_13";  // flapping-right
-        if (c == 't' || c == 'T') return "move_14";  // tiptoe-swing
-        if (c == 'b' || c == 'B') return "move_15";  // bend-forward
-        if (c == 'g' || c == 'G') return "move_16";  // bend-backward
-        if (c == 'k' || c == 'K') return "move_17";  // shake-leg-left
-        if (c == 'o' || c == 'O') return "move_18";  // shake-leg-right
-        // Numeric MoveID keys: 1=crusaito-forward(9), 2=crusaito-backward(10),
-        // 3=ascending-turn(20) — the three actions without a mnemonic letter.
-        if (c == '1') return "move_9";
-        if (c == '2') return "move_10";
-        if (c == '3') return "move_20";
-        return "";
+        // Printable keys: the shared map (src/core key_map), same as the GUI.
+        return zowi::keyTokenForChar(c);
     }
 
     // ESC (0x1b): could be a standalone ESC (quit) or the start of an escape
