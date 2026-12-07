@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-07
+
 ### Added
 - **Zowi asks before you lose a game.** If a Memory or Draw-the-mouths game is running and you press Back
   or close the app, a message asks whether you really want to leave and tells you that the round's points
