@@ -21,10 +21,8 @@ ZowiDiceController::ZowiDiceController(QObject* parent)
     m_moveStartTimeout.setSingleShot(true);
     m_moveStartTimeout.setInterval(kMoveStartTimeoutMs);
     connect(&m_moveStartTimeout, &QTimer::timeout, this, [this]() {
-        qWarning() << "[ZowiDice] Movement &&A not received within"
+        qWarning() << "[ZowiDice] No robot ack within"
                    << kMoveStartTimeoutMs << "ms; stopping the robot and resetting the game.";
-        if (m_robot && m_robot->isConnected())
-            m_robot->sendData(QString::fromStdString(zowi::commandStop()));
         resetGame();
     });
 }
@@ -37,6 +35,10 @@ void ZowiDiceController::setRobotController(RobotController* robot) {
         m_connected = m_robot->isConnected();
         connect(m_robot, &RobotController::connectionChanged, this, [this]() {
             m_connected = m_robot->isConnected();
+            // Link lost mid-game: the replay can never finish, so abandon it.
+            if (!m_connected && (m_game->state() == zowi::ZowiDiceState::ShowingSequence
+                                 || m_game->state() == zowi::ZowiDiceState::WaitingForUser))
+                resetGame();
             emit connectedChanged();
         });
         connect(m_robot, &RobotController::softwareAckReceived, this, &ZowiDiceController::onRobotSoftwareAck);
@@ -88,6 +90,10 @@ void ZowiDiceController::startGame() {
 }
 
 void ZowiDiceController::resetGame() {
+    // Leaving mid-replay (screen closed, timeout): the robot may still be moving.
+    const bool replaying = m_game->state() == zowi::ZowiDiceState::ShowingSequence;
+    if (replaying && m_robot && m_robot->isConnected())
+        m_robot->sendData(QString::fromStdString(zowi::commandStop()));
     m_game->reset();
     m_moveStartTimeout.stop();
     updateFromGame();
@@ -126,8 +132,8 @@ void ZowiDiceController::handleUserAction(zowi::ZowiDiceAction action) {
 void ZowiDiceController::onRobotSoftwareAck() {
     // The move just got accepted (&&A): the game now asks for the Stop so it
     // lands mid-cycle-1 and the movement runs exactly once.
-    m_moveStartTimeout.stop();
     m_game->onSoftwareAck();
+    armWatchdog();
     updateFromGame();
     if (m_game->state() == zowi::ZowiDiceState::ShowingSequence) {
         sendNextRobotCommand();
@@ -136,6 +142,7 @@ void ZowiDiceController::onRobotSoftwareAck() {
 
 void ZowiDiceController::onRobotFinalAck() {
     m_game->onFinalAck();
+    armWatchdog();
     updateFromGame();
     if (m_game->state() == zowi::ZowiDiceState::ShowingSequence) {
         sendNextRobotCommand();
@@ -148,10 +155,17 @@ void ZowiDiceController::sendNextRobotCommand() {
         QString qcmd = QString::fromStdString(cmd);
         m_robot->sendData(qcmd);
         qDebug() << "[ZowiDice] Sending:" << qcmd.trimmed();
-        // Arm the guard waiting for the move's &&A (restarts on each move).
-        if (!qcmd.isEmpty() && qcmd[0] == QLatin1Char('M'))
-            m_moveStartTimeout.start();
     }
+    armWatchdog();
+}
+
+// While Zowi replays, every command is followed by acks (&&A / &&F). If they
+// stop coming (robot busy, lost frame) the game would stay blocked forever.
+void ZowiDiceController::armWatchdog() {
+    if (m_game->state() == zowi::ZowiDiceState::ShowingSequence)
+        m_moveStartTimeout.start();
+    else
+        m_moveStartTimeout.stop();
 }
 
 // The robot reacts with an angry gesture when the player loses a round,

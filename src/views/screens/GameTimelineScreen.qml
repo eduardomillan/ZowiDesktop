@@ -166,6 +166,7 @@ ScreenTemplate {
 
         HandButton {
             id: rankingBtn
+            HoverTip { text: tr("tip_ranking") }
             width: root.cornerButtonSize
             height: root.cornerButtonSize
             visible: Ranking.enabled
@@ -186,6 +187,7 @@ ScreenTemplate {
 
         HandButton {
             id: helpBtn
+            HoverTip { text: tr("help") }
             width: root.cornerButtonSize
             height: root.cornerButtonSize
 

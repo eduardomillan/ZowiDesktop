@@ -18,7 +18,9 @@ ScreenTemplate {
     title: tr("title")
     subtitle: tr("subtitle")
     showBackButton: true
-    footerHeight: 50
+    // Footer = Play button (centered) + a 48 px strip at the very bottom kept
+    // free for the message bar (same spot as in the Wizard and Memory).
+    footerHeight: 130
     property int cornerButtonSize: 88  // Configurable corner button size
     property real helpDialogWidthRatio: 0.5  // Help dialog width as % of window width
 
@@ -86,7 +88,10 @@ ScreenTemplate {
         if (typeof PreviewStep !== "undefined" && PreviewStep >= 0)
             Mouths.startGame()
     }
-    Component.onDestruction: Robot.setDataPollingEnabled(true)
+    Component.onDestruction: {
+        Mouths.resetGame()
+        Robot.setDataPollingEnabled(true)
+    }
 
     // ─── Corner buttons: Ranking + Help (top-right, like ZowiAppReborn) ─────
     // Same slot/pattern as the achievements button on other screens and as the
@@ -97,6 +102,7 @@ ScreenTemplate {
 
         HandButton {
             id: rankingBtn
+            HoverTip { text: root.tr("ranking_button") }
             width: root.cornerButtonSize
             height: root.cornerButtonSize
             visible: Ranking.enabled
@@ -117,6 +123,7 @@ ScreenTemplate {
 
         HandButton {
             id: helpBtn
+            HoverTip { text: root.tr("help_button") }
             width: root.cornerButtonSize
             height: root.cornerButtonSize
 
@@ -268,12 +275,45 @@ ScreenTemplate {
                 // height constraints) of the content area, recomputed live on
                 // window resize / connection changes (target miniature hides).
                 cellSize: root.drawCellSize
+                // Not playing (Idle / GameOver): the panel is disabled until Play.
+                touchEnabled: Mouths.state === Mouths.stateRoundActive
+                                || Mouths.state === Mouths.stateRoundSolved
+                opacity: touchEnabled ? 1.0 : 0.4
+
+                // Without a robot the grid is inert: clicking it explains why.
+                MouseArea {
+                    anchors.fill: parent
+                    z: 10
+                    enabled: !Robot.connected
+                    onClicked: noRobotNotice.show(root.tr("connect_robot_first"))
+                }
                 onPatternChanged: {
                     if (Mouths.state === Mouths.stateRoundActive)
                         Mouths.submitDraw(drawGrid.matrix)
                 }
             }
         }
+    }
+
+    // Notice shown when the controls are used without a robot.
+    MessageBar {
+        id: noRobotNotice
+        parent: root
+        z: 100
+    }
+
+
+    // Back while a game is running: ask first (kid-friendly wording).
+    interceptBack: Mouths.state === Mouths.stateRoundActive || Mouths.state === Mouths.stateRoundSolved
+    onBackIntercepted: leaveConfirm.active = true
+    ConfirmOverlay {
+        id: leaveConfirm
+        parent: root
+        anchors.fill: parent
+        titleText: root.tr("leave_game_question")
+        confirmText: root.tr("leave_game_leave")
+        cancelText: root.tr("leave_game_stay")
+        onConfirmed: { Mouths.resetGame(); root.backClicked() }
     }
 
     // ─── Score: strip between the card and the footer ───────────────────────
@@ -295,41 +335,44 @@ ScreenTemplate {
         font.bold: true
     }
         
-    HandButton {
-        id: playBtn
-        anchors {
-            horizontalCenter: scoreText.horizontalCenter
-            bottom: scoreText.bottom
-            bottomMargin: -75
-        }
-        visible: Mouths.state === Mouths.stateIdle
-                    || Mouths.state === Mouths.stateGameOver
-        implicitWidth: 200
-        height: 50
-        text: root.tr("play_button")
-
-        contentItem: Text {
-            text: parent.text
-            color: Theme.textInverse
-            font.bold: true
-            font.pixelSize: 18
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-        }
-
-        background: Rectangle {
-            radius: 25
-            color: playBtn.pressed ? Theme.accentPressed : (Theme.accent)
-        }
-
-        onClicked: Mouths.startGame()
-    }
-
-
     // ─── Footer: Play button (Idle / GameOver) ──────────────────────────────
     footer: Item {
         anchors.fill: parent
 
+        HandButton {
+            id: playBtn
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                verticalCenter: parent.verticalCenter
+                verticalCenterOffset: -24   // centered above the message-bar strip
+            }
+            visible: Mouths.state === Mouths.stateIdle
+                        || Mouths.state === Mouths.stateGameOver
+            implicitWidth: 200
+            height: 50
+            text: root.tr("play_button")
+            // Without a robot the game can be viewed but not played.
+            opacity: Robot.connected ? 1.0 : 0.4
+
+            contentItem: Text {
+                text: parent.text
+                color: Theme.textInverse
+                font.bold: true
+                font.pixelSize: 18
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            background: Rectangle {
+                radius: 25
+                color: playBtn.pressed ? Theme.accentPressed : (Theme.accent)
+            }
+
+            onClicked: {
+                if (!Robot.connected) noRobotNotice.show(root.tr("connect_robot_first"))
+                else Mouths.startGame()
+            }
+        }
     }
 
     // ─── Help Dialog ────────────────────────────────────────────────────────

@@ -11,7 +11,13 @@ ScreenTemplate {
     title: tr("title")
     subtitle: tr("subtitle")
     showBackButton: true
-    footerHeight: 140
+    // Footer = controls zone (progress bar / Play, centered) + a 48 px strip at the
+    // very bottom kept free for the message bar (same spot as in the Wizard).
+    footerHeight: 130
+    // Two states: playing / not playing (Idle, GameOver). The move panel is
+    // disabled until the Play button starts a game.
+    readonly property bool playing: ZowiDice.state !== ZowiDice.stateIdle
+                                    && ZowiDice.state !== ZowiDice.stateGameOver
     property int cornerButtonSize: 88  // Configurable corner button size
     property real helpDialogWidthRatio: 0.5  // Help dialog width as % of window width
 
@@ -35,7 +41,25 @@ ScreenTemplate {
             helpDialog.open()
         }
     }
-    Component.onDestruction: Robot.setDataPollingEnabled(true)
+    Component.onDestruction: {
+        // Leaving the screen ends the game (and stops the robot if replaying).
+        ZowiDice.resetGame()
+        Robot.setDataPollingEnabled(true)
+    }
+
+
+    // Back while a game is running: ask first (kid-friendly wording).
+    interceptBack: playing
+    onBackIntercepted: leaveConfirm.active = true
+    ConfirmOverlay {
+        id: leaveConfirm
+        parent: root
+        anchors.fill: parent
+        titleText: tr("leave_game_question")
+        confirmText: tr("leave_game_leave")
+        cancelText: tr("leave_game_stay")
+        onConfirmed: { ZowiDice.resetGame(); root.backClicked() }
+    }
 
     // ─── Corner buttons: Help + Ranking (top-right, like ZowiAppReborn) ─────
     // Assigned to ScreenTemplate's corner slot (below the StatusBar, outside
@@ -48,6 +72,7 @@ ScreenTemplate {
         // Ranking (top-10 list)
         HandButton {
             id: rankingBtn
+            HoverTip { text: tr("ranking_button") }
             width: root.cornerButtonSize
             height: root.cornerButtonSize
             visible: Ranking.enabled
@@ -69,6 +94,7 @@ ScreenTemplate {
         // Help ("Cómo jugar")
         HandButton {
             id: helpBtn
+            HoverTip { text: tr("help_button") }
             width: root.cornerButtonSize
             height: root.cornerButtonSize
 
@@ -109,9 +135,18 @@ ScreenTemplate {
 
             property real btnSize: (width - 24) / 2    // 24 px gap between buttons
 
+            // Without a robot the panel is inert: clicking it explains why.
+            MouseArea {
+                anchors.fill: parent
+                z: 10
+                enabled: !Robot.connected
+                onClicked: noRobotNotice.show(root.tr("connect_robot_first"))
+            }
+
             // Top-Left: Tiptoe Swing
             Image {
                 id: btnTiptoeSwing
+                HoverTip { text: tr("walk_forward") }
                 x: 0
                 y: 0
                 width: parent.btnSize
@@ -120,12 +155,12 @@ ScreenTemplate {
                 sourceSize.width: parent.btnSize
                 sourceSize.height: parent.btnSize
                 fillMode: Image.PreserveAspectFit
-                opacity: ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
+                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
 
                 MouseArea {
                     cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
-                    enabled: !ZowiDice.blockUserInput && Robot.connected
+                    enabled: root.playing && !ZowiDice.blockUserInput && Robot.connected
                     onPressed: parent.source = "qrc:/images/android/pressed_move1_button.png"
                     onReleased: parent.source = "qrc:/images/android/move1_button.png"
                     onClicked: ZowiDice.onActionTopLeft()
@@ -135,6 +170,7 @@ ScreenTemplate {
             // Top-Right: Bend Backward
             Image {
                 id: btnBendBackward
+                HoverTip { text: tr("bend_backward") }
                 x: parent.btnSize + 24
                 y: 0
                 width: parent.btnSize
@@ -143,12 +179,12 @@ ScreenTemplate {
                 sourceSize.width: parent.btnSize
                 sourceSize.height: parent.btnSize
                 fillMode: Image.PreserveAspectFit
-                opacity: ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
+                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
 
                 MouseArea {
                     cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
-                    enabled: !ZowiDice.blockUserInput && Robot.connected
+                    enabled: root.playing && !ZowiDice.blockUserInput && Robot.connected
                     onPressed: parent.source = "qrc:/images/android/pressed_move2_button.png"
                     onReleased: parent.source = "qrc:/images/android/move2_button.png"
                     onClicked: ZowiDice.onActionTopRight()
@@ -158,6 +194,7 @@ ScreenTemplate {
             // Bottom-Left: Jump
             Image {
                 id: btnJump
+                HoverTip { text: tr("jump") }
                 x: 0
                 y: parent.btnSize + 24
                 width: parent.btnSize
@@ -166,12 +203,12 @@ ScreenTemplate {
                 sourceSize.width: parent.btnSize
                 sourceSize.height: parent.btnSize
                 fillMode: Image.PreserveAspectFit
-                opacity: ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
+                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
 
                 MouseArea {
                     cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
-                    enabled: !ZowiDice.blockUserInput && Robot.connected
+                    enabled: root.playing && !ZowiDice.blockUserInput && Robot.connected
                     onPressed: parent.source = "qrc:/images/android/pressed_move3_button.png"
                     onReleased: parent.source = "qrc:/images/android/move3_button.png"
                     onClicked: ZowiDice.onActionBottomLeft()
@@ -181,6 +218,7 @@ ScreenTemplate {
             // Bottom-Right: Moonwalker Right
             Image {
                 id: btnMoonwalkerRight
+                HoverTip { text: tr("moonwalker_right") }
                 x: parent.btnSize + 24
                 y: parent.btnSize + 24
                 width: parent.btnSize
@@ -189,18 +227,25 @@ ScreenTemplate {
                 sourceSize.width: parent.btnSize
                 sourceSize.height: parent.btnSize
                 fillMode: Image.PreserveAspectFit
-                opacity: ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
+                opacity: !root.playing || ZowiDice.blockUserInput || !Robot.connected ? 0.4 : 1.0
 
                 MouseArea {
                     cursorShape: Qt.PointingHandCursor
                     anchors.fill: parent
-                    enabled: !ZowiDice.blockUserInput && Robot.connected
+                    enabled: root.playing && !ZowiDice.blockUserInput && Robot.connected
                     onPressed: parent.source = "qrc:/images/android/pressed_move4_button.png"
                     onReleased: parent.source = "qrc:/images/android/move4_button.png"
                     onClicked: ZowiDice.onActionBottomRight()
                 }
             }
         }
+    }
+
+    // Notice shown when the controls are used without a robot.
+    MessageBar {
+        id: noRobotNotice
+        parent: root
+        z: 100
     }
 
     // ─── Score: centered in the strip between the board and the footer ──────
@@ -231,7 +276,8 @@ ScreenTemplate {
         anchors {
             left: parent.left
             right: parent.right
-            bottom: parent.bottom
+            verticalCenter: parent.verticalCenter
+            verticalCenterOffset: -24   // centered above the message-bar strip
         }
         spacing: 10
 
@@ -284,12 +330,13 @@ ScreenTemplate {
         HandButton {
             id: playBtn
             Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 12
             visible: ZowiDice.state === ZowiDice.stateIdle
                      || ZowiDice.state === ZowiDice.stateGameOver
             implicitWidth: 200
             Layout.preferredHeight: 50
             text: tr("play_button")
+            // Without a robot the game can be viewed but not played.
+            opacity: Robot.connected ? 1.0 : 0.4
 
             contentItem: Text {
                 text: parent.text
@@ -305,7 +352,10 @@ ScreenTemplate {
                 color: playBtn.pressed ? Theme.accentPressed : (Theme.accent)
             }
 
-            onClicked: ZowiDice.startGame()
+            onClicked: {
+                if (!Robot.connected) noRobotNotice.show(root.tr("connect_robot_first"))
+                else ZowiDice.startGame()
+            }
         }
     }
 

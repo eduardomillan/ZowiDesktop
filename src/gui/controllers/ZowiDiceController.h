@@ -102,5 +102,6 @@ private:
     // Safety net: if the robot never acknowledges a movement (no &&A), the
     // game would wait forever. Mirrors the CLI's 20 s start timeout; on fire it
     // stops the robot and returns the game to Idle.
+    void armWatchdog();
     QTimer m_moveStartTimeout;
 };
