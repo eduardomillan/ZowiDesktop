@@ -309,7 +309,9 @@
     "achievement_unlocked_title": "Molt bé!",
     "achievement_unlocked_text": "Has desbloquejat:",
     "achievement_continue": "Continuar",
-    "achievement_locked_hint": "%1 està bloquejat. %2"
+    "achievement_locked_hint": "%1 està bloquejat. %2",
+    "quiz_block_on": "Si falles un qüestionari, hauràs d'esperar una estona per repetir-lo.",
+    "quiz_block_off": "Els qüestionaris ja no es bloquegen: pots repetir-los quan vulgues."
   },
   "AchievementsScreen.qml": {
     "title": "Assoliments",

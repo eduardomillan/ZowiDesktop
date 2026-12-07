@@ -309,7 +309,9 @@
     "achievement_unlocked_title": "Отлично!",
     "achievement_unlocked_text": "Отключи:",
     "achievement_continue": "Продължи",
-    "achievement_locked_hint": "%1 е заключено. %2"
+    "achievement_locked_hint": "%1 е заключено. %2",
+    "quiz_block_on": "Ако сгрешиш тест, ще трябва да почакаш малко, преди да го повториш.",
+    "quiz_block_off": "Тестовете вече не се заключват: можеш да ги повтаряш, когато искаш."
   },
   "AchievementsScreen.qml": {
     "title": "Постижения",

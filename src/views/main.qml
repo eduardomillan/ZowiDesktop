@@ -514,6 +514,17 @@ ApplicationWindow {
                             Theme.bgNotice, Theme.textNotice)
         }
     }
+    // Ctrl+Shift+Q: does failing a project quiz block it for a while? (run-time only)
+    Shortcut {
+        sequence: "Ctrl+Shift+Q"
+        enabled: Achievements.shortcutsAllowed
+        context: Qt.WindowShortcut
+        onActivated: {
+            var on = Projects.toggleQuizBlocking()
+            rootNotice.show(tr(on ? "quiz_block_on" : "quiz_block_off"),
+                            Theme.bgNotice, Theme.textNotice)
+        }
+    }
     Shortcut {
         sequence: "Ctrl+Shift+A"
         enabled: Achievements.shortcutsAllowed

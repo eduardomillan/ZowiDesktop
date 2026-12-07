@@ -345,7 +345,7 @@ Item {
                 color: "#ddd"
                 font.pixelSize: root.defaultPixelSize
                 wrapMode: Text.WordWrap
-                text: "Ctrl+Shift+L: locking\nCtrl+Shift+A: achievements"
+                text: "Ctrl+Shift+L: locking\nCtrl+Shift+A: achievements\nCtrl+Shift+Q: quiz blockade"
             }
 
             Rectangle {

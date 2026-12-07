@@ -299,7 +299,9 @@
     "achievement_unlocked_title": "¡Muy bien!",
     "achievement_unlocked_text": "Has desbloqueado:",
     "achievement_continue": "Continuar",
-    "achievement_locked_hint": "%1 está bloqueado. %2"
+    "achievement_locked_hint": "%1 está bloqueado. %2",
+    "quiz_block_on": "Si fallas un cuestionario, tendrás que esperar un rato para repetirlo.",
+    "quiz_block_off": "Los cuestionarios ya no se bloquean: puedes repetirlos cuando quieras."
   },
   "AchievementsScreen.qml": {
     "title": "Logros",

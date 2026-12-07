@@ -309,7 +309,9 @@
     "achievement_unlocked_title": "Excellent!",
     "achievement_unlocked_text": "You have unlocked:",
     "achievement_continue": "Continue",
-    "achievement_locked_hint": "%1 is locked. %2"
+    "achievement_locked_hint": "%1 is locked. %2",
+    "quiz_block_on": "If you fail a quiz, you will have to wait a while to try again.",
+    "quiz_block_off": "Quizzes no longer lock: you can try them again whenever you want."
   },
   "AchievementsScreen.qml": {
     "title": "Achievements",

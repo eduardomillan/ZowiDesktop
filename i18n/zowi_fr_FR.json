@@ -309,7 +309,9 @@
     "achievement_unlocked_title": "Bravo !",
     "achievement_unlocked_text": "Tu as débloqué :",
     "achievement_continue": "Continuer",
-    "achievement_locked_hint": "%1 est verrouillé. %2"
+    "achievement_locked_hint": "%1 est verrouillé. %2",
+    "quiz_block_on": "Si tu rates un quiz, tu devras attendre un peu pour le refaire.",
+    "quiz_block_off": "Les quiz ne se bloquent plus : tu peux les refaire quand tu veux."
   },
   "AchievementsScreen.qml": {
     "title": "Récompenses",
