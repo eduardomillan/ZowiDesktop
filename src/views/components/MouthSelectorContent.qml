@@ -75,6 +75,9 @@ Item {
         mouthSelected(name)
     }
 
+    // Sending a mouth needs the robot; in the Timeline editors (executePreviewed false) it does not.
+    readonly property bool noRobot: executePreviewed && !Robot.connected
+
     IconGrid {
         id: grid
         anchors.fill: parent
@@ -94,15 +97,17 @@ Item {
                     width: grid.iconSize
                     height: grid.iconSize
                     source: modelData.normal
+                    opacity: root.noRobot ? 0.4 : 1.0
                     sourceSize: Qt.size(grid.iconSize * 2, grid.iconSize * 2)
                     fillMode: Image.PreserveAspectFit
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     MouseArea {
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: root.noRobot ? Qt.ForbiddenCursor : Qt.PointingHandCursor
                         anchors.fill: parent
-                        onPressed: mouthImg.source = modelData.pressed
+                        onPressed: if (!root.noRobot) mouthImg.source = modelData.pressed
                         onReleased: {
+                            if (root.noRobot) return
                             mouthImg.source = modelData.normal
                             root.selectMouth(modelData.name)
                         }

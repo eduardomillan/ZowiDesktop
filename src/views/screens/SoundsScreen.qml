@@ -111,17 +111,17 @@ ScreenTemplate {
                     sourceSize: Qt.size(grid.iconSize * 2, grid.iconSize * 2)
                     fillMode: Image.PreserveAspectFit
                     anchors.horizontalCenter: parent.horizontalCenter
-                    opacity: (root.playingMelody !== ""
-                              && root.playingMelody !== modelData.name) ? 0.45 : 1.0
+                    opacity: (!Robot.connected || (root.playingMelody !== ""
+                              && root.playingMelody !== modelData.name)) ? 0.4 : 1.0
 
                     MouseArea {
                         id: melodyMouse
-                        cursorShape: Qt.PointingHandCursor
+                        cursorShape: Robot.connected ? Qt.PointingHandCursor : Qt.ForbiddenCursor
                         anchors.fill: parent
-                        enabled: root.playingMelody === ""
-                        onClicked: root.selectMelody(modelData.name)
+                        enabled: root.playingMelody === ""   // a disabled area would lose the cursor
+                        onClicked: if (Robot.connected) root.selectMelody(modelData.name)
                     }
-                    PressEffect { active: melodyMouse.pressed; shade: false }
+                    PressEffect { active: melodyMouse.pressed && Robot.connected; shade: false }
                 }
 
                 Text {

@@ -672,7 +672,6 @@ ScreenTemplate {
 
     Rectangle {
         id: controlPad
-        opacity: Robot.connected ? 1.0 : 0.4
         anchors {
             horizontalCenter: parent.horizontalCenter
             verticalCenter: parent.verticalCenter
@@ -816,11 +815,18 @@ ScreenTemplate {
         parent: pad
         z: 100
     }
-    MouseArea {
-        anchors.fill: parent
-        z: 50
-        enabled: !Robot.connected
-        cursorShape: Qt.ForbiddenCursor   // like the locked Mouths Editor tile
-        onPressed: noRobotNotice.show(pad.tr("connect_robot_first"))
+    // One catcher per panel (not the whole screen, so the back button and the
+    // background are untouched). The forbidden cursor is only for locked buttons.
+    Repeater {
+        model: [movementPad, actionPad]   // the control panel (mouths, gestures, sounds, speed) stays usable
+        MouseArea {
+            required property var modelData
+            x: modelData.x; y: modelData.y
+            width: modelData.width; height: modelData.height
+            z: 50
+            enabled: !Robot.connected
+            cursorShape: Qt.PointingHandCursor   // a press explains why nothing happens, like the games
+            onPressed: noRobotNotice.show(pad.tr("connect_robot_first"))
+        }
     }
 }

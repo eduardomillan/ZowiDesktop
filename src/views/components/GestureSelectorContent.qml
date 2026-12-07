@@ -67,6 +67,9 @@ Item {
         gestureSelected(name)
     }
 
+    // Sending a gesture needs the robot; in the Timeline editors (executePreviewed false) it does not.
+    readonly property bool noRobot: executePreviewed && !Robot.connected
+
     IconGrid {
         id: grid
         anchors.fill: parent
@@ -94,20 +97,21 @@ Item {
                         source: modelData.normal
                         sourceSize: Qt.size(grid.iconSize * 2, grid.iconSize * 2)
                         fillMode: Image.PreserveAspectFit
-                        opacity: parent.locked ? 0.4 : 1.0
+                        opacity: (parent.locked || root.noRobot) ? 0.4 : 1.0
 
                         MouseArea {
-                            cursorShape: parent.parent.locked ? Qt.ForbiddenCursor : Qt.PointingHandCursor
+                            cursorShape: (parent.parent.locked || root.noRobot) ? Qt.ForbiddenCursor : Qt.PointingHandCursor
                             anchors.fill: parent
                             onPressed: {
                                 if (parent.parent.locked) {
                                     Achievements.showLockedHint(root.achievementByName[modelData.name])
                                     return
                                 }
+                                if (root.noRobot) return
                                 gestureImg.source = modelData.pressed
                             }
                             onReleased: {
-                                if (parent.parent.locked) return
+                                if (parent.parent.locked || root.noRobot) return
                                 gestureImg.source = modelData.normal
                                 root.selectGesture(modelData.name)
                             }
