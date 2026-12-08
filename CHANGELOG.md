@@ -7,18 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- **The robot connection is now shared with the Android app.** The way the app finds, connects to and updates
-  Zowi moved to the common part of the program, so the desktop and Android apps behave the same. Nothing changes
-  in how you use it.
+## [0.13.3] - 2026-12-08
 
 ### Added
 - **`zowi_cli shell` remembers the commands of the session.** The up and down arrows bring back the commands you
   typed before, like in a terminal. `Ctrl-U` clears the line and `Ctrl-D` closes the shell. Not on Windows yet.
-
-## [0.13.3] - 2026-12-08
-
-### Added
 - **`zowi_cli config sources` shows where each setting comes from:** the system file, the environment, the user
   file or the built-in default. It also lists the settings that a switched-off source tries to set, which have no effect.
 - **`zowi_cli logs` reads the recent messages of the command line and of the app,** merged by time. You can show
@@ -36,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   last seven days of logs. Nothing is sent by itself: you send the file.
 
 ### Changed
+- **The robot connection is now shared with the Android app.** The way the app finds, connects to and updates
+  Zowi moved to the common part of the program, so the desktop and Android apps behave the same. Nothing changes
+  in how you use it.
 - **The "Learn more" button of the welcome screen shows a globe** (🌐), easier to spot than the old ℹ️, and its text is as big as the Start button's; it opens the project website.
 - **New pictures for the Jump and Ascending turn buttons** of the Gamepad, drawn in the same style as the other buttons.
 

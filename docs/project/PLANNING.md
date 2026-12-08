@@ -55,7 +55,7 @@ Status:
 | **0.13.0** | M13 | The app no longer connects by itself at start-up (`startup_connect`, `Standby` situation), Connect/Disconnect button in the status bar, robot name on the start screen, `help_url` | 🚧 |
 | **0.13.1** | M13 | The Zowi face in the status bar is the connect button (with confirmation to disconnect), `zowi_cli` switches (`projects unblock`, `quiz-wait`, `achievements layer/locking`) that a running app notices, emoticons on buttons, configurable fading and bigger confirmation dialogs | 🚧 |
 | **0.13.2** | M13 | "Quit" option in Settings; fixes the Windows build of 0.13.1 | 🚧 |
-| **0.13.3** | M13 | CLI diagnostics (`config sources`, `logs`, `doctor`, extended `status`, `version --check`, `support-bundle`, `connect --scan`), update rules shared by app and CLI, personal data summary in the README | 🚧 |
+| **0.13.3** | M13 | CLI diagnostics (`config sources`, `logs`, `doctor`, extended `status`, `version --check`, `support-bundle`, `connect --scan`), command history in `zowi_cli shell`, update rules shared by app and CLI, the connection orchestration moved to core (shared with Android), personal data summary in the README | 🚧 |
 
 
 ## Architecture
