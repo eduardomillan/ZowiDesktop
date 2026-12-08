@@ -315,6 +315,8 @@ src/
 
 - [ ] Settings option for the controller: the keyboard part is done (see M13); what is left is to let a real gamepad drive the robot from any screen too
 
+- [ ] CLI connection on the shared core pieces — flashing through `FirmwareRestore`, identity through `RobotLink`, optionally the shell on `ConnectionController` (see [CONNECTION_CONTROLLER.md](CONNECTION_CONTROLLER.md)); after the Android port settles the API (TN19)
+
 
 ### Other robots
 
