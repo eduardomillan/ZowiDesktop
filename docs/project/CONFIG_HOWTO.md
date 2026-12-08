@@ -193,7 +193,7 @@ Default values are the ones in `src/config.json`. "Read by" says who uses the ke
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| <a id="log_level"></a>`log_level` | `info` | Minimum severity shown in the terminal: `debug`, `info`, `warn` (or `warning`), `error`. The daily log file always keeps the full history. In `zowi_cli`, only `debug` changes anything (it shows debug messages). The Debian package sets `warn`. |
+| <a id="log_level"></a>`log_level` | `info` | Minimum severity shown in the terminal: `debug`, `info`, `warn` (or `warning`), `error`. The app's daily log file always keeps the full history; the daily log file of `zowi_cli` keeps only the lines at this level or above (see [Logs](ZOWI_CLI_HOWTO.md#logs)). In `zowi_cli`, only `debug` changes the terminal (it shows debug messages). The Debian package sets `warn`. |
 | <a id="dev_mode"></a>`dev_mode` | `false` | `true` / `false`. Shows the development overlay (reset buttons and similar). The `DEV_MODE` environment variable overrides it. The Debian package sets `false`. |
 | <a id="disabled_opacity"></a>`disabled_opacity` | `0.65` | How faded the controls look when they cannot be used right now: no robot connected (Gamepad panels, Mouths, Gestures, Sounds, games, Settings options that need a robot), the project install button and other disabled buttons. `1` = not faded, lower = more faded. Between `0.1` and `1`; invalid values fall back to `0.65`. Locked achievements keep their own 0.4. |
 

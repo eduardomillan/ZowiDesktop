@@ -3,12 +3,16 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <mutex>
 #include <QDebug>
 #include <QString>
 #include <zowi/message_parser.h>
 #include <zowi/protocol.h>
 #include <zowi/config_store.h>
+#include <zowi/app_logs.h>
 #ifdef _WIN32
 #include <io.h>
 #endif
@@ -37,6 +41,13 @@ int g_stdinFd = _fileno(stdin);
 int g_stdinFd = STDIN_FILENO;
 #endif
 bool g_debugLog = false;
+
+// Daily log file ZowiCLI-YYYY-MM-DD.log: the same lines as the GUI writes, filtered by log_level.
+static std::mutex s_logFileMutex;
+static std::ofstream s_logFile;
+static std::string s_logFileDay;
+static int s_logFileSeverity = 1;   // 0 debug, 1 info, 2 warning, 3 error
+static bool s_logFileWarned = false;
 
 // Shared protocol frame reassembler (&&...%% frames + legacy lines), guarded
 // by g_mtx like every other piece of global state.
@@ -84,11 +95,51 @@ void loadLogLevel()
     zowi::ConfigStore config("src/config.json");
     config.applyOverrides();
     g_debugLog = (config.get("log_level") == "debug");
+    s_logFileSeverity = zowi::severityFromLogLevel(config.get("log_level"));
+}
+
+// Opens (or creates) the log file of one day, in append mode. Called with
+// s_logFileMutex held. A failure is reported once; the command goes on without the file.
+static void openDayLogFile(const std::string &day)
+{
+    s_logFile.close();
+    s_logFile.clear();
+    s_logFileDay = day;
+    const std::string dir = zowi::logDirectory();
+    std::error_code ec;
+    std::filesystem::create_directories(dir, ec);
+    const std::string path = dir + "/" + zowi::logFileName("cli", day);
+    s_logFile.open(path, std::ios::app);
+    if (!s_logFile.is_open() && !s_logFileWarned) {
+        s_logFileWarned = true;
+        fprintf(stderr, "[WARN] Cannot write the CLI log file %s; the command goes on without it.\n", path.c_str());
+    }
+}
+
+static void appendToLogFile(int severity, const char *level, const std::string &category, const std::string &text)
+{
+    if (severity < s_logFileSeverity) return;
+    std::lock_guard<std::mutex> lock(s_logFileMutex);
+    const std::string timestamp = zowi::localTimestamp();
+    const std::string day = timestamp.substr(0, 10);
+    if (day != s_logFileDay) openDayLogFile(day);   // also when the day changes while the CLI runs
+    if (!s_logFile.is_open()) return;
+    s_logFile << zowi::formatLogLine(timestamp, level, category, text) << '\n';
+    s_logFile.flush();
 }
 
 static void cliMessageHandler(QtMsgType type, const QMessageLogContext &ctx, const QString &msg)
 {
-    Q_UNUSED(ctx);
+    const std::string category = (ctx.category && ctx.category[0]) ? std::string(ctx.category) : std::string();
+    const std::string text = msg.toUtf8().toStdString();
+    switch (type) {
+    case QtDebugMsg:    appendToLogFile(0, "DEBUG", category, text); break;
+    case QtWarningMsg:  appendToLogFile(2, "WARN", category, text);  break;
+    case QtCriticalMsg: appendToLogFile(3, "ERROR", category, text); break;
+    case QtFatalMsg:    appendToLogFile(3, "FATAL", category, text); break;
+    default:            appendToLogFile(1, "INFO", category, text);  break;
+    }
+
     switch (type) {
     case QtDebugMsg:
         if (!g_debugLog) return;
@@ -112,6 +163,11 @@ static void cliMessageHandler(QtMsgType type, const QMessageLogContext &ctx, con
 
 void installLogHandler()
 {
+    {
+        // Created at start-up if missing, as the GUI does.
+        std::lock_guard<std::mutex> lock(s_logFileMutex);
+        openDayLogFile(zowi::localDay());
+    }
     qInstallMessageHandler(cliMessageHandler);
 }
 

@@ -4,11 +4,13 @@
 #include "cli_state.h"
 #include "cli_util.h"
 
+#include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <string>
 #include <sstream>
 #include <zowi/config_store.h>
+#include <zowi/app_logs.h>
 #include <vector>
 #include <algorithm>
 #include <array>
@@ -365,6 +367,51 @@ int runConfig(const ConfigArgs &a)
             std::cout << k << "=" << val << std::endl;
         }
     }
+    return 0;
+}
+
+// `logs`: reads the daily log files of zowi_cli (ZowiCLI-DATE.log) and of the GUI
+// (ZowiDesktop-DATE.log) from the log folder. Lines of both are merged by time.
+int runLogs(const LogsArgs &a)
+{
+    const std::string day = a.day.empty() ? zowi::localDay() : a.day;
+    if (!zowi::isValidDay(day)) {
+        std::cerr << "Invalid day '" << day << "': use YYYY-MM-DD." << std::endl;
+        return 1;
+    }
+
+    const std::string dir = zowi::logDirectory();
+    const std::string cliName = zowi::logFileName("cli", day);
+    const std::string guiName = zowi::logFileName("gui", day);
+
+    if (a.path) {
+        auto state = [&](const std::string &name) {
+            return std::filesystem::exists(dir + "/" + name) ? std::string() : std::string("  (not created yet)");
+        };
+        std::cout << "Folder: " << dir << std::endl;
+        std::cout << "CLI: " << cliName << state(cliName) << std::endl;
+        std::cout << "GUI: " << guiName << state(guiName) << std::endl;
+        return 0;
+    }
+
+    std::vector<std::string> cliLines, guiLines;
+    if (a.source != "gui") cliLines = zowi::readLogLines(dir + "/" + cliName);
+    if (a.source != "cli") guiLines = zowi::readLogLines(dir + "/" + guiName);
+    if (cliLines.empty() && guiLines.empty()) {
+        std::cout << "No log for " << day << " yet (folder: " << dir << ")." << std::endl;
+        return 0;
+    }
+
+    // With both logs, each entry says where it comes from.
+    const bool both = a.source == "all";
+    auto lines = zowi::mergeByTimestamp(cliLines, guiLines, both ? "[cli]" : "", both ? "[gui]" : "");
+    if (a.errors) lines = zowi::onlyWarningsAndErrors(lines);
+    lines = zowi::lastLines(lines, static_cast<std::size_t>(a.tail));
+    if (lines.empty()) {
+        std::cout << "No warnings or errors for " << day << "." << std::endl;
+        return 0;
+    }
+    for (const auto &line : lines) std::cout << line << std::endl;
     return 0;
 }
 

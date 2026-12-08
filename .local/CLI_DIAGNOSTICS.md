@@ -5,7 +5,7 @@
 > "Complete CLI with diagnostic commands" of `docs/project/PLANNING.md`, and the
 > short "Planned diagnostic commands" section of
 > `docs/project/ZOWI_CLI_HOWTO.md`. **Phase 1 (`config sources`) is done** (tests
-> pass; see Phase 1 below). When the work starts: add the items to
+> pass; see Phase 1 below). **Phase 2 (`logs`) is written**, not compiled or run yet. When the work starts: add the items to
 > `.local/TODO.md` (and update its Introduction); when the commands exist, merge
 > this into `ZOWI_CLI_HOWTO.md` and delete this file.
 

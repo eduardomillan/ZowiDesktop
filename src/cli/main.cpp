@@ -93,6 +93,15 @@ int main(int argc, char **argv)
     configList->final_callback([&]() { configArgs.list = true; });
     configSources->final_callback([&]() { configArgs.sources = true; });
 
+    // ── logs subcommand ───────────────────────────────────────
+    auto *logsCmd = app.add_subcommand("logs", "Read the daily logs of zowi_cli and the GUI (ZowiCLI-DATE.log, ZowiDesktop-DATE.log)");
+    zowi_cli::LogsArgs logsArgs;
+    logsCmd->add_flag("--path", logsArgs.path, "Print the log folder and the file names of the day, then stop");
+    logsCmd->add_option("--tail", logsArgs.tail, "Show the last N lines")->default_val(50)->check(CLI::PositiveNumber);
+    logsCmd->add_option("--day", logsArgs.day, "Day to read, YYYY-MM-DD (default: today)")->default_val("");
+    logsCmd->add_flag("--errors", logsArgs.errors, "Only warnings and errors");
+    logsCmd->add_option("--source", logsArgs.source, "Which log: cli, gui or all")->default_val("all")->check(CLI::IsMember({"cli", "gui", "all"}));
+
     // ── ports subcommand ──────────────────────────────────────
     auto *portsCmd = app.add_subcommand("ports", "List available USB serial ports (/dev/ttyUSB*, /dev/ttyACM*)\nUse one of these with 'restore'/'alarm'/'adivinawi' via --backend usb --tty <port>.");
 
@@ -273,6 +282,7 @@ int main(int argc, char **argv)
     if (*projCmd)       return zowi_cli::runProjects(projArgs);
     if (*translateCmd)  return zowi_cli::runTranslate(translateArgs);
     if (*configCmd)     return zowi_cli::runConfig(configArgs);
+    if (*logsCmd)       return zowi_cli::runLogs(logsArgs);
     if (*portsCmd)      return zowi_cli::runPorts();
     if (*scanCmd)       return zowi_cli::runScan(argc, argv, scanArgs);
     if (*connectCmd)    return zowi_cli::runConnect(argc, argv, connectArgs);

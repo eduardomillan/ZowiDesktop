@@ -53,7 +53,7 @@ Todo se guarda en archivos de tu carpeta de usuario y no sale de ahí:
 | Idioma, avisos de ayuda ya vistos, última puntuación de Memory y de Pintabocas, y la secuencia que montas en Timeline | Recordar tus ajustes y tu trabajo | `ZowiApp.json` |
 | Preferencias de proyectos | Recordar tus ajustes | Carpeta de datos de Zowi Desktop |
 | Jugadores del ranking (`Player-123`, un número aleatorio de 3 cifras), sus mejores puntuaciones y la fecha del último cambio | Mostrar el ranking local | `ZowiRanking.json` |
-| Registros técnicos (logs): mensajes de funcionamiento, que pueden incluir la dirección Bluetooth y el nombre del robot y los mensajes intercambiados con él | Diagnosticar fallos | `ZowiDesktop-AAAA-MM-DD.log` (no se borran solos) |
+| Registros técnicos (logs): mensajes de funcionamiento, que pueden incluir la dirección Bluetooth y el nombre del robot y los mensajes intercambiados con él | Diagnosticar fallos | `ZowiDesktop-AAAA-MM-DD.log` (la app) y `ZowiCLI-AAAA-MM-DD.log` (zowi_cli); no se borran solos |
 
 Ubicación habitual: en Linux, `~/.config/ZowiDesktop/` (sesión y ranking) y
 `~/.local/share/ZowiDesktop/` (logs); en Windows, `%APPDATA%\ZowiDesktop\` y
@@ -142,7 +142,7 @@ Everything is stored in files in your user folder and stays there:
 | Language, help notices already seen, last Memory and Mouths scores, and the sequence you build in Timeline | Remember your settings and work | `ZowiApp.json` |
 | Project preferences | Remember your settings | Zowi Desktop data folder |
 | Ranking players (`Player-123`, a random 3-digit number), their best scores and the date of the last change | Show the local ranking | `ZowiRanking.json` |
-| Technical logs: operation messages that may include the Bluetooth address, the robot name and the messages exchanged with it | Diagnose problems | `ZowiDesktop-YYYY-MM-DD.log` (not deleted automatically) |
+| Technical logs: operation messages that may include the Bluetooth address, the robot name and the messages exchanged with it | Diagnose problems | `ZowiDesktop-YYYY-MM-DD.log` (the app) and `ZowiCLI-YYYY-MM-DD.log` (zowi_cli); not deleted automatically |
 
 Usual locations: on Linux, `~/.config/ZowiDesktop/` (session and ranking) and
 `~/.local/share/ZowiDesktop/` (logs); on Windows, `%APPDATA%\ZowiDesktop\` and

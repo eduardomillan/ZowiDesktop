@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **`zowi_cli config sources` shows where each setting comes from:** the system file, the environment, the user
   file or the built-in default. It also lists the settings that a switched-off source tries to set, which have no effect.
+- **`zowi_cli logs` reads the recent messages of the command line and of the app,** merged by time. You can show
+  the last lines, only the warnings and errors, or another day. The command line now keeps its own daily log too.
 
 ### Changed
 - **New pictures for the Jump and Ascending turn buttons** of the Gamepad, drawn in the same style as the other buttons.

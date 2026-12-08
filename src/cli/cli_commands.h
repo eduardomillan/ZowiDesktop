@@ -56,6 +56,14 @@ struct ConfigArgs {
     bool sources = false;
 };
 
+struct LogsArgs {
+    bool path = false;
+    int tail = 50;
+    std::string day;        // YYYY-MM-DD; empty = today
+    bool errors = false;
+    std::string source = "all";   // cli | gui | all
+};
+
 struct ScanArgs {
     int timeout = 5;
     bool filterName = true;
@@ -187,6 +195,7 @@ int runAchievements(const AchievementsArgs &a);
 int runProjects(const ProjectsArgs &a);
 int runTranslate(const TranslateArgs &a);
 int runConfig(const ConfigArgs &a);
+int runLogs(const LogsArgs &a);
 int runPorts();
 int runScan(int argc, char **argv, const ScanArgs &a);
 int runConnect(int argc, char **argv, const ConnectArgs &a);

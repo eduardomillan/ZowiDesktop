@@ -74,6 +74,7 @@ BB="$REPO_ROOT/src/cli/tests/blackbox"
 run "blackbox/test_help.sh"             "$BB/test_help.sh"
 run "blackbox/test_session.sh"          "$BB/test_session.sh"
 run "blackbox/test_config.sh"           "$BB/test_config.sh"
+run "blackbox/test_logs.sh"             "$BB/test_logs.sh"
 run "blackbox/test_translate.sh"        "$BB/test_translate.sh"
 run "blackbox/test_failure_paths_win.sh" "$BB/test_failure_paths_win.sh"
 

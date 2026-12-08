@@ -13,6 +13,7 @@ The `zowi_cli` tool provides terminal access to Zowi Desktop's core functionalit
 - [Achievements (admin)](#achievements-admin)
 - [Projects (admin)](#projects-admin)
 - [Config](#config)
+- [Logs](#logs)
 - [Ports](#ports)
 - [Translate](#translate)
 - [Scan](#scan)
@@ -48,6 +49,7 @@ zowi_cli <subcommand> [options]
 | `--version` | Print CLI version and exit |
 | `session` | Manage session data (persistent key-value store) |
 | `config` | Read app configuration values, and see which layer each value comes from (`config sources`) |
+| `logs` | Read the daily logs of `zowi_cli` and the app (`--path`, `--tail`, `--day`, `--errors`, `--source`) |
 | `ports` | List available USB serial ports (`/dev/ttyUSB*`, `/dev/ttyACM*`) |
 | `achievements` | Inspect, unlock or reset the achievements; turn the layer and the locking on or off |
 | `projects` | Lift the waiting time after a failed quiz; turn that waiting on or off |
@@ -297,6 +299,76 @@ know_more           default      https://eduardomillan.github.io/ZowiDesktop
 Ignored (set by a layer that is switched off, so it has no effect):
   ranking_enabled = false  (user)
 ```
+
+## Logs
+
+`zowi_cli` and the app each write one log file per day, in the same folder. They are only
+appended to and never deleted, so old files stay until someone removes them.
+
+| File | Written by |
+|------|------------|
+| `ZowiCLI-YYYY-MM-DD.log` | `zowi_cli`, created when a command starts |
+| `ZowiDesktop-YYYY-MM-DD.log` | the app |
+
+Folder: `~/.local/share/ZowiDesktop/` on Linux (or `$XDG_DATA_HOME/ZowiDesktop`),
+`%LOCALAPPDATA%\ZowiDesktop\` on Windows and `~/Library/Application Support/ZowiDesktop/` on macOS.
+
+Each line has the time, the level and, when there is one, the part of the program that wrote it:
+
+```
+[2026-12-08 06:43:01.123] WARN (bt) the adapter did not answer
+```
+
+The `log_level` setting decides which lines `zowi_cli` writes to its file (see [CONFIG_HOWTO](CONFIG_HOWTO.md#log_level)).
+The logs can contain the Bluetooth address, the robot name and the messages exchanged with the robot
+(see [PRIVACY](PRIVACY.md)): look at them before sending them anywhere.
+
+### Where the files are
+
+```bash
+zowi_cli logs --path
+```
+
+Output (the GUI's file does not exist yet):
+
+```
+Folder: /home/you/.local/share/ZowiDesktop
+CLI: ZowiCLI-2026-12-08.log
+GUI: ZowiDesktop-2026-12-08.log  (not created yet)
+```
+
+### Last lines
+
+```bash
+zowi_cli logs                 # last 50 lines of today, both files merged by time
+zowi_cli logs --tail 20       # last 20 lines
+```
+
+When both files are shown, each line ends with `[cli]` or `[gui]`, so you can tell where it comes from.
+
+### Only warnings and errors
+
+```bash
+zowi_cli logs --errors
+```
+
+A message that goes over several lines is kept whole.
+
+### Another day, or one file only
+
+```bash
+zowi_cli logs --day 2026-12-07 --source gui
+```
+
+| Option | Meaning |
+|--------|---------|
+| `--path` | Print the folder and the two file names of the day, then stop |
+| `--tail N` | Show the last N lines (default 50) |
+| `--day YYYY-MM-DD` | Read that day (default: today) |
+| `--errors` | Only warnings and errors |
+| `--source cli\|gui\|all` | Which file to read (default: `all`) |
+
+If there is no log for the day, the command says so and exits without an error.
 
 ## Ports
 
@@ -1696,14 +1768,13 @@ log.
 
 ## Planned diagnostic commands
 
-These commands are **planned, not implemented**. The CLI already has the specific
-diagnostic commands listed above, and `config sources` (see [Config](#config)).
-What is missing is one command that gathers them and a way to read the log.
+These commands are **planned, not implemented**. The CLI already has the diagnostic commands listed
+above, `config sources` (see [Config](#config)).
+What is missing is one command that gathers them.
 
 | Command | Purpose | Priority |
 |---------|---------|----------|
 | `doctor` | Read-only checks: BlueZ and `bluetoothd`, serial port permissions (`dialout`, `cap_net_admin`), which config files are active, saved session (paired robot, transport, battery, App ID), readability of the data files. `--network` also checks GitHub and the EduTicTac index. Without it, no network access. | High |
-| `logs` | Log file path (`--path`), last N lines (`--tail N`), a given day (`--day YYYY-MM-DD`), or only warnings and errors (`--errors`). | High |
 | `status` (extended) | Add the internal situation, the registered transport and the time since the last message from the robot, to tell "no robot" from "robot not responding". | Medium |
 | `version --check` | Same check as Settings > Search for updates. The version comparison currently lives in QML, so it would have to move to core. | Medium |
 
