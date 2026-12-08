@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`zowi_cli shell` remembers the commands of the session.** The up and down arrows bring back the commands you
+  typed before, like in a terminal. `Ctrl-U` clears the line and `Ctrl-D` closes the shell. Not on Windows yet.
+
 ## [0.13.3] - 2026-12-08
 
 ### Added

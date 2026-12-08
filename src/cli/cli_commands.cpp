@@ -12,6 +12,7 @@
 #include <zowi/config_store.h>
 #include <zowi/app_logs.h>
 #include <zowi/connection_rules.h>
+#include "line_editor.h"
 #include <vector>
 #include <algorithm>
 #include <array>
@@ -2332,18 +2333,32 @@ int runShell(int argc, char **argv, const ShellArgs &a)
         std::cout << "Type 'help' for the command list, 'quit' to disconnect.\n";
     }
 
+    // Interactive: up/down recall the lines typed in this session. The line is typed in
+    // raw terminal mode, so the terminal is restored on exit and on Ctrl-C (which ends
+    // the shell). Piped scripts keep the plain line reading.
+    zowi::ShellHistory history;
+    if (interactive) {
+        std::atexit(disableRawMode);
+        std::signal(SIGINT, [](int) {
+            g_quit.store(true);
+            disableRawMode();
+        });
+    }
+
     while (true) {
-        if (interactive) {
-            std::cout << prompt << std::flush;
-        }
         std::string line;
-        if (!std::getline(std::cin, line)) break;  // EOF
+        if (interactive) {
+            if (!readShellLine(prompt, history, line)) break;  // Ctrl-D, Ctrl-C or end of input
+        } else if (!std::getline(std::cin, line)) {
+            break;  // EOF
+        }
 
         // Trim; skip empty lines and '#' comments.
         const auto first = line.find_first_not_of(" \t\r\n");
         if (first == std::string::npos) continue;
         line.erase(0, first);
         if (line[0] == '#') continue;
+        history.add(line);
 
         if (!shellConnected()) {
             std::cout << "Connection lost." << std::endl;

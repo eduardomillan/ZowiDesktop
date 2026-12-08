@@ -54,7 +54,8 @@ fire commands as fast as the robot accepts them.
 - Multi-client access: only one process can hold the SPP/serial channel at a
   time (the GUI competes for the same channel; this is true today for every
   command, the shell just holds it longer).
-- Command history, completion or fancy line editing.
+- Completion or fancy line editing (left/right cursor moves, search). The history
+  of the session (up/down arrows) is done, see [Interactive mode](#interactive-mode).
 - A background daemon that outlives the invoking shell (deferred, see
   [Future work](#future-work-daemon-mode)).
 
@@ -99,7 +100,16 @@ Disconnected. Bye!
 - A prompt of the form `ZOWI_CLI:<name>` — with the connected robot's name,
   e.g. `ZOWI_CLI:Zowi>` when the name was never received — is printed when
   stdin is a TTY.
-- Lines are read with `std::getline`; no raw terminal mode is needed.
+- **History:** in a terminal, up and down recall the lines typed in this session
+  (like bash; up to 200, a repeated line is kept once, comments and blank lines are
+  not kept), and down past the newest one gives back what was being typed.
+  Backspace deletes a character (accents included), `Ctrl-U` clears the line,
+  `Ctrl-D` on an empty line ends the shell like `quit`, and `Ctrl-C` ends it too,
+  restoring the terminal. The line is read in raw terminal mode only while it is typed
+  (`src/cli/line_editor.cpp`, history in `zowi::ShellHistory`). The history is not saved
+  between sessions. On Windows the line is still read with `std::getline`, without
+  history (planned).
+- Piped input (batch mode) is read with `std::getline`, as before.
 - Empty lines are ignored; lines whose first non-blank character is `#` are
   treated as comments (useful in scripts).
 - On `quit`, `exit`, `q` or EOF the robot is sent a `stop` command (if still

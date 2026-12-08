@@ -9,6 +9,7 @@ add_executable(zowi_cli
     cli_network.cpp
     cli_version.cpp
     cli_support.cpp
+    line_editor.cpp
 )
 
 target_link_libraries(zowi_cli PRIVATE

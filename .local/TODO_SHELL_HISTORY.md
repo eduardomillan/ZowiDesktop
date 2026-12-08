@@ -1,6 +1,9 @@
 # TODO: Shell history for the CLI shell (arrow-up recall, bash-style)
 
-Status: STUDY DONE, NOT IMPLEMENTED. This file holds the full analysis from a
+Status: v1 IMPLEMENTED (2026-12-08), compiled and unit-tested; the interactive keys still need a manual pass: `zowi::ShellHistory` in core (test_shell_history),
+`src/cli/line_editor.cpp` (POSIX), Windows still on `std::getline` (v2 below). When v2 is done,
+merge what is left into `docs/project/ZOWI_CLI_SHELL.md` and delete this file.
+Original status: STUDY DONE, NOT IMPLEMENTED. This file holds the full analysis from a
 plan-mode session so the work can start later without re-researching.
 Decisions taken: (1) history in memory, per session (no persistence);
 (2) Windows is planned for v2 — the POSIX-only v1 ships a graceful fallback,
