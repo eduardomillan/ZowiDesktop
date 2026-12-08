@@ -194,6 +194,14 @@ int runAchievements(const AchievementsArgs &a)
         std::cout << "Achievements reset to the initial state." << std::endl;
         return 0;
     }
+    if (a.lock) {
+        if (!zowi::AchievementsStore::isKnown(a.id)) {
+            std::cerr << "Unknown achievement '" << a.id << "'. Run 'zowi_cli achievements list' for the ids." << std::endl;
+            return 1;
+        }
+        std::cout << (store.lock(a.id) ? "Locked " : "Already locked: ") << a.id << "." << std::endl;
+        return 0;
+    }
     if (a.unlock) {
         if (a.id == "all") {
             std::cout << "Unlocked " << store.unlockAll() << " achievements." << std::endl;

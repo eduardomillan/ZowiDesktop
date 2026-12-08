@@ -230,6 +230,7 @@ unlocks achievements by playing; these commands inspect or change the progress (
 zowi_cli achievements list             # the 28 achievements: [x] unlocked / [ ] locked, with their kind
 zowi_cli achievements unlock crusaito  # unlock one (an unknown id is an error)
 zowi_cli achievements unlock all       # unlock everything
+zowi_cli achievements lock flapping    # lock one again (its usage counters are kept; an unknown id is an error)
 zowi_cli achievements reset            # back to the initial state (everything locked)
 zowi_cli achievements layer off        # the whole layer off (on | off | default; no argument shows it)
 zowi_cli achievements locking off      # content locking off: everything opens (on | off | default)

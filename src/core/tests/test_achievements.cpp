@@ -176,9 +176,30 @@ void test_fresh_directory_starts_initial()
     std::cout << "ok\n";
 }
 
+void test_lock_one()
+{
+    std::cout << "test_lock_one: " << std::flush;
+    TempDir tmp("lock");
+    AchievementsStore s(tmp.dir.string());
+    s.unlock("crusaito");
+    s.unlock("flapping");
+    s.markVisited(zowi::kGamepadGame);
+
+    assert(s.lock("flapping"));              // newly locked
+    assert(!s.lock("flapping"));             // already locked
+    assert(!s.lock("nope"));                 // unknown id
+    assert(!s.isUnlocked("flapping") && s.isUnlocked("crusaito"));   // only that one
+    assert(s.hasVisited(zowi::kGamepadGame));                         // counters kept
+
+    AchievementsStore again(tmp.dir.string());   // persisted
+    assert(!again.isUnlocked("flapping") && again.unlockedCount() == 1);
+    std::cout << "ok\n";
+}
+
 int main()
 {
     test_catalog();
+    test_lock_one();
     test_initial_state_and_unlock();
     test_unlock_all_and_reset();
     test_usage_tracking();

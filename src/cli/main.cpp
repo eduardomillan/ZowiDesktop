@@ -49,12 +49,15 @@ int main(int argc, char **argv)
     auto *achCmd = app.add_subcommand("achievements", "Inspect, unlock or reset the achievements");
     auto *achList = achCmd->add_subcommand("list", "List every achievement and whether it is unlocked");
     auto *achUnlock = achCmd->add_subcommand("unlock", "Unlock one achievement or all of them");
+    auto *achLock = achCmd->add_subcommand("lock", "Lock one achievement again (its usage counters are kept; 'reset' starts over)");
     auto *achReset = achCmd->add_subcommand("reset", "Back to the initial state (rankings are not touched)");
 
     zowi_cli::AchievementsArgs achArgs;
     achUnlock->add_option("id", achArgs.id, "Achievement id (e.g. crusaito) | all")->default_val("all");
     achList->final_callback([&]() { achArgs.list = true; });
     achUnlock->final_callback([&]() { achArgs.unlock = true; });
+    achLock->add_option("id", achArgs.id, "Achievement id (e.g. flapping)")->required();
+    achLock->final_callback([&]() { achArgs.lock = true; });
     achReset->final_callback([&]() { achArgs.reset = true; });
     auto *achLayer = achCmd->add_subcommand("layer", "Turn the whole achievements layer on or off (no argument: show)");
     auto *achLocking = achCmd->add_subcommand("locking", "Turn the content locking on or off (no argument: show)");

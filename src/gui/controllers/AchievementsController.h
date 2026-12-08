@@ -1,8 +1,10 @@
 #pragma once
 
+#include <QFileSystemWatcher>
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QTimer>
 #include <QVariantList>
 
 #include <zowi/achievements.h>
@@ -147,6 +149,7 @@ private:
     void checkTopStudent();
     void refresh();
     void celebrate();
+    void watchFile();
 
     Settings m_settings;
     zowi::AchievementRules m_rules;
@@ -156,4 +159,8 @@ private:
     std::vector<std::string> m_quizIds;
     bool m_egg1 = false;
     bool m_egg2 = false;
+    // Watches ZowiAchievements.json (and its folder, for when it is created) so a change
+    // made by `zowi_cli achievements lock/unlock/reset` reaches the running app.
+    QFileSystemWatcher m_watcher;
+    QTimer m_reloadTimer;
 };

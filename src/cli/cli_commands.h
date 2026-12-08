@@ -35,6 +35,7 @@ struct AchievementsArgs {
     std::string id = "all";  // unlock target: an achievement id | all
     bool list = false;
     bool unlock = false;
+    bool lock = false;            // lock <id>: lock one achievement again
     bool reset = false;
     bool layer = false;           // layer on|off|default|(show)
     bool locking = false;         // locking on|off|default|(show)

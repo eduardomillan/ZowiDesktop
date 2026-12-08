@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`zowi_cli achievements lock <id>` locks one achievement again**, without resetting the others (handy for
+  trying a locked movement, then opening it again with `unlock`). A running app now notices `lock`, `unlock` and
+  `reset` at once, without restarting.
 - **Closing the window asks first.** Pressing the window's X button asks whether you want to leave the app, so it
   is not closed by mistake. During a game the usual game warning appears instead.
 
@@ -16,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text, the odd characters are replaced and the app and `zowi_cli` keep working (including `doctor --json`).
 
 ### Changed
+- **Gentler flapping.** Zowi's flapping ("Aleteo") takes smaller steps (12 instead of 30), so it wobbles less. It is
+  the same in the Gamepad, the keyboard, the Timeline and `zowi_cli`.
 - **Disconnecting Zowi asks with "Yes" / "Not yet"** instead of "Disconnect" / "Stay connected".
 
 ## [0.13.3] - 2026-12-08

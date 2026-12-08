@@ -87,6 +87,9 @@ public:
     static int total() { return static_cast<int>(catalog().size()); }
 
     std::vector<Achievement> list() const;          // catalog order, current state
+    // The file the achievements are kept in (ZowiAchievements.json), for hosts that
+    // watch it to notice changes made by another process (e.g. `zowi_cli`).
+    std::string filePath() const;
     bool isUnlocked(const std::string &id) const;
     int unlockedCount() const;
 
@@ -94,6 +97,10 @@ public:
     // an unknown id or one already unlocked.
     bool unlock(const std::string &id);
     int unlockAll();                                 // how many were newly unlocked
+    // Locks one achievement again (admin / testing). True only when it was unlocked
+    // and is now locked; false for an unknown id or one already locked. The usage
+    // counters are kept, so its rule may unlock it again later; reset() starts over.
+    bool lock(const std::string &id);
     // Back to the initial state: locks everything but the initial ones and
     // forgets the usage counters and first visits. Rankings are untouched.
     void reset();

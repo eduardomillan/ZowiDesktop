@@ -1,4 +1,5 @@
 #include "AchievementsController.h"
+#include <QFileInfo>
 
 #include <algorithm>
 
@@ -49,6 +50,26 @@ AchievementsController::AchievementsController(const Settings &settings, QObject
 {
     m_rules = settings.rules;
     refresh();
+
+    // A change made by `zowi_cli` (lock / unlock / reset) reaches the running app. Our own
+    // writes find no difference in refresh() and signal nothing.
+    m_reloadTimer.setSingleShot(true);
+    m_reloadTimer.setInterval(150);
+    connect(&m_reloadTimer, &QTimer::timeout, this, [this]() {
+        refresh();
+        watchFile();   // a replaced file loses its watch
+    });
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, &m_reloadTimer, qOverload<>(&QTimer::start));
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, &m_reloadTimer, qOverload<>(&QTimer::start));
+    watchFile();
+}
+
+void AchievementsController::watchFile()
+{
+    const QString path = QString::fromStdString(m_store.filePath());
+    const QString dir = QFileInfo(path).absolutePath();
+    if (!m_watcher.directories().contains(dir)) m_watcher.addPath(dir);
+    if (QFileInfo::exists(path) && !m_watcher.files().contains(path)) m_watcher.addPath(path);
 }
 
 void AchievementsController::setAdminSwitches(bool enabled, bool lockContent)

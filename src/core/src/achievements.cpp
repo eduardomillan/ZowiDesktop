@@ -186,6 +186,11 @@ bool AchievementsStore::isKnown(const std::string &id)
 
 AchievementsStore::AchievementsStore(const std::string &configDir) : m_configDir(configDir) {}
 
+std::string AchievementsStore::filePath() const
+{
+    return openStore(m_configDir).filePath();
+}
+
 std::vector<Achievement> AchievementsStore::list() const
 {
     SessionStore store = openStore(m_configDir);
@@ -225,6 +230,24 @@ bool AchievementsStore::unlock(const std::string &id)
         if (a.id == id && !a.unlocked) {
             a.unlocked = true;
             changed = true;
+        }
+        if (a.unlocked) ids.push_back(a.id);
+    }
+    if (!changed) return false;
+    SessionStore store = openStore(m_configDir);
+    writeStrings(store, kUnlockedKey, ids);
+    return true;
+}
+
+bool AchievementsStore::lock(const std::string &id)
+{
+    if (!isKnown(id)) return false;
+    std::vector<std::string> ids;
+    bool changed = false;
+    for (const auto &a : list()) {
+        if (a.id == id && a.unlocked) {
+            changed = true;
+            continue;
         }
         if (a.unlocked) ids.push_back(a.id);
     }

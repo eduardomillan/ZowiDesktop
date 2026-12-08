@@ -200,7 +200,8 @@ The "how to unlock" texts on the collection screen show the numbers in force.
   initial state.
 - `zowi_cli achievements list` shows every achievement and whether it is unlocked;
   `zowi_cli achievements unlock <id|all>` unlocks one or all; `zowi_cli achievements
-  reset` goes back to the initial state. See `ZOWI_CLI_HOWTO.md`.
+  lock <id>` locks one again (its usage counters are kept, so its rule can unlock it
+  later); `zowi_cli achievements reset` goes back to the initial state. See `ZOWI_CLI_HOWTO.md`.
 
 ## Tests
 
