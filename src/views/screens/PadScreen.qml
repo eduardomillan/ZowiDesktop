@@ -297,7 +297,7 @@ ScreenTemplate {
                         anchors.fill: parent
                         onPressed: {
                             parent.source = "qrc:/images/android/pressed_pad_moonwalker_left.png"
-                            startHold(Commands.moonwalkerLeft(currentSpeed, 30), tr("moonwalker_left"))
+                            startHold(Commands.moonwalkerLeft(currentSpeed), tr("moonwalker_left"))
                         }
                         onReleased: {
                             parent.source = "qrc:/images/android/pad_moonwalker_left.png"
@@ -325,7 +325,7 @@ ScreenTemplate {
                         anchors.fill: parent
                         onPressed: {
                             parent.source = "qrc:/images/android/pressed_pad_moonwalker_right.png"
-                            startHold(Commands.moonwalkerRight(currentSpeed, 30), tr("moonwalker_right"))
+                            startHold(Commands.moonwalkerRight(currentSpeed), tr("moonwalker_right"))
                         }
                         onReleased: {
                             parent.source = "qrc:/images/android/pad_moonwalker_right.png"
@@ -600,7 +600,7 @@ ScreenTemplate {
                             onPressed: {
                                 if (!parent.unlocked) { Achievements.showLockedHint(parent.achievementId); return }
                                 parent.source = "qrc:/images/android/pressed_pad_flapping_button.png"
-                                startHold(Commands.flappingLeft(currentSpeed, 30), tr("flapping"))
+                                startHold(Commands.flappingLeft(currentSpeed), tr("flapping"))
                             }
                             onReleased: {
                                 if (!parent.unlocked) return

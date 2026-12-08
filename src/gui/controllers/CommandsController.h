@@ -165,8 +165,8 @@ public:
     Q_INVOKABLE QString crusaitoForward(int speed = 1000, int size = 30) const;
     Q_INVOKABLE QString crusaitoBackward(int speed = 1000, int size = 30) const;
     Q_INVOKABLE QString jump(int speed = 1000) const;
-    Q_INVOKABLE QString flappingLeft(int speed = 1000, int size = 30) const;
-    Q_INVOKABLE QString flappingRight(int speed = 1000, int size = 30) const;
+    Q_INVOKABLE QString flappingLeft(int speed = 1000, int size = zowi::kFlappingSize) const;
+    Q_INVOKABLE QString flappingRight(int speed = 1000, int size = zowi::kFlappingSize) const;
     Q_INVOKABLE QString tiptoeSwing(int speed = 1000, int size = 15) const;
     Q_INVOKABLE QString bendForward(int speed = 1000) const;
     Q_INVOKABLE QString bendBackward(int speed = 1000) const;

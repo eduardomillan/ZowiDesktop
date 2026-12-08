@@ -31,8 +31,8 @@ QtObject {
         case "move_9":    return { cmd: Commands.crusaitoForward(speed, 30), icon: "qrc:/images/android/pad_crusaito_button.png", nameKey: "crusaito", ach: "crusaito" }
         case "move_10":   return { cmd: Commands.crusaitoBackward(speed, 30), icon: "qrc:/images/android/pad_crusaito_button.png", nameKey: "crusaito", ach: "crusaito" }
         case "move_11":   return { cmd: Commands.jump(speed), icon: "qrc:/images/android/pad_jump_button.png", nameKey: "jump" }
-        case "move_12":   return { cmd: Commands.flappingLeft(speed, 30), icon: "qrc:/images/android/pad_flapping_button.png", nameKey: "flapping", ach: "flapping" }
-        case "move_13":   return { cmd: Commands.flappingRight(speed, 30), icon: "qrc:/images/android/pad_flapping_button.png", nameKey: "flapping", ach: "flapping" }
+        case "move_12":   return { cmd: Commands.flappingLeft(speed), icon: "qrc:/images/android/pad_flapping_button.png", nameKey: "flapping", ach: "flapping" }
+        case "move_13":   return { cmd: Commands.flappingRight(speed), icon: "qrc:/images/android/pad_flapping_button.png", nameKey: "flapping", ach: "flapping" }
         case "move_14":   return { cmd: Commands.tiptoeSwing(speed, 15), icon: "qrc:/images/android/pad_tiptoe_swing_button.png", nameKey: "tiptoe_swing", ach: "tip_toe" }
         case "move_15":   return { cmd: Commands.bendForward(speed), icon: "qrc:/images/android/pad_bend_button.png", nameKey: "bend" }
         case "move_16":   return { cmd: Commands.bendBackward(speed), icon: "qrc:/images/android/pad_bend_button.png", nameKey: "bend" }

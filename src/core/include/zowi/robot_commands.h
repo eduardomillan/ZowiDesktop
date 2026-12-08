@@ -38,8 +38,13 @@ std::string commandSwing(MovementSpeed speed = MovementSpeed::Medium, int size =
 std::string commandCrusaitoForward(MovementSpeed speed = MovementSpeed::Medium, int size = 30);
 std::string commandCrusaitoBackward(MovementSpeed speed = MovementSpeed::Medium, int size = 30);
 std::string commandJump(MovementSpeed speed = MovementSpeed::Medium);
-std::string commandFlappingLeft(MovementSpeed speed = MovementSpeed::Medium, int size = 30);
-std::string commandFlappingRight(MovementSpeed speed = MovementSpeed::Medium, int size = 30);
+// Flapping ("Aleteo"): how far the servos turn on each step. One value for every host
+// (Gamepad, keyboard, Timeline, CLI, Android). 12 was chosen on a real robot after trying
+// 5 to 30 (scripts/flapping_test.py); before, the Android app used 10 and Desktop 30
+// (the firmware library's own default is 20).
+inline constexpr int kFlappingSize = 12;
+std::string commandFlappingLeft(MovementSpeed speed = MovementSpeed::Medium, int size = kFlappingSize);
+std::string commandFlappingRight(MovementSpeed speed = MovementSpeed::Medium, int size = kFlappingSize);
 std::string commandTiptoeSwing(MovementSpeed speed = MovementSpeed::Medium, int size = 15);
 std::string commandBendForward(MovementSpeed speed = MovementSpeed::Medium);
 std::string commandBendBackward(MovementSpeed speed = MovementSpeed::Medium);
