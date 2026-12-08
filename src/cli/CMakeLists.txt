@@ -6,14 +6,22 @@ add_executable(zowi_cli
     cli_util.cpp
     cli_commands.cpp
     cli_doctor.cpp
+    cli_network.cpp
+    cli_version.cpp
 )
 
 target_link_libraries(zowi_cli PRIVATE
     Zowi::core
     Zowi::firmware
     Qt${ZOWI_QT_VERSION}::Core
+    Qt${ZOWI_QT_VERSION}::Network
     CLI11::CLI11
 )
+
+# The Debian package build checks the update source of its own repository (see cli_network.cpp).
+if(ZOWI_DEBIAN_PACKAGE)
+    target_compile_definitions(zowi_cli PRIVATE ZOWI_DEBIAN_PACKAGE=1)
+endif()
 target_compile_definitions(zowi_cli PRIVATE ZOWI_VERSION="${PROJECT_VERSION}")
 
 # The project ids (projects/index.json, in order) are compiled in, so `projects unblock`

@@ -5,7 +5,7 @@
 > "Complete CLI with diagnostic commands" of `docs/project/PLANNING.md`, and the
 > short "Planned diagnostic commands" section of
 > `docs/project/ZOWI_CLI_HOWTO.md`. **Phase 1 (`config sources`) is done** (tests
-> pass; see Phase 1 below). **Phases 2 (`logs`) and 3 (`doctor`, Linux) are done**: their tests pass. **Phase 4 (`doctor` on Windows) is written**, not compiled on Windows yet. **Phase 5 (`status` extended) is done**; the situation names and texts are in core (`connection_rules`). The checks of `doctor` take facts gathered by the CLI (`src/cli/cli_doctor.cpp`) and decide the levels in core (`src/core/src/diagnostics.cpp`), so they are tested with made-up facts. When the work starts: add the items to
+> pass; see Phase 1 below). **Phases 2 (`logs`) and 3 (`doctor`, Linux) are done**: their tests pass. **Phase 4 (`doctor` on Windows) is written**, not compiled on Windows yet. **Phase 5 (`status` extended) is done**; the situation names and texts are in core (`connection_rules`). **Phase 6 (`version --check`, `doctor --network`) is done** on Linux: the update rules are in core (`update_check`), the GUI reads the same rules through `UpdateRulesController` (no JS copy), and the CLI makes the HTTP requests (`cli_network.cpp`). The checks of `doctor` take facts gathered by the CLI (`src/cli/cli_doctor.cpp`) and decide the levels in core (`src/core/src/diagnostics.cpp`), so they are tested with made-up facts. When the work starts: add the items to
 > `.local/TODO.md` (and update its Introduction); when the commands exist, merge
 > this into `ZOWI_CLI_HOWTO.md` and delete this file.
 
@@ -74,7 +74,7 @@ These are read from the code, not tested on a real machine.
    `src/config.json`, so it only finds the compiled defaults when run from the
    repository root (the tests do exactly that). `doctor` should check this and say
    so; an installed CLI would need another source for the defaults.
-4. **The update check lives in QML/JS.** `UpdateCheck.js` (version compare and
+4. **The update check lived in QML/JS (resolved in phase 6: the rules are in core).** `UpdateCheck.js` (version compare and
    parsing) and the HTTP request are in `SettingsScreen.qml`; only the JS has
    unit tests. `version --check` means moving the comparison and parsing into
    core (Qt-free) and doing the HTTP request from the CLI side.

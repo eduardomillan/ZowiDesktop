@@ -292,6 +292,32 @@ void test_windows_levels() {
     std::cout << "OK" << std::endl;
 }
 
+void test_network_checks() {
+    std::cout << "test_network_checks: " << std::flush;
+    // Without --network there are no network checks at all.
+    assert(runChecks(healthy()).size() == 12);
+
+    Facts f = healthy();
+    f.network = NetworkFacts{true, true, true};
+    auto checks = runChecks(f);
+    assert(checks.size() == 14);
+    assert(find(checks, "network.github").level == Level::Ok);
+    assert(find(checks, "network.edutictac").level == Level::Ok);
+    assert(exitCode(checks) == 0);
+
+    f.network = NetworkFacts{false, true, false};   // offline: a warning, not a failure
+    checks = runChecks(f);
+    assert(find(checks, "network.github").level == Level::Warn);
+    assert(find(checks, "network.edutictac").level == Level::Warn);
+    assert(exitCode(checks) == 1);
+
+    f.network = NetworkFacts{true, false, false};   // no apt suite here (AppImage elsewhere)
+    checks = runChecks(f);
+    assert(find(checks, "network.edutictac").level == Level::NotApplicable);
+    assert(exitCode(checks) == 0);
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
     test_healthy_machine_is_ok();
     test_bluetooth_levels();
@@ -303,6 +329,7 @@ int main() {
     test_json_shape();
     test_text_report();
     test_windows_levels();
+    test_network_checks();
 
     std::cout << "\nAll diagnostics tests passed!" << std::endl;
     return 0;

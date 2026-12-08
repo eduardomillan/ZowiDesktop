@@ -106,6 +106,12 @@ int main(int argc, char **argv)
     auto *doctorCmd = app.add_subcommand("doctor", "Check this machine, the configuration, the saved data and the robot (read only). Exit code: 0 all ok, 1 warnings, 2 failures");
     zowi_cli::DoctorArgs doctorArgs;
     doctorCmd->add_flag("--json", doctorArgs.json, "Print the result as JSON (for scripts and bug reports)");
+    doctorCmd->add_flag("--network", doctorArgs.network, "Also check that GitHub and the EduTicTac index answer (the only network use of doctor)");
+
+    // ── version subcommand ────────────────────────────────────
+    auto *versionCmd = app.add_subcommand("version", "Print the version; --check asks the update server whether a newer one exists\nExit code with --check: 0 up to date, 1 a new version exists, 2 the check failed");
+    zowi_cli::VersionArgs versionArgs;
+    versionCmd->add_flag("--check", versionArgs.check, "Look for a newer version (needs the network)");
 
     // ── ports subcommand ──────────────────────────────────────
     auto *portsCmd = app.add_subcommand("ports", "List available USB serial ports (/dev/ttyUSB*, /dev/ttyACM*)\nUse one of these with 'restore'/'alarm'/'adivinawi' via --backend usb --tty <port>.");
@@ -291,7 +297,8 @@ int main(int argc, char **argv)
     if (*translateCmd)  return zowi_cli::runTranslate(translateArgs);
     if (*configCmd)     return zowi_cli::runConfig(configArgs);
     if (*logsCmd)       return zowi_cli::runLogs(logsArgs);
-    if (*doctorCmd)     return zowi_cli::runDoctor(doctorArgs);
+    if (*doctorCmd)     return zowi_cli::runDoctor(argc, argv, doctorArgs);
+    if (*versionCmd)    return zowi_cli::runVersion(argc, argv, versionArgs);
     if (*portsCmd)      return zowi_cli::runPorts();
     if (*scanCmd)       return zowi_cli::runScan(argc, argv, scanArgs);
     if (*connectCmd)    return zowi_cli::runConnect(argc, argv, connectArgs);

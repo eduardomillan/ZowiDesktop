@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   was registered with, the situation (as the app names it), and how long ago the last data from the robot came.
 - **`zowi_cli connect --scan` connects without typing the address.** It scans first and lists the robots it finds;
   it connects to the first one, or to the one you pick with `-n 2`, `-n 3`...
+- **`zowi_cli version --check` tells you whether a newer version exists.** It asks the same server as the app's
+  Settings, and only when you run it. `zowi_cli doctor --network` also checks that the update servers answer.
 
 ### Changed
 - **New pictures for the Jump and Ascending turn buttons** of the Gamepad, drawn in the same style as the other buttons.

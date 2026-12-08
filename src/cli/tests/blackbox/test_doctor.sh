@@ -59,8 +59,17 @@ grep -qF "[FAIL]" "$TMP_DOCTOR/outside.txt" || fail "doctor outside the reposito
 grep -qF "src/config.json" "$TMP_DOCTOR/outside.txt" || fail "doctor does not name src/config.json"
 echo "ok: failure reported outside the repository"
 
-echo "=== Step 4: doctor --help documents --json ==="
+echo "=== Step 4: doctor --help documents --json and --network ==="
 "$CLI" doctor --help 2>&1 | grep -qw -- "--json" || fail "doctor --help lacks --json"
+"$CLI" doctor --help 2>&1 | grep -qw -- "--network" || fail "doctor --help lacks --network"
 echo "ok: doctor --help"
+
+echo "=== Step 5: doctor --network adds the Network group and still exits with 0, 1 or 2 ==="
+RC_NET=0
+OUT_NET="$("$CLI" doctor --network)" || RC_NET=$?
+[ "$RC_NET" -eq 0 ] || [ "$RC_NET" -eq 1 ] || [ "$RC_NET" -eq 2 ] || fail "doctor --network exited with $RC_NET"
+grep -qx "Network" <<<"$OUT_NET" || fail "doctor --network lacks the Network group"
+grep -qF "network.github" <<<"$OUT_NET" || fail "doctor --network lacks network.github"
+echo "ok: doctor --network exit $RC_NET"
 
 echo "All doctor tests passed."

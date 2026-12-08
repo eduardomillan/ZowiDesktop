@@ -23,6 +23,10 @@ add_executable(test_diagnostics test_diagnostics.cpp)
 target_link_libraries(test_diagnostics PRIVATE Zowi::core)
 add_test(NAME test_diagnostics COMMAND test_diagnostics)
 
+add_executable(test_update_rules test_update_rules.cpp)
+target_link_libraries(test_update_rules PRIVATE Zowi::core)
+add_test(NAME test_update_rules COMMAND test_update_rules)
+
 add_executable(test_translation_engine test_translation_engine.cpp)
 target_link_libraries(test_translation_engine PRIVATE Zowi::core)
 add_test(NAME test_translation_engine COMMAND test_translation_engine)

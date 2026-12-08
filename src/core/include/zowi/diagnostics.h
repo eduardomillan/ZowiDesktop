@@ -83,12 +83,20 @@ struct RobotFacts {
     double lowBatteryThreshold = 50.0;  // the value in effect (see lowBatteryThresholdFrom)
 };
 
+// Reachability of the update servers (`doctor --network` only).
+struct NetworkFacts {
+    bool githubReachable = false;     // the GitHub API answered (any HTTP answer)
+    bool eduTicTacApplies = false;    // this system has an apt suite to check
+    bool eduTicTacReachable = false;  // the EduTicTac package index answered
+};
+
 struct Facts {
     BluetoothFacts bluetooth;
     UsbFacts usb;
     ConfigFacts config;
     DataFacts data;
     RobotFacts robot;
+    std::optional<NetworkFacts> network;   // absent unless --network was given
 };
 
 // Value of low_battery_threshold when valid (more than 0 and at most 100).

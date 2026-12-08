@@ -201,8 +201,14 @@ int runLogs(const LogsArgs &a);
 
 struct DoctorArgs {
     bool json = false;
+    bool network = false;   // also check GitHub and the EduTicTac index (asks the network)
 };
-int runDoctor(const DoctorArgs &a);
+int runDoctor(int argc, char **argv, const DoctorArgs &a);
+
+struct VersionArgs {
+    bool check = false;
+};
+int runVersion(int argc, char **argv, const VersionArgs &a);
 int runPorts();
 int runScan(int argc, char **argv, const ScanArgs &a);
 int runConnect(int argc, char **argv, const ConnectArgs &a);

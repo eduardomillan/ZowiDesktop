@@ -154,6 +154,7 @@ stdout, stderr and exit codes. They are in `src/cli/tests/blackbox/`:
 | `test_doctor.sh` | `doctor`: every group shown, exit codes 0/1/2, `--json` shape, failure outside the repository |
 | `test_status.sh` | `status`: unchanged lines for a registered robot, plus transport, situation and last data |
 | `test_connect_scan.sh` | `connect --scan` and `-n`: argument rules, refused before any Bluetooth access |
+| `test_version.sh` | `version` and `version --check`: the form of the answer (0, 1 or 2), so it works offline too |
 | `test_translate.sh` | `translate` against `i18n/` |
 | `test_failure_paths.sh` | Clean failures: empty session, unreachable robot, bad options |
 | `test_failure_paths_win.sh` | The backend-agnostic failure paths used on Windows |

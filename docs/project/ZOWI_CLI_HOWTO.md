@@ -51,7 +51,8 @@ zowi_cli <subcommand> [options]
 | `session` | Manage session data (persistent key-value store) |
 | `config` | Read app configuration values, and see which layer each value comes from (`config sources`) |
 | `logs` | Read the daily logs of `zowi_cli` and the app (`--path`, `--tail`, `--day`, `--errors`, `--source`) |
-| `doctor` | Read-only checks of this machine, the configuration, the saved data and the robot (`--json`) |
+| `doctor` | Read-only checks of this machine, the configuration, the saved data and the robot (`--json`, `--network`) |
+| `version` | Print the version; `--check` looks for a newer one (exit 0 up to date, 1 a new version, 2 the check failed) |
 | `ports` | List available USB serial ports (`/dev/ttyUSB*`, `/dev/ttyACM*`) |
 | `achievements` | Inspect, unlock or reset the achievements; turn the layer and the locking on or off |
 | `projects` | Lift the waiting time after a failed quiz; turn that waiting on or off |
@@ -111,6 +112,24 @@ Output:
 ```
 0.6.10
 ```
+
+### Look for a newer version
+
+```bash
+zowi_cli version --check
+```
+
+Asks the update server the same question as Settings > Search for updates, and says whether a newer version
+exists. It asks only when you run it; nothing checks at start-up. The answer comes from GitHub, or from the
+EduTicTac apt repository on Linux distributions it supports, the same way the app decides.
+
+| Output | Exit code | Meaning |
+|--------|-----------|---------|
+| `Up to date (0.14.0).` | 0 | The version is the newest one |
+| `A new version is available: 0.14.1 (you have 0.14.0).` and how to get it | 1 | A newer version exists |
+| `Could not check for updates: ...` | 2 | The check failed (for example, no network) |
+
+`version` alone prints the version, like `--version`.
 
 
 ## Session
@@ -416,6 +435,10 @@ warnings, `2` at least one check fails.
 | Data | `data.session`, `data.ranking`, `data.achievements` | The file is valid JSON and can be written. A file that does not exist yet is fine |
 | Data | `data.assets` | The locales and the firmware files are found |
 | Robot | `robot.registered` | The registered robot, its transport and App ID, and the last known battery |
+| Network (`--network` only) | `network.github`, `network.edutictac` | GitHub and the EduTicTac index answer. Without `--network` doctor does not use the network |
+
+`--network` makes one request to GitHub and one to the EduTicTac index (the update source of this system). It is
+the only time `doctor` uses the network.
 
 On Windows, `bluetooth.adapter` checks that an adapter is present and turned on, and `bluetooth.flashing` does not
 apply. `usb.ports` lists the COM ports, but `usb.access` does not open them: opening a serial port there raises DTR,
@@ -1863,7 +1886,6 @@ above, `config sources` (see [Config](#config)) and `doctor` (see [Doctor](#doct
 
 | Command | Purpose | Priority |
 |---------|---------|----------|
-| `version --check` | Same check as Settings > Search for updates. The version comparison currently lives in QML, so it would have to move to core. | Medium |
 
 Out of scope for now: timeline, games, dice and the mouth editor (teaching
 features), and online ranking from the CLI (only `doctor --network` would need it).

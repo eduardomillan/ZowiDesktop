@@ -3,6 +3,11 @@
 // Read-only: nothing is installed, changed or repaired here.
 
 #include "cli_commands.h"
+#include "cli_network.h"
+
+#include <zowi/update_check.h>
+
+#include <QCoreApplication>
 
 #include <zowi/config_store.h>
 #include <zowi/diagnostics.h>
@@ -264,9 +269,25 @@ zowi::diagnostics::Facts gatherFacts()
 
 } // namespace
 
-int runDoctor(const DoctorArgs &a)
+// --network: asks the update servers whether they answer (one request each, a timeout of 8 s).
+zowi::diagnostics::NetworkFacts networkFacts(int argc, char **argv)
 {
-    const auto checks = zowi::diagnostics::runChecks(gatherFacts());
+    QCoreApplication qtApp(argc, argv);
+    zowi::diagnostics::NetworkFacts net;
+    net.githubReachable = httpGet(zowi::githubLatestReleaseUrl(), 8000).answered;
+    const UpdateSource where = detectUpdateSource();
+    if (!where.source.empty() && where.source != "github") {
+        net.eduTicTacApplies = true;
+        net.eduTicTacReachable = httpGet(zowi::packagesIndexUrl(where.source), 8000).answered;
+    }
+    return net;
+}
+
+int runDoctor(int argc, char **argv, const DoctorArgs &a)
+{
+    auto facts = gatherFacts();
+    if (a.network) facts.network = networkFacts(argc, argv);
+    const auto checks = zowi::diagnostics::runChecks(facts);
     if (a.json) {
         std::cout << zowi::diagnostics::toJson(checks) << std::endl;
     } else {

@@ -224,6 +224,29 @@ std::vector<Check> dataChecks(const DataFacts &data)
     return out;
 }
 
+std::vector<Check> networkChecks(const NetworkFacts &net)
+{
+    std::vector<Check> out;
+    if (net.githubReachable) {
+        out.push_back(make("network.github", "Network", Level::Ok, "GitHub answered"));
+    } else {
+        out.push_back(make("network.github", "Network", Level::Warn,
+                           "GitHub did not answer",
+                           "Check the internet connection, and any proxy or firewall. Without it, version --check cannot find new versions."));
+    }
+    if (!net.eduTicTacApplies) {
+        out.push_back(make("network.edutictac", "Network", Level::NotApplicable,
+                           "This system has no apt suite to check"));
+    } else if (net.eduTicTacReachable) {
+        out.push_back(make("network.edutictac", "Network", Level::Ok, "The EduTicTac package index answered"));
+    } else {
+        out.push_back(make("network.edutictac", "Network", Level::Warn,
+                           "The EduTicTac package index did not answer",
+                           "Check the internet connection, and the apt sources of this system."));
+    }
+    return out;
+}
+
 std::vector<Check> robotChecks(const RobotFacts &robot)
 {
     std::vector<Check> out;
@@ -292,6 +315,7 @@ std::vector<Check> runChecks(const Facts &facts)
     append(configChecks(facts.config));
     append(dataChecks(facts.data));
     append(robotChecks(facts.robot));
+    if (facts.network) append(networkChecks(*facts.network));
     return out;
 }
 

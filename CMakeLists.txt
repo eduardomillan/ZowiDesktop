@@ -90,7 +90,7 @@ endif()
 # the backends relay on Qt::Core, so it is only required when a consumer is
 # built. A core/tests-only build stays Qt-free.
 if(ZOWI_BUILD_GUI OR ZOWI_BUILD_CLI)
-    find_package(Qt${ZOWI_QT_VERSION} REQUIRED COMPONENTS Core)
+    find_package(Qt${ZOWI_QT_VERSION} REQUIRED COMPONENTS Core Network)
 endif()
 
 # ── Core library ───────────────────────────────────────────────
