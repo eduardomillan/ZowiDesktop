@@ -53,6 +53,7 @@ struct ConfigArgs {
     std::string key;
     bool get = false;
     bool list = false;
+    bool sources = false;
 };
 
 struct ScanArgs {

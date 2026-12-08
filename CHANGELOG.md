@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`zowi_cli config sources` shows where each setting comes from:** the system file, the environment, the user
+  file or the built-in default. It also lists the settings that a switched-off source tries to set, which have no effect.
+
+### Changed
+- **New pictures for the Jump and Ascending turn buttons** of the Gamepad, drawn in the same style as the other buttons.
+
 ## [0.13.2] - 2026-12-07
 
 ### Added
@@ -67,8 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Timeline movement picker locks the same movements as the Gamepad,** and the keyboard keys for the tiptoe
   swing and the ascending turn wait for their achievements too.
 - **The Zowi face in the status bar is now the connect button.** It shrinks when pressed and connects, reconnects or
-  (after asking) disconnects the robot. The Connect / Disconnect button and the link icon were removed, as the face
-  already shows the state.
+  (after asking) disconnects the robot. The old Connect / Disconnect button was removed, as the face already shows the state.
 - **Confirmation dialogs are bigger and rounder**, the same size as the one for deleting achievements.
 - **How faded the controls look without a robot can be changed** with the new `disabled_opacity` setting
   (65 % by default).
@@ -81,16 +87,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The app notices changes made by `zowi_cli`.** It watches its session file, so `zowi_cli projects unblock`,
   `quiz-wait`, `achievements layer` and `achievements locking` take effect in a running app without restarting it,
   and the app no longer overwrites what the command wrote.
-- **Fixed:** the quiz waiting time kept showing after it was lifted (or after it ended) until the project was closed
-  and opened again; it now updates at once.
 - **Lift the quiz waiting time.** New command `zowi_cli projects unblock [id|all]` clears the wait after a failed
   quiz, and `zowi_cli projects quiz-wait on|off` turns the waiting on or off for good (the new `projects_quiz_wait` setting
   is the default for everyone).
   `zowi_cli achievements layer on|off` and `zowi_cli achievements locking on|off` do the same for the achievements
   and their locks. In the app, the keyboard switch `Ctrl+Shift+Q` (only when the administrator allows the shortcuts) turns the
   quiz waiting time off and on again.
-- **A link icon in the status bar shows if the robot is connected:** 🔗 when it is, a broken
-  chain picture when it is not.
 - **A 🔌 icon in the status bar while "Connect at start-up" is on.** It disappears when the option is off.
 - **`Z` makes Zowi jitter** in the Gamepad and in `zowi_cli control`.
 - **Control Zowi with the keyboard from other screens.** A new Settings option, "Control with the keyboard from any

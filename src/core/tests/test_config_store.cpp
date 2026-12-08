@@ -303,6 +303,62 @@ void test_defined_by_system() {
     std::cout << "OK" << std::endl;
 }
 
+void test_config_origins() {
+    std::cout << "test_config_origins: " << std::flush;
+    LayerFiles files("origins");
+    LayerFiles::write(files.systemPath, R"({"allow_user_config": "true", "allow_environment_config": "true", "log_level": "warn"})");
+    LayerFiles::write(files.userPath, R"({"ranking_enabled": "false", "window_size_ratio": "0.5"})");
+
+    zowi::ConfigStore store;
+    store.loadFromString(kCompiled);
+    store.applyOverrides(makeLayers(files, {{"ZOWI_WINDOW_SIZE_RATIO", "0.9"}}));
+    assert(store.originOf("ranking_enabled") == zowi::ConfigOrigin::User);
+    assert(store.originOf("window_size_ratio") == zowi::ConfigOrigin::Environment);  // env beats user
+    assert(store.originOf("log_level") == zowi::ConfigOrigin::System);
+    assert(store.originOf("allow_user_config") == zowi::ConfigOrigin::System);
+    assert(store.originOf("not_in_any_layer") == zowi::ConfigOrigin::Default);
+    assert(zowi::ConfigStore::originName(zowi::ConfigOrigin::Environment) == "environment");
+    assert(zowi::ConfigStore::originName(zowi::ConfigOrigin::Default) == "default");
+    assert(store.ignoredOverrides().empty());   // both layers in effect: nothing ignored
+    std::cout << "OK" << std::endl;
+}
+
+void test_ignored_layers_are_listed() {
+    std::cout << "test_ignored_layers_are_listed: " << std::flush;
+    LayerFiles files("ignored");
+    // The system file switches the environment off and sets log_level itself.
+    LayerFiles::write(files.systemPath, R"({"allow_environment_config": "false", "log_level": "warn"})");
+    // allow_user_config is not set anywhere, so the user file is off.
+    LayerFiles::write(files.userPath, R"({"ranking_enabled": "false", "log_level": "debug", "allow_user_config": "true"})");
+
+    zowi::ConfigStore store;
+    store.loadFromString(kCompiled);
+    store.applyOverrides(makeLayers(files, {{"ZOWI_WINDOW_SIZE_RATIO", "0.9"}, {"ZOWI_LOG_LEVEL", "error"}}));
+    assert(store.get("ranking_enabled") == "true");                  // user file ignored
+    assert(store.originOf("ranking_enabled") == zowi::ConfigOrigin::Default);
+    assert(store.get("window_size_ratio") == "0.75");                // environment ignored
+    assert(store.get("log_level") == "warn");
+
+    // Listed: the user value and the environment value, but not log_level
+    // (the system file defines it, so it would not apply anyway) nor allow_* switches.
+    const auto &ignored = store.ignoredOverrides();
+    assert(ignored.size() == 2);
+    bool sawUser = false, sawEnv = false;
+    for (const auto &item : ignored) {
+        if (item.key == "ranking_enabled") {
+            assert(item.value == "false" && item.origin == zowi::ConfigOrigin::User);
+            sawUser = true;
+        } else if (item.key == "window_size_ratio") {
+            assert(item.value == "0.9" && item.origin == zowi::ConfigOrigin::Environment);
+            sawEnv = true;
+        } else {
+            assert(false && "unexpected ignored key");
+        }
+    }
+    assert(sawUser && sawEnv);
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
     test_config_load();
     test_config_empty_file();
@@ -318,6 +374,8 @@ int main() {
     test_default_paths();
     test_layer_status();
     test_defined_by_system();
+    test_config_origins();
+    test_ignored_layers_are_listed();
 
     std::cout << "\nAll ConfigStore tests passed!" << std::endl;
     return 0;

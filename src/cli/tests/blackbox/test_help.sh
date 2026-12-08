@@ -32,6 +32,7 @@ echo "ok: all 14 subcommands are listed in top-level --help"
 
 "$CLI" config    --help 2>&1 | grep -qw "get"  || fail "config --help missing 'get'"
 "$CLI" config    --help 2>&1 | grep -qw "list" || fail "config --help missing 'list'"
+"$CLI" config    --help 2>&1 | grep -qw "sources" || fail "config --help missing 'sources'"
 
 "$CLI" scan      --help 2>&1 | grep -q -- "--timeout" || fail "scan --help missing --timeout"
 

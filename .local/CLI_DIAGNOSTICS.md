@@ -4,7 +4,8 @@
 > 2026-12-05; tracked as TN17 in `.local/TODO.md`). Expands the M13 item
 > "Complete CLI with diagnostic commands" of `docs/project/PLANNING.md`, and the
 > short "Planned diagnostic commands" section of
-> `docs/project/ZOWI_CLI_HOWTO.md`. When the work starts: add the items to
+> `docs/project/ZOWI_CLI_HOWTO.md`. **Phase 1 (`config sources`) is done** (tests
+> pass; see Phase 1 below). When the work starts: add the items to
 > `.local/TODO.md` (and update its Introduction); when the commands exist, merge
 > this into `ZOWI_CLI_HOWTO.md` and delete this file.
 

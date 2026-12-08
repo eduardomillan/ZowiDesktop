@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -25,6 +26,17 @@ struct ConfigLayerStatus {
     bool userFound = false;
     // The user file is honoured: the final `allow_user_config` is true.
     bool userAllowed = false;
+};
+
+// Which layer gave a key its value in effect (`zowi_cli config sources`).
+enum class ConfigOrigin { Default, User, Environment, System };
+
+// A value that a layer defines but that is not in effect because the layer is
+// switched off (allow_user_config / allow_environment_config is false).
+struct IgnoredOverride {
+    std::string key;
+    std::string value;
+    ConfigOrigin origin = ConfigOrigin::User;
 };
 
 class ConfigStore {
@@ -72,6 +84,15 @@ public:
     // fill in: system > environment > user > session choice > compiled default.
     bool definedByOverride(const std::string &key) const { return m_overrideKeys.count(key) > 0; }
 
+    // Layer that gave the key its value in effect (the last applyOverrides());
+    // Default when no override layer defines it (compiled config.json).
+    ConfigOrigin originOf(const std::string &key) const;
+    // Values that were defined by a layer switched off, so they have no effect
+    // (the last applyOverrides()). The allow_* switches are never listed.
+    const std::vector<IgnoredOverride> &ignoredOverrides() const { return m_ignored; }
+
+    static std::string originName(ConfigOrigin origin);  // "default", "user", "environment", "system"
+
     static std::string defaultSystemConfigPath();  // /etc/ZowiDesktop/config.json
     static std::string defaultUserConfigPath();    // <config dir>/ZowiDesktop/config.json
     static std::string envNameFor(const std::string &key);  // "ranking_enabled" -> ZOWI_RANKING_ENABLED
@@ -80,6 +101,8 @@ private:
     nlohmann::json m_data;
     std::set<std::string> m_systemKeys;
     std::set<std::string> m_overrideKeys;
+    std::map<std::string, ConfigOrigin> m_origins;
+    std::vector<IgnoredOverride> m_ignored;
 };
 
 } // namespace zowi

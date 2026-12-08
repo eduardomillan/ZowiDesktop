@@ -30,4 +30,11 @@ if "$CLI" config get does_not_exist >/dev/null 2>&1; then
 fi
 echo "ok: missing config key returns non-zero"
 
+echo "=== Step 4: config sources shows each key with its origin ==="
+SOURCES=$("$CLI" config sources) || fail "config sources failed"
+echo "$SOURCES" | grep -q "^KEY *ORIGIN *VALUE" || fail "config sources missing the table header"
+echo "$SOURCES" | grep -q "^  user " || fail "config sources missing the user layer line"
+echo "$SOURCES" | grep -q "zowi_mac_prefix .*$PREFIX" || fail "config sources missing zowi_mac_prefix with its value"
+echo "ok: config sources lists the layers and keys"
+
 echo "All config tests passed."

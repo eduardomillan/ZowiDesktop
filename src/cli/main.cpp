@@ -85,11 +85,13 @@ int main(int argc, char **argv)
     auto *configCmd = app.add_subcommand("config", "Read config values");
     auto *configGet = configCmd->add_subcommand("get", "Get a config value");
     auto *configList = configCmd->add_subcommand("list", "List all config keys and values");
+    auto *configSources = configCmd->add_subcommand("sources", "Show each key with its value, the layer it comes from, and ignored values");
 
     zowi_cli::ConfigArgs configArgs;
     configGet->add_option("key", configArgs.key, "Config key to read")->required();
     configGet->final_callback([&]() { configArgs.get = true; });
     configList->final_callback([&]() { configArgs.list = true; });
+    configSources->final_callback([&]() { configArgs.sources = true; });
 
     // ── ports subcommand ──────────────────────────────────────
     auto *portsCmd = app.add_subcommand("ports", "List available USB serial ports (/dev/ttyUSB*, /dev/ttyACM*)\nUse one of these with 'restore'/'alarm'/'adivinawi' via --backend usb --tty <port>.");

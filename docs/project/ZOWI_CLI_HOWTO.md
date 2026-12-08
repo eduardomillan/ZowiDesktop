@@ -47,7 +47,7 @@ zowi_cli <subcommand> [options]
 |-----------|-------------|
 | `--version` | Print CLI version and exit |
 | `session` | Manage session data (persistent key-value store) |
-| `config` | Read app configuration values |
+| `config` | Read app configuration values, and see which layer each value comes from (`config sources`) |
 | `ports` | List available USB serial ports (`/dev/ttyUSB*`, `/dev/ttyACM*`) |
 | `achievements` | Inspect, unlock or reset the achievements; turn the layer and the locking on or off |
 | `projects` | Lift the waiting time after a failed quiz; turn that waiting on or off |
@@ -270,6 +270,32 @@ Output:
 
 ```
 https://eduardomillan.github.io/ZowiDesktop
+```
+
+### Show where each value comes from
+
+```bash
+zowi_cli config sources
+```
+
+Shows the four layers, highest priority first (system file, environment, user
+file, compiled default) and whether each one is in effect, then every key with
+its origin and value. The last block lists values that a layer defines but that
+has no effect, because the layer is switched off (`allow_user_config` or
+`allow_environment_config` is `false`). Example (values shortened):
+
+```
+Layers, highest priority first:
+  system       /etc/ZowiDesktop/config.json  not found
+  environment  ZOWI_<KEY>  off (allow_environment_config is false)
+  user         /home/you/.config/ZowiDesktop/config.json  off (allow_user_config is false)
+  default      src/config.json (compiled)
+
+KEY                 ORIGIN       VALUE
+know_more           default      https://eduardomillan.github.io/ZowiDesktop
+...
+Ignored (set by a layer that is switched off, so it has no effect):
+  ranking_enabled = false  (user)
 ```
 
 ## Ports
@@ -1671,14 +1697,13 @@ log.
 ## Planned diagnostic commands
 
 These commands are **planned, not implemented**. The CLI already has the specific
-diagnostic commands listed above. What is missing is one command that gathers them,
-a way to read the log, and the origin of each configuration value.
+diagnostic commands listed above, and `config sources` (see [Config](#config)).
+What is missing is one command that gathers them and a way to read the log.
 
 | Command | Purpose | Priority |
 |---------|---------|----------|
 | `doctor` | Read-only checks: BlueZ and `bluetoothd`, serial port permissions (`dialout`, `cap_net_admin`), which config files are active, saved session (paired robot, transport, battery, App ID), readability of the data files. `--network` also checks GitHub and the EduTicTac index. Without it, no network access. | High |
 | `logs` | Log file path (`--path`), last N lines (`--tail N`), a given day (`--day YYYY-MM-DD`), or only warnings and errors (`--errors`). | High |
-| `config sources` | Each key with its value and origin: system file, environment, user file or default. First check whether `ConfigStore::applyOverrides()` already tracks the origin. | High |
 | `status` (extended) | Add the internal situation, the registered transport and the time since the last message from the robot, to tell "no robot" from "robot not responding". | Medium |
 | `version --check` | Same check as Settings > Search for updates. The version comparison currently lives in QML, so it would have to move to core. | Medium |
 

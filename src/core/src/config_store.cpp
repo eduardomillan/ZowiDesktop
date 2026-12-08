@@ -223,22 +223,42 @@ void ConfigStore::applyOverrides(const ConfigLayers &layers) {
     const bool allowEnv = switchValue(kAllowEnvKey);
 
     m_overrideKeys.clear();
-    if (allowUser) {
+    m_origins.clear();
+    m_ignored.clear();
+
+    // A value a switched-off layer defines is listed as ignored, unless the
+    // system file defines the key (then it would not apply either way).
+    // The user file is only read when it is in effect or exists (no log noise
+    // for a broken file that nobody uses).
+    if (allowUser || hasObjectFile(userPath)) {
         const nlohmann::json user = readObject(userPath);
-        mergeObject(m_data, user, true);
-        if (user.is_object())
-            for (auto it = user.begin(); it != user.end(); ++it)
-                if (!isAllowKey(it.key())) m_overrideKeys.insert(it.key());
+        for (auto it = user.begin(); it != user.end(); ++it) {
+            const std::string key = it.key();
+            std::string text;
+            if (isAllowKey(key) || !toText(it.value(), text)) continue;
+            if (allowUser) {
+                m_overrideKeys.insert(key);
+                m_origins[key] = ConfigOrigin::User;
+            } else if (!system.contains(key)) {
+                m_ignored.push_back({key, text, ConfigOrigin::User});
+            }
+        }
+        if (allowUser) mergeObject(m_data, user, true);
     }
 
-    if (allowEnv) {
-        std::set<std::string> candidates;
-        for (auto it = m_data.begin(); it != m_data.end(); ++it) candidates.insert(it.key());
-        for (auto it = system.begin(); it != system.end(); ++it) candidates.insert(it.key());
-        for (const auto &key : candidates) {
-            if (isAllowKey(key)) continue;
-            const std::string value = getEnv(envNameFor(key));
-            if (!value.empty()) { m_data[key] = value; m_overrideKeys.insert(key); }
+    std::set<std::string> candidates;
+    for (auto it = m_data.begin(); it != m_data.end(); ++it) candidates.insert(it.key());
+    for (auto it = system.begin(); it != system.end(); ++it) candidates.insert(it.key());
+    for (const auto &key : candidates) {
+        if (isAllowKey(key)) continue;
+        const std::string value = getEnv(envNameFor(key));
+        if (value.empty()) continue;
+        if (allowEnv) {
+            m_data[key] = value;
+            m_overrideKeys.insert(key);
+            m_origins[key] = ConfigOrigin::Environment;
+        } else if (!system.contains(key)) {
+            m_ignored.push_back({key, value, ConfigOrigin::Environment});
         }
     }
 
@@ -247,7 +267,23 @@ void ConfigStore::applyOverrides(const ConfigLayers &layers) {
         m_data[it.key()] = it.value();
         m_systemKeys.insert(it.key());
         m_overrideKeys.insert(it.key());
+        m_origins[it.key()] = ConfigOrigin::System;
     }
+}
+
+ConfigOrigin ConfigStore::originOf(const std::string &key) const {
+    const auto it = m_origins.find(key);
+    return it == m_origins.end() ? ConfigOrigin::Default : it->second;
+}
+
+std::string ConfigStore::originName(ConfigOrigin origin) {
+    switch (origin) {
+    case ConfigOrigin::User: return "user";
+    case ConfigOrigin::Environment: return "environment";
+    case ConfigOrigin::System: return "system";
+    case ConfigOrigin::Default: break;
+    }
+    return "default";
 }
 
 } // namespace zowi
