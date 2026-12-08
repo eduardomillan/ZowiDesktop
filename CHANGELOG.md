@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-08
+
 ### Added
 - **`zowi_cli config sources` shows where each setting comes from:** the system file, the environment, the user
   file or the built-in default. It also lists the settings that a switched-off source tries to set, which have no effect.
