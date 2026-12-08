@@ -27,6 +27,10 @@ add_executable(test_update_rules test_update_rules.cpp)
 target_link_libraries(test_update_rules PRIVATE Zowi::core)
 add_test(NAME test_update_rules COMMAND test_update_rules)
 
+add_executable(test_zip_writer test_zip_writer.cpp)
+target_link_libraries(test_zip_writer PRIVATE Zowi::core)
+add_test(NAME test_zip_writer COMMAND test_zip_writer)
+
 add_executable(test_translation_engine test_translation_engine.cpp)
 target_link_libraries(test_translation_engine PRIVATE Zowi::core)
 add_test(NAME test_translation_engine COMMAND test_translation_engine)

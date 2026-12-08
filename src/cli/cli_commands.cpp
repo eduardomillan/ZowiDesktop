@@ -310,41 +310,43 @@ int runTranslate(const TranslateArgs &a)
 
 // `config sources`: which layers are in effect, then each key with the layer
 // that gave it its value, then the values a switched-off layer tried to set.
-static void printConfigSources(const zowi::ConfigStore &store)
+std::string configSourcesText(const zowi::ConfigStore &store)
 {
+    std::ostringstream out;
     const zowi::ConfigLayerStatus layers = store.layerStatus();
     const bool envAllowed = store.getBool("allow_environment_config");
 
-    std::cout << "Layers, highest priority first:" << std::endl;
-    std::cout << "  system       " << layers.systemPath << "  "
+    out << "Layers, highest priority first:" << std::endl;
+    out << "  system       " << layers.systemPath << "  "
               << (layers.systemFound ? "found" : "not found") << std::endl;
-    std::cout << "  environment  ZOWI_<KEY>  "
+    out << "  environment  ZOWI_<KEY>  "
               << (envAllowed ? "on" : "off (allow_environment_config is false)") << std::endl;
-    std::cout << "  user         " << layers.userPath << "  "
+    out << "  user         " << layers.userPath << "  "
               << (!layers.userFound ? "not found" : layers.userAllowed ? "on" : "off (allow_user_config is false)")
               << std::endl;
-    std::cout << "  default      src/config.json (compiled)" << std::endl;
+    out << "  default      src/config.json (compiled)" << std::endl;
 
-    std::cout << std::endl;
+    out << std::endl;
     const auto keys = store.keys();
     std::size_t keyWidth = 3;
     for (const auto &k : keys) keyWidth = std::max(keyWidth, k.size());
-    std::cout << std::left << std::setw(static_cast<int>(keyWidth) + 2) << "KEY"
+    out << std::left << std::setw(static_cast<int>(keyWidth) + 2) << "KEY"
               << std::setw(13) << "ORIGIN" << "VALUE" << std::endl;
     for (const auto &k : keys) {
-        std::cout << std::left << std::setw(static_cast<int>(keyWidth) + 2) << k
+        out << std::left << std::setw(static_cast<int>(keyWidth) + 2) << k
                   << std::setw(13) << zowi::ConfigStore::originName(store.originOf(k))
                   << store.get(k) << std::endl;
     }
 
     const auto &ignored = store.ignoredOverrides();
     if (!ignored.empty()) {
-        std::cout << std::endl << "Ignored (set by a layer that is switched off, so it has no effect):" << std::endl;
+        out << std::endl << "Ignored (set by a layer that is switched off, so it has no effect):" << std::endl;
         for (const auto &item : ignored) {
-            std::cout << "  " << item.key << " = " << item.value << "  ("
+            out << "  " << item.key << " = " << item.value << "  ("
                       << zowi::ConfigStore::originName(item.origin) << ")" << std::endl;
         }
     }
+    return out.str();
 }
 
 int runConfig(const ConfigArgs &a)
@@ -353,7 +355,7 @@ int runConfig(const ConfigArgs &a)
     store.applyOverrides();
 
     if (a.sources) {
-        printConfigSources(store);
+        std::cout << configSourcesText(store);
         return 0;
     }
     if (a.get) {

@@ -293,10 +293,10 @@ Decision taken: the CLI writes its own daily log (finding 2).
 - Effort (rough): phase 1 small, 2 small to medium, 3 medium, 4 medium, 5 small,
   and 6 medium.
 
-## Pending idea: support bundle
+## Support bundle (phase 7)
 
-Not decided, **left pending** (2026-12-06). Do not start it with the rest of
-TN17.
+Decided 2026-12-08 and implemented (`zowi_cli support-bundle`): support is done by the teachers,
+the bundle is a zip, and nothing is obfuscated. The text below is the original analysis.
 
 **What it is.** A `zowi_cli support-bundle` command that packs, in one file (a
 `.zip` or a folder), everything a technician usually asks for when something

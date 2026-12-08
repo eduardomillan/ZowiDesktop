@@ -105,6 +105,18 @@ installation (`ranking_enabled`, `ranking_online_allowed`; see
 The full policy (in Spanish and English, **draft pending review**) is in
 [docs/project/PRIVACY.md](docs/project/PRIVACY.md).
 
+### Personal data, in short
+
+- The app does not ask for names, ages, e-mail addresses or any other personal data, and it creates no accounts.
+- The identifiers it keeps are technical: the random `Player-NNN` numbers of the ranking, and the Bluetooth
+  address and name of your Zowi robot, which the app needs to reconnect to it.
+- The technical logs, the output of `zowi_cli logs`, the report of `zowi_cli doctor` and the zip made by
+  `zowi_cli support-bundle` can include that address and name, and the messages exchanged with the robot.
+  Look at them before you send them to anyone.
+- The policy explains what is stored where and how to delete it (section 5); a teacher or administrator
+  can also switch the online ranking off for a whole installation.
+- The policy is a **draft**: it has not yet been reviewed by the data-protection office, so it is not final.
+
 ## Project documentation
 
 - [Project index](docs/project/INDEX.md)

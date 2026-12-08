@@ -5,6 +5,7 @@ add_library(zowi_core STATIC
     src/app_logs.cpp
     src/diagnostics.cpp
     src/update_check.cpp
+    src/zip_writer.cpp
     src/translation_engine.cpp
     src/robot_commands.cpp
     src/calibration_session.cpp

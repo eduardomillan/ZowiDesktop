@@ -59,6 +59,8 @@ Ubicación habitual: en Linux, `~/.config/ZowiDesktop/` (sesión y ranking) y
 `~/.local/share/ZowiDesktop/` (logs); en Windows, `%APPDATA%\ZowiDesktop\` y
 `%LOCALAPPDATA%\ZowiDesktop\`.
 
+El comando `zowi_cli support-bundle` reúne estos registros y el informe de `doctor` en un único fichero zip, que tú decides a quién envías. No ofusca nada: puede contener la dirección Bluetooth y el nombre del robot.
+
 Los jugadores del ranking son **números**, no personas: no se asocian a ningún
 nombre real. El administrador de una instalación (por ejemplo, un centro educativo)
 puede **desactivar el ranking por completo**; entonces no se muestra ni se guarda nada. El nombre que pongas a tu Zowi también se guarda en tu equipo:
@@ -147,6 +149,8 @@ Everything is stored in files in your user folder and stays there:
 Usual locations: on Linux, `~/.config/ZowiDesktop/` (session and ranking) and
 `~/.local/share/ZowiDesktop/` (logs); on Windows, `%APPDATA%\ZowiDesktop\` and
 `%LOCALAPPDATA%\ZowiDesktop\`.
+
+The `zowi_cli support-bundle` command gathers these logs and the `doctor` report into one zip file, which you choose to whom you send. It does not hide anything: it can contain the robot's Bluetooth address and name.
 
 Ranking players are **numbers**, not people: they are not linked to any real
 name. The administrator of an installation (for example a school) can **turn the

@@ -73,6 +73,7 @@ run "blackbox/test_doctor.sh"         "$BB/test_doctor.sh"
 run "blackbox/test_status.sh"         "$BB/test_status.sh"
 run "blackbox/test_connect_scan.sh"   "$BB/test_connect_scan.sh"
 run "blackbox/test_version.sh"        "$BB/test_version.sh"
+run "blackbox/test_support.sh"        "$BB/test_support.sh"
 run "blackbox/test_translate.sh"      "$BB/test_translate.sh"
 run "blackbox/test_failure_paths.sh"  "$BB/test_failure_paths.sh"
 

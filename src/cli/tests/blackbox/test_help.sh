@@ -14,7 +14,7 @@ command -v "$CLI" >/dev/null 2>&1 || fail "zowi_cli not found at $CLI (build it 
 # Every subcommand must appear in the top-level help.
 # (Captured first: `grep -q` closing the pipe early would kill the CLI with SIGPIPE under pipefail.)
 TOP_HELP="$("$CLI" --help 2>&1)"
-for sub in session translate config logs doctor version ports scan connect rename restore alarm adivinawi disconnect status control calibrate; do
+for sub in session translate config logs doctor version support-bundle ports scan connect rename restore alarm adivinawi disconnect status control calibrate; do
     grep -qw -- "$sub" <<<"$TOP_HELP" \
         || fail "top-level --help missing '$sub' subcommand"
 done

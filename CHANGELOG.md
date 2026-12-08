@@ -21,8 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it connects to the first one, or to the one you pick with `-n 2`, `-n 3`...
 - **`zowi_cli version --check` tells you whether a newer version exists.** It asks the same server as the app's
   Settings, and only when you run it. `zowi_cli doctor --network` also checks that the update servers answer.
+- **`zowi_cli support-bundle` makes one zip file for support.** It holds the doctor report, the settings and the
+  last seven days of logs. Nothing is sent by itself: you send the file.
 
 ### Changed
+- **The "Learn more" button of the welcome screen shows a globe** (🌐), easier to spot than the old ℹ️; it opens the project website.
 - **New pictures for the Jump and Ascending turn buttons** of the Gamepad, drawn in the same style as the other buttons.
 
 ## [0.13.2] - 2026-12-07

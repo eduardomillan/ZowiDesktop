@@ -269,6 +269,11 @@ zowi::diagnostics::Facts gatherFacts()
 
 } // namespace
 
+std::vector<zowi::diagnostics::Check> currentDoctorChecks()
+{
+    return zowi::diagnostics::runChecks(gatherFacts());
+}
+
 // --network: asks the update servers whether they answer (one request each, a timeout of 8 s).
 zowi::diagnostics::NetworkFacts networkFacts(int argc, char **argv)
 {

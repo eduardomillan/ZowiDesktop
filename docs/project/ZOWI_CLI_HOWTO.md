@@ -52,6 +52,7 @@ zowi_cli <subcommand> [options]
 | `config` | Read app configuration values, and see which layer each value comes from (`config sources`) |
 | `logs` | Read the daily logs of `zowi_cli` and the app (`--path`, `--tail`, `--day`, `--errors`, `--source`) |
 | `doctor` | Read-only checks of this machine, the configuration, the saved data and the robot (`--json`, `--network`) |
+| `support-bundle` | Pack the doctor report, the settings, the version and the last 7 days of logs into one zip file |
 | `version` | Print the version; `--check` looks for a newer one (exit 0 up to date, 1 a new version, 2 the check failed) |
 | `ports` | List available USB serial ports (`/dev/ttyUSB*`, `/dev/ttyACM*`) |
 | `achievements` | Inspect, unlock or reset the achievements; turn the layer and the locking on or off |
@@ -451,6 +452,25 @@ a list of objects with `id`, `group`, `level` (`ok`, `warn`, `fail` or `n/a`), `
 
 The report shows the name and App ID of the registered robot and the folders of the files. Look at it
 before you send it to anyone (see [PRIVACY](PRIVACY.md)).
+
+## Support bundle
+
+`zowi_cli support-bundle` packs what a support service needs to see a problem into one zip file:
+
+- `doctor.txt` and `doctor.json`: the checks of `zowi_cli doctor` (without `--network`);
+- `config-sources.txt`: each setting and the layer it comes from;
+- `version.txt`: the version of `zowi_cli` and of the system;
+- `logs/`: the daily logs of `zowi_cli` and of the app for the last 7 days (`--days N` changes it);
+- `README.txt`: what the file contains and when it was made.
+
+```bash
+zowi_cli support-bundle                      # ZowiSupport-<date>.zip in this folder
+zowi_cli support-bundle --days 3 -o soporte.zip
+```
+
+The bundle is written where you say and is not sent anywhere: you send it yourself. Nothing is removed or
+hidden in it, so the logs and the doctor report can contain the robot's Bluetooth address and name and the
+messages exchanged with it. Send the file only to the people who support the installation.
 
 ## Ports
 

@@ -108,6 +108,12 @@ int main(int argc, char **argv)
     doctorCmd->add_flag("--json", doctorArgs.json, "Print the result as JSON (for scripts and bug reports)");
     doctorCmd->add_flag("--network", doctorArgs.network, "Also check that GitHub and the EduTicTac index answer (the only network use of doctor)");
 
+    // ── support-bundle subcommand ─────────────────────────────
+    auto *supportCmd = app.add_subcommand("support-bundle", "Pack the diagnostics, the settings and the recent logs into one zip file for support");
+    zowi_cli::SupportArgs supportArgs;
+    supportCmd->add_option("--days", supportArgs.days, "Logs of the last N days, today included")->default_val(7)->check(CLI::PositiveNumber);
+    supportCmd->add_option("--out,-o", supportArgs.out, "Zip file to write (default: ZowiSupport-<date>.zip in this folder)")->default_val("");
+
     // ── version subcommand ────────────────────────────────────
     auto *versionCmd = app.add_subcommand("version", "Print the version; --check asks the update server whether a newer one exists\nExit code with --check: 0 up to date, 1 a new version exists, 2 the check failed");
     zowi_cli::VersionArgs versionArgs;
@@ -299,6 +305,7 @@ int main(int argc, char **argv)
     if (*logsCmd)       return zowi_cli::runLogs(logsArgs);
     if (*doctorCmd)     return zowi_cli::runDoctor(argc, argv, doctorArgs);
     if (*versionCmd)    return zowi_cli::runVersion(argc, argv, versionArgs);
+    if (*supportCmd)    return zowi_cli::runSupportBundle(supportArgs);
     if (*portsCmd)      return zowi_cli::runPorts();
     if (*scanCmd)       return zowi_cli::runScan(argc, argv, scanArgs);
     if (*connectCmd)    return zowi_cli::runConnect(argc, argv, connectArgs);

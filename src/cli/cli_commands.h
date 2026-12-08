@@ -2,6 +2,13 @@
 #define ZOWI_CLI_COMMANDS_H
 
 #include <string>
+#include <vector>
+
+#include <zowi/diagnostics.h>
+
+namespace zowi {
+class ConfigStore;
+}
 
 // One handler per CLI subcommand. Each receives the already-parsed option
 // values captured by main() and returns a process exit code. Handlers that
@@ -209,6 +216,18 @@ struct VersionArgs {
     bool check = false;
 };
 int runVersion(int argc, char **argv, const VersionArgs &a);
+
+// The text of `config sources` (shared with the support bundle).
+std::string configSourcesText(const zowi::ConfigStore &store);
+
+// The checks of `doctor` without --network (shared with the support bundle).
+std::vector<zowi::diagnostics::Check> currentDoctorChecks();
+
+struct SupportArgs {
+    int days = 7;            // logs of the last N days, today included
+    std::string out;         // the zip file; empty = ZowiSupport-<date>.zip in this folder
+};
+int runSupportBundle(const SupportArgs &a);
 int runPorts();
 int runScan(int argc, char **argv, const ScanArgs &a);
 int runConnect(int argc, char **argv, const ConnectArgs &a);
