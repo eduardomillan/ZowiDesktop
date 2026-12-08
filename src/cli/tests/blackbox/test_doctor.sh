@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Black-box test of `doctor`: it never crashes, exits with 0, 1 or 2, prints every
-# group, its JSON has the documented shape, and it fails when run outside the
-# repository (the compiled defaults are read from src/config.json). Runs with
+# group, its JSON has the documented shape, and it works from any folder
+# (the defaults, firmware and translations are built into the CLI). Runs with
 # throwaway configuration and data folders.
 set -euo pipefail
 # `grep -q` closes the pipe early; without this the CLI would die with SIGPIPE (flaky under pipefail).
@@ -51,13 +51,13 @@ grep -qF '"id": "data.session"' <<<"$JSON" || fail "JSON lacks data.session"
 grep -qF '"level": "' <<<"$JSON" || fail "JSON checks lack a level"
 echo "ok: JSON report"
 
-echo "=== Step 3: outside the repository the compiled defaults cannot be read: exit 2 ==="
+echo "=== Step 3: outside the repository the built-in defaults and firmware are used ==="
 OUTSIDE_RC=0
 (cd "$TMP_DOCTOR" && "$CLI_ABS" doctor > "$TMP_DOCTOR/outside.txt") || OUTSIDE_RC=$?
-[ "$OUTSIDE_RC" -eq 2 ] || fail "doctor outside the repository exited with $OUTSIDE_RC (expected 2)"
-grep -qF "[FAIL]" "$TMP_DOCTOR/outside.txt" || fail "doctor outside the repository shows no failure"
-grep -qF "src/config.json" "$TMP_DOCTOR/outside.txt" || fail "doctor does not name src/config.json"
-echo "ok: failure reported outside the repository"
+[ "$OUTSIDE_RC" -le 2 ] || fail "doctor outside the repository exited with $OUTSIDE_RC"
+grep -qF "[OK]   config.compiled" "$TMP_DOCTOR/outside.txt" || fail "doctor outside the repository cannot read the built-in defaults"
+grep -qF "[OK]   data.assets" "$TMP_DOCTOR/outside.txt" || fail "doctor outside the repository misses the built-in files"
+echo "ok: built-in defaults and files found outside the repository"
 
 echo "=== Step 4: doctor --help documents --json and --network ==="
 "$CLI" doctor --help 2>&1 | grep -qw -- "--json" || fail "doctor --help lacks --json"

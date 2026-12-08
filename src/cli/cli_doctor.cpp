@@ -4,6 +4,7 @@
 
 #include "cli_commands.h"
 #include "cli_network.h"
+#include "cli_state.h"
 
 #include <zowi/update_check.h>
 
@@ -227,11 +228,9 @@ zowi::diagnostics::Facts gatherFacts()
     }
     facts.usb.inDialoutGroup = inDialoutGroup();
 
-    // Config: the compiled defaults are read from the current folder, as the CLI does.
-    zowi::ConfigStore compiled("src/config.json");
-    facts.config.compiledReadable = !compiled.keys().empty();
-    zowi::ConfigStore store("src/config.json");
-    store.applyOverrides();
+    // Config: the defaults, from the current folder (a source tree) or the built-in copy.
+    facts.config.compiledReadable = !compiledConfig().keys().empty();
+    zowi::ConfigStore store = effectiveConfig();
     facts.config.layers = store.layerStatus();
     facts.config.environmentAllowed = store.getBool("allow_environment_config");
     facts.config.ignored = store.ignoredOverrides();
@@ -252,7 +251,7 @@ zowi::diagnostics::Facts gatherFacts()
         "src/firmware/ZOWI_Adivinawi_v2.hex",
     };
     for (const auto &asset : assets) {
-        if (!fs::exists(asset, ec)) facts.data.missingAssets.push_back(asset);
+        if (!bundledFileAvailable(asset)) facts.data.missingAssets.push_back(asset);
     }
 
     // Robot: the registration saved in the session.

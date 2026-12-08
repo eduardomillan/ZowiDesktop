@@ -2,6 +2,7 @@
 #define ZOWI_CLI_STATE_H
 
 #include <string>
+#include <zowi/config_store.h>
 #include <mutex>
 #include <condition_variable>
 #include <atomic>
@@ -44,6 +45,25 @@ extern const char *const kAdivinawiFirmwarePath;
 extern const int kDiscoveryTimeoutMs;
 
 void resetRobotState();
+
+// ── Bundled files (defaults, firmware, translations) ─────────
+// The CLI carries its own copy of src/config.json, the three firmwares and the
+// translations (Qt resources), so an installed zowi_cli works from any folder. A file
+// of the same relative path in the current folder (a source tree) wins over it.
+
+// The program's defaults: src/config.json in the current folder, else the built-in copy.
+zowi::ConfigStore compiledConfig();
+// compiledConfig() with the system, environment and user layers applied.
+zowi::ConfigStore effectiveConfig();
+// "folder" when the defaults come from src/config.json in the current folder, else "built-in".
+std::string compiledConfigSource();
+// True when `relativePath` (e.g. "i18n/zowi_es_ES.json", "src/firmware/ZOWI_BASE_v2.hex")
+// is in the current folder or built in.
+bool bundledFileAvailable(const std::string &relativePath);
+// The firmware file to upload. `requested` itself when it exists on disk. For one of the
+// three bundled firmwares that is not on disk: a temporary copy of the built-in one, whose
+// path also goes to `tempCopy` (the caller removes it). Empty when nothing is found.
+std::string firmwareFileFor(const std::string &requested, std::string &tempCopy);
 
 // Milliseconds since the last data chunk from the robot in this run, or -1 when none came.
 long long millisSinceLastRobotData();

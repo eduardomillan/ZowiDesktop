@@ -1,0 +1,76 @@
+#!/bin/sh
+# AppRun of the Zowi Desktop AppImage (linuxdeploy --custom-apprun).
+# Starts the app, or the command line (zowi_cli) when asked for it:
+#   ./ZowiDesktop-x86_64.AppImage cli status     # first argument "cli"
+#   ./ZowiDesktop-x86_64.AppImage cli-link       # (re)create the shortcut command, see below
+#   zowi_cli_img status                          # started through the shortcut
+# The first time "cli" is used from a terminal, it offers to create a shortcut command
+# (a link in ~/.local/bin, suggested name zowi_cli_img). The answer is remembered in
+# ~/.config/ZowiDesktop/appimage_link ("declined" or the link name); "cli-link" asks again.
+# The AppImage runtime sets APPDIR (the mounted image), APPIMAGE (its file) and ARGV0.
+HERE="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
+STATE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/ZowiDesktop"
+STATE_FILE="$STATE_DIR/appimage_link"
+LINK_DIR="$HOME/.local/bin"
+SUGGESTED="zowi_cli_img"
+
+# Started through a link whose name begins with zowi_cli: run the command line.
+case "$(basename "${ARGV0:-$0}")" in
+    zowi_cli*) exec "$HERE/usr/bin/zowi_cli" "$@" ;;
+esac
+
+offer_link() {
+    if [ -z "$APPIMAGE" ]; then
+        echo "Cannot create the shortcut: the AppImage file is not known (APPIMAGE is not set)."
+        return 1
+    fi
+    echo "Zowi command line from this AppImage."
+    echo "A shortcut command lets you type '$SUGGESTED status' instead of the long AppImage path."
+    printf "Create a shortcut in %s? [Y/n] " "$LINK_DIR"
+    read -r answer
+    case "$answer" in
+        [nN]*) mkdir -p "$STATE_DIR" && echo declined > "$STATE_FILE"
+               echo "OK. Ask again any time with: $APPIMAGE cli-link"
+               return 0 ;;
+    esac
+    printf "Name of the command [%s] (it must begin with zowi_cli): " "$SUGGESTED"
+    read -r name
+    [ -z "$name" ] && name="$SUGGESTED"
+    case "$name" in
+        zowi_cli*) ;;
+        *) echo "The name must begin with zowi_cli. Nothing created."; return 1 ;;
+    esac
+    case "$name" in */*) echo "The name cannot contain '/'. Nothing created."; return 1 ;; esac
+    target="$LINK_DIR/$name"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+        if [ "$(readlink -f "$target")" != "$(readlink -f "$APPIMAGE")" ]; then
+            printf "%s already exists. Replace it? [y/N] " "$target"
+            read -r replace
+            case "$replace" in [yY]*) ;; *) echo "Nothing changed."; return 1 ;; esac
+        fi
+    fi
+    mkdir -p "$LINK_DIR" && ln -sf "$APPIMAGE" "$target" || { echo "Could not create $target."; return 1; }
+    mkdir -p "$STATE_DIR" && echo "$name" > "$STATE_FILE"
+    echo "Created $target -> $APPIMAGE"
+    case ":$PATH:" in
+        *":$LINK_DIR:"*) ;;
+        *) echo "Note: $LINK_DIR is not in your PATH; add it, or open a new terminal if you just created it." ;;
+    esac
+    echo "If you move the AppImage, run 'cli-link' again."
+}
+
+if [ "$1" = "cli-link" ]; then
+    offer_link
+    exit $?
+fi
+
+if [ "$1" = "cli" ]; then
+    shift
+    # First use from a terminal: offer the shortcut once.
+    if [ -t 0 ] && [ -t 1 ] && [ ! -f "$STATE_FILE" ]; then
+        offer_link
+        echo
+    fi
+    exec "$HERE/usr/bin/zowi_cli" "$@"
+fi
+exec "$HERE/usr/bin/ZowiDesktop" "$@"

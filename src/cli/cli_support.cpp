@@ -3,6 +3,7 @@
 // daily logs. Read only; the zip is the only file it writes.
 
 #include "cli_commands.h"
+#include "cli_state.h"
 
 #include <zowi/app_logs.h>
 #include <zowi/config_store.h>
@@ -71,8 +72,7 @@ int runSupportBundle(const SupportArgs &a)
     zip.addFile("doctor.txt", zowi::diagnostics::formatText(checks));
     zip.addFile("doctor.json", zowi::diagnostics::toJson(checks) + "\n");
 
-    zowi::ConfigStore store("src/config.json");
-    store.applyOverrides();
+    zowi::ConfigStore store = effectiveConfig();
     zip.addFile("config-sources.txt", configSourcesText(store));
 
     // The daily logs of the last N days: ZowiCLI-DATE.log and ZowiDesktop-DATE.log.

@@ -6,6 +6,7 @@ usage() {
 Usage: $(basename "$0")
 
 Build the Linux AppImage for the current VERSION and place it in dist/.
+It also carries the command line: "<AppImage> cli <command>", or a link named zowi_cli.
 
 Environment:
   QT_ROOT_DIR    Qt 6 installation path (default: /home/eduardo/Qt/6.5.2/gcc_64)
@@ -181,8 +182,12 @@ export QML_SOURCES_PATHS="$PROJECT_ROOT/src/views"
 export EXTRA_QT_MODULES="qml;quick"
 export LD_LIBRARY_PATH="$QT_ROOT_DIR/lib:$QT_ROOT_DIR/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH"
 
+# zowi_cli is deployed too (its own libraries and rpath), and the custom AppRun starts it
+# with "cli" as the first argument or through a link named zowi_cli (packaging/linux/AppRun).
 "$TOOLS_DIR/linuxdeploy-x86_64.AppImage" \
     --appdir "$APPDIR" \
+    --executable "$APPDIR/usr/bin/zowi_cli" \
+    --custom-apprun "$PROJECT_ROOT/packaging/linux/AppRun" \
     --plugin qt \
     --desktop-file "$APPDIR/usr/share/applications/zowi-desktop.desktop" \
     --icon-file "$APPDIR/zowi-desktop.png" \

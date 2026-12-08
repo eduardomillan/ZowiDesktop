@@ -5,7 +5,8 @@
 Grab the latest `ZowiDesktop-*.AppImage` or `zowi-desktop_*.deb` from the
 [Releases](https://github.com/eduardomillan/ZowiDesktop/releases) page.
 
-- **AppImage**: `chmod +x ZowiDesktop-*.AppImage && ./ZowiDesktop-*.AppImage`
+- **AppImage**: `chmod +x ZowiDesktop-*.AppImage && ./ZowiDesktop-*.AppImage`. The command
+  line comes inside: `./ZowiDesktop-*.AppImage cli --help` (the first time it offers a shortcut command; see the CLI guide).
 - **Debian / LliureX / Ubuntu**: choose the Jammy or Noble `.deb` for your
   system, configure the EduTicTac repository below for its Qt compatibility
   package, then run `sudo apt install ./zowi-desktop_*.deb`.

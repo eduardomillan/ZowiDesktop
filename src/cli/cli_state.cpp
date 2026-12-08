@@ -9,6 +9,9 @@
 #include <iostream>
 #include <mutex>
 #include <QDebug>
+#include <QDir>
+#include <QFile>
+#include <QTemporaryFile>
 #include <QString>
 #include <zowi/message_parser.h>
 #include <zowi/protocol.h>
@@ -81,11 +84,79 @@ void resetRobotState()
     g_finalAck = false;
 }
 
+// Built-in path of a bundled file (Qt resources of app.qrc and i18n.qrc).
+static QString builtInPathFor(const std::string &relativePath)
+{
+    const QString rel = QString::fromStdString(relativePath);
+    if (rel.startsWith(QStringLiteral("src/firmware/")))
+        return QStringLiteral(":/firmware/") + rel.mid(13);
+    return QStringLiteral(":/") + rel;  // src/config.json, i18n/<file>
+}
+
+static std::string readBuiltIn(const std::string &relativePath)
+{
+    QFile file(builtInPathFor(relativePath));
+    if (!file.open(QIODevice::ReadOnly)) return std::string();
+    return file.readAll().toStdString();
+}
+
+std::string compiledConfigSource()
+{
+    std::error_code ec;
+    return std::filesystem::exists("src/config.json", ec) ? "folder" : "built-in";
+}
+
+zowi::ConfigStore compiledConfig()
+{
+    if (compiledConfigSource() == "folder") return zowi::ConfigStore("src/config.json");
+    zowi::ConfigStore store;
+    const std::string json = readBuiltIn("src/config.json");
+    if (!json.empty()) store.loadFromString(json);
+    return store;
+}
+
+zowi::ConfigStore effectiveConfig()
+{
+    zowi::ConfigStore store = compiledConfig();
+    store.applyOverrides();
+    return store;
+}
+
+bool bundledFileAvailable(const std::string &relativePath)
+{
+    std::error_code ec;
+    return std::filesystem::exists(relativePath, ec) || QFile::exists(builtInPathFor(relativePath));
+}
+
+std::string firmwareFileFor(const std::string &requested, std::string &tempCopy)
+{
+    tempCopy.clear();
+    std::error_code ec;
+    if (std::filesystem::exists(requested, ec)) return requested;
+    const bool bundled = requested == kFactoryFirmwarePath || requested == kAlarmFirmwarePath
+                         || requested == kAdivinawiFirmwarePath;
+    if (!bundled) return std::string();
+    const std::string data = readBuiltIn(requested);
+    if (data.empty()) return std::string();
+    QTemporaryFile tmp(QDir::tempPath() + QStringLiteral("/zowi_cli-XXXXXX.hex"));
+    tmp.setAutoRemove(false);
+    if (!tmp.open()) return std::string();
+    const bool written = tmp.write(data.data(), static_cast<qint64>(data.size()))
+                         == static_cast<qint64>(data.size());
+    tmp.close();
+    tempCopy = tmp.fileName().toStdString();
+    if (!written) {
+        std::filesystem::remove(tempCopy, ec);
+        tempCopy.clear();
+        return std::string();
+    }
+    return tempCopy;
+}
+
 float lowBatteryThreshold()
 {
     static const float value = [] {
-        zowi::ConfigStore config("src/config.json");
-        config.applyOverrides();
+        zowi::ConfigStore config = effectiveConfig();
         try {
             const float v = std::stof(config.get("low_battery_threshold"));
             if (v > 0.0f && v <= 100.0f) return v;
@@ -98,8 +169,7 @@ float lowBatteryThreshold()
 
 void loadLogLevel()
 {
-    zowi::ConfigStore config("src/config.json");
-    config.applyOverrides();
+    zowi::ConfigStore config = effectiveConfig();
     g_debugLog = (config.get("log_level") == "debug");
     s_logFileSeverity = zowi::severityFromLogLevel(config.get("log_level"));
 }

@@ -1,5 +1,7 @@
 # src/cli/CMakeLists.txt
-qt6_add_resources(CLI_I18N_RC ${CMAKE_SOURCE_DIR}/i18n.qrc OPTIONS --no-zstd)
+# Built in: the translations, and app.qrc (src/config.json and the three firmwares), so an
+# installed zowi_cli works from any folder. Files in the current folder win (see cli_state.h).
+qt6_add_resources(CLI_I18N_RC ${CMAKE_SOURCE_DIR}/i18n.qrc ${CMAKE_SOURCE_DIR}/app.qrc OPTIONS --no-zstd)
 add_executable(zowi_cli
     main.cpp
     cli_state.cpp

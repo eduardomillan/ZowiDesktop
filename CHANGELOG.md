@@ -14,7 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Closing the window asks first.** Pressing the window's X button asks whether you want to leave the app, so it
   is not closed by mistake. During a game the usual game warning appears instead.
 
+- **`zowi_cli` from the AppImage.** The AppImage now starts the command line too: `./ZowiDesktop-….AppImage cli
+  status`. The first time, it offers to create a shortcut command (`zowi_cli_img`, or the name you choose); `cli-link` asks again.
+
 ### Fixed
+- **An installed `zowi_cli` works from any folder.** It carries its own default settings and firmwares, so
+  `restore`, `alarm` and `adivinawi` no longer need `-f` outside the project folder, and `doctor` no longer warns
+  about missing files.
 - **Notices after pressing a key last their normal time.** After using the keyboard control, notices such as an
   unlocked achievement or a low battery disappeared too fast.
 - **A robot name with unusual characters no longer breaks saving.** If the robot sends a name that is not valid

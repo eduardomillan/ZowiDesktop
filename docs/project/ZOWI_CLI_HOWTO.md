@@ -42,18 +42,28 @@ The `zowi_cli` tool provides terminal access to Zowi Desktop's core functionalit
 
 ## Before you start
 
-**Where it is.**
+**How to start it.** It depends on how Zowi Desktop was installed:
 
-| How Zowi Desktop was installed | Command |
-|--------------------------------|---------|
-| `.deb` package (LliureX, Ubuntu) | `zowi_cli` |
-| Built from the source code | `build/src/cli/zowi_cli` (or `./cli.sh <command>`, which also builds it) |
-| Windows (zip or installer) | `zowi_cli.exe`, next to `ZowiDesktop.exe` |
+| Installed with | How to run `zowi_cli` |
+|----------------|-----------------------|
+| `.deb` package (LliureX, Ubuntu) | `zowi_cli <command>`: a system command, from any folder |
+| AppImage | `./ZowiDesktop-<version>-x86_64.AppImage cli <command>`; the first time, from a terminal, it offers a shortcut command (see below) |
+| Windows (zip or installer) | `zowi_cli.exe <command>`, in the folder of `ZowiDesktop.exe` (or with its full path) |
+| Source code | `./cli.sh <command>` from the project folder (builds it first), or `build/src/cli/zowi_cli` |
 
-**Run it from the ZowiDesktop folder.** The CLI reads its default settings
-(`src/config.json`), the bundled firmware (`src/firmware/`) and the translations from
-the folder you run it in. Outside that folder, `doctor` reports it and the firmware
-commands need `--firmware <file>`.
+**Any folder works.** `zowi_cli` carries its default settings, the three bundled
+firmwares and the translations inside, so it does not matter where you run it. In the
+project's source folder, the files there (`src/config.json`, `src/firmware/`, `i18n/`)
+are used instead, so a change to them is seen without rebuilding. `config sources`
+shows which defaults are in use.
+
+**AppImage shortcut.** The first time you use `cli` from a terminal, the AppImage offers to
+create a link in `~/.local/bin` (suggested name `zowi_cli_img`, you can type another; it must
+begin with `zowi_cli`), so you can type `zowi_cli_img status`. Your answer is remembered in
+`~/.config/ZowiDesktop/appimage_link`. To ask again (for example after moving the AppImage),
+run `./ZowiDesktop-<version>-x86_64.AppImage cli-link`. Flashing
+firmware with `--backend serial` is not possible from the AppImage (it cannot get the
+`cap_net_admin` capability); Bluetooth and USB, including firmware installation, work.
 
 **Close the app first** when you use a command that talks to the robot. Only one program
 can hold the Bluetooth or USB link at a time.
@@ -344,7 +354,7 @@ Layers, highest priority first:
   system       /etc/ZowiDesktop/config.json  not found
   environment  ZOWI_<KEY>  off (allow_environment_config is false)
   user         /home/you/.config/ZowiDesktop/config.json  off (allow_user_config is false)
-  default      src/config.json (compiled)
+  default      built into zowi_cli
 
 KEY                 ORIGIN       VALUE
 know_more           default      https://eduardomillan.github.io/ZowiDesktop
@@ -461,7 +471,7 @@ warnings, `2` at least one check fails.
 | Bluetooth | `bluetooth.flashing` | The CLI binary has `cap_net_admin`, so it can flash over Bluetooth without sudo |
 | USB | `usb.ports` | Serial ports (`/dev/ttyUSB*`, `/dev/ttyACM*`) found |
 | USB | `usb.access` | The ports can be opened, and the user is in the `dialout` group |
-| Config | `config.compiled` | `src/config.json` can be read (run the command from the ZowiDesktop folder) |
+| Config | `config.compiled` | The program's defaults can be read (built into `zowi_cli`, or `src/config.json` in a source folder) |
 | Config | `config.layers` | Which layer files are in effect, and values set by a switched-off layer that have no effect |
 | Config | `config.values` | `log_level` and `low_battery_threshold` have allowed values |
 | Data | `data.session`, `data.ranking`, `data.achievements` | The file is valid JSON and can be written. A file that does not exist yet is fine |
@@ -700,7 +710,7 @@ zowi_cli rename MiZowi
 
 Restore Zowi's original factory firmware and built-in behaviors. This is useful after loading custom firmware such as Alarm/Guardian or Rock-Paper-Scissors variants.
 
-By default, the CLI uploads the bundled factory firmware file:
+By default, the CLI uploads the bundled factory firmware (built into `zowi_cli`; in a source folder, this file):
 
 ```text
 src/firmware/ZOWI_BASE_v2.hex
@@ -862,7 +872,7 @@ zowi_cli restore -t 15
 
 Install the Robot Alarm firmware (project "Robot Alarma") on the paired Zowi. This is one of the custom firmware variants that the factory restore can revert.
 
-By default, the CLI uploads the bundled alarm firmware file:
+By default, the CLI uploads the bundled alarm firmware (built into `zowi_cli`; in a source folder, this file):
 
 ```text
 src/firmware/ZOWI_Alarm_v2.hex
@@ -920,7 +930,7 @@ zowi_cli alarm -t 15
 
 Install the Adivinawi game firmware (project "Adivinawi") on the paired Zowi. Like Alarm, this is one of the custom firmware variants that the factory restore can revert.
 
-By default, the CLI uploads the bundled Adivinawi firmware file:
+By default, the CLI uploads the bundled Adivinawi firmware (built into `zowi_cli`; in a source folder, this file):
 
 ```text
 src/firmware/ZOWI_Adivinawi_v2.hex

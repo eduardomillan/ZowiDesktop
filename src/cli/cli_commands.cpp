@@ -333,7 +333,9 @@ std::string configSourcesText(const zowi::ConfigStore &store)
     out << "  user         " << layers.userPath << "  "
               << (!layers.userFound ? "not found" : layers.userAllowed ? "on" : "off (allow_user_config is false)")
               << std::endl;
-    out << "  default      src/config.json (compiled)" << std::endl;
+    out << "  default      "
+        << (compiledConfigSource() == "folder" ? "src/config.json (this folder)" : "built into zowi_cli")
+        << std::endl;
 
     out << std::endl;
     const auto keys = store.keys();
@@ -360,8 +362,7 @@ std::string configSourcesText(const zowi::ConfigStore &store)
 
 int runConfig(const ConfigArgs &a)
 {
-    zowi::ConfigStore store("src/config.json");
-    store.applyOverrides();
+    zowi::ConfigStore store = effectiveConfig();
 
     if (a.sources) {
         std::cout << configSourcesText(store);
@@ -478,8 +479,7 @@ std::vector<zowi::DeviceInfo> scanForZowiRobots(QCoreApplication &qtApp, int sec
     zowi::QtBluetoothBackend bt;
 #endif
 
-    zowi::ConfigStore config("src/config.json");
-    config.applyOverrides();
+    zowi::ConfigStore config = effectiveConfig();
     const std::string macPrefix = config.get("zowi_mac_prefix");
 
     std::mutex foundMutex;
@@ -776,6 +776,21 @@ int runRename(int argc, char **argv, const RenameArgs &a)
 // connects, installs the firmware and releases any bound RFCOMM TTY.
 int runFirmware(int argc, char **argv, const FirmwareArgs &a, const std::string &actionLabel)
 {
+    // The firmware file: the one given, or the bundled one (from this folder or built in).
+    std::string tempCopy;
+    const std::string firmwarePath = firmwareFileFor(a.firmwarePath, tempCopy);
+    if (firmwarePath.empty()) {
+        std::cerr << "Error: firmware file not found: " << a.firmwarePath << std::endl;
+        return 1;
+    }
+    struct RemoveTempCopy {
+        std::string path;
+        ~RemoveTempCopy() { std::error_code ec; if (!path.empty()) std::filesystem::remove(path, ec); }
+    } removeTempCopy{tempCopy};
+    if (!tempCopy.empty())
+        std::cout << "Using the firmware built into zowi_cli ("
+                  << std::filesystem::path(a.firmwarePath).filename().string() << ")." << std::endl;
+
     QCoreApplication qtApp(argc, argv);
     zowi::SessionStore session("ZowiDesktop", "ZowiApp");
     zowi::FirmwareInstaller installer;
@@ -838,7 +853,7 @@ int runFirmware(int argc, char **argv, const FirmwareArgs &a, const std::string 
                                                 session,
                                                 installer,
                                                 actionLabel,
-                                                a.firmwarePath,
+                                                firmwarePath,
                                                 a.batteryTimeout,
                                                 a.timeout,
                                                 a.forceLowBattery,

@@ -151,8 +151,8 @@ std::vector<Check> configChecks(const ConfigFacts &cfg)
     std::vector<Check> out;
     if (!cfg.compiledReadable) {
         out.push_back(make("config.compiled", "Config", Level::Fail,
-                           "The program's defaults (src/config.json) cannot be read",
-                           "Run zowi_cli from the ZowiDesktop folder: it reads src/config.json from the current folder."));
+                           "The program's defaults (config.json) cannot be read",
+                           "Reinstall ZowiDesktop. In a source folder, check that src/config.json is valid JSON."));
     } else {
         out.push_back(make("config.compiled", "Config", Level::Ok, "src/config.json readable"));
     }
@@ -219,7 +219,7 @@ std::vector<Check> dataChecks(const DataFacts &data)
     } else {
         out.push_back(make("data.assets", "Data", Level::Warn,
                            "Not found: " + join(data.missingAssets),
-                           "Run zowi_cli from the ZowiDesktop folder, or reinstall ZowiDesktop."));
+                           "Reinstall ZowiDesktop."));
     }
     return out;
 }
