@@ -75,7 +75,7 @@ To build with **Qt 5** instead of Qt 6:
 
 ## Running
 
-`./dev.sh` is the development loop: it clears the QML disk cache, rebuilds the GUI and
+`./gui.sh` is the development loop: it clears the QML disk cache, rebuilds the GUI and
 runs it. Use it after changing QML, because a rebuild with the same version can keep
 running the old QML otherwise.
 

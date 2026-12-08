@@ -3,7 +3,7 @@
 # with the arguments given, e.g.  ./cli.sh session list   or   ./cli.sh --help
 # Without arguments it only builds.
 # Options for build.sh go in CLI_BUILD_ARGS, e.g.  CLI_BUILD_ARGS="--clean -5" ./cli.sh status
-# The QML cache is only used by the GUI, but it is cleared here too, as dev.sh does.
+# The QML cache is only used by the GUI, but it is cleared here too, as gui.sh does.
 set -euo pipefail
 
 cd "$(dirname "$0")"
