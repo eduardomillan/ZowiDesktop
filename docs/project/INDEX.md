@@ -25,6 +25,7 @@ in English.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | High-level design: **API + CLI + Frontend** layout, layers (`zowi_core`, backends, GUI controllers, CLI), build targets, data flow, dependencies, QML navigation/hot-reload, testing, and the evolution from the original MVVM design. |
 | [UPGRADING_TO_QT6.md](UPGRADING_TO_QT6.md) | The migration notes from Qt 5.15 to Qt 6.5.2, including API changes and dependency changes. |
 | [DOWNGRADING_TO_QT5.md](DOWNGRADING_TO_QT5.md) | Building with Qt 5.15 instead of Qt 6.5: dependency swap and the changes required in the GUI and Bluetooth backend. |
+| [CONNECTION_CONTROLLER.md](CONNECTION_CONTROLLER.md) | The Qt-free robot connection orchestration (`zowi::ConnectionController`) shared by the desktop GUI and the Android app: interfaces the host provides, threading, firmware restore, JNI notes, tests. |
 | [TRANSPORT_HOWTO.md](TRANSPORT_HOWTO.md) | Transport management (Bluetooth SPP / USB serial): situation state machine, registration flows, re-registration behavior, test checklist, persistence keys, UI integration, and CLI integration. |
 | [FIRMWARE_HOWTO.md](FIRMWARE_HOWTO.md) | How firmware upload works: bootloader protocol implemented in-app (STK500v1/Optiboot and raw-HEX modes), no PlatformIO/avrdude, over Bluetooth — plus what is needed for full USB support. |
 | [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md) | User guide for `zowi_cli`: every subcommand (connect/session/config/translate/firmware/ports/behaviours…), examples, hardware notes and privileges. |

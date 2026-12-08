@@ -356,7 +356,8 @@ Over USB, `control`, `calibrate`, `rename`, `shell` and the one-shot commands (`
 | Availability, selection, hotplug and recovery rules | `src/core/include/zowi/transport_manager.h` / `.cpp` |
 | USB identification probe | `src/core/include/zowi/usb_probe.h` / `.cpp` |
 | Link, identity and low-battery logic | `src/core/include/zowi/robot_link.h` / `.cpp` |
-| RobotController (Qt facade over the core classes) | `src/gui/controllers/RobotController.h` / `.cpp` |
+| ConnectionController (the orchestration, Qt-free; see [CONNECTION_CONTROLLER.md](CONNECTION_CONTROLLER.md)) | `src/core/include/zowi/connection_controller.h`, `src/core/src/connection_controller.cpp` |
+| RobotController (Qt facade over `ConnectionController`) | `src/gui/controllers/RobotController.h` / `.cpp` |
 | Bluetooth backend (Qt/BlueZ) | `src/backends/bt_qt/` |
 | USB serial backend (POSIX) | `src/backends/bt_serial/` |
 | USB serial backend (Win32) | `src/backends/bt_serial_win/` |

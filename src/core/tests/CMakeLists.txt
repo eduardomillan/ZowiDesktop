@@ -35,6 +35,10 @@ add_executable(test_shell_history test_shell_history.cpp)
 target_link_libraries(test_shell_history PRIVATE Zowi::core)
 add_test(NAME test_shell_history COMMAND test_shell_history)
 
+add_executable(test_connection_controller test_connection_controller.cpp)
+target_link_libraries(test_connection_controller PRIVATE Zowi::core)
+add_test(NAME test_connection_controller COMMAND test_connection_controller)
+
 add_executable(test_translation_engine test_translation_engine.cpp)
 target_link_libraries(test_translation_engine PRIVATE Zowi::core)
 add_test(NAME test_translation_engine COMMAND test_translation_engine)

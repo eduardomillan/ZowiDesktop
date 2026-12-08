@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **The robot connection is now shared with the Android app.** The way the app finds, connects to and updates
+  Zowi moved to the common part of the program, so the desktop and Android apps behave the same. Nothing changes
+  in how you use it.
+
 ### Added
 - **`zowi_cli shell` remembers the commands of the session.** The up and down arrows bring back the commands you
   typed before, like in a terminal. `Ctrl-U` clears the line and `Ctrl-D` closes the shell. Not on Windows yet.

@@ -89,6 +89,7 @@ One executable per file in `src/core/tests/`, registered in
 | `test_robot_link` | `RobotLink`: identity polling, parsing, low battery, USB identity check, pause, disconnect, with a fake backend and a virtual clock |
 | `test_transport_manager` | Transport availability, Auto/registered/explicit selection, hotplug (port vanishes / returns), recovery after a connect timeout, the registered transport never migrating |
 | `test_usb_probe` | USB identity probe with fake serial backends and a virtual clock: request cadence, per-port timeout, next port, legacy reply, unopenable ports, cancel |
+| `test_connection_controller` | `ConnectionController` with a fake platform, fake backends and a virtual clock: connect / disconnect, timeout to Demo and silent retry, USB hotplug and identity check, low battery once, pause during the firmware restore, Standby, `stateJson()` |
 | `test_firmware_restore` | The restore sequence with a virtual clock: battery wait (2 s), low-battery confirm / cancel, a battery already acknowledged by the Settings dialog skipping both, USB bootloader entry (+300 ms) and Bluetooth reconnect (800 ms, up to 10 s, 300 ms settle), failed upload, one restore at a time, cancel |
 | `test_movement_sequencer` | Movement sequences |
 | `test_calibration_session` | Calibration session state |

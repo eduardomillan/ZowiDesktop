@@ -7,6 +7,7 @@ add_library(zowi_core STATIC
     src/update_check.cpp
     src/zip_writer.cpp
     src/shell_history.cpp
+    src/connection_controller.cpp
     src/translation_engine.cpp
     src/robot_commands.cpp
     src/calibration_session.cpp
@@ -39,8 +40,10 @@ target_include_directories(zowi_core
 )
 
 target_compile_features(zowi_core PUBLIC cxx_std_20)
+# zowi_firmware (pure C++, no Qt, no dependency on core): the connection controller
+# owns the firmware installer used by the restore sequence.
 target_link_libraries(zowi_core
-    PUBLIC nlohmann_json::nlohmann_json
+    PUBLIC nlohmann_json::nlohmann_json zowi_firmware
 )
 
 # Core is framework-free (no Qt): used by the CLI, the GUI and, potentially,

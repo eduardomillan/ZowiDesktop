@@ -79,6 +79,7 @@ Core business logic. Zero Qt dependency. Testable on any platform.
 | `ranking_online.h` | Parsing/validation of the public world ranking JSON (no network code) |
 | `transport_constants.h` | `usb` / `bt` transport identifiers stored in the session |
 | `BluetoothApi` | Abstract Bluetooth/transport interface (std::function callbacks) |
+| `ConnectionController` | The robot connection orchestration (backends, link, transports, USB probe, firmware restore, situation, registration), shared by the GUI facade `RobotController` and the Android app; host services through `ConnectionPlatform`, `RegistrationStore` and `ConnectionListener` (see `CONNECTION_CONTROLLER.md`) |
 
 ### zowi_bt_qt (Qt Bluetooth backend)
 

@@ -52,8 +52,8 @@ public:
     bool init() override { return true; }
     void startDiscovery() override {}
     void stopDiscovery() override {}
-    bool connect(const std::string &address) override { connectedTo = address; return openOk; }
-    void disconnect() override { connected = false; }
+    bool connect(const std::string &address) override { ++connectCalls; connectedTo = address; return openOk; }
+    void disconnect() override { ++disconnectCalls; connected = false; }
     bool send(const std::string &d) override { sent.push_back(d); return true; }
     bool isConnected() const override { return connected; }
     std::string lastError() const override { return {}; }
@@ -65,6 +65,11 @@ public:
     std::vector<std::string> sent;
     // Test hook: pretend the robot sent `data`.
     void inject(const std::string &data) { if (m_onData) m_onData(data); }
+    // Test hook: the link went up or down (as a real backend reports it).
+    void emitConnected(bool c) { connected = c; if (m_onConnect) m_onConnect(c); }
+    void emitError(const std::string &message) { if (m_onError) m_onError(message); }
+    int connectCalls = 0;
+    int disconnectCalls = 0;
 };
 
 

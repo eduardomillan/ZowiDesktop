@@ -1,55 +1,30 @@
 #pragma once
 
-#include <cmath>
-
-#include <QElapsedTimer>
 #include <QObject>
+#include <QString>
 #include <QStringList>
-#include <QTimer>
 #include <memory>
-#include <string>
-#include <vector>
-#include <atomic>
-#include <zowi/bluetooth_api.h>
-#include <zowi/connection_rules.h>
-#include <zowi/firmware_restore.h>
-#include <zowi/robot_link.h>
-#include <zowi/transport_manager.h>
-#include <zowi/usb_probe.h>
-#include <zowi/firmware_installer.h>
+#include <zowi/connection_controller.h>
 
 class SessionController;
 class QtScheduler;
+class DesktopConnectionPlatform;
+class SessionRegistration;
 
 // Robot connection controller: the Qt facade that QML sees as `Robot`. Despite its
 // historical name it is transport agnostic (Bluetooth SPP or a USB/serial TTY).
 //
-// The connection logic itself is Qt-free and lives in src/core, unit-tested with
-// fakes and a virtual clock (see docs/project/TESTING.md):
-//   - zowi::RobotLink        identity polling, parsing, name/appId/battery, low battery,
-//                            USB identity check
-//   - zowi::TransportManager availability, selection, hotplug and recovery rules
-//   - zowi::UsbProbe         non-blocking USB identification of the robot
-//   - zowi::FirmwareRestore  restore / install sequence
-//   - zowi::computeSituation, LowBatteryRule, ConnectTimeout (connection_rules.h)
-// This class only keeps what needs Qt or the OS: the properties and signals QML
-// binds to, the QTimer-backed Scheduler, the Bluetooth / serial backends, the
-// Bluetooth-adapter probe thread, the qrc -> temp-file copy and the blocking
-// STK500 upload call. The transport is not chosen by the user: the registered
-// Zowi's transport (`activeZowiTransport`) wins and changing it requires
-// forgetting the Zowi. See docs/project/TRANSPORT_HOWTO.md for the design and
-// .local/ROBOT_CONTROLLER_REFACTOR.md for the refactor.
+// The connection itself is Qt-free and lives in src/core as zowi::ConnectionController
+// (connection_controller.h), which orchestrates RobotLink, TransportManager, UsbProbe,
+// FirmwareRestore and the connection rules; it is shared with the Android app and
+// unit-tested with fakes and a virtual clock. This class only keeps what needs Qt or
+// the OS: the properties and signals QML binds to, the QTimer-backed Scheduler, the
+// platform services (concrete Bluetooth / serial backends, the Bluetooth-adapter probe
+// thread, queued delivery of backend callbacks to the GUI thread), the qrc -> temp-file
+// copy of the firmware and the translated texts. See docs/project/CONNECTION_CONTROLLER.md
+// and docs/project/TRANSPORT_HOWTO.md.
 
-// Result carrier for the background Bluetooth-adapter probe (see
-// RobotController::pollTransports). Shared with the worker thread so a probe
-// that is still running when the controller is destroyed can finish safely
-// without touching a destroyed instance.
-struct BtCheckState {
-    std::atomic<bool> result{false};
-    std::atomic<bool> done{false};
-};
-
-class RobotController : public QObject
+class RobotController : public QObject, private zowi::ConnectionListener
 {
     Q_OBJECT
 public:
@@ -141,11 +116,11 @@ public:
     int situationTransportLost() const { return TransportLost; }
     int situationStandby() const { return Standby; }
 
-    bool startupConnect() const { return m_startupConnect; }
+    bool startupConnect() const;
     void setStartupConnect(bool on);
     // The user pressed Disconnect: drops the link and waits in Standby until Connect.
     Q_INVOKABLE void userDisconnect();
-    bool startupConnectLocked() const { return m_startupConnectLocked; }
+    bool startupConnectLocked() const;
     // Called once from main.cpp: resolves startup_connect (system file > saved
     // choice > config) and, when it is off, leaves the app in Standby.
     void configureStartup(bool definedBySystem, bool configValue);
@@ -154,8 +129,8 @@ public:
     bool isBluetoothAvailable() const;
     bool isUsbAvailable() const;
     bool isUsbZowiConfirmed() const;
-    bool usbMismatch() const { return m_usbMismatch; }
-    QString usbMismatchName() const { return m_usbMismatchName; }
+    bool usbMismatch() const;
+    QString usbMismatchName() const;
     Q_INVOKABLE void clearUsbMismatch();
     int transport() const;
     int activeTransport() const;
@@ -166,11 +141,11 @@ public:
     QString deviceAddress() const;
     QString appId() const;
     int battery() const;
-    int lowBatteryThreshold() const { return static_cast<int>(std::lround(m_link->lowBatteryThreshold())); }
+    int lowBatteryThreshold() const;
     // True when the robot reported a level and it is below the threshold.
-    bool isBatteryLow() const { return m_link->isBatteryLow(); }
-    bool isRestoring() const { return m_restoring; }
-    bool isAwaitingBatteryConfirm() const { return m_restore && m_restore->awaitingConfirm(); }
+    bool isBatteryLow() const;
+    bool isRestoring() const;
+    bool isAwaitingBatteryConfirm() const;
 
     Q_INVOKABLE void setTransportPreference(int transport);
 
@@ -190,7 +165,7 @@ public:
 
     // Share the session controller so transport persistence goes through the
     // same store the UI reads (and that emits sessionChanged for the DEV view).
-    void setSessionController(SessionController *session) { m_session = session; }
+    void setSessionController(SessionController *session);
 
     Q_INVOKABLE void startScan();
     Q_INVOKABLE void stopScan();
@@ -238,115 +213,46 @@ signals:
     void situationChanged();
 
 private:
-    void wireLink();
-    void setConnecting(bool value);
-    // Fired when a connection attempt outlives connect_timeout (config.json):
-    // cancels the attempt and drops the situation into Demo instead of hanging
-    // on "Connecting..." forever.
-    void onConnectTimeout();
+    // zowi::ConnectionListener: the core's events become the Qt signals above.
+    void onConnectedChanged(bool connected) override;
+    void onConnectingChanged() override;
+    void onScanningChanged() override;
+    void onScanFinished() override;
+    void onDeviceDiscovered(const std::string &name, const std::string &address) override;
+    void onDeviceChanged() override;
+    void onAppIdChanged() override;
+    void onBatteryChanged() override;
+    void onLowBattery(int level) override;
+    void onDataReceived(const std::string &data) override;
+    void onSoftwareAck() override;
+    void onFinalAck() override;
+    void onError(zowi::ConnectionError code, const std::string &detail) override;
+    void onUsbIdentityMismatch() override;
+    void onUsbMismatchChanged() override;
+    void onUnpairFinished(bool success, const std::string &message) override;
+    void onTransportPreferenceChanged() override;
+    void onActiveTransportChanged() override;
+    void onTransportsChanged() override;
+    void onBothTransportsAvailable() override;
+    void onSituationChanged() override;
+    void onStartupConnectChanged() override;
+    void onRestoringChanged() override;
+    void onAwaitingBatteryConfirmChanged() override;
+    void onRestoreStarted() override;
+    void onRestoreProgress(int percent, int written, int total) override;
+    void onRestoreBatteryLow(float level) override;
+    void onRestoreFinished(bool success, zowi::RestoreResult result, const std::string &detail) override;
+    void onLog(zowi::LogLevel level, const std::string &text) override;
 
-    // Backend management.
-    void useBluetoothBackend();
-    void useSerialBackend();
-    void wireBackend();
-    void setActiveTransport(Transport t);
+    QtScheduler *m_scheduler = nullptr;
+    SessionController *m_session = nullptr;
+    // Declared before the core so the core is destroyed first.
+    std::unique_ptr<DesktopConnectionPlatform> m_platform;
+    std::unique_ptr<SessionRegistration> m_store;
+    std::unique_ptr<zowi::ConnectionController> m_core;
 
-    // Situation state machine helpers. computeSituation() derives the current
-    // Situation from availability + registration + connection; maybeEmitSituation()
-    // recomputes and emits situationChanged() only when it actually changed.
-    Situation computeSituation() const;
-    void maybeEmitSituation();
-    // Persist the transport the active Zowi was registered with (bt/usb) so the
-    // transport stays tied to the registration.
-    void persistRegistrationTransport(Transport t);
-    Situation m_situation = Demo;
-    // Manual start-up: no connection attempt has been made yet; cleared by the
-    // first attempt (the user pressing Connect, or a wizard registration).
-    bool m_awaitingConnect = false;
-    bool m_startupConnect = false;
-    bool m_startupConnectLocked = false;
-
-    // Hotplug / detection.
-    void pollTransports();
-    // Picks the backend from availability + registration + (legacy) preference.
-    // Called by refreshTransports() and re-run whenever availability changes
-    // while idle, so the connection is never left on a non-registered
-    // transport once a transport appears/disappears.
-    void applyTransportSelection();
-    // Non-blocking USB identification probe (see connectUsb). When no port is
-    // known, the candidate ports are probed one by one on the GUI thread,
-    // driven by the core UsbProbe: the serial backend's QSocketNotifier delivers
-    // bytes through the event loop, so probing never blocks the GUI. It used
-    // to spin synchronously for up to kProbeTimeoutMs per port, which froze
-    // the splash→home transition for USB-registered devices.
-    void startUsbProbe(const QStringList &ports);
-    // The port is taken by value: it may alias the in-flight probe session,
-    // which the implementation destroys before the port is used.
-    void finishUsbProbe(QString port);
-
-    // Firmware restore. The sequence (battery check + confirmation, bootloader
-    // entry, reconnection, result) lives in core (zowi::FirmwareRestore) and is
-    // driven by the scheduler; this class does the Qt/OS parts: the qrc -> temp
-    // file copy, the backend actions and the blocking STK500 upload (the
-    // backend's socket is bound to the GUI thread, so it cannot run elsewhere).
-    void setupRestore();
-    void finishRestore(bool success);
-    void setRestoring(bool value);
-
-    // Firmware upload orchestrator (shared with CLI and future hosts).
-    zowi::FirmwareInstaller m_firmwareInstaller;
-
-    // Restore context carried from restoreFirmware() (GUI thread) to the
-    // post-upload continuation.
+    // Restore: the file handed to the core (a temp copy of a qrc resource, removed at
+    // the end) and the path the UI asked for.
     QString m_restoreLocalPath;
     QString m_restoreOriginalPath;
-    std::unique_ptr<zowi::FirmwareRestore> m_restore;
-
-    std::unique_ptr<zowi::BluetoothApi> m_backend;
-    Transport m_backendKind = Bluetooth;   // which backend is currently built
-    Transport m_activeTransport = Bluetooth; // transport actually in use
-
-    void setUsbMismatch(bool on, const QString &name = QString());
-    bool m_usbMismatch = false;
-    QString m_usbMismatchName;
-    bool m_connected = false;
-    bool m_connecting = false;
-    bool m_scanning = false;
-    QString m_deviceAddress;
-    // Link + identity logic (name/appId/battery, poll, parsing, low battery,
-    // USB identity check) lives in core; this class forwards to it.
-    QtScheduler *m_scheduler = nullptr;
-    std::unique_ptr<zowi::RobotLink> m_link;
-
-    // Transport rules and availability (core). The facade owns the backends
-    // and the OS queries (serial ports, the Bluetooth adapter probe).
-    zowi::TransportManager m_transports;
-    // Non-blocking USB identity probe (core); destroyed before the backends.
-    std::unique_ptr<zowi::UsbProbe> m_usbProbe;
-    QString usbPort() const { return QString::fromStdString(m_transports.usbPort()); }
-    void setUsbPort(const QString &p) { m_transports.setUsbPort(p.toStdString()); }
-    QStringList knownUsbPorts() const;
-    zowi::LinkFlags linkFlags() const;
-    zowi::Registration registration() const;
-    QTimer m_pollTimer;
-    int m_usbBaud = 9600;
-    int m_usbBootloaderBaud = 115200;
-    // Max time (ms) for any connection attempt before falling back to Demo.
-    QTimer m_connectTimer;             // single-shot, armed by setConnecting(true)
-    QElapsedTimer m_clock;              // monotonic ms fed to the core rules
-    zowi::ConnectTimeout m_connectRule; // core bookkeeping; timedOut() pins the situation to Demo
-    int m_connectTimeoutMs = 10000;
-    // True while a background demo-mode retry is in flight (no UI state).
-    bool m_silentRetryPending = false;
-    SessionController *m_session = nullptr;
-    bool m_restoring = false;
-    bool m_simulateLowBattery = false; // TEMP: force low-battery dialog for testing
-
-    // The Bluetooth adapter is probed on a detached background thread: on
-    // machines with no Bluetooth hardware the platform query can block for
-    // many seconds, so the GUI thread must never call it synchronously. The
-    // worker owns the state (shared_ptr), so a probe still running at teardown
-    // can finish without touching a destroyed controller.
-    std::shared_ptr<BtCheckState> m_btCheckState;
-    bool m_btAvailLast = false;   // last completed probe result
 };
