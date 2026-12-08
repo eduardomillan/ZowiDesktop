@@ -66,7 +66,21 @@ std::vector<Check> bluetoothChecks(const BluetoothFacts &bt)
     const auto &service = bt.serviceRunning;
     const auto &blocked = bt.blocked;
 
-    if (present && !*present) {
+    if (!bt.usesBlueZ) {
+        const auto &radio = bt.radioAvailable;
+        if (radio && !*radio) {
+            out.push_back(make("bluetooth.adapter", "Bluetooth", Level::Fail,
+                               "Bluetooth is not available: no adapter, or it is turned off",
+                               "Turn Bluetooth on in Windows (Settings > Bluetooth & devices), or plug in an adapter."));
+        } else if (!radio) {
+            out.push_back(make("bluetooth.adapter", "Bluetooth", Level::Warn,
+                               "Could not check the Bluetooth radio",
+                               "Check that the Bluetooth radio appears in Windows (Settings > Bluetooth & devices)."));
+        } else {
+            out.push_back(make("bluetooth.adapter", "Bluetooth", Level::Ok,
+                               "Adapter present and turned on"));
+        }
+    } else if (present && !*present) {
         out.push_back(make("bluetooth.adapter", "Bluetooth", Level::Fail,
                            "No Bluetooth adapter found",
                            "Plug in a Bluetooth adapter, or turn on the built-in one in the BIOS or system settings."));
@@ -87,7 +101,10 @@ std::vector<Check> bluetoothChecks(const BluetoothFacts &bt)
                            "Adapter present, service running, not blocked"));
     }
 
-    if (!bt.capNetAdmin) {
+    if (!bt.capabilityApplies) {
+        out.push_back(make("bluetooth.flashing", "Bluetooth", Level::NotApplicable,
+                           "Not needed on this system"));
+    } else if (!bt.capNetAdmin) {
         out.push_back(make("bluetooth.flashing", "Bluetooth", Level::Warn,
                            "Could not check the capabilities of the CLI binary",
                            "Install the libcap tools (getcap and setcap)."));
@@ -114,7 +131,10 @@ std::vector<Check> usbChecks(const UsbFacts &usb)
     }
     out.push_back(make("usb.ports", "USB", Level::Ok, "Found: " + join(usb.ports)));
 
-    if (!usb.notOpenable.empty()) {
+    if (!usb.portsCanBeOpenedByCheck) {
+        out.push_back(make("usb.access", "USB", Level::Ok,
+                           "Listed by the system (not opened by the check: opening a port can reset the robot)"));
+    } else if (!usb.notOpenable.empty()) {
         out.push_back(make("usb.access", "USB", Level::Fail,
                            "Cannot open " + join(usb.notOpenable), kDialoutHint));
     } else if (usb.inDialoutGroup && !*usb.inDialoutGroup) {

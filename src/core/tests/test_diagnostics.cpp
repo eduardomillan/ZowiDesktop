@@ -263,6 +263,35 @@ void test_text_report() {
     std::cout << "OK" << std::endl;
 }
 
+void test_windows_levels() {
+    std::cout << "test_windows_levels: " << std::flush;
+    // Windows: only the radio counts, the capability check does not apply, and the
+    // ports are listed but not opened (opening one raises DTR and can reset the robot).
+    Facts f = healthy();
+    f.bluetooth = BluetoothFacts{};
+    f.bluetooth.usesBlueZ = false;
+    f.bluetooth.radioAvailable = true;
+    f.bluetooth.capabilityApplies = false;
+    f.usb.ports = {"COM3"};
+    f.usb.portsCanBeOpenedByCheck = false;
+    auto checks = runChecks(f);
+    assert(find(checks, "bluetooth.adapter").level == Level::Ok);
+    assert(find(checks, "bluetooth.flashing").level == Level::NotApplicable);
+    assert(find(checks, "usb.access").level == Level::Ok);
+    assert(find(checks, "usb.access").message.find("not opened") != std::string::npos);
+    assert(exitCode(checks) == 0);
+
+    f.bluetooth.radioAvailable = false;
+    checks = runChecks(f);
+    assert(find(checks, "bluetooth.adapter").level == Level::Fail);
+    assert(exitCode(checks) == 2);
+
+    f.bluetooth.radioAvailable = std::nullopt;
+    checks = runChecks(f);
+    assert(find(checks, "bluetooth.adapter").level == Level::Warn);
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
     test_healthy_machine_is_ok();
     test_bluetooth_levels();
@@ -273,6 +302,7 @@ int main() {
     test_exit_codes_and_helpers();
     test_json_shape();
     test_text_report();
+    test_windows_levels();
 
     std::cout << "\nAll diagnostics tests passed!" << std::endl;
     return 0;

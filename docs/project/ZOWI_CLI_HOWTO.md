@@ -417,8 +417,9 @@ warnings, `2` at least one check fails.
 | Data | `data.assets` | The locales and the firmware files are found |
 | Robot | `robot.registered` | The registered robot, its transport and App ID, and the last known battery |
 
-On Windows the Bluetooth and `dialout` checks are not done yet: they report that they could not check.
-The Windows probes come with phase 4 of TN17.
+On Windows, `bluetooth.adapter` checks that an adapter is present and turned on, and `bluetooth.flashing` does not
+apply. `usb.ports` lists the COM ports, but `usb.access` does not open them: opening a serial port there raises DTR,
+which can reset the robot. There is no `dialout` check on Windows.
 
 ### JSON
 

@@ -17,6 +17,10 @@
 
 #include <nlohmann/json.hpp>
 
+#ifdef ZOWI_HAVE_NATIVE_BT
+#include <native_bluetooth_backend.h>
+#endif
+
 #ifdef ZOWI_HAVE_SERIAL
 #ifdef _WIN32
 #include <win_serial_backend.h>
@@ -125,13 +129,24 @@ bool isWritable(const std::string &path)
     return ::access(path.c_str(), W_OK) == 0;
 }
 
-#else // Windows: the Bluetooth and dialout checks come with phase 4 of TN17.
+#else // Windows: only the radio is checked (see gatherFacts); the BlueZ and dialout facts do not exist.
 
 std::optional<bool> bluetoothServiceRunning() { return std::nullopt; }
 std::optional<bool> bluetoothAdapterPresent() { return std::nullopt; }
 std::optional<bool> bluetoothBlocked() { return std::nullopt; }
 std::optional<bool> binaryHasCapNetAdmin(const std::string &) { return std::nullopt; }
 std::optional<bool> inDialoutGroup() { return std::nullopt; }
+
+// The same test the Bluetooth backend uses before connecting: an adapter is present
+// and its radio is on. nullopt when the backend is not built in.
+std::optional<bool> windowsRadioAvailable()
+{
+#ifdef ZOWI_HAVE_NATIVE_BT
+    return zowi::NativeBluetoothBackend::hasAdapter();
+#else
+    return std::nullopt;
+#endif
+}
 
 bool isWritable(const std::string &path)
 {
@@ -189,6 +204,12 @@ zowi::diagnostics::Facts gatherFacts()
     const fs::path self = fs::read_symlink("/proc/self/exe", ec);
     facts.bluetooth.binaryPath = ec ? std::string() : self.string();
     facts.bluetooth.capNetAdmin = binaryHasCapNetAdmin(facts.bluetooth.binaryPath);
+#ifdef _WIN32
+    facts.bluetooth.usesBlueZ = false;
+    facts.bluetooth.radioAvailable = windowsRadioAvailable();
+    facts.bluetooth.capabilityApplies = false;
+    facts.usb.portsCanBeOpenedByCheck = false;
+#endif
 
     // USB
     facts.usb.ports = serialPorts();

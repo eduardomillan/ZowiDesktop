@@ -28,17 +28,26 @@ struct Check {
 
 // Facts about the Bluetooth link. An empty optional means "could not check".
 struct BluetoothFacts {
+    // Linux (BlueZ): the service, the adapter and rfkill are checked.
+    // Windows: only the radio is checked (radioAvailable), and the capability
+    // check does not apply.
+    bool usesBlueZ = true;
     std::optional<bool> serviceRunning;  // bluetoothd (BlueZ) is active
     std::optional<bool> adapterPresent;  // an adapter is listed in the system
     std::optional<bool> blocked;         // rfkill blocks Bluetooth (soft or hard)
+    std::optional<bool> radioAvailable;  // Windows: an adapter is present and turned on
+    bool capabilityApplies = true;       // false where no capability is needed (Windows)
     std::optional<bool> capNetAdmin;     // the CLI binary has cap_net_admin
     std::string binaryPath;              // used in the hint for cap_net_admin
 };
 
 struct UsbFacts {
-    std::vector<std::string> ports;       // serial ports found (/dev/ttyUSB*, /dev/ttyACM*)
+    std::vector<std::string> ports;       // serial ports found (/dev/ttyUSB*, /dev/ttyACM*, COM*)
     std::vector<std::string> notOpenable; // the ports this user cannot open
     std::optional<bool> inDialoutGroup;   // the user belongs to the dialout group
+    // False on Windows: the check does not open the ports, because opening a serial
+    // port there raises DTR, which can reset the robot.
+    bool portsCanBeOpenedByCheck = true;
 };
 
 struct FileFact {
