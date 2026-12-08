@@ -275,7 +275,7 @@ src/
 
 - [x] Manual start-up connection — by default the app waits in the new `Standby` situation instead of connecting after the start screen, showing the registered Zowi (or "Not registered") in the status bar; `startup_connect` in `config.json`, a Settings option, and a system-file lock; see [ARCHITECTURE.md](ARCHITECTURE.md) and [CONFIG_HOWTO.md](CONFIG_HOWTO.md)
 
-- [x] Connect / Disconnect button in the status bar (outlined and filled, one the negative of the other)
+- [x] The Zowi face in the status bar is the connect button: it connects or reconnects the robot and, after asking, disconnects it (the old Connect / Disconnect button was removed)
 
 - [x] Start screen shows the registered robot's name instead of "ZOWI"
 
@@ -293,11 +293,7 @@ src/
 
 - [x] Administrator switches for the quizzes and achievements — `zowi_cli projects unblock [id|all]`, `zowi_cli projects quiz-wait`, `zowi_cli achievements layer|locking` (saved in the session; priority system > environment > user > session > compiled) and the run-time shortcut `Ctrl+Shift+Q` for the quiz waiting time (`projects_quiz_wait`)
 
-- [x] Status bar icons for the robot link (🔗 / broken chain) and for "Connect at start-up" (🔌)
-
-- [ ] Game controller support in the Gamepad screen — drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons; study in `.local/GAMEPAD_HOWTO.md` (SDL2 recommended)
-
-- [ ] Settings option for the controller: the keyboard part is done (see above); what is left is to let a real gamepad drive the robot from any screen too
+- [x] Status bar icon for "Connect at start-up" (🔌), shown only while the option is on
 
 - [ ] Complete CLI with diagnostic commands — `doctor`, `logs`, `config sources`, extended `status`, `version --check`; analysis and phased plan in `.local/CLI_DIAGNOSTICS.md` (tracked as TN17) and the plan in [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md#planned-diagnostic-commands)
 
@@ -313,6 +309,10 @@ src/
 - [ ] Design improvements
 
 - [ ] Games in CLI
+
+- [ ] Game controller support in the Gamepad screen — drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons; study in `.local/GAMEPAD_HOWTO.md` (SDL2 recommended)
+
+- [ ] Settings option for the controller: the keyboard part is done (see M13); what is left is to let a real gamepad drive the robot from any screen too
 
 
 ### Other robots
