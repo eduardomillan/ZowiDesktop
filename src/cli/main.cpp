@@ -102,6 +102,11 @@ int main(int argc, char **argv)
     logsCmd->add_flag("--errors", logsArgs.errors, "Only warnings and errors");
     logsCmd->add_option("--source", logsArgs.source, "Which log: cli, gui or all")->default_val("all")->check(CLI::IsMember({"cli", "gui", "all"}));
 
+    // ── doctor subcommand ─────────────────────────────────────
+    auto *doctorCmd = app.add_subcommand("doctor", "Check this machine, the configuration, the saved data and the robot (read only). Exit code: 0 all ok, 1 warnings, 2 failures");
+    zowi_cli::DoctorArgs doctorArgs;
+    doctorCmd->add_flag("--json", doctorArgs.json, "Print the result as JSON (for scripts and bug reports)");
+
     // ── ports subcommand ──────────────────────────────────────
     auto *portsCmd = app.add_subcommand("ports", "List available USB serial ports (/dev/ttyUSB*, /dev/ttyACM*)\nUse one of these with 'restore'/'alarm'/'adivinawi' via --backend usb --tty <port>.");
 
@@ -283,6 +288,7 @@ int main(int argc, char **argv)
     if (*translateCmd)  return zowi_cli::runTranslate(translateArgs);
     if (*configCmd)     return zowi_cli::runConfig(configArgs);
     if (*logsCmd)       return zowi_cli::runLogs(logsArgs);
+    if (*doctorCmd)     return zowi_cli::runDoctor(doctorArgs);
     if (*portsCmd)      return zowi_cli::runPorts();
     if (*scanCmd)       return zowi_cli::runScan(argc, argv, scanArgs);
     if (*connectCmd)    return zowi_cli::runConnect(argc, argv, connectArgs);

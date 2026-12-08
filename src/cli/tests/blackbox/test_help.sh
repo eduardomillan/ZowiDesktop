@@ -14,7 +14,7 @@ command -v "$CLI" >/dev/null 2>&1 || fail "zowi_cli not found at $CLI (build it 
 # Every subcommand must appear in the top-level help.
 # (Captured first: `grep -q` closing the pipe early would kill the CLI with SIGPIPE under pipefail.)
 TOP_HELP="$("$CLI" --help 2>&1)"
-for sub in session translate config logs ports scan connect rename restore alarm adivinawi disconnect status control calibrate; do
+for sub in session translate config logs doctor ports scan connect rename restore alarm adivinawi disconnect status control calibrate; do
     grep -qw -- "$sub" <<<"$TOP_HELP" \
         || fail "top-level --help missing '$sub' subcommand"
 done
@@ -36,6 +36,7 @@ echo "ok: every subcommand in the list is in top-level --help"
 "$CLI" logs --help 2>&1 | grep -qw -- "--tail" || fail "logs --help missing '--tail'"
 "$CLI" logs --help 2>&1 | grep -qw -- "--errors" || fail "logs --help missing '--errors'"
 "$CLI" logs --help 2>&1 | grep -qw -- "--source" || fail "logs --help missing '--source'"
+"$CLI" doctor --help 2>&1 | grep -qw -- "--json" || fail "doctor --help missing '--json'"
 
 "$CLI" scan      --help 2>&1 | grep -q -- "--timeout" || fail "scan --help missing --timeout"
 

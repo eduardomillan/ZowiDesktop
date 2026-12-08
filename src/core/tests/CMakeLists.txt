@@ -19,6 +19,9 @@ add_executable(test_app_logs test_app_logs.cpp)
 target_link_libraries(test_app_logs PRIVATE Zowi::core)
 add_test(NAME test_app_logs COMMAND test_app_logs)
 
+add_executable(test_diagnostics test_diagnostics.cpp)
+target_link_libraries(test_diagnostics PRIVATE Zowi::core)
+add_test(NAME test_diagnostics COMMAND test_diagnostics)
 
 add_executable(test_translation_engine test_translation_engine.cpp)
 target_link_libraries(test_translation_engine PRIVATE Zowi::core)

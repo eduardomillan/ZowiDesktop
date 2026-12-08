@@ -14,6 +14,7 @@ The `zowi_cli` tool provides terminal access to Zowi Desktop's core functionalit
 - [Projects (admin)](#projects-admin)
 - [Config](#config)
 - [Logs](#logs)
+- [Doctor](#doctor)
 - [Ports](#ports)
 - [Translate](#translate)
 - [Scan](#scan)
@@ -50,6 +51,7 @@ zowi_cli <subcommand> [options]
 | `session` | Manage session data (persistent key-value store) |
 | `config` | Read app configuration values, and see which layer each value comes from (`config sources`) |
 | `logs` | Read the daily logs of `zowi_cli` and the app (`--path`, `--tail`, `--day`, `--errors`, `--source`) |
+| `doctor` | Read-only checks of this machine, the configuration, the saved data and the robot (`--json`) |
 | `ports` | List available USB serial ports (`/dev/ttyUSB*`, `/dev/ttyACM*`) |
 | `achievements` | Inspect, unlock or reset the achievements; turn the layer and the locking on or off |
 | `projects` | Lift the waiting time after a failed quiz; turn that waiting on or off |
@@ -369,6 +371,62 @@ zowi_cli logs --day 2026-12-07 --source gui
 | `--source cli\|gui\|all` | Which file to read (default: `all`) |
 
 If there is no log for the day, the command says so and exits without an error.
+
+## Doctor
+
+`zowi_cli doctor` checks this machine, the configuration, the saved data and the robot, and prints one
+line per check. It only reads: it never installs, changes or repairs anything. Under each warning or
+failure there is a `fix:` line with the command to run; the command is not run for you.
+
+```bash
+zowi_cli doctor
+zowi_cli doctor --json        # for scripts and bug reports
+```
+
+Example (abbreviated; the real output shows the paths of your machine):
+
+```
+zowi_cli doctor
+
+Bluetooth
+  [OK]   bluetooth.adapter   Adapter present, service running, not blocked
+  [WARN] bluetooth.flashing  Flashing over Bluetooth needs cap_net_admin on the CLI binary
+           fix: sudo setcap cap_net_admin+ep /home/you/ZowiDesktop/build/src/cli/zowi_cli
+
+USB
+  [OK]   usb.ports           No USB serial port connected (only needed for USB)
+  [N/A]  usb.access          No port to check
+...
+
+Result: 0 failure(s), 1 warning(s). Exit code 1.
+```
+
+The exit code tells scripts the result: `0` everything is ok (or not applicable), `1` there are
+warnings, `2` at least one check fails.
+
+| Group | Check | What it looks at |
+|-------|-------|------------------|
+| Bluetooth | `bluetooth.adapter` | An adapter is present, the Bluetooth service (`bluetoothd`) runs and rfkill does not block it (Linux) |
+| Bluetooth | `bluetooth.flashing` | The CLI binary has `cap_net_admin`, so it can flash over Bluetooth without sudo |
+| USB | `usb.ports` | Serial ports (`/dev/ttyUSB*`, `/dev/ttyACM*`) found |
+| USB | `usb.access` | The ports can be opened, and the user is in the `dialout` group |
+| Config | `config.compiled` | `src/config.json` can be read (run the command from the ZowiDesktop folder) |
+| Config | `config.layers` | Which layer files are in effect, and values set by a switched-off layer that have no effect |
+| Config | `config.values` | `log_level` and `low_battery_threshold` have allowed values |
+| Data | `data.session`, `data.ranking`, `data.achievements` | The file is valid JSON and can be written. A file that does not exist yet is fine |
+| Data | `data.assets` | The locales and the firmware files are found |
+| Robot | `robot.registered` | The registered robot, its transport and App ID, and the last known battery |
+
+On Windows the Bluetooth and `dialout` checks are not done yet: they report that they could not check.
+The Windows probes come with phase 4 of TN17.
+
+### JSON
+
+`--json` prints one object: `schema` (1, changes only if the shape changes), `exit_code`, and `checks`,
+a list of objects with `id`, `group`, `level` (`ok`, `warn`, `fail` or `n/a`), `message` and `hint`.
+
+The report shows the name and App ID of the registered robot and the folders of the files. Look at it
+before you send it to anyone (see [PRIVACY](PRIVACY.md)).
 
 ## Ports
 
@@ -1769,12 +1827,10 @@ log.
 ## Planned diagnostic commands
 
 These commands are **planned, not implemented**. The CLI already has the diagnostic commands listed
-above, `config sources` (see [Config](#config)).
-What is missing is one command that gathers them.
+above, `config sources` (see [Config](#config)) and `doctor` (see [Doctor](#doctor)).
 
 | Command | Purpose | Priority |
 |---------|---------|----------|
-| `doctor` | Read-only checks: BlueZ and `bluetoothd`, serial port permissions (`dialout`, `cap_net_admin`), which config files are active, saved session (paired robot, transport, battery, App ID), readability of the data files. `--network` also checks GitHub and the EduTicTac index. Without it, no network access. | High |
 | `status` (extended) | Add the internal situation, the registered transport and the time since the last message from the robot, to tell "no robot" from "robot not responding". | Medium |
 | `version --check` | Same check as Settings > Search for updates. The version comparison currently lives in QML, so it would have to move to core. | Medium |
 
@@ -1785,8 +1841,8 @@ Open questions before implementing:
 
 - **Who does support at the school?** Teachers, an administrator or an external
   technician. This decides how much output must be readable without a terminal.
-- **Should `doctor` repair or only report?** Proposal: only report, and print the
-  exact command to run (for example, adding the user to `dialout`).
+- ~~Should `doctor` repair or only report?~~ **Decided: only reports.** It prints the
+  exact command to run (for example, adding the user to `dialout`) and never runs it.
 - **Diagnostic bundle?** (Pending, undecided.) A command that packs logs, the
   config without personal data and the `doctor` output in one file to attach to a
   bug report.

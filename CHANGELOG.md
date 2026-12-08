@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file or the built-in default. It also lists the settings that a switched-off source tries to set, which have no effect.
 - **`zowi_cli logs` reads the recent messages of the command line and of the app,** merged by time. You can show
   the last lines, only the warnings and errors, or another day. The command line now keeps its own daily log too.
+- **`zowi_cli doctor` checks the program's setup.** It looks at Bluetooth, the USB ports, the settings, the saved
+  data and the registered robot, and tells you what to fix. It only reads and never changes anything; its exit code
+  says whether everything is fine, there are warnings or something fails. `--json` prints the same for scripts.
 
 ### Changed
 - **New pictures for the Jump and Ascending turn buttons** of the Gamepad, drawn in the same style as the other buttons.

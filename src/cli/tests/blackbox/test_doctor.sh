@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Black-box test of `doctor`: it never crashes, exits with 0, 1 or 2, prints every
+# group, its JSON has the documented shape, and it fails when run outside the
+# repository (the compiled defaults are read from src/config.json). Runs with
+# throwaway configuration and data folders.
+set -euo pipefail
+# `grep -q` closes the pipe early; without this the CLI would die with SIGPIPE (flaky under pipefail).
+trap '' PIPE
+
+CLI="${ZOWI_CLI:-build/src/cli/zowi_cli}"
+
+fail() { echo "FAIL: $1" >&2; exit 1; }
+
+command -v "$CLI" >/dev/null 2>&1 || fail "zowi_cli not found at $CLI (build it first: ./build.sh --cli)"
+[ -f "src/config.json" ] || fail "src/config.json not found; run from the repository root"
+CLI_ABS="$(cd "$(dirname "$CLI")" && pwd)/$(basename "$CLI")"
+
+TMP_DOCTOR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DOCTOR"' EXIT
+if command -v cygpath >/dev/null 2>&1; then
+    export APPDATA="$(cygpath -w "$TMP_DOCTOR")"
+    export LOCALAPPDATA="$(cygpath -w "$TMP_DOCTOR")"
+else
+    export APPDATA="$TMP_DOCTOR"
+    export LOCALAPPDATA="$TMP_DOCTOR"
+fi
+export XDG_CONFIG_HOME="$TMP_DOCTOR"
+export XDG_DATA_HOME="$TMP_DOCTOR"
+
+echo "=== Step 1: doctor prints every group and exits with 0, 1 or 2 ==="
+RC=0
+OUT="$("$CLI" doctor)" || RC=$?
+[ "$RC" -eq 0 ] || [ "$RC" -eq 1 ] || [ "$RC" -eq 2 ] || fail "doctor exited with $RC (expected 0, 1 or 2)"
+grep -qF "zowi_cli doctor" <<<"$OUT" || fail "doctor output lacks its title"
+for group in Bluetooth USB Config Data Robot; do
+    grep -qx "$group" <<<"$OUT" || fail "doctor output lacks the $group group"
+done
+grep -qF "bluetooth.adapter" <<<"$OUT" || fail "doctor output lacks bluetooth.adapter"
+grep -qF "config.compiled" <<<"$OUT" || fail "doctor output lacks config.compiled"
+grep -qF "Exit code $RC." <<<"$OUT" || fail "the summary does not show exit code $RC"
+echo "ok: text report, exit code $RC"
+
+echo "=== Step 2: doctor --json has the documented shape and the same exit code ==="
+RC_JSON=0
+JSON="$("$CLI" doctor --json)" || RC_JSON=$?
+[ "$RC_JSON" -eq "$RC" ] || fail "--json exit code $RC_JSON differs from the text one ($RC)"
+grep -qF '"schema": 1' <<<"$JSON" || fail "JSON lacks schema 1"
+grep -qF "\"exit_code\": $RC" <<<"$JSON" || fail "JSON exit_code is not $RC"
+grep -qF '"checks": [' <<<"$JSON" || fail "JSON lacks the checks array"
+grep -qF '"id": "data.session"' <<<"$JSON" || fail "JSON lacks data.session"
+grep -qF '"level": "' <<<"$JSON" || fail "JSON checks lack a level"
+echo "ok: JSON report"
+
+echo "=== Step 3: outside the repository the compiled defaults cannot be read: exit 2 ==="
+OUTSIDE_RC=0
+(cd "$TMP_DOCTOR" && "$CLI_ABS" doctor > "$TMP_DOCTOR/outside.txt") || OUTSIDE_RC=$?
+[ "$OUTSIDE_RC" -eq 2 ] || fail "doctor outside the repository exited with $OUTSIDE_RC (expected 2)"
+grep -qF "[FAIL]" "$TMP_DOCTOR/outside.txt" || fail "doctor outside the repository shows no failure"
+grep -qF "src/config.json" "$TMP_DOCTOR/outside.txt" || fail "doctor does not name src/config.json"
+echo "ok: failure reported outside the repository"
+
+echo "=== Step 4: doctor --help documents --json ==="
+"$CLI" doctor --help 2>&1 | grep -qw -- "--json" || fail "doctor --help lacks --json"
+echo "ok: doctor --help"
+
+echo "All doctor tests passed."

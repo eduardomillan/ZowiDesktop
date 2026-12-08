@@ -196,6 +196,11 @@ int runProjects(const ProjectsArgs &a);
 int runTranslate(const TranslateArgs &a);
 int runConfig(const ConfigArgs &a);
 int runLogs(const LogsArgs &a);
+
+struct DoctorArgs {
+    bool json = false;
+};
+int runDoctor(const DoctorArgs &a);
 int runPorts();
 int runScan(int argc, char **argv, const ScanArgs &a);
 int runConnect(int argc, char **argv, const ConnectArgs &a);

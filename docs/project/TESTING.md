@@ -151,6 +151,7 @@ stdout, stderr and exit codes. They are in `src/cli/tests/blackbox/`:
 | `test_session.sh` | `session` commands (show, clear, …) |
 | `test_config.sh` | `config` commands |
 | `test_logs.sh` | `logs` (both files, `--errors`, `--source`, `--tail`, `--day`) and the CLI's own daily log file, in a throwaway folder |
+| `test_doctor.sh` | `doctor`: every group shown, exit codes 0/1/2, `--json` shape, failure outside the repository |
 | `test_translate.sh` | `translate` against `i18n/` |
 | `test_failure_paths.sh` | Clean failures: empty session, unreachable robot, bad options |
 | `test_failure_paths_win.sh` | The backend-agnostic failure paths used on Windows |

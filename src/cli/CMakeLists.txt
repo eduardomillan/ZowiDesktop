@@ -5,6 +5,7 @@ add_executable(zowi_cli
     cli_state.cpp
     cli_util.cpp
     cli_commands.cpp
+    cli_doctor.cpp
 )
 
 target_link_libraries(zowi_cli PRIVATE

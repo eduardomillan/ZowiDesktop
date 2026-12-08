@@ -3,6 +3,7 @@ add_library(zowi_core STATIC
     src/session_store.cpp
     src/config_store.cpp
     src/app_logs.cpp
+    src/diagnostics.cpp
     src/translation_engine.cpp
     src/robot_commands.cpp
     src/calibration_session.cpp
