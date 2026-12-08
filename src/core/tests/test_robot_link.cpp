@@ -178,6 +178,19 @@ static void testUsbIdentityMatch()
     assert(f.link.battery() == 80.0f);
 }
 
+static void testUsbIdentityBlankName()
+{
+    // A board just flashed has no name written: blank memory (0xFF) tells nothing, so it matches.
+    Fixture f;
+    f.connect(std::string("Zowi"));
+    f.link.onData(std::string("&&E \xFF\xFF\xFF\xFF%%"));
+    assert(f.identity == std::vector<bool>{true});
+    assert(zowi::isUnwrittenRobotName(std::string("\xFF\xFF\xFF")));
+    assert(zowi::isUnwrittenRobotName(""));
+    assert(!zowi::isUnwrittenRobotName("Zowi"));
+    assert(!zowi::isUnwrittenRobotName("Ab\xFF"));
+}
+
 static void testUsbIdentityMismatch()
 {
     Fixture f;
@@ -220,6 +233,7 @@ int main()
     testLowBatteryWarnsOncePerDrop();
     testDisconnectClearsIdentity();
     testUsbIdentityMatch();
+    testUsbIdentityBlankName();
     testUsbIdentityMismatch();
     testClearsOnTimeoutKeepAppId();
     testSetNameLocal();

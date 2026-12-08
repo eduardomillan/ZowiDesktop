@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An installed `zowi_cli` works from any folder.** It carries its own default settings and firmwares, so
   `restore`, `alarm` and `adivinawi` no longer need `-f` outside the project folder, and `doctor` no longer warns
   about missing files.
+- **A board just flashed with the Zowi firmware can be used over USB.** Its name is blank until one is saved, and
+  `zowi_cli` took that for a different robot and refused to send anything. A blank name no longer blocks it.
 - **Notices after pressing a key last their normal time.** After using the keyboard control, notices such as an
   unlocked achievement or a low battery disappeared too fast.
 - **A robot name with unusual characters no longer breaks saving.** If the robot sends a name that is not valid

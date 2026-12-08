@@ -86,7 +86,7 @@ void RobotLink::processIncoming()
             }
             if (m_verifyPending) {
                 m_verifyPending = false;
-                const bool match = (m_name == m_verifyName);
+                const bool match = (m_name == m_verifyName) || isUnwrittenRobotName(m_name) || isUnwrittenRobotName(m_verifyName);
                 m_verifyName.clear();
                 if (m_cb.identityChecked) m_cb.identityChecked(match);
                 break;   // stop processing further messages, as before

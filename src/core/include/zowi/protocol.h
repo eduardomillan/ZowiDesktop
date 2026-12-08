@@ -98,6 +98,17 @@ inline constexpr const char *kNameUnbaptized = "#";
 //   isValidRobotName("Árbol")       → false (accent)
 //   isValidRobotName("Zowi-2")      → false (digit and symbol)
 //   isValidRobotName("Abcdefghijk") → false (11 characters)
+// True when a name read from the robot was never written: its memory is still blank (0xFF
+// bytes) or holds no printable character, as in a board freshly flashed with the Zowi
+// firmware. Such a name says nothing about which robot it is, so it cannot be used to
+// tell robots apart.
+inline bool isUnwrittenRobotName(const std::string &name)
+{
+    for (const unsigned char c : name)
+        if (c >= 0x20 && c < 0x7F) return false;
+    return true;   // empty, or only blank / control / high bytes
+}
+
 inline bool isValidRobotName(const std::string &name)
 {
     if (name.empty() || name.size() > kMaxRobotNameBytes) return false;

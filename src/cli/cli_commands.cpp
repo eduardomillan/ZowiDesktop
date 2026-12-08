@@ -59,7 +59,8 @@ namespace zowi_cli {
 // name it reports with the registered name; on a mismatch prints a clear error
 // and returns false, so the caller disconnects without sending anything. Nothing
 // is checked for Bluetooth (the address already identifies the robot), when no
-// Zowi is registered, or when the robot does not report a name in time.
+// Zowi is registered, when the robot does not report a name in time, or when either name
+// was never written (blank memory).
 bool usbIdentityOk(QCoreApplication &qtApp, zowi::BluetoothApi &bt, bool isUsb, int timeoutMs)
 {
     if (!isUsb) return true;
@@ -72,7 +73,8 @@ bool usbIdentityOk(QCoreApplication &qtApp, zowi::BluetoothApi &bt, bool isUsb, 
         std::lock_guard<std::mutex> lock(g_mtx);
         found = g_robotName;
     }
-    if (found.empty() || found == regName) return true;
+    // A name that was never written (a board just flashed) cannot tell robots apart.
+    if (found.empty() || found == regName || zowi::isUnwrittenRobotName(found) || zowi::isUnwrittenRobotName(regName)) return true;
     std::cerr << "Error: a different robot answered on the USB port: \"" << found
               << "\", but the registered Zowi is \"" << regName << "\".\n"
               << "Nothing was sent. Plug in the registered robot, or forget it and register "
