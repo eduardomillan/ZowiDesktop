@@ -318,7 +318,18 @@ void test_network_checks() {
     std::cout << "OK" << std::endl;
 }
 
+void test_json_with_invalid_utf8() {
+    std::cout << "test_json_with_invalid_utf8: " << std::flush;
+    Facts f = healthy();
+    f.robot.registered = true;
+    f.robot.name = std::string("Zo\xffwi");   // saved from the wire, not UTF-8
+    const auto doc = nlohmann::json::parse(toJson(runChecks(f)));   // must not throw
+    assert(doc["checks"].is_array());
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
+    test_json_with_invalid_utf8();
     test_healthy_machine_is_ok();
     test_bluetooth_levels();
     test_usb_levels();

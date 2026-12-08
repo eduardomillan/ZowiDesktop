@@ -151,8 +151,8 @@
     "face_click_connect": "Press to connect Zowi",
     "face_click_reconnect": "Press to reconnect Zowi",
     "disconnect_confirm": "Do you want to disconnect Zowi?",
-    "disconnect_confirm_yes": "Disconnect",
-    "disconnect_confirm_no": "Stay connected"
+    "disconnect_confirm_yes": "Yes",
+    "disconnect_confirm_no": "Not yet"
   },
   "WizardRenameScreen.qml": {
     "title": "Name your Zowi!",
@@ -301,6 +301,9 @@
     "unpair_app_only": "Zowi has been removed from the app, but the computer's Bluetooth still remembers it."
   },
   "main.qml": {
+    "quit_confirm": "Do you want to quit the app?",
+    "quit_confirm_yes": "Quit",
+    "quit_confirm_no": "Stay",
     "usb_mismatch_question": "Another robot is plugged in by USB: “%1”. Your registered robot is “%2”. Do you want to forget “%2” and set up “%1” instead?",
     "usb_mismatch_register": "Use this one",
     "quit_game_question": "A game is in progress! If you close the app now, the game will end and you'll lose this round's points. Do you want to close it?",

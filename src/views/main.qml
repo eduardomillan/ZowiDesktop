@@ -53,7 +53,9 @@ ApplicationWindow {
 
     function tr(source) { return Translator.translate("main.qml", source) }
 
-    // Closing the app while a game is running asks first (Memory / Draw-the-mouths).
+    // Closing the window (its X button) always asks first: while a game is running
+    // (Memory / Draw-the-mouths) with the game warning, otherwise with a plain
+    // "leave the app?" question. Settings > Quit asks on its own and quits directly.
     readonly property bool gameRunning:
         ZowiDice.state === ZowiDice.stateShowingSequence
         || ZowiDice.state === ZowiDice.stateWaitingForUser
@@ -61,10 +63,12 @@ ApplicationWindow {
         || Mouths.state === Mouths.stateRoundSolved
     property bool quitConfirmed: false
     onClosing: function(close) {
-        if (gameRunning && !quitConfirmed) {
-            close.accepted = false
+        if (quitConfirmed) return
+        close.accepted = false
+        if (gameRunning)
             quitGameDialog.active = true
-        }
+        else
+            quitAppDialog.active = true
     }
 
     // Open the calibration with its standard wiring. When the trims are saved the
@@ -563,6 +567,19 @@ ApplicationWindow {
         onConfirmed: {
             ZowiDice.resetGame()
             Mouths.resetGame()
+            main.quitConfirmed = true
+            main.close()
+        }
+    }
+
+    ConfirmOverlay {
+        id: quitAppDialog
+        anchors.fill: parent
+        z: 200
+        titleText: main.tr("quit_confirm")
+        confirmText: main.tr("quit_confirm_yes")
+        cancelText: main.tr("quit_confirm_no")
+        onConfirmed: {
             main.quitConfirmed = true
             main.close()
         }

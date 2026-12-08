@@ -361,7 +361,23 @@ static void testControllerGoneBeforeQueuedCallback() {
     std::cout << "OK" << std::endl;
 }
 
+static void testStateJsonWithInvalidUtf8() {
+    std::cout << "test_state_json_with_invalid_utf8: " << std::flush;
+    Fixture f;
+    f.registerZowi("AA:BB:CC:DD:EE:FF", "bt");
+    f.start();
+    f.cc->connectToDevice("AA:BB:CC:DD:EE:FF");
+    f.bt().emitConnected(true);
+    f.platform.run();
+    f.bt().inject(std::string("&&E Zo\xffwi%%"));   // a name byte that is not UTF-8
+    f.platform.run();
+    const auto state = nlohmann::json::parse(f.cc->stateJson());   // must not throw
+    assert(state["deviceName"] == "Zo\xEF\xBF\xBDwi");             // U+FFFD in its place
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
+    testStateJsonWithInvalidUtf8();
     testConnectAndDisconnect();
     testTimeoutToDemoAndSilentReconnect();
     testUsbHotplugAndIdentity();

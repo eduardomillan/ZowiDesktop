@@ -105,7 +105,10 @@ ConnectionState s = cc.state();               // or cc.stateJson()
 
 - No templates of our own on the boundary; abstract interfaces for the platform,
   the store and the listener (one C++ adapter class each on the JNI side).
-- No exceptions escape: configuration parsing catches its own errors.
+- No exceptions escape: configuration parsing catches its own errors, and
+  `stateJson()` replaces bytes that are not UTF-8 (the robot's name and appId come
+  from the wire) with U+FFFD instead of throwing. The JNI bridge does not need its
+  own `try` / `{}` fallback for that case.
 - Strings are `std::string` (the bytes on the wire); state is the plain
   `ConnectionState` struct or `stateJson()`.
 - Standard containers appear where they are natural (`std::vector<std::string>`

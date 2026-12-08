@@ -473,7 +473,9 @@ std::string ConnectionController::stateJson() const
         {"startupConnect", s.startupConnect},
         {"startupConnectLocked", s.startupConnectLocked},
     };
-    return j.dump();
+    // The robot's name and appId come from the wire and may hold bytes that are not
+    // UTF-8: they are replaced (U+FFFD) instead of throwing.
+    return j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
 // --- Connecting state and timeout -------------------------------------------------

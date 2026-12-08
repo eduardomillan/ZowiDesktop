@@ -364,7 +364,9 @@ std::string toJson(const std::vector<Check> &checks)
                         {"hint", c.hint}});
     }
     nlohmann::json doc = {{"schema", 1}, {"exit_code", exitCode(checks)}, {"checks", list}};
-    return doc.dump(2);
+    // Messages may quote the robot's name (bytes from the wire): invalid UTF-8 is
+    // replaced (U+FFFD) instead of throwing.
+    return doc.dump(2, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
 } // namespace zowi::diagnostics

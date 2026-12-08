@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Closing the window asks first.** Pressing the window's X button asks whether you want to leave the app, so it
+  is not closed by mistake. During a game the usual game warning appears instead.
+
+### Fixed
+- **A robot name with unusual characters no longer breaks saving.** If the robot sends a name that is not valid
+  text, the odd characters are replaced and the app and `zowi_cli` keep working (including `doctor --json`).
+
+### Changed
+- **Disconnecting Zowi asks with "Yes" / "Not yet"** instead of "Disconnect" / "Stay connected".
+
 ## [0.13.3] - 2026-12-08
 
 ### Added

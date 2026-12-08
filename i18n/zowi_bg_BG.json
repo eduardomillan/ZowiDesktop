@@ -151,8 +151,8 @@
     "face_click_connect": "Натисни, за да свържеш Зоуи",
     "face_click_reconnect": "Натисни, за да свържеш Зоуи отново",
     "disconnect_confirm": "Искаш ли да изключиш Зоуи?",
-    "disconnect_confirm_yes": "Изключи",
-    "disconnect_confirm_no": "Остани свързан"
+    "disconnect_confirm_yes": "Да",
+    "disconnect_confirm_no": "Още не"
   },
   "WizardRenameScreen.qml": {
     "title": "Наречете вашия Zowi!",
@@ -301,6 +301,9 @@
     "unpair_app_only": "Zowi е премахнат от приложението, но Bluetooth на компютъра още го помни."
   },
   "main.qml": {
+    "quit_confirm": "Искаш ли да излезеш от приложението?",
+    "quit_confirm_yes": "Изход",
+    "quit_confirm_no": "Остани",
     "usb_mismatch_question": "Друг робот е свързан по USB: „%1“. Регистрираният ти робот е „%2“. Искаш ли да забравиш „%2“ и да настроиш „%1“ вместо него?",
     "usb_mismatch_register": "Използвай този",
     "quit_game_question": "Играта е в ход! Ако затвориш приложението сега, играта ще свърши и ще загубиш точките от този рунд. Искаш ли да го затвориш?",

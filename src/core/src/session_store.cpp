@@ -62,7 +62,7 @@ std::string SessionStore::getRaw(const std::string &key) const {
     if (val.is_boolean()) return val.get<bool>() ? "true" : "false";
     if (val.is_number_integer()) return std::to_string(val.get<int>());
     if (val.is_number_float()) return std::to_string(val.get<double>());
-    return val.dump();
+    return val.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
 }
 
 std::vector<std::string> SessionStore::keys() const {
@@ -152,7 +152,9 @@ void SessionStore::save() {
     }
     std::ofstream file(m_filePath);
     if (file.is_open()) {
-        file << m_data.dump(4);
+        // Values such as the robot's name come from the wire: invalid UTF-8 is replaced
+        // (U+FFFD) instead of throwing and losing the save.
+        file << m_data.dump(4, ' ', false, nlohmann::json::error_handler_t::replace);
     }
     file.close();
     if (m_ownerOnly) applyOwnerOnly(m_filePath);

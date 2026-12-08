@@ -3,6 +3,7 @@
 #include <iostream>
 #include <fstream>
 #include <cstdio>
+#include <filesystem>
 
 void test_defaults() {
     // Use a temp file for testing
@@ -101,7 +102,24 @@ void test_reload() {
     std::cout << "OK" << std::endl;
 }
 
+// A robot name with bytes that are not UTF-8 (they come from the wire) is saved with
+// U+FFFD instead of throwing and losing the save.
+void test_invalid_utf8_value() {
+    std::cout << "test_invalid_utf8_value: " << std::flush;
+    const auto dir = std::filesystem::temp_directory_path() / "zowi_session_utf8_test";
+    std::filesystem::remove_all(dir);
+    {
+        zowi::SessionStore store("ZowiDesktop", "ZowiApp", dir.string());
+        store.setString("activeZowiName", std::string("Zo\xffwi"));   // must not throw
+    }
+    zowi::SessionStore again("ZowiDesktop", "ZowiApp", dir.string());
+    assert(again.getString("activeZowiName") == "Zo\xEF\xBF\xBDwi");   // "Zo\u{FFFD}wi"
+    std::filesystem::remove_all(dir);
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
+    test_invalid_utf8_value();
     test_defaults();
     test_reload();
     test_set_get_string();
