@@ -5,7 +5,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
 import "../components"
-import "../components/UpdateCheck.js" as UpdateCheck
 
 ScreenTemplate {
     
@@ -44,8 +43,8 @@ ScreenTemplate {
         }
         updateMessage = tr("update_checking")
         var url = UpdatePlatform.source === "github"
-                ? "https://api.github.com/repos/eduardomillan/ZowiDesktop/releases/latest"
-                : "https://packages.edutictac.es/dists/" + UpdatePlatform.source + "/main/binary-amd64/Packages"
+                ? UpdateCheck.githubLatestReleaseUrl()
+                : UpdateCheck.packagesIndexUrl(UpdatePlatform.source)
         var request = new XMLHttpRequest()
         updateRequest = request
         request.onreadystatechange = function() {
@@ -74,7 +73,7 @@ ScreenTemplate {
         var version = UpdatePlatform.source === "github"
                 ? UpdateCheck.releaseVersion(body) : UpdateCheck.packageVersion(body)
         var comparison = UpdateCheck.compareVersions(version, AppVersion)
-        if (comparison === null) {
+        if (typeof comparison !== "number") {
             updateMessage = tr("update_error")
         } else if (comparison <= 0) {
             updateMessage = tr("update_current").arg(AppVersion)

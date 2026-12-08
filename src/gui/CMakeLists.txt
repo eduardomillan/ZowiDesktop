@@ -71,6 +71,7 @@ add_executable(ZowiDesktop WIN32
     controllers/RobotController.cpp
     controllers/ConfigController.cpp
     controllers/ThemeController.cpp
+    controllers/UpdateRulesController.cpp
     controllers/CalibrationSessionController.cpp
     controllers/CommandsController.cpp
     controllers/ProjectsController.cpp
@@ -156,10 +157,9 @@ target_link_libraries(zowi_screen_preview PRIVATE
 )
 
 if(BUILD_TESTS)
-    add_executable(test_update_check tests/test_update_check.cpp)
+    add_executable(test_update_check tests/test_update_check.cpp controllers/UpdateRulesController.cpp)
     target_include_directories(test_update_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_compile_definitions(test_update_check PRIVATE UPDATE_SCRIPT_PATH="${CMAKE_SOURCE_DIR}/src/views/components/UpdateCheck.js")
-    target_link_libraries(test_update_check PRIVATE Qt${ZOWI_QT_VERSION}::Core Qt${ZOWI_QT_VERSION}::Qml)
+    target_link_libraries(test_update_check PRIVATE Zowi::core Qt${ZOWI_QT_VERSION}::Core)
     add_test(NAME test_update_check COMMAND test_update_check)
 
     add_executable(test_theme tests/test_theme.cpp controllers/ThemeController.cpp controllers/ConfigController.cpp)

@@ -103,6 +103,7 @@ QString openLogFile()
 #include "controllers/RobotController.h"
 #include "controllers/ConfigController.h"
 #include "controllers/ThemeController.h"
+#include "controllers/UpdateRulesController.h"
 #include "controllers/CalibrationSessionController.h"
 #include "controllers/CommandsController.h"
 #include "controllers/ProjectsController.h"
@@ -180,6 +181,7 @@ int main(int argc, char *argv[])
     RobotController robot;
     ConfigController config;
     ThemeController theme(config);
+    UpdateRulesController updateRules;
     ThemeSwitcher themes(&theme);
     CalibrationSessionController calibration;
     CommandsController commands;
@@ -287,6 +289,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("Achievements", &achievements);
     engine.rootContext()->setContextProperty("OnlineRanking", &onlineRanking);
     engine.rootContext()->setContextProperty("AppVersion", QString(ZOWI_VERSION));
+    engine.rootContext()->setContextProperty("UpdateCheck", &updateRules);
     engine.rootContext()->setContextProperty("UpdatePlatform", updatePlatform());
 
     // Live G commands from the calibration screen go through the same write path
