@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is not closed by mistake. During a game the usual game warning appears instead.
 
 ### Fixed
+- **Notices after pressing a key last their normal time.** After using the keyboard control, notices such as an
+  unlocked achievement or a low battery disappeared too fast.
 - **A robot name with unusual characters no longer breaks saving.** If the robot sends a name that is not valid
   text, the odd characters are replaced and the app and `zowi_cli` keep working (including `doctor --json`).
 
@@ -22,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Gentler flapping.** Zowi's flapping ("Aleteo") takes smaller steps (12 instead of 30), so it wobbles less. It is
   the same in the Gamepad, the keyboard, the Timeline and `zowi_cli`.
 - **Disconnecting Zowi asks with "Yes" / "Not yet"** instead of "Disconnect" / "Stay connected".
+- **Messages stay longer on the screen.** The message bars now last 3.5 seconds everywhere (setting
+  `message_duration`). The quick notice of each pressed key keeps its short time, now with its own setting,
+  `key_notice_duration`.
+- **When the first connection fails, the message tells what to check.** Over Bluetooth it says to turn Zowi on and
+  bring it closer; over USB, to turn it on and check the cable. The message also appears in the bar at the bottom.
 
 ## [0.13.3] - 2026-12-08
 

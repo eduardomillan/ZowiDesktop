@@ -27,14 +27,22 @@ ScreenTemplate {
 
     function tr(source) { return Translator.translate("WizardFoundScreen.qml", source) }
 
+    // The connection failed: the text under the button and the message bar.
+    function showConnectError() {
+        wizardFound.pairingAttempt = false
+        errorText.visible = true
+        msgBar.show(errorText.text, Theme.error)
+    }
+
+    MessageBar {
+        id: msgBar
+    }
+
     Timer {
         id: pairingTimer
         interval: 10000
         onTriggered: {
-            if (wizardFound.pairingAttempt) {
-                wizardFound.pairingAttempt = false
-                errorText.visible = true
-            }
+            if (wizardFound.pairingAttempt) wizardFound.showConnectError()
         }
     }
 
@@ -135,7 +143,7 @@ ScreenTemplate {
         Text {
             id: errorText
             anchors.horizontalCenter: parent.horizontalCenter
-            text: tr("connect_error")
+            text: wizardFound.usbMode ? tr("connect_error_usb") : tr("connect_error")
             color: Theme.danger
             font.pixelSize: 13
             visible: false
@@ -157,8 +165,7 @@ ScreenTemplate {
                 wizardFound.paired()
             } else if (wizardFound.pairingAttempt) {
                 pairingTimer.stop()
-                wizardFound.pairingAttempt = false
-                errorText.visible = true
+                wizardFound.showConnectError()
             }
         }
 
@@ -166,8 +173,7 @@ ScreenTemplate {
             if (wizardFound.pairingDone) return
             if (wizardFound.pairingAttempt) {
                 pairingTimer.stop()
-                wizardFound.pairingAttempt = false
-                errorText.visible = true
+                wizardFound.showConnectError()
             }
         }
     }

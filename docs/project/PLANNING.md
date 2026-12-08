@@ -298,7 +298,7 @@ src/
 
 - [x] Complete CLI with diagnostic commands — `config sources`, `logs` (and the CLI's own daily log), `doctor` (`--json`, `--network`), extended `status`, `version --check`, `support-bundle`, plus `connect --scan`; done and tested on Linux, **pending a test on Windows**. Plan in `.local/CLI_DIAGNOSTICS.md` (TN17); usage in [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md)
 
-- [ ] Improve the CLI shell with history
+- [x] Improve the CLI shell with history — up/down recall in the interactive `zowi_cli shell` (Linux; Windows planned), tested with a real robot
 
 
 ### Future milestones 🕒

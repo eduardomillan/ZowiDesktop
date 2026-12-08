@@ -804,7 +804,7 @@ ScreenTemplate {
         id: keyNotice
         parent: pad
         z: 100
-        duration: 1200
+        duration: parseInt(Config.get("key_notice_duration")) || 1200
     }
     MessageBar {
         id: noRobotNotice

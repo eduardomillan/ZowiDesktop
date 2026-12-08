@@ -239,7 +239,8 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | <a id="window_size_ratio"></a>`window_size_ratio` | `0.75` | Number. Window size at start as a fraction of the screen (width and height). Invalid values fall back to `0.75`. The window never gets smaller than 480×360. |
 | <a id="status_bar_height"></a>`status_bar_height` | `64` | Integer, in logical pixels. Height of the status bar at the top of the screens; the face, texts and labels inside scale with it. Values outside 36–96 are clamped; an invalid value falls back to `64`. |
 | <a id="status_bar_show_player"></a>`status_bar_show_player` | `true` | `true` / `false`. Shows the current ranking player and its total score ("Player-971" and "175") in the status bar. Hidden anyway when `ranking_enabled` is `false` or there is no player yet. |
-| <a id="message_duration"></a>`message_duration` | `2000` | Milliseconds a transient message bar stays visible (Settings, Splash, Timeline). Invalid values fall back to `2000`. |
+| <a id="message_duration"></a>`message_duration` | `3500` | Milliseconds a message bar of the app stays visible. An invalid value uses the default. |
+| <a id="key_notice_duration"></a>`key_notice_duration` | `1200` | Milliseconds the notice of a pressed key (gamepad keys and the global keyboard control) stays visible. It is shorter than `message_duration` so the notices of quick key presses do not pile up. An invalid value uses the default. |
 | <a id="press_effect_scale"></a>`press_effect_scale` | `0.95` | Size of a button or tile while it is pressed, as a fraction of its normal size (`1` = it does not shrink; values are kept between `0.5` and `1`). |
 | <a id="press_effect_shade"></a>`press_effect_shade` | `0.12` | How dark the soft shade over a pressed button or tile is, from `0` (no shade) to `1` (black). |
 | <a id="button_emojis"></a>`button_emojis` | `true` | `true` / `false`. Shows an emoticon in front of the text of the buttons (e.g. `▶️ Continuar`, `✖️ Cerrar`) to make them easier to recognise. `false` leaves only the text. Buttons that are only a picture (Gamepad, flags, arrows) are not affected. |
@@ -428,6 +429,7 @@ Every key, linked to its description.
 - [`disabled_opacity`](#disabled_opacity) — Window and messages
 - [`factory_firmware_path`](#factory_firmware_path) — Firmware restore
 - [`help_url`](#help_url) — Links and images
+- [`key_notice_duration`](#key_notice_duration) — Window and messages
 - [`keyboard_effect_opacity`](#keyboard_effect_opacity) — Gamepad and robot
 - [`keyboard_effect_size`](#keyboard_effect_size) — Gamepad and robot
 - [`keyboard_global_control`](#keyboard_global_control) — Gamepad and robot

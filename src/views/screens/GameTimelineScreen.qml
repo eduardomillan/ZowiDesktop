@@ -771,7 +771,6 @@ ScreenTemplate {
     MessageBar {
         id: msgBar
         z: 100
-        duration: parseInt(Config.get("message_duration")) || 2000
     }
 
     Connections {

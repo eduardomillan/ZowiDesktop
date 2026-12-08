@@ -242,7 +242,8 @@
     "pair_button": "Aparellar amb %1",
     "connect_usb_button": "Connectar per USB",
     "pair_usb_button": "Aparellar per USB",
-    "connect_error": "No s'ha pogut connectar. Assegura't que el Zowi està encès i a prop."
+    "connect_error": "No s'ha pogut connectar. Assegura't que el Zowi està encès i a prop.",
+    "connect_error_usb": "No s'ha pogut connectar. Assegura't que el Zowi està encès i el cable USB ben endollat."
   },
   "ScreenTemplate.qml": {
     "tip_back": "Tornar enrere",

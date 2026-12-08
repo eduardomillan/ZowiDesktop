@@ -242,7 +242,8 @@
     "pair_button": "Apparier avec %1",
     "connect_usb_button": "Connecter via USB",
     "pair_usb_button": "Apparier via USB",
-    "connect_error": "Impossible de se connecter. Assurez-vous que Zowi est allumé et à proximité."
+    "connect_error": "Impossible de se connecter. Assurez-vous que Zowi est allumé et à proximité.",
+    "connect_error_usb": "Impossible de se connecter. Assurez-vous que Zowi est allumé et que le câble USB est bien branché."
   },
   "ScreenTemplate.qml": {
     "tip_back": "Retour",

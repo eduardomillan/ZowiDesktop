@@ -6,6 +6,7 @@ The `zowi_cli` tool provides terminal access to Zowi Desktop's core functionalit
 ## Table of Contents
 
 - [Version](#version)
+- [Before you start](#before-you-start)
 - [Quick reference](#quick-reference)
 - [Help](#help)
 - [Session](#session)
@@ -38,6 +39,35 @@ The `zowi_cli` tool provides terminal access to Zowi Desktop's core functionalit
 - [GUI and CLI: what each covers](#gui-and-cli-what-each-covers)
 - [Planned diagnostic commands](#planned-diagnostic-commands)
 
+
+## Before you start
+
+**Where it is.**
+
+| How Zowi Desktop was installed | Command |
+|--------------------------------|---------|
+| `.deb` package (LliureX, Ubuntu) | `zowi_cli` |
+| Built from the source code | `build/src/cli/zowi_cli` (or `./cli.sh <command>`, which also builds it) |
+| Windows (zip or installer) | `zowi_cli.exe`, next to `ZowiDesktop.exe` |
+
+**Run it from the ZowiDesktop folder.** The CLI reads its default settings
+(`src/config.json`), the bundled firmware (`src/firmware/`) and the translations from
+the folder you run it in. Outside that folder, `doctor` reports it and the firmware
+commands need `--firmware <file>`.
+
+**Close the app first** when you use a command that talks to the robot. Only one program
+can hold the Bluetooth or USB link at a time.
+
+**Permissions (Linux).**
+
+| You want to… | You need | How |
+|--------------|----------|-----|
+| Use Bluetooth | Access to Bluetooth (most users already have it) | `sudo usermod -aG bluetooth $USER`, then log out and in |
+| Use the USB cable | To be in the `dialout` group | `sudo usermod -aG dialout $USER`, then log out and in |
+| Flash firmware with `--backend serial` | The `cap_net_admin` capability | `sudo setcap cap_net_admin+ep $(command -v zowi_cli)` (repeat after each update) |
+
+The normal Bluetooth and USB paths, including firmware installation, need nothing else.
+`zowi_cli doctor` checks all of this for you.
 
 ## Quick reference
 

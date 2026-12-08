@@ -462,7 +462,7 @@ ApplicationWindow {
     GlobalKeyControl {
         id: keyControl
         onKeyIcon: function(source) { keyEffect.play(source) }
-        onKeyNotice: function(text) { rootNotice.duration = 1200; rootNotice.show(text, Theme.bgKeyNotice, Theme.textKeyNotice) }
+        onKeyNotice: function(text) { rootNotice.show(text, Theme.bgKeyNotice, Theme.textKeyNotice, parseInt(Config.get("key_notice_duration")) || 1200) }
         screenName: stack.currentItem && stack.currentItem.screenName ? stack.currentItem.screenName : ""
         // Dialogs live in the overlay, outside the stack, so their keys never get here.
     }

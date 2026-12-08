@@ -242,7 +242,8 @@
     "pair_button": "Сдвояване с %1",
     "connect_usb_button": "Свързване чрез USB",
     "pair_usb_button": "Сдвояване през USB",
-    "connect_error": "Не може да се свърже. Уверете се, че Zowi е включен и наблизо."
+    "connect_error": "Не може да се свърже. Уверете се, че Zowi е включен и наблизо.",
+    "connect_error_usb": "Не може да се свърже. Уверете се, че Zowi е включен и USB кабелът е добре свързан."
   },
   "ScreenTemplate.qml": {
     "tip_back": "Назад",

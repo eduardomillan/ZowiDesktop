@@ -242,7 +242,8 @@
     "pair_button": "Pair with %1",
     "connect_usb_button": "Connect via USB",
     "pair_usb_button": "Pair via USB",
-    "connect_error": "Could not connect. Make sure Zowi is turned on and nearby."
+    "connect_error": "Could not connect. Make sure Zowi is turned on and nearby.",
+    "connect_error_usb": "Could not connect. Make sure Zowi is turned on and the USB cable is plugged in well."
   },
   "ScreenTemplate.qml": {
     "tip_back": "Go back",

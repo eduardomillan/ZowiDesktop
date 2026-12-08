@@ -16,7 +16,8 @@ Rectangle {
 
     property alias message: msgText.text
     property color textColor: Theme.warningText
-    property int duration: 2000
+    // How long a message stays: the `message_duration` key, unless a screen sets its own.
+    property int duration: parseInt(Config.get("message_duration")) || 3500
     property color _fg: textColor
 
     signal dismissed()
@@ -29,20 +30,20 @@ Rectangle {
         font.bold: true
     }
 
-    // `fg` (optional) overrides the text color for this message only.
-    function show(text, bg, fg) {
+    // `fg` and `ms` (optional) override the text color and the duration for this message only.
+    function show(text, bg, fg, ms) {
         msgText.text = text || ""
         root._fg = (fg !== undefined) ? fg : root.textColor
         if (msgText.text === "") return
         root.color = (bg !== undefined) ? bg : Theme.accentPressed
         root.visible = true
         root.opacity = 1
+        hideTimer.interval = (ms !== undefined && ms > 0) ? ms : root.duration
         hideTimer.restart()
     }
 
     Timer {
         id: hideTimer
-        interval: root.duration
         onTriggered: fadeOut.start()
     }
 

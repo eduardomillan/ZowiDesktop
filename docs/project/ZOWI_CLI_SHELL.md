@@ -10,6 +10,7 @@ records the decisions so the future daemon work can build on them.
 - [Goals and non-goals](#goals-and-non-goals)
 - [Options considered](#options-considered)
 - [UX specification](#ux-specification)
+  - [Command history](#command-history)
 - [Command set](#command-set)
 - [Technical design](#technical-design)
 - [Limitations](#limitations)
@@ -100,20 +101,90 @@ Disconnected. Bye!
 - A prompt of the form `ZOWI_CLI:<name>` — with the connected robot's name,
   e.g. `ZOWI_CLI:Zowi>` when the name was never received — is printed when
   stdin is a TTY.
-- **History:** in a terminal, up and down recall the lines typed in this session
-  (like bash; up to 200, a repeated line is kept once, comments and blank lines are
-  not kept), and down past the newest one gives back what was being typed.
-  Backspace deletes a character (accents included), `Ctrl-U` clears the line,
-  `Ctrl-D` on an empty line ends the shell like `quit`, and `Ctrl-C` ends it too,
-  restoring the terminal. The line is read in raw terminal mode only while it is typed
-  (`src/cli/line_editor.cpp`, history in `zowi::ShellHistory`). The history is not saved
-  between sessions. On Windows the line is still read with `std::getline`, without
-  history (planned).
+- **History:** in a terminal, `↑`/`↓` recall the commands of the session; see
+  [Command history](#command-history).
 - Piped input (batch mode) is read with `std::getline`, as before.
 - Empty lines are ignored; lines whose first non-blank character is `#` are
   treated as comments (useful in scripts).
 - On `quit`, `exit`, `q` or EOF the robot is sent a `stop` command (if still
   connected) and the link is closed, releasing any bound RFCOMM TTY.
+
+### Command history
+
+In the interactive shell, the arrow keys bring back the commands typed earlier in the
+session, like in a terminal, so a movement or a gesture can be repeated or corrected
+without typing it all again.
+
+```
+ZOWI_CLI:Zowi> move fw 3 fast
+ZOWI_CLI:Zowi> gesture happy
+ZOWI_CLI:Zowi>                 ← press ↑: "gesture happy" appears
+ZOWI_CLI:Zowi>                 ← press ↑ again: "move fw 3 fast"
+```
+
+Press `Enter` to run the command shown, or edit it first. `↓` goes back towards the newest
+commands; past the newest one, the line you were typing before pressing `↑` comes back.
+
+| Key | What it does |
+|-----|--------------|
+| `↑` | The previous command (older); at the oldest one it stays there |
+| `↓` | The next command (newer); past the newest, what you were typing |
+| `Enter` | Run the line |
+| `Backspace` | Delete the last character (accents and `ñ` are deleted whole) |
+| `Ctrl-U` | Clear the whole line |
+| `Ctrl-D` | On an empty line: leave the shell, like `quit`; with text: nothing |
+| `Ctrl-C` | Leave the shell (Zowi stops and the connection is closed properly) |
+
+**What is remembered**
+
+- The commands of **this session only**: closing the shell forgets them.
+- Up to **200** commands; past that, the oldest ones go.
+- A command typed twice in a row is kept once.
+- Empty lines and comments (lines starting with `#`) are not kept.
+- Commands are kept even when they fail (an unknown command, a typo), so they can be
+  recalled and corrected.
+
+**Leaving the shell**
+
+| How | What happens |
+|-----|--------------|
+| `quit`, `exit`, `q` | Zowi stops and the connection closes |
+| `Ctrl-D` on an empty line | The same |
+| `Ctrl-C` while typing | The same; the terminal is left as it was |
+| `Ctrl-C` while a command runs | The shell ends as soon as that command finishes |
+
+**Scripts.** When the commands come from a file or a pipe there is no history and nothing
+changes (see [Batch mode](#batch-mode)).
+
+**Limitations**
+
+- No moving the cursor inside the line: `←` and `→` do nothing. To change something in the
+  middle, delete back to it or clear the line with `Ctrl-U`.
+- No search through the history, and it is not saved between sessions.
+- Windows: the shell works, but without history and without these keys yet.
+- Very long lines: if a command is wider than the terminal, recalling another one may leave
+  part of the old line on the screen; it does not affect what is run.
+
+**Implemented (2026-12-08, Linux).** Tried by hand in a terminal with a real robot.
+
+- The history rules (store, recall, draft, the 200 limit, consecutive repeats) are
+  `zowi::ShellHistory` in core (`shell_history.{h,cpp}`), unit-tested in `test_shell_history`.
+- The line reader is `src/cli/line_editor.cpp`: it switches the terminal to raw mode only
+  while the line is typed, reusing `enableRawMode()` / `disableRawMode()` of `cli_util`, and
+  decodes the arrow keys itself. `runShell` installs a SIGINT handler that sets `g_quit` and
+  restores the terminal, plus `atexit(disableRawMode)`.
+- Decisions: history in memory, per session (no file); Windows later.
+- Discarded: GNU readline (system dependency, GPL) and a vendored linenoise (a third-party
+  convention the repository does not have, for ~150 lines of own code).
+
+**Still to do**
+
+- **Windows:** the same keys and history in the Win32 console. `readShellLine` falls back to
+  `std::getline` there today; the raw console mode and the virtual-key decoding already in
+  `cli_util.cpp` (`enableRawMode`, `readKey`) are the base. To be built and tried on a
+  Windows machine.
+- **Optional:** keep the history between sessions, if it turns out to be useful.
+- **Optional:** `←`/`→` cursor moves and a search, if they are asked for.
 
 ### Batch mode
 
@@ -234,8 +305,8 @@ unchanged.
 
 ```
 while true:
-    if interactive: print "ZOWI_CLI:<name>> " (flush)
-    if not getline(cin, line): break            # EOF
+    if interactive: readShellLine(prompt, history, line) or break   # Ctrl-D / Ctrl-C
+    else: getline(cin, line) or break           # EOF
     strip; skip empty and '#' comment lines
     if not connected (checked under g_mtx): report and break
     build (cmd, desc) from the verb + arguments via the shared builders
@@ -252,13 +323,14 @@ while true:
 - Disconnects are detected through the backend's `onConnectionChanged`
   callback (which mirrors `g_connected`); the loop checks the flag before
   every command.
-- Input strategy: blocking `std::getline` in cooked mode. The Qt event loop
-  is pumped by `waitUntil()` while a command is in flight, and once more
-  after it completes. While the user idles at the prompt nothing is expected
-  from the robot (the protocol is request/response), so a deferred
-  disconnect notice (surfaced by the next command) is acceptable. This avoids
-  a second hand-rolled line editor next to the raw-mode readers in
-  `cli_util.cpp` and stays portable (Windows console + POSIX).
+- Input strategy: interactive lines are read by `readShellLine()`
+  (`src/cli/line_editor.cpp`), which puts the terminal in raw mode only while the line
+  is typed and restores it before the command runs; piped input keeps a blocking
+  `std::getline` in cooked mode. The Qt event loop is pumped by `waitUntil()` while a
+  command is in flight, and once more after it completes. While the user idles at the
+  prompt nothing is expected from the robot (the protocol is request/response), so a
+  deferred disconnect notice (surfaced by the next command) is acceptable. See
+  [Command history](#command-history).
 
 ### Exit codes
 
@@ -275,9 +347,9 @@ while true:
   the next command (see input strategy above).
 - `status` reports the values cached at connect time; it does not re-poll
   the robot in v1.
-- Ctrl-C during an interactive session terminates the process without an
-  explicit disconnect handshake; the OS closes the socket, matching the
-  behaviour of the one-shot commands.
+- Ctrl-C during an interactive session ends the shell cleanly (Zowi stops, the link is
+  closed, the terminal restored); during a command it takes effect when the command ends.
+- The command history has its own limits: see [Command history](#command-history).
 
 
 ## Testing plan

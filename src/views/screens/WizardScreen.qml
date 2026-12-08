@@ -52,7 +52,6 @@ ScreenTemplate {
 
     footer: MessageBar {
         id: usbWarnBar
-        duration: 3000
         textColor: Theme.primary
     }
 

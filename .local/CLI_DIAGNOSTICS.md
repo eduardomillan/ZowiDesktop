@@ -29,7 +29,7 @@
 |---|---|
 | `docs/project/PLANNING.md` (M13) | One line: "Complete CLI with diagnostic commands" (unchecked). The "Developer diagnostics overlay" (the GUI DEV panel) is done (M-early). |
 | `docs/project/ZOWI_CLI_HOWTO.md` | Section "GUI and CLI: what each covers" (table) and "Planned diagnostic commands": `doctor`, `logs`, `config sources`, `status` extended, `version --check`, with priorities; out of scope: timeline, games, dice, mouth editor, online ranking; three open questions. |
-| `docs/project/ZOWI_CLI_SHELL.md`, `.local/TODO_SHELL_HISTORY.md` | The persistent `shell` and its pending history (arrow-up recall). Not diagnostics, but `shell` is the natural place to run them over one connection. |
+| `docs/project/ZOWI_CLI_SHELL.md` | The persistent `shell` and its command history (arrow-up recall; Windows pending). Not diagnostics, but `shell` is the natural place to run them over one connection. |
 | `docs/project/TESTING.md` | CLI black-box tests (no robot), Bluetooth and USB suites; the `dialout` and `cap_net_admin` requirements are described here and in `BUILD.md`. |
 | `docs/project/TRANSPORT_HOWTO.md` | The connection `Situation` states (Demo, Unregistered, Connecting, Connected, Disconnected, TransportLost, Standby) and the USB identity mismatch. |
 | `docs/project/CONFIG_HOWTO.md` | The config layers (system > environment > user > compiled) and `log_level`. |

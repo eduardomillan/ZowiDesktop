@@ -113,7 +113,7 @@ bool readShellLine(const std::string &prompt, zowi::ShellHistory &history, std::
     return true;
 }
 
-#else // Windows: the raw console reader is planned (see .local/TODO_SHELL_HISTORY.md, v2).
+#else // Windows: the raw console reader is planned (docs/project/ZOWI_CLI_SHELL.md, "Command history").
 
 bool readShellLine(const std::string &prompt, zowi::ShellHistory &, std::string &out)
 {

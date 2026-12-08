@@ -903,7 +903,6 @@ ScreenTemplate {
 
     MessageBar {
         id: msgBar
-        duration: parseInt(Config.get("message_duration")) || 2000
     }
 
     // Confirmation before restoring the original firmware (also warns about a low

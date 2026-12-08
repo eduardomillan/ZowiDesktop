@@ -578,7 +578,6 @@ FocusScope {
 
         MessageBar {
             id: msgBar
-            duration: parseInt(Config.get("message_duration")) || 2000
         }
 
         HandButton {

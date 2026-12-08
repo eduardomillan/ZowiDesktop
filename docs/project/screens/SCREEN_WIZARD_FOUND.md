@@ -35,7 +35,7 @@
 
 ## Implementation notes
 
-- `pairingTimer` (10 s) times out the pairing attempt and shows `connect_error`.
+- `pairingTimer` (10 s) times out the pairing attempt; a disconnect or an error during it does the same. `showConnectError()` then shows `connect_error` (Bluetooth: "turned on and nearby") or, in USB mode, `connect_error_usb` ("turned on and the USB cable plugged in"), both under the button and in the message bar (`msgBar`, red background).
 - Bluetooth shows the selected name and the final three address bytes as `MAC`.
   USB does not show a Bluetooth identity.
 - If the robot is already `Robot.connected`, the Pair button emits `paired()`
