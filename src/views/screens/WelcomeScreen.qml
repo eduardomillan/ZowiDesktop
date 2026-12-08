@@ -81,7 +81,7 @@ Rectangle {
 
                 contentItem: Text {
                     text: parent.text
-                    font.pixelSize: 14
+                    font.pixelSize: 18
                     font.bold: true
                     color: Theme.primary
                     horizontalAlignment: Text.AlignHCenter

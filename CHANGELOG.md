@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   last seven days of logs. Nothing is sent by itself: you send the file.
 
 ### Changed
-- **The "Learn more" button of the welcome screen shows a globe** (🌐), easier to spot than the old ℹ️; it opens the project website.
+- **The "Learn more" button of the welcome screen shows a globe** (🌐), easier to spot than the old ℹ️, and its text is as big as the Start button's; it opens the project website.
 - **New pictures for the Jump and Ascending turn buttons** of the Gamepad, drawn in the same style as the other buttons.
 
 ## [0.13.2] - 2026-12-07
