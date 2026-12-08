@@ -11,12 +11,14 @@
 #include <sstream>
 #include <zowi/config_store.h>
 #include <zowi/app_logs.h>
+#include <zowi/connection_rules.h>
 #include <vector>
 #include <algorithm>
 #include <array>
 #include <csignal>
 #include <chrono>
 #include <thread>
+#include <mutex>
 #ifndef _WIN32
 #include <unistd.h>
 #else
@@ -435,9 +437,30 @@ int runPorts()
 }
 #endif
 
-int runScan(int argc, char **argv, const ScanArgs &a)
+// Does a discovered device pass the Zowi filters of `scan` (name, MAC prefix)?
+bool isZowiCandidate(const zowi::DeviceInfo &dev, const ScanArgs &filters, const std::string &macPrefix)
 {
-    QCoreApplication qtApp(argc, argv);
+    auto upper = [](std::string text) {
+        std::transform(text.begin(), text.end(), text.begin(), ::toupper);
+        return text;
+    };
+    const bool macMatches = upper(dev.address).find(upper(macPrefix)) == 0;
+    if (filters.filterName) {
+        std::string nameLower = dev.name;
+        std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), ::tolower);
+        if (nameLower.find("zowi") != std::string::npos) return true;
+        return filters.filterMac && !macPrefix.empty() && macMatches;
+    }
+    if (filters.filterMac && !macPrefix.empty()) return macMatches;
+    return true;
+}
+
+// Scans for `seconds` and returns the matching devices in the order they were first
+// found, each address once (the platform repeats the devices it sees again).
+// `printAsFound` prints each one as it is found (for `scan`).
+std::vector<zowi::DeviceInfo> scanForZowiRobots(QCoreApplication &qtApp, int seconds,
+                                                const ScanArgs &filters, bool printAsFound)
+{
 #ifdef ZOWI_HAVE_NATIVE_BT
     zowi::NativeBluetoothBackend bt;
 #else
@@ -446,47 +469,27 @@ int runScan(int argc, char **argv, const ScanArgs &a)
 
     zowi::ConfigStore config("src/config.json");
     config.applyOverrides();
-    std::string macPrefix = config.get("zowi_mac_prefix");
+    const std::string macPrefix = config.get("zowi_mac_prefix");
 
-    std::atomic<int> deviceCount{0};
+    std::mutex foundMutex;
+    std::vector<zowi::DeviceInfo> found;
 
     bt.onDeviceFound([&](const zowi::DeviceInfo &dev) {
-        if (a.filterName) {
-            std::string nameLower = dev.name;
-            std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), ::tolower);
-            if (nameLower.find("zowi") == std::string::npos) {
-                if (a.filterMac && !macPrefix.empty()) {
-                    std::string addrUpper = dev.address;
-                    std::transform(addrUpper.begin(), addrUpper.end(), addrUpper.begin(), ::toupper);
-                    std::string prefixUpper = macPrefix;
-                    std::transform(prefixUpper.begin(), prefixUpper.end(), prefixUpper.begin(), ::toupper);
-                    if (addrUpper.find(prefixUpper) != 0)
-                        return;
-                } else {
-                    return;
-                }
-            }
-        } else if (a.filterMac && !macPrefix.empty()) {
-            std::string addrUpper = dev.address;
-            std::transform(addrUpper.begin(), addrUpper.end(), addrUpper.begin(), ::toupper);
-            std::string prefixUpper = macPrefix;
-            std::transform(prefixUpper.begin(), prefixUpper.end(), prefixUpper.begin(), ::toupper);
-            if (addrUpper.find(prefixUpper) != 0)
-                return;
-        }
-
-        deviceCount++;
-        std::cout << dev.name << " [" << dev.address << "]" << std::endl;
+        if (!isZowiCandidate(dev, filters, macPrefix)) return;
+        std::lock_guard<std::mutex> lock(foundMutex);
+        for (const auto &known : found)
+            if (known.address == dev.address) return;
+        found.push_back(dev);
+        if (printAsFound) std::cout << dev.name << " [" << dev.address << "]" << std::endl;
     });
 
-    bt.onError([&](const std::string &msg) {
+    bt.onError([](const std::string &msg) {
         std::cerr << "Error: " << msg << std::endl;
     });
 
-    std::cout << "Scanning for " << a.timeout << "s..." << std::endl;
     bt.startDiscovery();
 
-    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(a.timeout);
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(seconds);
     while (std::chrono::steady_clock::now() < deadline) {
         qtApp.processEvents();
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -494,10 +497,21 @@ int runScan(int argc, char **argv, const ScanArgs &a)
 
     bt.stopDiscovery();
 
-    if (deviceCount == 0) {
+    std::lock_guard<std::mutex> lock(foundMutex);
+    return found;
+}
+
+int runScan(int argc, char **argv, const ScanArgs &a)
+{
+    QCoreApplication qtApp(argc, argv);
+
+    std::cout << "Scanning for " << a.timeout << "s..." << std::endl;
+    const auto found = scanForZowiRobots(qtApp, a.timeout, a, true);
+
+    if (found.empty()) {
         std::cout << "No devices found." << std::endl;
     } else {
-        std::cout << deviceCount << " device(s) found." << std::endl;
+        std::cout << found.size() << " device(s) found." << std::endl;
     }
     return 0;
 }
@@ -507,8 +521,35 @@ int runConnect(int argc, char **argv, const ConnectArgs &a)
     QCoreApplication qtApp(argc, argv);
     resetRobotState();
 
+    std::string address = a.address;
+    if (a.scan) {
+        if (a.backend == "usb" || !a.tty.empty()) {
+            std::cerr << "--scan works over Bluetooth: drop --backend usb and --tty, or give the address." << std::endl;
+            return 1;
+        }
+        std::cout << "Scanning for " << ScanArgs{}.timeout << "s..." << std::endl;
+        const auto found = scanForZowiRobots(qtApp, ScanArgs{}.timeout, ScanArgs{}, false);
+        if (found.empty()) {
+            std::cout << "No Zowi robots found." << std::endl;
+            return 1;
+        }
+        std::cout << found.size() << " Zowi robot(s) found:" << std::endl;
+        for (std::size_t i = 0; i < found.size(); ++i) {
+            std::cout << "  " << (i + 1) << ". " << found[i].name << " [" << found[i].address << "]" << std::endl;
+        }
+        if (static_cast<std::size_t>(a.number) > found.size()) {
+            std::cerr << "Only " << found.size() << " robot(s) found; -n " << a.number << " is out of range." << std::endl;
+            return 1;
+        }
+        address = found[static_cast<std::size_t>(a.number - 1)].address;
+        std::cout << "Connecting to robot " << a.number << " of " << found.size() << "..." << std::endl;
+    } else if (address.empty()) {
+        std::cerr << "Give the address of the robot, or use --scan to pick one from a scan." << std::endl;
+        return 1;
+    }
+
     std::string target, boundTty;
-    auto bt = prepareFlashBackend(a.backend, a.address, a.tty, a.baud, target, boundTty);
+    auto bt = prepareFlashBackend(a.backend, address, a.tty, a.baud, target, boundTty);
     if (!bt) return 1;
 
     // Over USB the robot takes a while to boot and start emitting data, so give
@@ -878,12 +919,22 @@ int runStatus(int argc, char **argv, const StatusArgs &a)
     // Use the registered transport (USB or Bluetooth); the address saved for
     // USB is the TTY path, which is what the serial backend expects.
     bool live = false;
+    bool btAvailable = false, usbAvailable = false;   // which transport could be opened (for the situation)
     {
         QCoreApplication qtApp(argc, argv);
         resetRobotState();
 
         std::string target, boundTty;
         auto bt = prepareFlashBackend(backend, addr, a.tty, a.baud, target, boundTty);
+        if (bt) {
+#ifdef ZOWI_HAVE_SERIAL
+            const bool openedUsb = (dynamic_cast<SerialBackend *>(bt.get()) != nullptr);
+#else
+            const bool openedUsb = false;
+#endif
+            if (openedUsb) usbAvailable = true;
+            else btAvailable = true;
+        }
         if (!bt) {
             std::cout << "Could not open a backend for '" << addr << "'; showing last known (cached) state." << std::endl;
         } else {
@@ -935,6 +986,30 @@ int runStatus(int argc, char **argv, const StatusArgs &a)
     std::cout << "  Battery: " << (battery >= 0 ? std::to_string(battery) + "%" : "(unknown)")
               << (live ? "" : "  (cached)") << std::endl;
     std::cout << "  Wizard:  " << (dismissed ? "completed" : "not completed") << std::endl;
+
+    // Where the connection stands, from the same rules the app uses.
+    const zowi::TransportKind registered = zowi::transportFromString(store.getString("activeZowiTransport"));
+    zowi::SituationInputs facts;
+    facts.registered = true;
+    facts.registeredTransport = registered;
+    facts.bluetoothAvailable = btAvailable;
+    facts.usbAvailable = usbAvailable;
+    facts.connected = live;
+    const zowi::Situation situation = zowi::computeSituation(facts);
+    const char *transportName = registered == zowi::TransportKind::Usb ? "USB"
+                              : registered == zowi::TransportKind::Bluetooth ? "Bluetooth"
+                              : "(unknown)";
+    std::cout << "  Transport: " << transportName << std::endl;
+    std::cout << "  Situation: " << zowi::situationName(situation)
+              << " (" << zowi::situationDescription(situation) << ")" << std::endl;
+    const long long ageMs = millisSinceLastRobotData();
+    if (ageMs < 0) {
+        std::cout << "  Last data: none in this run" << std::endl;
+    } else {
+        std::ostringstream age;
+        age << std::fixed << std::setprecision(1) << ageMs / 1000.0 << " s ago";
+        std::cout << "  Last data: " << age.str() << std::endl;
+    }
     return 0;
 }
 

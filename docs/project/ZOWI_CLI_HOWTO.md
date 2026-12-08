@@ -519,6 +519,29 @@ robot answers — a single request sent during startup would be swallowed.
 zowi_cli connect B4:9D:0B:32:41:0E
 ```
 
+### Scan and pick a robot
+
+Without the address, `connect --scan` first scans for 5 seconds (the same Zowi filters as `scan`),
+lists the robots in the order they were found, and connects to the first one. Use `-n` to pick another:
+
+```bash
+zowi_cli connect --scan          # the first robot found
+zowi_cli connect --scan -n 2     # the second one in the list
+```
+
+Output (abbreviated):
+
+```
+Scanning for 5s...
+2 Zowi robot(s) found:
+  1. Zowi [B4:9D:0B:32:41:0E]
+  2. Zowi [B4:9D:0B:32:41:2F]
+Connecting to robot 1 of 2...
+```
+
+`--scan` works over Bluetooth only. It cannot be combined with an address, and `-n` needs `--scan`.
+If `-n` is larger than the number of robots found, the command says so and does not connect.
+
 Output:
 
 ```
@@ -937,7 +960,15 @@ Zowi connected:
   App ID:  1
   Battery: 85%
   Wizard:  completed
+  Transport: Bluetooth
+  Situation: Connected (the registered Zowi is connected)
+  Last data: 0.2 s ago
 ```
+
+The last three lines are new. `Transport` is the one the robot was registered with. `Situation`
+is the state the app shows too (see [TRANSPORT_HOWTO.md](TRANSPORT_HOWTO.md)), with its explanation in brackets.
+`Last data` is the time since the last data from the robot in this run; if the robot could not be reached
+it says `none in this run`, which tells a missing robot from one that does not answer.
 
 Output when no device is paired:
 
@@ -1832,7 +1863,6 @@ above, `config sources` (see [Config](#config)) and `doctor` (see [Doctor](#doct
 
 | Command | Purpose | Priority |
 |---------|---------|----------|
-| `status` (extended) | Add the internal situation, the registered transport and the time since the last message from the robot, to tell "no robot" from "robot not responding". | Medium |
 | `version --check` | Same check as Settings > Search for updates. The version comparison currently lives in QML, so it would have to move to core. | Medium |
 
 Out of scope for now: timeline, games, dice and the mouth editor (teaching

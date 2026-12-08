@@ -1,6 +1,7 @@
 #include "cli_state.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -53,6 +54,10 @@ static bool s_logFileWarned = false;
 // by g_mtx like every other piece of global state.
 static zowi::MessageParser s_parser;
 
+// When the last data chunk from the robot arrived (for `status`). Guarded by g_mtx.
+static std::chrono::steady_clock::time_point s_lastRobotDataAt;
+static bool s_hasRobotData = false;
+
 const char *const kFactoryFirmwarePath = "src/firmware/ZOWI_BASE_v2.hex";
 const char *const kAlarmFirmwarePath = "src/firmware/ZOWI_Alarm_v2.hex";
 const char *const kAdivinawiFirmwarePath = "src/firmware/ZOWI_Adivinawi_v2.hex";
@@ -63,6 +68,7 @@ void resetRobotState()
     loadLogLevel();
     std::lock_guard<std::mutex> lock(g_mtx);
     s_parser.reset();
+    s_hasRobotData = false;
     s_robotState.clear();
     g_moveSequencer.reset();
     g_robotName.clear();
@@ -220,6 +226,8 @@ void parseRobotMessage(const zowi::RobotMessage &msg)
 void onDataReceived(const std::string &data)
 {
     std::lock_guard<std::mutex> lock(g_mtx);
+    s_lastRobotDataAt = std::chrono::steady_clock::now();
+    s_hasRobotData = true;
 
     if (g_debugLog) {
         std::string printable = trimRobotMessage(data);
@@ -233,6 +241,14 @@ void onDataReceived(const std::string &data)
         applyRobotMessageUnlocked(msg);
         g_moveSequencer.onMessage(msg);
     }
+}
+
+long long millisSinceLastRobotData()
+{
+    std::lock_guard<std::mutex> lock(g_mtx);
+    if (!s_hasRobotData) return -1;
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - s_lastRobotDataAt).count();
 }
 
 } // namespace zowi_cli

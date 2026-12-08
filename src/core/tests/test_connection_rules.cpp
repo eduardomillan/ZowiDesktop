@@ -186,8 +186,37 @@ static void testStandbyAndStartupConnect()
     assert(resolveStartupConnect(true, true, true, false) == true);
 }
 
+static void testSituationTexts()
+{
+    const Situation all[] = {Situation::Demo, Situation::Unregistered, Situation::Connecting,
+                             Situation::Connected, Situation::Disconnected,
+                             Situation::TransportLost, Situation::Standby};
+    const char *names[] = {"Demo", "Unregistered", "Connecting", "Connected",
+                           "Disconnected", "TransportLost", "Standby"};
+    for (int i = 0; i < 7; ++i) {
+        assert(situationName(all[i]) == names[i]);
+        assert(!situationDescription(all[i]).empty());
+    }
+    // The texts are distinct, so `status` never shows two situations alike.
+    for (int i = 0; i < 7; ++i)
+        for (int j = i + 1; j < 7; ++j)
+            assert(situationDescription(all[i]) != situationDescription(all[j]));
+
+    // The situation `status` reports, for the facts it can observe.
+    SituationInputs in = base();
+    in.registered = true;
+    in.registeredTransport = TransportKind::Usb;
+    in.usbAvailable = false;                 // the port is not there
+    assert(computeSituation(in) == Situation::TransportLost);
+    in.usbAvailable = true;                  // port there, robot silent
+    assert(computeSituation(in) == Situation::Disconnected);
+    in.connected = true;                     // robot answered
+    assert(computeSituation(in) == Situation::Connected);
+}
+
 int main()
 {
+    testSituationTexts();
     testStandbyAndStartupConnect();
     testTransportFromString();
     testUnregistered();

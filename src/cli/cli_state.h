@@ -45,6 +45,9 @@ extern const int kDiscoveryTimeoutMs;
 
 void resetRobotState();
 
+// Milliseconds since the last data chunk from the robot in this run, or -1 when none came.
+long long millisSinceLastRobotData();
+
 // Reads log_level from src/config.json and sets g_debugLog accordingly.
 // Called by resetRobotState() so every command handler picks it up.
 void loadLogLevel();

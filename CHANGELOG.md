@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`zowi_cli doctor` checks the program's setup.** It looks at Bluetooth, the USB ports, the settings, the saved
   data and the registered robot, and tells you what to fix. It only reads and never changes anything; its exit code
   says whether everything is fine, there are warnings or something fails. `--json` prints the same for scripts.
+- **`zowi_cli status` says where the connection stands.** Three new lines below the usual ones: the transport the robot
+  was registered with, the situation (as the app names it), and how long ago the last data from the robot came.
+- **`zowi_cli connect --scan` connects without typing the address.** It scans first and lists the robots it finds;
+  it connects to the first one, or to the one you pick with `-n 2`, `-n 3`...
 
 ### Changed
 - **New pictures for the Jump and Ascending turn buttons** of the Gamepad, drawn in the same style as the other buttons.

@@ -120,7 +120,10 @@ int main(int argc, char **argv)
     // ── connect subcommand ────────────────────────────────────
     auto *connectCmd = app.add_subcommand("connect", "Connect to a Zowi robot by Bluetooth address (or USB serial)\nReceives robot name, app ID, and battery level.\nUses BlueZ D-Bus by default (no root needed); add --backend usb --tty /dev/ttyUSB0 for USB.");
     zowi_cli::ConnectArgs connectArgs;
-    connectCmd->add_option("address", connectArgs.address, "Bluetooth MAC address (e.g. B4:9D:0B:32:41:0E) or USB TTY path (e.g. /dev/ttyUSB0)")->required();
+    connectCmd->add_flag("--scan", connectArgs.scan, "Scan for Zowi robots first (5s), then connect to one of them (the first one found unless -n says otherwise)");
+    connectCmd->add_option("address", connectArgs.address, "Bluetooth MAC address (e.g. B4:9D:0B:32:41:0E) or USB TTY path (e.g. /dev/ttyUSB0); leave it out with --scan");
+    connectCmd->add_option("--number,-n", connectArgs.number, "With --scan: which robot of the scan list to connect to, in the order they were found (1 = first)")->default_val(1)->check(CLI::PositiveNumber)->needs("--scan");
+    connectCmd->get_option("address")->excludes(connectCmd->get_option("--scan"));
     connectCmd->add_option("--timeout,-t", connectArgs.timeout, "Timeout waiting for robot data (seconds)")->default_val(kDefaultRobotTimeout);
     connectCmd->add_option("--backend", connectArgs.backend, "Backend: 'auto' (default), 'bluetooth' (BlueZ SPP, no root), 'usb' (USB serial, no Bluetooth)")->default_val("auto");
     connectCmd->add_option("--tty", connectArgs.tty, "Serial TTY to use for USB (e.g. /dev/ttyUSB0)")->default_val("");

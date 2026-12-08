@@ -45,6 +45,11 @@ struct SituationInputs {
 
 Situation computeSituation(const SituationInputs &in);
 
+// Names and one-line explanations of the situations for the CLI (`status`).
+// English, like the rest of the CLI output.
+std::string situationName(Situation situation);
+std::string situationDescription(Situation situation);
+
 // startup_connect: whether the app connects to the registered Zowi by itself
 // at start-up. Priority: the system config file (when it defines the key, the
 // user cannot change it) > the user's choice saved in the session > the other

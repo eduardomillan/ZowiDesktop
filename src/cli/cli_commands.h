@@ -72,6 +72,8 @@ struct ScanArgs {
 
 struct ConnectArgs {
     std::string address;
+    bool scan = false;   // scan first, then connect to the robot number `number`
+    int number = 1;      // 1 = the first robot the scan found
     std::string tty;
     int baud = 9600;
     std::string backend = "auto";

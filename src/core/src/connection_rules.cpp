@@ -41,6 +41,41 @@ Situation computeSituation(const SituationInputs &in)
     return Situation::Disconnected;
 }
 
+std::string situationName(Situation situation)
+{
+    switch (situation) {
+    case Situation::Demo: return "Demo";
+    case Situation::Unregistered: return "Unregistered";
+    case Situation::Connecting: return "Connecting";
+    case Situation::Connected: return "Connected";
+    case Situation::Disconnected: return "Disconnected";
+    case Situation::TransportLost: return "TransportLost";
+    case Situation::Standby: return "Standby";
+    }
+    return "Demo";
+}
+
+std::string situationDescription(Situation situation)
+{
+    switch (situation) {
+    case Situation::Demo:
+        return "no transport is available, or the robot did not answer in time";
+    case Situation::Unregistered:
+        return "a transport is available, but no Zowi is registered yet";
+    case Situation::Connecting:
+        return "trying to connect to the registered Zowi";
+    case Situation::Connected:
+        return "the registered Zowi is connected";
+    case Situation::Disconnected:
+        return "the registered Zowi is not connected, but its transport is available";
+    case Situation::TransportLost:
+        return "the transport of the registered Zowi is not available (unplugged, or Bluetooth is off)";
+    case Situation::Standby:
+        return "the registered Zowi waits until a connection is requested";
+    }
+    return "";
+}
+
 bool resolveStartupConnect(bool definedBySystem, bool configValue,
                            bool hasSessionChoice, bool sessionChoice)
 {
