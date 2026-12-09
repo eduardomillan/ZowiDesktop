@@ -27,6 +27,7 @@
 - [File summary](#file-summary)
 - [Verification plan](#verification-plan)
 - [Open issues](#open-issues)
+- [Proposal: one source for Zowi and Otto](#proposal-one-source-for-zowi-and-otto)
 - [Licensing](#licensing)
 
 ## Motivation
@@ -374,6 +375,100 @@ maintainer):** `arduinolibs/ZowiSerialCommand/ZowiSerialCommand.h`,
 - **Optional later step:** also register `W`/`V` in the stock
   `ZOWI_BASE_v2.ino` inside zowiLibs (out of scope here; the patch already
   prepares the libraries for it).
+
+## Proposal: one source for Zowi and Otto
+
+> **Status: PROPOSAL (December 2026).** Not adopted yet; tracked as **TN21**
+> in `.local/TODO.md`. It widens the plan above; the phases above stay valid
+> as its first step.
+
+### Idea
+
+Turn `ZOWI_DESKTOP_FW` into **one firmware source that builds several
+images**, chosen by compile-time switches, so the same code serves the Zowi
+and the Otto DIY robot, and carries the firmware items already planned:
+
+| Item | What it adds |
+|---|---|
+| `W` / `V` (this document) | Read back the mouth and single LEDs |
+| **TN8** | Robot-side low-battery alarm at 20 % (today 50 %) |
+| **TM2** | Command that returns the four stored trims (calibration without the jump to 90°, cancel restores) |
+| Otto support | See `docs/project/OTTO_DESKTOP.md`, "Alternative: flashing the Zowi firmware on the Otto" |
+
+Every change stays **additive**: no existing command or reply changes, so
+the app keeps working with the BQ firmwares and the BQ app keeps working
+with ours.
+
+### Why one binary is not enough: flash size
+
+Measured on the shipped `ZOWI_BASE_v2.hex`: **30 446 bytes** of code.
+
+| Bootloader | Space for the program | Free with `ZOWI_BASE_v2` |
+|---|---|---|
+| Optiboot (Zowi board / UNO, new Nanos), 0.5 KB | 32 256 bytes | about 1.8 KB |
+| Old Nano bootloader (ATmegaBOOT), 2 KB | 30 720 bytes | **about 270 bytes** |
+
+A single image with the Zowi mouth, a MAX7219 8x8 driver, SoftwareSerial for
+an Otto Bluetooth shield and the new commands will not fit, least of all
+on old Nanos. So: **one source, several images**.
+
+### Build switches
+
+```c
+// One of:
+#define ROBOT_ZOWI        // Zowi board: 6x5 matrix, battery on A7, buttons 6/7, buzzer 10
+#define ROBOT_OTTO        // Otto DIY on a Nano: no battery reader, no buttons, buzzer 13
+
+// Optional, per robot:
+#define HAS_BATTERY       // BatReader on A7; without it no alarm and &&B reports "no battery"
+#define HAS_BUTTONS       // interrupts on 6/7
+#define MOUTH_6X5         // LedMatrix (shift register)
+#define MOUTH_MAX7219     // 8x8 MAX7219 on A1–A3, 6x5 patterns mapped into the 8x8 grid
+#define BT_SOFTSERIAL     // commands and acks also on a SoftwareSerial pair (Otto shields)
+```
+
+Each image reports its own `programID` (`ZOWI_DESKTOP_FW`,
+`OTTO_DESKTOP_FW`, …), so the app can tell what the robot supports. A
+capabilities command (`&&V`-style frame or a new letter) can be added
+later, if the app needs more than the app ID.
+
+### Otto-specific behaviour (from the real test)
+
+- No low-battery lockout when there is no battery reader (the stock
+  firmware hangs in `ZowiLowBatteryAlarm()` on an Otto).
+- No button interrupts on 6/7 (floating pins, or arm servos on a humanoid
+  Otto).
+- Buzzer and servo pins from the Otto model; servo order checked per model.
+- Factory name `#` written when the EEPROM name is blank (`0xFF`).
+
+### Making room
+
+1. **Measure first:** build `ZOWI_BASE_v2` with today's `arduino-cli` /
+   `avr-gcc` (LTO on) and compare with the BQ image; it will probably shrink,
+   but that is not measured yet.
+2. Drop the legacy line replies if nothing in the app or the BQ app needs
+   them.
+3. Keep tables in `PROGMEM`.
+4. Old Nanos: optionally burn Optiboot (needs an ISP programmer once per
+   board); it frees 1.5 KB and moves flashing to 115200.
+
+### App side
+
+- `restore` and the Settings screen offer the right image for the robot
+  (Zowi or Otto), and try both bootloader speeds (115200, then 57600).
+- After flashing, the app-ID check listens at the **firmware** speed
+  (115200), not the bootloader speed.
+- Features are gated by what the app ID says the robot can do (battery,
+  sensors, mouth type), not by the robot model.
+- `scripts/build_firmware.sh` takes a target (`zowi`, `otto`, …) and writes
+  one `.hex` per target into `src/firmware/`.
+
+### Order
+
+1. Measure the size with a modern toolchain.
+2. `ZOWI_DESKTOP_FW` as planned above, plus TN8 and TM2.
+3. The build switches and the `OTTO_DESKTOP_FW` image, tested on a real Otto.
+4. App: second image, app-ID capabilities, speed fallback.
 
 ## Licensing
 

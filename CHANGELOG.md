@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.4] - 2026-12-09
+
 ### Added
 - **`zowi_cli achievements lock <id>` locks one achievement again**, without resetting the others (handy for
   trying a locked movement, then opening it again with `unlock`). A running app now notices `lock`, `unlock` and
@@ -16,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`zowi_cli` from the AppImage.** The AppImage now starts the command line too: `./ZowiDesktop-….AppImage cli
   status`. The first time, it offers to create a shortcut command (`zowi_cli_img`, or the name you choose); `cli-link` asks again.
+- **A helper to put the Zowi firmware on an Arduino Nano.** For developers: `scripts/flash_nano.sh` tries the two
+  upload speeds that Nano boards use.
 
 ### Fixed
 - **An installed `zowi_cli` works from any folder.** It carries its own default settings and firmwares, so

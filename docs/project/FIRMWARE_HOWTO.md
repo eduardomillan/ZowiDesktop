@@ -121,6 +121,21 @@ configurable, (2) adding serial-port enumeration, and (3) exposing the option in
 the GUI. From the command line, connecting over USB with `--tty /dev/ttyUSB0` is
 almost immediate.
 
+### Arduino Nano boards (Otto DIY and others)
+
+The Zowi firmware also flashes onto an Arduino Nano (same ATmega328P chip).
+The bootloader speed depends on the Nano: **115200** on new ones (Optiboot,
+like the Zowi board), **57600** on old ones (2 KB ATmegaBOOT).
+`scripts/flash_nano.sh [tty] [baud]` runs `zowi_cli restore --backend usb`
+at 115200 and then at 57600. After a good upload, `zowi_cli` may still say
+"no app ID received" because the final check listens at the bootloader speed
+instead of the firmware speed (115200); check with `zowi_cli status`.
+
+The stock `ZOWI_BASE_v2` does **not** work on an Otto as it is: with no
+battery reader it hangs in the low-battery alarm at boot and never reads
+commands. See [OTTO_DESKTOP.md](OTTO_DESKTOP.md) and the proposal in
+[FW_DESKTOP.md](../firmware/FW_DESKTOP.md#proposal-one-source-for-zowi-and-otto).
+
 ## Project Firmware: ZOWI_DESKTOP_FW (planned)
 
 > **Status: PLANNED — not implemented yet.** The full design and
