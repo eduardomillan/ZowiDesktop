@@ -6,12 +6,12 @@
 > [zowiLibs](https://github.com/eduardomillan/zowiLibs)). It is the canonical
 > home of the mouth read-back design originally sketched in the former
 > "Pending Firmware Extension" section of
-> [FIRMWARE_HOWTO.md](../project/FIRMWARE_HOWTO.md); that section is now a
+> [FW_LOADING_HOWTO.md](FW_LOADING_HOWTO.md); that section is now a
 > summary pointing here.
 >
 > Related docs: [PROTOCOL.md](PROTOCOL.md) (wire protocol),
 > [ZOWILIBS.md](../project/ZOWILIBS.md) (relationship with the sibling repo),
-> [FIRMWARE_HOWTO.md](../project/FIRMWARE_HOWTO.md) (flashing over BT/USB).
+> [FW_LOADING_HOWTO.md](FW_LOADING_HOWTO.md) (flashing over BT/USB).
 
 ## Table of contents
 
@@ -63,7 +63,7 @@ Having our own firmware also gives the project:
 | Firmware name | **`ZOWI_DESKTOP_FW`** | `programID`, sketch folder, `.ino`, `.hex`, appId — all use this exact string. |
 | Arduino libraries | **Not copied.** Imported at build time via `arduino-cli compile --libraries "$ZOWILIBS_PATH/arduinolibs"` | Same path convention as `scripts/sync_firmware_from_zowiLibs.sh` and `scripts/verify_arduino_mirrors.sh` (`$ZOWILIBS_PATH`, default `~/zowiLibs`). The `.hex` **is** committed, so building the desktop app never needs zowiLibs — only regenerating the firmware does. |
 | zowiLibs changes | **Patch file committed in this repo** (`src/firmware/patches/zowiLibs_read_mouth.patch`); the maintainer applies it in zowiLibs and pushes there | The library changes are unavoidable (see Phase 1): the command table is full and `Zowi::ledmatrix` is private. |
-| Mouth read command | **`W`** — the letter agreed in the original design note (formerly the "Pending Firmware Extension" section of FIRMWARE_HOWTO.md, now folded into this document) | Letter free; response `&&W <30 bits>%%`, symmetric with `L` for exact round-trips. |
+| Mouth read command | **`W`** — the letter agreed in the original design note (formerly the "Pending Firmware Extension" section of FW_LOADING_HOWTO.md, now folded into this document) | Letter free; response `&&W <30 bits>%%`, symmetric with `L` for exact round-trips. |
 | Single-LED read command | **`V <row> <col>`** | Letter free; response `&&V <0\|1>%%`. 1-based coordinates like `LedMatrix::setLed`. |
 | Pintabocas behaviour | **Auto-preload on open + manual "Load current mouth" button** | Only when connected and `Robot.appId === "ZOWI_DESKTOP_FW"`; otherwise the grid starts empty as today. |
 | Toolchain | **arduino-cli**, FQBN `arduino:avr:nano` | The firmware uses `A6` (Nano-only pin). `cpu=atmega328old` must be confirmed against the robot's actual bootloader — see [Open issues](#open-issues). |
@@ -106,7 +106,7 @@ already does (and with the original BQ app).
 ### Firmware handlers (for the `.ino`)
 
 `requestMouth()` is inherited from the original design note (formerly in
-FIRMWARE_HOWTO.md); `requestLed()` follows the same pattern:
+FW_LOADING_HOWTO.md); `requestLed()` follows the same pattern:
 
 ```cpp
 //-- in setup(), next to the other request commands:
@@ -273,7 +273,7 @@ into identity state).
 | File | Change |
 |---|---|
 | `docs/firmware/PROTOCOL.md` | Document `W` and `V` (command + response rows), noting they exist **only in `ZOWI_DESKTOP_FW`**, not in the stock firmwares. |
-| `docs/project/FIRMWARE_HOWTO.md` | ✅ **Done (with this document):** the former "Pending Firmware Extension" section was replaced by a summary that points here, and `ZOWI_DESKTOP_FW.hex` was added to the "Firmware Format" list. |
+| `docs/firmware/FW_LOADING_HOWTO.md` | ✅ **Done (with this document):** the former "Pending Firmware Extension" section was replaced by a summary that points here, and `ZOWI_DESKTOP_FW.hex` was added to the "Firmware Format" list. |
 | `docs/project/ZOWILIBS.md` | Firmware table: new row for `ZOWI_DESKTOP_FW.hex` — **built in ZowiDesktop** (`scripts/build_firmware.sh`), *not* copied by `sync_firmware_from_zowiLibs.sh`; its sources live in `src/firmware/ZOWI_DESKTOP_FW/`. Protocol table: `W`/`V` rows. Note the patch dependency. |
 | `docs/project/ZOWI_CLI_SHELL.md` | `readmouth` / `readled` entries in the shell command table. |
 | `docs/project/screens/SCREEN_MOUTH_EDITOR.md` | Document the preload + "Load current mouth" button and the appId gate. |
@@ -313,7 +313,7 @@ src/cli/cli_state.h / cli_state.cpp                 # kDesktopFirmwarePath
 src/cli/main.cpp                                    # desktop subcommand
 src/cli/cli_commands.cpp                            # shell: readmouth, readled
 docs/firmware/PROTOCOL.md
-docs/project/FIRMWARE_HOWTO.md                      # ✅ done (summary section + hex list)
+docs/firmware/FW_LOADING_HOWTO.md                   # ✅ done (summary section + hex list)
 docs/project/INDEX.md                               # ✅ done (quick-start link to this doc)
 docs/project/ZOWILIBS.md
 docs/project/ZOWI_CLI_SHELL.md
@@ -363,7 +363,9 @@ maintainer):** `arduinolibs/ZowiSerialCommand/ZowiSerialCommand.h`,
 - **FQBN / bootloader variant.** `arduino:avr:nano` vs
   `arduino:avr:nano:cpu=atmega328old` depends on the robot's Nano bootloader
   generation; must be settled on real hardware (first flash attempt) and then
-  documented as the default in `build_firmware.sh`.
+  documented as the default in `build_firmware.sh`. The bootloader types and
+  their upload speeds are listed in
+  [FW_LOADING_HOWTO.md](FW_LOADING_HOWTO.md#arduino-nano-boards-otto-diy-and-others).
 - **Flashing path.** The stock hex images were produced by BQ's toolchain;
   confirm `ZOWI_DESKTOP_FW.hex` flashes through both existing upload modes
   (`stk500UploadFirmware` and `zowiRawHexUploadFirmware`) — expected yes,
@@ -455,9 +457,11 @@ later, if the app needs more than the app ID.
 ### App side
 
 - `restore` and the Settings screen offer the right image for the robot
-  (Zowi or Otto), and try both bootloader speeds (115200, then 57600).
-- After flashing, the app-ID check listens at the **firmware** speed
-  (115200), not the bootloader speed.
+  (Zowi or Otto), and try both bootloader speeds, as `scripts/flash_nano.sh`
+  does today from outside the app.
+- Fix the false failure after flashing (the app-ID check must listen at the
+  firmware speed). Both are described in
+  [FW_LOADING_HOWTO.md](FW_LOADING_HOWTO.md#scriptsflash_nanosh).
 - Features are gated by what the app ID says the robot can do (battery,
   sensors, mouth type), not by the robot model.
 - `scripts/build_firmware.sh` takes a target (`zowi`, `otto`, …) and writes

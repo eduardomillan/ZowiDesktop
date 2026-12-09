@@ -185,7 +185,7 @@ ctest --test-dir build --output-on-failure
 ## See also
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — layer overview and `zowi_core` role.
-- [FIRMWARE_HOWTO.md](FIRMWARE_HOWTO.md) — STK500v1 / raw-HEX flashing and the
+- [FW_LOADING_HOWTO.md](../firmware/FW_LOADING_HOWTO.md) — STK500v1 / raw-HEX flashing and the
   injected `BootloaderTransport`.
 - `src/core/CMakeLists.txt`, `src/core/include/zowi/` — current core surface.
 - [BUILD.md](BUILD.md) — CMake options (`ZOWI_BUILD_GUI`, `ZOWI_BUILD_CLI`).

@@ -15,7 +15,7 @@ in English.
 - New to the project? Read [ARCHITECTURE.md](ARCHITECTURE.md) first, then [PLANNING.md](PLANNING.md).
 - Working on the CLI? See [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md) and [ZOWI_CLI_SHELL.md](ZOWI_CLI_SHELL.md).
 - Building or packaging? See [BUILD.md](BUILD.md) and [RELEASE.md](RELEASE.md).
-- Working with the Zowi robot's firmware? See [FIRMWARE_HOWTO.md](FIRMWARE_HOWTO.md), [ZOWILIBS.md](ZOWILIBS.md) and [../firmware/](../firmware/) ([PROTOCOL.md](../firmware/PROTOCOL.md), [FW_DESKTOP.md](../firmware/FW_DESKTOP.md) — the planned project firmware `ZOWI_DESKTOP_FW`).
+- Working with the Zowi robot's firmware? See [FW_LOADING_HOWTO.md](../firmware/FW_LOADING_HOWTO.md), [ZOWILIBS.md](ZOWILIBS.md) and [../firmware/](../firmware/) ([PROTOCOL.md](../firmware/PROTOCOL.md), [FW_DESKTOP.md](../firmware/FW_DESKTOP.md) — the planned project firmware `ZOWI_DESKTOP_FW`).
 
 ## Files
 
@@ -27,7 +27,7 @@ in English.
 | [DOWNGRADING_TO_QT5.md](DOWNGRADING_TO_QT5.md) | Building with Qt 5.15 instead of Qt 6.5: dependency swap and the changes required in the GUI and Bluetooth backend. |
 | [CONNECTION_CONTROLLER.md](CONNECTION_CONTROLLER.md) | The Qt-free robot connection orchestration (`zowi::ConnectionController`) shared by the desktop GUI and the Android app: interfaces the host provides, threading, firmware restore, JNI notes, tests. |
 | [TRANSPORT_HOWTO.md](TRANSPORT_HOWTO.md) | Transport management (Bluetooth SPP / USB serial): situation state machine, registration flows, re-registration behavior, test checklist, persistence keys, UI integration, and CLI integration. |
-| [FIRMWARE_HOWTO.md](FIRMWARE_HOWTO.md) | How firmware upload works: bootloader protocol implemented in-app (STK500v1/Optiboot and raw-HEX modes), no PlatformIO/avrdude, over Bluetooth — plus what is needed for full USB support. |
+| [FW_LOADING_HOWTO.md](../firmware/FW_LOADING_HOWTO.md) | How firmware upload works: bootloader protocol implemented in-app (STK500v1/Optiboot and raw-HEX modes), no PlatformIO/avrdude, over Bluetooth and USB, plus Arduino Nano boards and `scripts/flash_nano.sh`. |
 | [ZOWI_CLI_HOWTO.md](ZOWI_CLI_HOWTO.md) | User guide for `zowi_cli`: every subcommand (connect/session/config/translate/firmware/ports/behaviours…), examples, hardware notes and privileges. |
 | [ZOWI_CLI_SHELL.md](ZOWI_CLI_SHELL.md) | Design document for the CLI **shell** (interactive mode): motivation, UX spec, command set, technical design, limitations and the future daemon mode. |
 | [win/WIN_HOWTO.md](win/WIN_HOWTO.md) | Windows support: the native backends (`bt_native` WinRT Bluetooth, `bt_serial_win` Win32 serial), CMake/runtime backend selection, and how to build on Windows. |
