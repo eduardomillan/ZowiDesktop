@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include <zowi/protocol.h>
 #include <zowi/robot_link.h>
 #include <zowi/transport_constants.h>
 
