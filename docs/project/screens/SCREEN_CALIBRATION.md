@@ -15,7 +15,11 @@
 
 ## Signals
 
-- None declared; navigation uses `ScreenTemplate`'s `backClicked`.
+- `calibrated()`: the trims were saved (the window shows the celebration screen). Never emitted if the robot dropped.
+- `saving()`: "Confirm" was pressed (the window shows the wait cursor).
+- `robotLost()`: the robot disconnected during the calibration (the window drops the wait cursor).
+- `robotReturned()`: the robot reconnected while the screen was still locked (the window shows a message-bar notice, `main.qml` key `calibration_robot_back`).
+- Navigation uses `ScreenTemplate`'s `backClicked`.
 
 ## QML context used
 
@@ -69,3 +73,11 @@
 - The LEGS step shows `legs_mount_tip` (orange): if a leg looks very crooked at the 90° neutral pose, switch the robot off, refit the leg one spline notch over and start again; never turn a servo by hand while powered. Trims are for fine adjustment only.
 - The top back button goes one step back (CHECK → FEET → LEGS) keeping the trims already set; from LEGS or WARNING it leaves the screen (sending `S`). It uses `ScreenTemplate.interceptBack` / `backIntercepted`.
 - The FEET step shows `feet_tip` (explains in plain words what to look for and what the ±1 / ±10 buttons do).
+
+## If the robot disconnects (TB16)
+
+- When `Robot.connected` goes from true to false the screen sets `lost`: steps 1–3 and "Continue" are disabled and dimmed (`Config.dimOpacity`), `adjust`, `testMovement` and `confirmSave` do nothing, `sendTimer` and `afterSaveTimer` stop, and `robotLost()` is emitted. A red message (`robot_lost`) at the bottom says the only thing left is going back.
+- Cancel and the back button stay active; with `lost`, back leaves directly (no step-by-step).
+- It stays locked even if the robot reconnects by itself: what was adjusted no longer matches the robot, so the child must leave and start again (`robotReturned()` → message bar).
+- If the link drops while saving, `afterSaveTimer` does nothing: the celebration screen and the "Equilibrista" achievement no longer fire for a save that never reached the robot.
+- No lock if there was no robot from the start (demo mode): it only reacts to losing a connection.

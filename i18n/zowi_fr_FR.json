@@ -316,6 +316,7 @@
     "achievements_layer_off": "Les récompenses sont désactivées.",
     "usb_mismatch_keep": "Garder le mien",
     "already_named": "Le robot s'appelle déjà « %1 ». Conservé.",
+    "calibration_robot_back": "Zowi est de retour ! Quitte le calibrage et recommence.",
     "low_battery_notice": "La batterie de Zowi est faible (%1 %). Pensez à la recharger.",
     "achievement_unlocked_title": "Bravo !",
     "achievement_unlocked_text": "Tu as débloqué :",
@@ -409,6 +410,7 @@
   },
   "CalibrationScreen.qml": {
     "calibration": "Calibrer Zowi",
+    "robot_lost": "Zowi s'est déconnecté. Appuie sur retour pour quitter le calibrage.",
     "warning": "Cela fera bouger les moteurs de Zowi et te laissera régler la position de ses jambes et de ses pieds. Ce que tu règles reste enregistré dans Zowi.",
     "warning_neutral": "Quand tu appuies sur Continuer, Zowi se met dans une position droite et neutre et oublie ses anciens réglages. Il peut sembler un peu de travers : c'est normal !",
     "feet_tip": "Maintenant, c'est le tour des pieds ! Regarde Zowi de face : les deux semelles doivent être bien à plat sur la table, sans pencher. Utilise les boutons de 1 pour bouger un pied un peu et ceux de 10 pour le bouger beaucoup, jusqu'à ce qu'il soit à plat. Tu peux revenir en arrière avec la flèche pour corriger les pattes.",

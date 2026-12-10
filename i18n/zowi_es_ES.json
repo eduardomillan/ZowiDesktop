@@ -306,6 +306,7 @@
     "achievements_layer_off": "Los logros están desactivados.",
     "usb_mismatch_keep": "Mantener el mío",
     "already_named": "El robot ya se llama \"%1\". Se mantiene.",
+    "calibration_robot_back": "¡Zowi ha vuelto! Sal de la calibración y empieza de nuevo.",
     "low_battery_notice": "La batería de Zowi está baja (%1%). Cárgala pronto.",
     "achievement_unlocked_title": "¡Muy bien!",
     "achievement_unlocked_text": "Has desbloqueado:",
@@ -399,6 +400,7 @@
   },
   "CalibrationScreen.qml": {
     "calibration": "Calibrar Zowi",
+    "robot_lost": "Zowi se ha desconectado. Pulsa atrás para salir de la calibración.",
     "warning": "Esto moverá los motores de Zowi y te dejará ajustar la posición de sus patas y pies. Lo que ajustes se queda guardado en Zowi.",
     "warning_neutral": "Al pulsar Continuar, Zowi se pondrá en una postura recta y neutra y olvidará sus ajustes anteriores. Puede verse un poco torcido: ¡es normal!",
     "feet_tip": "¡Ahora les toca a los pies! Mira a Zowi de frente: las dos plantas deben apoyarse planas sobre la mesa, sin inclinarse. Usa los botones de 1 para mover un pie un poco y los de 10 para moverlo mucho, hasta que quede plano. Si quieres arreglar las patas, puedes volver atrás con la flecha.",

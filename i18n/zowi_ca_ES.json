@@ -316,6 +316,7 @@
     "achievements_layer_off": "Els assoliments estan desactivats.",
     "usb_mismatch_keep": "Mantenir el meu",
     "already_named": "El robot ja es diu «%1». Es manté.",
+    "calibration_robot_back": "Zowi ha tornat! Ix del calibratge i comença de nou.",
     "low_battery_notice": "La bateria de Zowi està baixa (%1%). Carrega-la aviat.",
     "achievement_unlocked_title": "Molt bé!",
     "achievement_unlocked_text": "Has desbloquejat:",
@@ -409,6 +410,7 @@
   },
   "CalibrationScreen.qml": {
     "calibration": "Calibrar Zowi",
+    "robot_lost": "Zowi s'ha desconnectat. Prem enrere per eixir del calibratge.",
     "warning": "Això mourà els motors de Zowi i et deixarà ajustar la posició de les potes i els peus. El que ajustes es queda guardat a Zowi.",
     "warning_neutral": "En prémer Continuar, Zowi es posarà en una postura recta i neutra i oblidarà els seus ajustos anteriors. Pot semblar una mica torçat: és normal!",
     "feet_tip": "Ara toca als peus! Mira Zowi de front: les dues plantes han de recolzar-se planes sobre la taula, sense inclinar-se. Fes servir els botons d'1 per moure un peu una mica i els de 10 per moure'l molt, fins que quedi pla. Si vols arreglar les potes, pots tornar enrere amb la fletxa.",

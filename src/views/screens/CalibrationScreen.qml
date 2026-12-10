@@ -20,7 +20,8 @@ ScreenTemplate {
 
     // Back goes one step back (CHECK → FEET → LEGS); from LEGS or WARNING it leaves.
     onBackIntercepted: {
-        if (Calibration.step >= 2) showStep(Calibration.step - 1)
+        if (lost) cancelCalibration()
+        else if (Calibration.step >= 2) showStep(Calibration.step - 1)
         else cancelCalibration()
     }
 
@@ -33,6 +34,28 @@ ScreenTemplate {
 
     function tr(source) { return Translator.translate("CalibrationScreen.qml", source) }
     function send(cmd) { if (Robot.connected) Robot.sendData(cmd) }
+
+    // The robot dropped during the calibration: nothing else can be done here, only
+    // go back. It stays locked even if the robot reconnects by itself (what was
+    // adjusted no longer matches the robot), so the child has to start again.
+    property bool lost: false
+    signal robotLost()       // the window drops its wait cursor
+    signal robotReturned()   // the window tells the child to leave and start again
+    Connections {
+        target: Robot
+        function onConnectedChanged() {
+            if (!Robot.connected) {
+                if (root.lost) return
+                root.lost = true
+                sendTimer.stop()
+                afterSaveTimer.stop()
+                root.leaveAfterSave = false
+                root.robotLost()
+            } else if (root.lost) {
+                root.robotReturned()
+            }
+        }
+    }
     function playVictory() { send("H 12\r") }
 
     // Project image shown below the title/subtitle (centered). Width is
@@ -64,6 +87,7 @@ ScreenTemplate {
     }
 
     function adjust(index, delta) {
+        if (lost) return
         if (Calibration.adjust(index, delta)) {
             flushServos()
         }
@@ -106,6 +130,7 @@ ScreenTemplate {
         interval: 800
         repeat: false
         onTriggered: {
+            if (root.lost || !Robot.connected) return   // nothing was saved: do not celebrate
             root.send("S\r")
             if (root.leaveAfterSave) {
                 // The celebration screen plays the robot's happy gesture.
@@ -124,10 +149,10 @@ ScreenTemplate {
         afterSaveTimer.restart()
     }
 
-    function testMovement() { saveTrims(false) }
+    function testMovement() { if (!lost) saveTrims(false) }
 
     function confirmSave() {
-        if (leaveAfterSave) return   // already saving
+        if (lost || leaveAfterSave) return   // locked, or already saving
         saving()
         saveTrims(true)
     }
@@ -159,6 +184,24 @@ ScreenTemplate {
     }
 
     Component.onDestruction: Robot.setDataPollingEnabled(true)
+
+    // Shown when the robot drops: the only way out is back.
+    Text {
+        visible: root.lost
+        z: 10
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: 16
+        }
+        width: Math.min(parent.width - 60, 560)
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        text: root.tr("robot_lost")
+        color: Theme.error
+        font.pixelSize: 16
+        font.bold: true
+    }
 
     // ── Content: a 4-step StackLayout mirroring the Android pager ──
     StackLayout {
@@ -249,6 +292,8 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                         }
+                        enabled: !root.lost
+                        opacity: root.lost ? Config.dimOpacity : 1.0
                         onClicked: {
                             root.resetToNeutral()
                             root.showStep(1)
@@ -260,6 +305,8 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
 
         // ── Step 1: LEGS (YL / YR) ──────────────────────────────
         Item {
+            enabled: !root.lost
+            opacity: root.lost ? Config.dimOpacity : 1.0
             Column {
                 anchors.centerIn: parent
                 width: Math.min(parent.width - 60, 620)
@@ -333,6 +380,8 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
 
         // ── Step 2: FEET (RL / RR) ──────────────────────────────
         Item {
+            enabled: !root.lost
+            opacity: root.lost ? Config.dimOpacity : 1.0
             Column {
                 anchors.centerIn: parent
                 width: Math.min(parent.width - 60, 620)
@@ -406,6 +455,8 @@ top: Calibration.step === 0 ? projectImage.bottom : parent.top
 
         // ── Step 3: CHECK ───────────────────────────────────────
         Item {
+            enabled: !root.lost
+            opacity: root.lost ? Config.dimOpacity : 1.0
             Column {
                 anchors.centerIn: parent
                 width: Math.min(parent.width - 60, 620)

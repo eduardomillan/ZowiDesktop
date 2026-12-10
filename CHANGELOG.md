@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **If Zowi disconnects while you calibrate, the calibration stops.** The buttons are locked, a message says what
+  happened and you can only go back. Before, you could carry on, and at the end the app celebrated even though
+  nothing had been saved. If Zowi comes back by itself, a notice asks you to leave and start again.
+- **The "Do you want to quit?" question now appears in the language you chose.** It could stay in the language the
+  app started with when you changed it afterwards.
+
 ## [0.13.4] - 2026-12-09
 
 ### Added

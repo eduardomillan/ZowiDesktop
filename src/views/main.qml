@@ -51,7 +51,15 @@ ApplicationWindow {
     // and celebrated, until the app is back on the screen it came from.
     property bool waitCursor: false
 
-    function tr(source) { return Translator.translate("main.qml", source) }
+    // `languageTick` changes with the language, and tr() reads it, so every binding that
+    // uses tr() (the dialogs' texts) is translated again when the language is changed
+    // after start-up (this window is never recreated).
+    property int languageTick: 0
+    Connections {
+        target: Translator
+        function onLanguageChanged() { main.languageTick++ }
+    }
+    function tr(source) { languageTick; return Translator.translate("main.qml", source) }
 
     // Closing the window (its X button) always asks first: while a game is running
     // (Memory / Draw-the-mouths) with the game warning, otherwise with a plain
@@ -78,6 +86,10 @@ ApplicationWindow {
         var calib = stack.push("qrc:/src/views/screens/CalibrationScreen.qml")
         calib.backClicked.connect(function() { stack.pop() })
         calib.saving.connect(function() { main.waitCursor = true })
+        // The robot dropped (the screen locks itself): no wait cursor; if it comes back,
+        // tell the child to leave and start the calibration again.
+        calib.robotLost.connect(function() { main.waitCursor = false })
+        calib.robotReturned.connect(function() { rootNotice.show(main.tr("calibration_robot_back")) })
         calib.calibrated.connect(function() {
             stack.pop()
             var done = stack.push("qrc:/src/views/screens/CalibratedScreen.qml")
