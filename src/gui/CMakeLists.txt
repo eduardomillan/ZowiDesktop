@@ -81,6 +81,7 @@ add_executable(ZowiDesktop WIN32
     controllers/RankingController.cpp
     controllers/AchievementsController.cpp
     controllers/OnlineRankingClient.cpp
+    controllers/SingleInstanceController.cpp
     ${GUI_RESOURCES}
 )
 

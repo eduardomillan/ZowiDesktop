@@ -98,6 +98,7 @@
     "ranking_online_read_url": "https://zowi-ranking.eduardo-millan.workers.dev/ranking.json",
     "ranking_online_submit_url": "https://zowi-ranking.eduardo-millan.workers.dev",
     "restore_simulate_low_battery": "false",
+    "single_instance": "true",
     "splash_anim_cooldown": 3000,
     "splash_anim_delay": 1000,
     "splash_anim_enabled": "true",

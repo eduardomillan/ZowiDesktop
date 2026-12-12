@@ -307,6 +307,7 @@
     "quit_confirm": "Do you want to quit the app?",
     "quit_confirm_yes": "Quit",
     "quit_confirm_no": "Stay",
+    "already_open": "ZowiDesktop is already open.",
     "usb_mismatch_question": "Another robot is plugged in by USB: “%1”. Your registered robot is “%2”. Do you want to forget “%2” and set up “%1” instead?",
     "usb_mismatch_register": "Use this one",
     "quit_game_question": "A game is in progress! If you close the app now, the game will end and you'll lose this round's points. Do you want to close it?",
@@ -524,6 +525,7 @@
   },
   "GameMouthsScreen.qml": {
     "title": "Draw the mouths",
+    "robot_lost_game": "Zowi got disconnected, so the game stopped.",
     "subtitle": "Draw the mouth Zowi shows",
     "connect_robot_first": "Connect the robot first to play.",
     "leave_game_question": "A game is in progress! If you leave now, the game will end and you'll lose this round's points. Do you want to leave?",
@@ -545,6 +547,7 @@
   },
   "GameTimelineScreen.qml": {
     "tip_ranking": "Ranking",
+    "robot_lost_playing": "Zowi got disconnected, so the sequence stopped.",
     "title": "Timeline",
     "subtitle": "3, 2, 1... Action! Create your own choreography by combining movements, animations and gestures to bring your Zowi to life.",
     "play_button": "Play",

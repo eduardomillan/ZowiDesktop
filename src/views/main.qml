@@ -628,6 +628,17 @@ ApplicationWindow {
         }
     }
 
+    // A second copy was started (`single_instance`): bring this window forward and say so.
+    Connections {
+        target: SingleInstance
+        function onOtherInstanceStarted() {
+            if (main.visibility === Window.Minimized) main.showNormal()
+            main.raise()
+            main.requestActivate()
+            rootNotice.show(tr("already_open"))
+        }
+    }
+
     // Low battery: warn once each time the robot's level drops below the
     // threshold (Robot re-arms it when the battery recovers or on disconnect).
     Connections {

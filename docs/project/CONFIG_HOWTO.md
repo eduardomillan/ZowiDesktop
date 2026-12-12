@@ -237,6 +237,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 |-----|---------|--------------------|
 | <a id="tooltips_enabled"></a>`tooltips_enabled` | `true` | `true` / `false`. Small help texts that appear when the mouse rests on a button (gamepad, games, Home and back buttons). `false` turns them all off. Read once at start-up. |
 | <a id="window_size_ratio"></a>`window_size_ratio` | `0.75` | Number. Window size at start as a fraction of the screen (width and height). Invalid values fall back to `0.75`. The window never gets smaller than 480×360. |
+| <a id="single_instance"></a>`single_instance` | `true` | `true` / `false`. Only one ZowiDesktop window at a time: if the app is opened again, the open window comes to the front and shows "ZowiDesktop is already open." and the new copy closes. `false` lets several copies run. The check is per user (the home folder decides). The copy that closes writes a `warn` line to the daily log. |
 | <a id="status_bar_height"></a>`status_bar_height` | `64` | Integer, in logical pixels. Height of the status bar at the top of the screens; the face, texts and labels inside scale with it. Values outside 36–96 are clamped; an invalid value falls back to `64`. |
 | <a id="status_bar_show_player"></a>`status_bar_show_player` | `true` | `true` / `false`. Shows the current ranking player and its total score ("Player-971" and "175") in the status bar. Hidden anyway when `ranking_enabled` is `false` or there is no player yet. |
 | <a id="message_duration"></a>`message_duration` | `3500` | Milliseconds a message bar of the app stays visible. An invalid value uses the default. |
@@ -449,6 +450,7 @@ Every key, linked to its description.
 - [`ranking_online_read_url`](#ranking_online_read_url) — Ranking
 - [`ranking_online_submit_url`](#ranking_online_submit_url) — Ranking
 - [`restore_simulate_low_battery`](#restore_simulate_low_battery) — Firmware restore
+- [`single_instance`](#single_instance) — Window and messages
 - [`splash_anim_cooldown`](#splash_anim_cooldown) — Links and images
 - [`splash_anim_delay`](#splash_anim_delay) — Links and images
 - [`splash_anim_enabled`](#splash_anim_enabled) — Links and images

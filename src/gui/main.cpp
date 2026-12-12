@@ -102,6 +102,7 @@ QString openLogFile()
 #include "controllers/SessionController.h"
 #include "controllers/RobotController.h"
 #include "controllers/ConfigController.h"
+#include "controllers/SingleInstanceController.h"
 #include "controllers/ThemeController.h"
 #include "controllers/UpdateRulesController.h"
 #include "controllers/CalibrationSessionController.h"
@@ -167,6 +168,21 @@ int main(int argc, char *argv[])
             g_logFile.close();
         }
     });
+
+    // One window only (`single_instance`, default "true"). A second copy finds the
+    // first one, tells it to show its notice, logs a warning and closes. It stops
+    // before the "started" line, so its log only holds that warning.
+    ConfigController config;
+    SingleInstanceController singleInstance;
+    const bool singleInstanceOn = zowi::ConfigStore::parseBool(config.get("single_instance").toStdString(), true);
+    if (singleInstanceOn) {
+        if (SingleInstanceController::anotherInstanceRunning(SingleInstanceController::defaultName())) {
+            qWarning() << "ZowiDesktop is already running: this copy closes and the open window is shown";
+            return 0;
+        }
+        singleInstance.listen(SingleInstanceController::defaultName());
+    }
+
     if (logPath.isEmpty())
         qWarning() << "Logging: could not open the daily log file";
     else
@@ -179,7 +195,6 @@ int main(int argc, char *argv[])
     TranslatorController translator;
     SessionController session;
     RobotController robot;
-    ConfigController config;
     ThemeController theme(config);
     UpdateRulesController updateRules;
     ThemeSwitcher themes(&theme);
@@ -276,6 +291,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("Translator", &translator);
     engine.rootContext()->setContextProperty("Robot", &robot);
     engine.rootContext()->setContextProperty("Config", &config);
+    engine.rootContext()->setContextProperty("SingleInstance", &singleInstance);
     engine.rootContext()->setContextProperty("Theme", &theme);
     theme.applyTheme(session.getString("theme", ThemeController::kDefaultTheme));
     engine.rootContext()->setContextProperty("Themes", &themes);
