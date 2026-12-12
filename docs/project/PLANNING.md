@@ -19,7 +19,8 @@
   - [M10 — Games ✅](#m10--games-)
   - [M11 — Ranking ✅](#m11--ranking-)
   - [M12 — Achievements ✅](#m12--achievements-)
-  - [M13 — Connection control 🚧](#m13--connection-control-)
+  - [M13 — Connection control ✅](#m13--connection-control-)
+  - [M14 — Languages, CLI and controller 🚧](#m14--languages-cli-and-controller-)
   - [Future milestones 🕒](#future-milestones-)
   - [Application new features 🕒](#application-new-features-)
 - [Testing](#testing)
@@ -52,10 +53,12 @@ Status:
 | **0.11.2** | M12 | Timeline sequences ending with a movement count, shorter window titles | ✅ |
 | **0.11.3** | M12 | Calibration from zero trims with explanatory texts and a CALIBRATED celebration, player and score in the status bar, USB robot mismatch notice, `calibrated` achievement | ✅ |
 | **0.12.0** | M12 | Ten new achievements with configurable thresholds, nine more start-screen animations with a ready flash, all colors configurable and six color themes (`Theme` module) | ✅ |
-| **0.13.0** | M13 | The app no longer connects by itself at start-up (`startup_connect`, `Standby` situation), Connect/Disconnect button in the status bar, robot name on the start screen, `help_url` | 🚧 |
-| **0.13.1** | M13 | The Zowi face in the status bar is the connect button (with confirmation to disconnect), `zowi_cli` switches (`projects unblock`, `quiz-wait`, `achievements layer/locking`) that a running app notices, emoticons on buttons, configurable fading and bigger confirmation dialogs | 🚧 |
-| **0.13.2** | M13 | "Quit" option in Settings; fixes the Windows build of 0.13.1 | 🚧 |
-| **0.13.3** | M13 | CLI diagnostics (`config sources`, `logs`, `doctor`, extended `status`, `version --check`, `support-bundle`, `connect --scan`), command history in `zowi_cli shell`, update rules shared by app and CLI, the connection orchestration moved to core (shared with Android), personal data summary in the README | 🚧 |
+| **0.13.0** | M13 | The app no longer connects by itself at start-up (`startup_connect`, `Standby` situation), Connect/Disconnect button in the status bar, robot name on the start screen, `help_url` | ✅ |
+| **0.13.1** | M13 | The Zowi face in the status bar is the connect button (with confirmation to disconnect), `zowi_cli` switches (`projects unblock`, `quiz-wait`, `achievements layer/locking`) that a running app notices, emoticons on buttons, configurable fading and bigger confirmation dialogs | ✅ |
+| **0.13.2** | M13 | "Quit" option in Settings; fixes the Windows build of 0.13.1 | ✅ |
+| **0.13.3** | M13 | CLI diagnostics (`config sources`, `logs`, `doctor`, extended `status`, `version --check`, `support-bundle`, `connect --scan`), command history in `zowi_cli shell`, update rules shared by app and CLI, the connection orchestration moved to core (shared with Android), personal data summary in the README | ✅ |
+| **0.13.4** | M13 | `zowi_cli achievements lock`, closing the window asks first, `zowi_cli` from the AppImage, Nano flashing helper for developers, installed `zowi_cli` works from any folder, gentler flapping, messages stay longer, clearer first-connection messages | ✅ |
+| **0.14.0** | M14 | One window at a time (`single_instance`), administration shortcuts with ten quick clicks on the MAC chip (checkboxes), firmware install notice when it stops midway, calibration, Timeline and Draw-the-mouths stop when the robot disconnects, low battery warning at 20 % with the time it got low | 🚧 |
 
 
 ## Architecture
@@ -272,7 +275,7 @@ src/
 - [x] Start screen: 15 logo animations and a flash when the cool-down ends; see [ANIMATIONS.md](ANIMATIONS.md#splash-logo-animation)
 
 
-### M13 — Connection control 🚧
+### M13 — Connection control ✅
 
 - [x] Manual start-up connection — by default the app waits in the new `Standby` situation instead of connecting after the start screen, showing the registered Zowi (or "Not registered") in the status bar; `startup_connect` in `config.json`, a Settings option, and a system-file lock; see [ARCHITECTURE.md](ARCHITECTURE.md) and [CONFIG_HOWTO.md](CONFIG_HOWTO.md)
 
@@ -301,6 +304,41 @@ src/
 - [x] Improve the CLI shell with history — up/down recall in the interactive `zowi_cli shell` (Linux; Windows planned), tested with a real robot
 
 
+### M14 — Languages, CLI and controller 🚧
+
+Planned:
+
+- [ ] Four more languages — German, Italian, Portuguese and Russian, with their flags on the start screen, as in ZowiAppReborn (TN23); first decide whether Portuguese is European or Brazilian, and have the machine translations reviewed by a native speaker
+
+- [ ] Test the M13 CLI diagnostics on Windows: `config sources`, `logs` and `doctor` (TN17; the Windows probes of `doctor` are not compiled yet)
+
+- [ ] CLI connection on the shared core pieces — flashing through `FirmwareRestore`, identity through `RobotLink`, optionally the shell on `ConnectionController` (TN19; see [CONNECTION_CONTROLLER.md](CONNECTION_CONTROLLER.md)); after the Android port settles the API
+
+- [ ] Settings option for the controller, and a real game controller that drives the robot from any screen too (what is left after the keyboard part of M13)
+
+- [ ] Game controller support in the Gamepad screen: drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons; study in `.local/GAMEPAD_HOWTO.md` (SDL2 recommended)
+
+Postponed until a new firmware build (`ZOWI_DESKTOP_FW`):
+
+- [ ] Alarm threshold at 20 % in the new firmware (TN8)
+
+- [ ] Command that returns the four stored trims, so the calibration starts from the real values (TM2)
+
+- [ ] One firmware source for Zowi and Otto, with one image per robot (TN21)
+
+Postponed:
+
+- [ ] Configuration screen inside the app, writing the user and system configuration files (TN12)
+
+Done in this milestone so far:
+
+- [x] Only one window at a time, with the `single_instance` key (TN24)
+
+- [x] Ten quick clicks on the MAC in the status bar open the administration shortcuts, only when `achievements_allow_shortcuts` is on (TN22)
+
+- [x] Calibration, Timeline, Draw the mouths and firmware installs react when the robot disconnects, and a failed install says what to do (TB16, TB17); accepted without a robot test, incidents go to issues (see `AGENTS.md`)
+
+
 ### Future milestones 🕒
 
 - [ ] Projects in CLI. List, show, reset, prefs, etc.
@@ -310,12 +348,6 @@ src/
 - [ ] Design improvements
 
 - [ ] Games in CLI
-
-- [ ] Game controller support in the Gamepad screen — drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons; study in `.local/GAMEPAD_HOWTO.md` (SDL2 recommended)
-
-- [ ] Settings option for the controller: the keyboard part is done (see M13); what is left is to let a real gamepad drive the robot from any screen too
-
-- [ ] CLI connection on the shared core pieces — flashing through `FirmwareRestore`, identity through `RobotLink`, optionally the shell on `ConnectionController` (see [CONNECTION_CONTROLLER.md](CONNECTION_CONTROLLER.md)); after the Android port settles the API (TN19)
 
 
 ### Other robots
