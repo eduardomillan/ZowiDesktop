@@ -62,6 +62,10 @@ public:
         std::function<void(float level)> batteryLow;   // waiting for confirmBattery()
         std::function<void(int percent, std::size_t written, std::size_t total)> progress;
         std::function<void(bool success)> finished;
+        // The robot was already touched (bootloader entered or upload started) and the
+        // sequence failed: it may be left without its program. Called before
+        // `finished(false)`. Not called for a declined battery warning.
+        std::function<void()> interrupted;
     };
 
     FirmwareRestore(Scheduler &scheduler, Env env);

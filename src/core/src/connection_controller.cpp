@@ -947,6 +947,9 @@ void ConnectionController::startRestore(const std::string &localHexPath, bool ba
             l.onRestoreProgress(percent, static_cast<int>(written), static_cast<int>(total));
         });
     };
+    cb.interrupted = [this]() {
+        notify([](ConnectionListener &l) { l.onRestoreInterrupted(); });
+    };
     cb.finished = [this](bool success) {
         notify([](ConnectionListener &l) { l.onAwaitingBatteryConfirmChanged(); });
         finishRestore(success);

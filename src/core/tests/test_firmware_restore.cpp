@@ -24,6 +24,7 @@ struct Host {
     std::vector<float> lowReports;
     std::vector<int> progress;
     std::vector<bool> results;
+    int interrupted = 0;               // times the robot was left mid-sequence
     std::unique_ptr<FirmwareRestore> restore;
 
     void note(const std::string &s) { log.push_back(s); }
@@ -69,6 +70,7 @@ struct Host {
         cb.batteryLow = [this](float l) { lowReports.push_back(l); };
         cb.progress = [this](int p, std::size_t, std::size_t) { progress.push_back(p); };
         cb.finished = [this](bool ok) { results.push_back(ok); };
+        cb.interrupted = [this]() { interrupted++; };
         return restore->start(target, usb, cb);
     }
     bool has(const std::string &s) const {
@@ -241,6 +243,38 @@ static void testFailedUploadStillReturnsToRunningFirmware()
     assert(h.results == std::vector<bool>{false});
 }
 
+static void testFailedUploadIsInterrupted()
+{
+    Host h; h.battery = 90.0f; h.uploadOk = false;
+    h.start(true, "/dev/ttyUSB0");
+    h.clock.advance(300);
+    assert(h.interrupted == 1 && h.results == std::vector<bool>{false});
+}
+
+static void testBootloaderNotReachedIsInterrupted()
+{
+    Host h; h.battery = 90.0f; h.openOk = false;
+    h.start(true, "/dev/ttyUSB0");
+    h.clock.advance(300);
+    assert(h.interrupted == 1 && h.results == std::vector<bool>{false});
+}
+
+static void testDeclinedBatteryIsNotInterrupted()
+{
+    Host h; h.battery = 30.0f;
+    h.start(true);
+    h.restore->confirmBattery(false);
+    assert(h.interrupted == 0 && h.results == std::vector<bool>{false});
+}
+
+static void testSuccessIsNotInterrupted()
+{
+    Host h; h.battery = 90.0f;
+    h.start(true, "/dev/ttyUSB0");
+    h.clock.advance(300);
+    assert(h.interrupted == 0 && h.results == std::vector<bool>{true});
+}
+
 static void testOnlyOneRestoreAtATime()
 {
     Host h; h.battery = 30.0f;
@@ -298,5 +332,9 @@ int main()
     testOnlyOneRestoreAtATime();
     testAcknowledgedBatteryGoesStraightToTheBootloader();
     testCancelIsSilent();
+    testFailedUploadIsInterrupted();
+    testBootloaderNotReachedIsInterrupted();
+    testDeclinedBatteryIsNotInterrupted();
+    testSuccessIsNotInterrupted();
     return 0;
 }

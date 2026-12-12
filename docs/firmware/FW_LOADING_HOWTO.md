@@ -76,6 +76,13 @@ see TN19):
 4. Back to the running firmware (USB: reopen at the running speed and
    reconnect) and report the result.
 
+If the sequence fails after the robot was touched (steps 2 or 3), the core calls
+`interrupted` before `finished(false)`; the app then shows a dialog on any screen
+(switch Zowi off and on, connect, try again). The robot may be left without its
+program: whether it can be flashed again is not verified with a robot (see
+`AGENTS.md`, "Testing policy and accepted risks"). A declined battery warning does not
+count as interrupted.
+
 ## Upload Modes
 
 There are two ways to flash the board (`src/firmware/include/zowi/stk500v1.h`):

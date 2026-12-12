@@ -140,6 +140,7 @@ void FirmwareRestore::afterBootloader(bool stable)
     if (!stable) {
         // Could not reach the bootloader.
         if (m_env.releaseInstaller) m_env.releaseInstaller();
+        if (m_cb.interrupted) m_cb.interrupted();
         finish(false);
         return;
     }
@@ -164,6 +165,7 @@ void FirmwareRestore::afterUpload(bool ok)
         if (m_env.setRunningBaud) m_env.setRunningBaud();
         if (m_env.reconnectRunning) m_env.reconnectRunning(m_target);
     }
+    if (!ok && m_cb.interrupted) m_cb.interrupted();
     finish(ok);
 }
 

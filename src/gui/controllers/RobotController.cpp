@@ -447,6 +447,7 @@ void RobotController::onRestoreProgress(int percent, int written, int total)
     emit firmwareRestoreProgress(percent, written, total);
 }
 void RobotController::onRestoreBatteryLow(float level) { emit firmwareRestoreBatteryLow(level); }
+void RobotController::onRestoreInterrupted() { emit firmwareRestoreInterrupted(); }
 
 void RobotController::onRestoreFinished(bool success, zowi::RestoreResult result, const std::string &detail)
 {

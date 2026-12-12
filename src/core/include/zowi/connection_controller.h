@@ -195,6 +195,9 @@ public:
     virtual void onRestoreProgress(int /*percent*/, int /*written*/, int /*total*/) {}
     virtual void onRestoreBatteryLow(float /*level*/) {}
     virtual void onRestoreFinished(bool /*success*/, RestoreResult /*result*/, const std::string & /*detail*/) {}
+    // A restore failed after the robot was touched: it may have no program left.
+    // Sent before onRestoreFinished(false, ...).
+    virtual void onRestoreInterrupted() {}
     virtual void onLog(LogLevel /*level*/, const std::string & /*text*/) {}
 };
 

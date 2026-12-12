@@ -308,6 +308,8 @@
     "quit_confirm_yes": "Quit",
     "quit_confirm_no": "Stay",
     "already_open": "ZowiDesktop is already open.",
+    "restore_interrupted": "The install stopped before it finished, so Zowi may have lost its program.\n\n1. Keep Zowi close and switch it off.\n2. Switch it on again.\n3. Click the robot face at the top to connect, then try the install again.",
+    "restore_interrupted_ok": "OK, I'll do it",
     "usb_mismatch_question": "Another robot is plugged in by USB: “%1”. Your registered robot is “%2”. Do you want to forget “%2” and set up “%1” instead?",
     "usb_mismatch_register": "Use this one",
     "quit_game_question": "A game is in progress! If you close the app now, the game will end and you'll lose this round's points. Do you want to close it?",

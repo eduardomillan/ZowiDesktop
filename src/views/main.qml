@@ -608,6 +608,20 @@ ApplicationWindow {
         onConfirmed: main.registerOtherUsbZowi()
     }
 
+    // A firmware install stopped after the robot was touched: it may have lost its
+    // program. Say what to do, on any screen (one information dialog, no choice).
+    ConfirmOverlay {
+        id: restoreInterruptedDialog
+        anchors.fill: parent
+        z: 200
+        titleText: main.tr("restore_interrupted")
+        confirmText: main.tr("restore_interrupted_ok")
+    }
+    Connections {
+        target: Robot
+        function onFirmwareRestoreInterrupted() { restoreInterruptedDialog.active = true }
+    }
+
     Connections {
         target: Robot
         function onUsbIdentityMismatch() {

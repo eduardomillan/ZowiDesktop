@@ -202,6 +202,9 @@ signals:
     void firmwareRestoreStarted();
     void firmwareRestoreProgress(int percent, int written, int total);
     void firmwareRestoreFinished(bool success, const QString &message);
+    // The install failed after the robot was touched: it may have no program left.
+    // Emitted before firmwareRestoreFinished(false, ...). Shown on every screen (main.qml).
+    void firmwareRestoreInterrupted();
     void firmwareRestoreBatteryLow(float level);
     void unpairFinished(bool success, const QString &message);
     void transportChanged();
@@ -241,6 +244,7 @@ private:
     void onRestoreStarted() override;
     void onRestoreProgress(int percent, int written, int total) override;
     void onRestoreBatteryLow(float level) override;
+    void onRestoreInterrupted() override;
     void onRestoreFinished(bool success, zowi::RestoreResult result, const std::string &detail) override;
     void onLog(zowi::LogLevel level, const std::string &text) override;
 
