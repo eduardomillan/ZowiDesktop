@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "leave the game?" question closes. Before, the round kept counting time.
 - **If Zowi disconnects while a firmware restore waits for your answer about the low battery, the restore ends.**
   Before, the question stayed open.
+- **If a firmware install stops once Zowi has been touched, a message says what to do.** It asks you to switch Zowi
+  off and on, click its face to connect, and try again. Before, the message disappeared after a few seconds.
 
 ## [0.13.4] - 2026-12-09
 
