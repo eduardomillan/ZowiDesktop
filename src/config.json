@@ -84,7 +84,7 @@
     "keyboard_global_control": "false",
     "know_more": "https://eduardomillan.github.io/ZowiDesktop",
     "log_level": "info",
-    "low_battery_threshold": "50",
+    "low_battery_threshold": "20",
     "memory_help": "always",
     "message_duration": 3500,
     "mouths_help": "always",

@@ -120,6 +120,8 @@
   },
   "StatusBar.qml": {
     "tip_player": "Veure el rànquing",
+    "battery_low_tip": "La bateria està baixa.",
+    "battery_low_at": "La bateria es va quedar baixa a les %1.",
     "status_usb_mismatch": "Un altre robot a l'USB",
     "connected": "Connectat",
     "status_low_battery": "Bateria baixa!",
@@ -522,7 +524,6 @@
   },
   "GameMouthsScreen.qml": {
     "title": "Pinta boques",
-    "robot_lost_game": "Zowi s'ha desconnectat i la partida s'ha aturat.",
     "subtitle": "Dibuixa la boca que mostra en Zowi",
     "connect_robot_first": "Connecta primer el robot per poder jugar.",
     "leave_game_question": "Hi ha una partida en marxa! Si ixes ara, la partida s'acabarà i perdràs els punts d'aquesta ronda. Vols eixir?",
@@ -544,7 +545,6 @@
   },
   "GameTimelineScreen.qml": {
     "tip_ranking": "Rànquing",
-    "robot_lost_playing": "Zowi s'ha desconnectat i la seqüència s'ha aturat.",
     "title": "Línia de temps",
     "subtitle": "3, 2, 1... Acció! Crea la teva pròpia coreografia combinant moviments, animacions i gestos per donar vida al teu Zowi.",
     "play_button": "Reproduir",

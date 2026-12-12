@@ -110,6 +110,8 @@
   },
   "StatusBar.qml": {
     "tip_player": "Ver el ranking",
+    "battery_low_tip": "La batería está baja.",
+    "battery_low_at": "La batería se quedó baja a las %1.",
     "status_usb_mismatch": "Otro robot en el USB",
     "connected": "Conectado",
     "status_low_battery": "¡Batería baja!",
@@ -512,7 +514,6 @@
   },
   "GameMouthsScreen.qml": {
     "title": "Pinta bocas",
-    "robot_lost_game": "Zowi se ha desconectado y la partida se ha parado.",
     "subtitle": "Dibuja la boca que muestra Zowi",
     "connect_robot_first": "Conecta primero el robot para poder jugar.",
     "leave_game_question": "¡Hay una partida en marcha! Si sales ahora, la partida se acabará y perderás los puntos de esta ronda. ¿Quieres salir?",
@@ -534,7 +535,6 @@
   },
   "GameTimelineScreen.qml": {
     "tip_ranking": "Ranking",
-    "robot_lost_playing": "Zowi se ha desconectado y la secuencia se ha parado.",
     "title": "Línea de tiempo",
     "subtitle": "3, 2, 1... ¡Acción! Crea tu propia coreografía combinando movimientos, animaciones y gestos para dar vida a tu Zowi.",
     "play_button": "Reproducir",

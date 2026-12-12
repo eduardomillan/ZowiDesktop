@@ -32,6 +32,7 @@ Rectangle {
     property string mac: ""
     property int battery: -1
     property int lowBatteryThreshold: 50
+    property string lowBatteryTime: ""   // "HH:mm" when the battery last went low ("" = unknown)
     property string transport: "bt"      // "bt" | "usb"
     property string appId: ""
     property string playerName: ""     // current ranking player ("" = hidden)
@@ -456,6 +457,17 @@ Rectangle {
                     font.bold: true
                     color: Theme.textInverse
                 }
+            }
+
+            // While the battery is low, say when it got low (kept for the session).
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                ToolTip.visible: containsMouse && root.batteryLow
+                ToolTip.delay: 300
+                ToolTip.text: root.lowBatteryTime !== "" ? root.tr("battery_low_at").arg(root.lowBatteryTime)
+                                                         : root.tr("battery_low_tip")
             }
         }
 

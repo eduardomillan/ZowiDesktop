@@ -64,6 +64,7 @@ StatusBarView {
     mac: connected ? (Robot.deviceAddress || "") : savedAddress
     battery: Robot.battery !== undefined ? Robot.battery : -1
     lowBatteryThreshold: Robot.lowBatteryThreshold !== undefined ? Robot.lowBatteryThreshold : 50
+    lowBatteryTime: lowBatterySince ? Qt.formatTime(lowBatterySince, "HH:mm") : ""
     transport: connected
         ? (Robot.activeTransport === Robot.TransportUsb ? "usb" : "bt")
         : (savedTransport === "usb" ? "usb" : "bt")
@@ -107,6 +108,13 @@ StatusBarView {
         else Robot.connectToDevice(savedAddress)
     }
 
+    // When the battery last went low this session (the robot re-arms the
+    // warning after a recovery or a disconnect, so this is the latest one).
+    property var lowBatterySince: null
+    Connections {
+        target: Robot
+        function onLowBatteryDetected(level) { root.lowBatterySince = new Date() }
+    }
     Connections {
         target: Session
         function onSessionChanged() { root.refresh() }

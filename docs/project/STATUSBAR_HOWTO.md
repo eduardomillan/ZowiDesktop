@@ -64,6 +64,9 @@ spacing), so the contents follow the height and always spans the full window wid
   rule `SettingsScreen` uses for the base firmware).
 - Low battery is `battery < low_battery_threshold` (the same rule as
   `Robot.batteryLow`).
+- While the battery is low, hovering the battery chip shows when it got low (`HH:mm`,
+  from `Robot.lowBatteryDetected`, kept by `StatusBar.qml` as `lowBatteryTime`). The
+  time is the last warning of this session; it is not stored between runs.
 - Orange is used **only** for "altered"; disconnected states are grey.
 - The demo face is drawn with a `Canvas` (coordinates of the 224 px original), so it
   stays sharp at any size and needs no image.
