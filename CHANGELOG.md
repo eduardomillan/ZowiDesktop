@@ -7,12 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-12
+
 ### Added
 - **The battery tells you when it got low.** While the battery is low, hover over its icon in the top bar to see
   the time it dropped below the limit.
 - **Only one ZowiDesktop window at a time.** If you open the app again, the window that is already open comes to the
   front and says "ZowiDesktop is already open." The new copy closes. This can be turned off in the configuration
   (`single_instance`).
+- **Administration shortcuts with ten quick clicks.** Click the robot's MAC address in the top bar ten times, quickly
+  (each click within about a second and a half of the previous one), to open a panel with three switches: lock the
+  content with achievements, achievements on or off, and the wait after a failed quiz. They are checkboxes you can
+  press with a finger. The panel only opens when the system settings allow shortcuts. Over USB, the same place shows
+  the port name instead of an address.
 
 ### Changed
 - **The low battery warning starts at 20 %.** Before, it started at 50 %. The warning still appears once each time
