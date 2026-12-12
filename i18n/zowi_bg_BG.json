@@ -120,6 +120,12 @@
   },
   "StatusBar.qml": {
     "tip_player": "Виж класирането",
+    "admin_title": "Бързи клавиши",
+    "admin_lock": "Заключване с постижения",
+    "admin_layer": "Постижения",
+    "admin_quiz": "Изчакване след неуспешен тест",
+    "admin_close": "Затвори",
+    "admin_hint": "Продължи да кликаш: още %1.",
     "battery_low_tip": "Батерията е слаба.",
     "battery_low_at": "Батерията стана слаба в %1.",
     "status_usb_mismatch": "Друг робот по USB",

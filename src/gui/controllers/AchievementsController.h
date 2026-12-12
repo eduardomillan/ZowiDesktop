@@ -47,6 +47,7 @@ public:
 
     Q_PROPERTY(bool enabled READ enabled NOTIFY settingsChanged)
     Q_PROPERTY(bool locking READ locking NOTIFY settingsChanged)  // enabled and achievements gate content
+    Q_PROPERTY(bool lockContent READ lockContent NOTIFY settingsChanged)  // the lock switch itself (TN22 panel)
     Q_PROPERTY(bool shortcutsAllowed READ shortcutsAllowed CONSTANT)
     Q_PROPERTY(bool notifyEnabled READ notifyEnabled CONSTANT)
     Q_PROPERTY(bool easterEggEnabled READ easterEggEnabled NOTIFY settingsChanged)
@@ -68,6 +69,7 @@ public:
 
     bool enabled() const { return m_settings.enabled; }
     bool locking() const { return m_settings.enabled && m_settings.lockContent; }
+    bool lockContent() const { return m_settings.lockContent; }
     bool shortcutsAllowed() const { return m_settings.allowShortcuts; }
     bool notifyEnabled() const { return m_settings.notify; }
     bool easterEggEnabled() const { return m_settings.enabled && m_settings.easterEgg; }

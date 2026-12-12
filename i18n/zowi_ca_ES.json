@@ -120,6 +120,12 @@
   },
   "StatusBar.qml": {
     "tip_player": "Veure el rànquing",
+    "admin_title": "Dreceres",
+    "admin_lock": "Bloquejar amb assoliments",
+    "admin_layer": "Assoliments",
+    "admin_quiz": "Esperar després d'un qüestionari fallat",
+    "admin_close": "Tancar",
+    "admin_hint": "Continua clicant: en falten %1.",
     "battery_low_tip": "La bateria està baixa.",
     "battery_low_at": "La bateria es va quedar baixa a les %1.",
     "status_usb_mismatch": "Un altre robot a l'USB",

@@ -93,7 +93,10 @@ In this order, each shown only when it has data:
 3. **Firmware** — the `appId`; highlighted in orange with a thicker border when it
    is not the base firmware.
 4. **MAC** — blue bold text, blue border. Always visible while known (the saved
-   address is kept while disconnected).
+   address is kept while disconnected). Ten quick clicks on it (each within 1.5 s of
+   the previous one; a hint appears at the seventh, when three are left) open the administration
+   shortcuts panel, only when `achievements_allow_shortcuts` is on (TN22). The clicks
+   still reach the bar, so the detail panel opens as before. Over USB the chip shows the serial port name (for example `/dev/ttyACM0` or `COM3`) instead of an address; the shortcut works the same.
 5. *(There is no Connect / Disconnect button: the face on the left does that job, see below.)*
 
 6. **Player** — current ranking player and its total score: teal-green chip (`color_chip_player`, `#2f6f5e`), the player

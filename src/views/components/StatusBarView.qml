@@ -38,6 +38,10 @@ Rectangle {
     property string playerName: ""     // current ranking player ("" = hidden)
     property int playerScore: 0         // its total score
     property bool playerClickable: true // clicking the player chip opens the ranking
+    // Seven quick clicks on the MAC chip ask for the administration shortcuts (TN22);
+    // the clicks do nothing while `adminAllowed` is false.
+    property bool adminAllowed: false
+    signal adminShortcutsRequested()
     // Configuration layers in use (indicators at the end of the chips): the system
     // file in /etc, and the user file (greyed out when the system does not allow it).
     // Zowi was reset to factory state (name "$") and has not been switched on again yet.
@@ -535,6 +539,52 @@ Rectangle {
                 font.pixelSize: Math.round(11 * root.k)
                 font.bold: true
                 color: root.cBlue
+            }
+
+            // Ten quick clicks (each within 1.5 s of the previous one) open the
+            // administration shortcuts (TN22). At the seventh click a small hint says
+            // that three are left. The clicks propagate, so the bar's detail panel still opens.
+            property int quickClicks: 0
+            Timer {
+                id: quickClickWindow
+                interval: 1500
+                onTriggered: macChip.quickClicks = 0
+            }
+            ToolTip {
+                id: quickClickHint
+                parent: macChip
+                timeout: 1500
+                background: Rectangle {
+                    color: Theme.surface
+                    border.color: Theme.accent
+                    border.width: 2
+                    radius: 8
+                }
+                contentItem: Text {
+                    text: quickClickHint.text
+                    color: Theme.primary
+                    font.pixelSize: 13
+                    font.bold: true
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: root.adminAllowed
+                propagateComposedEvents: true
+                onClicked: {
+                    macChip.quickClicks++
+                    quickClickWindow.restart()
+                    if (macChip.quickClicks >= 10) {
+                        macChip.quickClicks = 0
+                        quickClickWindow.stop()
+                        quickClickHint.close()
+                        root.adminShortcutsRequested()
+                    } else if (macChip.quickClicks === 7) {
+                        // Only one hint, when three clicks are left.
+                        quickClickHint.text = root.tr("admin_hint").arg(3)
+                        quickClickHint.open()
+                    }
+                }
             }
         }
 

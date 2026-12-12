@@ -110,6 +110,12 @@
   },
   "StatusBar.qml": {
     "tip_player": "Ver el ranking",
+    "admin_title": "Atajos",
+    "admin_lock": "Bloquear con logros",
+    "admin_layer": "Logros",
+    "admin_quiz": "Esperar tras un quiz fallado",
+    "admin_close": "Cerrar",
+    "admin_hint": "Sigue pulsando: faltan %1.",
     "battery_low_tip": "La batería está baja.",
     "battery_low_at": "La batería se quedó baja a las %1.",
     "status_usb_mismatch": "Otro robot en el USB",

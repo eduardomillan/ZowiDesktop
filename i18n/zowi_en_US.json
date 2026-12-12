@@ -120,6 +120,12 @@
   },
   "StatusBar.qml": {
     "tip_player": "See the ranking",
+    "admin_title": "Shortcuts",
+    "admin_lock": "Lock content with achievements",
+    "admin_layer": "Achievements",
+    "admin_quiz": "Wait after a failed quiz",
+    "admin_close": "Close",
+    "admin_hint": "Keep clicking: %1 more.",
     "battery_low_tip": "The battery is low.",
     "battery_low_at": "The battery got low at %1.",
     "status_usb_mismatch": "Other robot on USB",

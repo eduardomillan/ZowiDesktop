@@ -102,6 +102,16 @@ StatusBarView {
         onConfirmed: Robot.userDisconnect()
     }
 
+    // Seven quick clicks on the MAC open the administration shortcuts (TN22), only
+    // when achievements_allow_shortcuts is on (the view ignores the clicks otherwise).
+    adminAllowed: Achievements.shortcutsAllowed
+    onAdminShortcutsRequested: adminShortcuts.active = true
+    AdminShortcutsDialog {
+        id: adminShortcuts
+        parent: root.Window.contentItem   // the whole window, not just the status bar
+        anchors.fill: parent
+    }
+
     // Connect / Reconnect over the transport the Zowi was registered with.
     onReconnectClicked: {
         if (savedTransport === "usb") Robot.connectUsb()

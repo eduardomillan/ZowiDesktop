@@ -120,6 +120,12 @@
   },
   "StatusBar.qml": {
     "tip_player": "Voir le classement",
+    "admin_title": "Raccourcis",
+    "admin_lock": "Verrouiller avec les succès",
+    "admin_layer": "Succès",
+    "admin_quiz": "Attendre après un quiz raté",
+    "admin_close": "Fermer",
+    "admin_hint": "Continue de cliquer : encore %1.",
     "battery_low_tip": "La batterie est faible.",
     "battery_low_at": "La batterie est devenue faible à %1.",
     "status_usb_mismatch": "Autre robot en USB",

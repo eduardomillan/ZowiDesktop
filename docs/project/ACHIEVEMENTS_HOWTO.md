@@ -169,6 +169,8 @@ in `/etc/ZowiDesktop/config.json` (Windows: `%PROGRAMDATA%\ZowiDesktop\config.js
 `achievements_enabled`). `Ctrl+Shift+Q` turns the time wait after a failed project quiz on or off (off: nothing is blocked and nothing new gets blocked; the Settings have no such option on purpose, students could use it). Each one announces the new state in the message bar (blue background,
 yellow letters: `color_bg_notice` / `color_text_notice`). They last until the app is closed; the config keys stay the defaults.
 
+**Shortcuts panel (touch screens).** Ten quick clicks on the MAC in the status bar open a panel with the three switches above as checkboxes (label on the left, box on the right), showing each one's state (`Achievements.lockContent`, `Achievements.enabled`, `Projects.quizBlocking`). Same condition as the keys: it opens only when `achievements_allow_shortcuts` is on. Escape or Close shuts it. Component: `AdminShortcutsDialog.qml`.
+
 **Permanent switches (CLI).** `zowi_cli achievements layer on|off|default`, `zowi_cli achievements locking on|off|default` and
 `zowi_cli projects quiz-wait on|off|default` leave an administrator choice in the user's session (a running app notices it by itself).
 Priority: system file > environment > user file > session choice > compiled `config.json`; the choice only fills in
