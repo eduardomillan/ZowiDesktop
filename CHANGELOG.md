@@ -7,12 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **The battery tells you when it got low.** While the battery is low, hover over its icon in the top bar to see
+  the time it dropped below the limit.
+- **Only one ZowiDesktop window at a time.** If you open the app again, the window that is already open comes to the
+  front and says "ZowiDesktop is already open." The new copy closes. This can be turned off in the configuration
+  (`single_instance`).
+
+### Changed
+- **The low battery warning starts at 20 %.** Before, it started at 50 %. The warning still appears once each time
+  the battery drops below the limit, and it still asks before installing firmware.
+
 ### Fixed
 - **If Zowi disconnects while you calibrate, the calibration stops.** The buttons are locked, a message says what
   happened and you can only go back. Before, you could carry on, and at the end the app celebrated even though
   nothing had been saved. If Zowi comes back by itself, a notice asks you to leave and start again.
 - **The "Do you want to quit?" question now appears in the language you chose.** It could stay in the language the
   app started with when you changed it afterwards.
+- **If Zowi disconnects during a Timeline sequence, the sequence stops.** A message says what happened. Before, it
+  could stay "playing" with no robot.
+- **If Zowi disconnects during a round of "Draw the mouths", the game ends.** A short notice says why, and the
+  "leave the game?" question closes. Before, the round kept counting time.
+- **If Zowi disconnects while a firmware restore waits for your answer about the low battery, the restore ends.**
+  Before, the question stayed open.
 
 ## [0.13.4] - 2026-12-09
 
