@@ -349,6 +349,12 @@ Done in this milestone so far:
 
 - [ ] Games in CLI
 
+- [ ] Create and save new mouths, gestures and sounds
+
+- [ ] Export and import mouths, gestures and sounds as files, to share them without a server (complements the item above)
+
+- [ ] Data packs: load projects, quizzes, mouths, gestures and sounds from a folder or `.zip` without recompiling. To study, with these alternatives: (2) QML games or screens loaded from a folder, with a small controlled API so they cannot reach the robot or the system directly; (3) C++ plugins as shared libraries (`QPluginLoader`), which run unrestricted code and need matching Qt builds. Open question: who may install a pack (teachers or the administration only)
+
 
 ### Other robots
 
