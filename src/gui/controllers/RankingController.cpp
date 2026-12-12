@@ -89,6 +89,18 @@ int RankingController::suggestNumber() const
     return m_store.suggestFreeNumber();
 }
 
+int RankingController::changeSuggestedNumber()
+{
+    if (m_numberChanges >= kMaxNumberChanges) return 0;
+    ++m_numberChanges;
+    return m_store.suggestFreeNumber();
+}
+
+int RankingController::numberChangesLeft() const
+{
+    return std::max(0, kMaxNumberChanges - m_numberChanges);
+}
+
 bool RankingController::isValidNumber(int number) const
 {
     return zowi::RankingStore::isValidNumber(number);

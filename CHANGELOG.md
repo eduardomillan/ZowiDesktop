@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **The app picks your player number.** When you create a new player in the ranking, you no longer type the number:
+  the app gives you a random one. Press the dice button for another one, up to five times in the same session.
+
 ## [0.14.0] - 2026-12-12
 
 ### Added

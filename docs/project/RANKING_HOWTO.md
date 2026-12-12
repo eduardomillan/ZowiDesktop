@@ -56,8 +56,11 @@ Different from the Android original, which kept a free-text top-10 **per game**
   the ranking. 900 numbers are possible (000-099 are not allowed).
 - **Several players per install.** One player is *active*; every finished game
   adds to the active player. The first player is created automatically (random
-  free number). "New player" suggests a random free number and lets the user
-  type another; if it is taken the dialog warns and proposes a free one.
+  free number). "New player" shows a random free number, and the dice button
+  suggests another one. The number cannot be typed, so nothing personal can be
+  entered as a player id (the dialog has no text field for it). The dice button
+  works at most 5 times per session (per app run, `RankingController::kMaxNumberChanges`);
+  after that the form only keeps the number it shows. The first suggestion does not count.
 - **Ties** rank the player who reached the total first.
 - **Only improvements count**: a score must beat the player's stored best in that
   game; playing without improving changes nothing.

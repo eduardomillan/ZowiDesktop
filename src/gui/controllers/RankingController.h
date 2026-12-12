@@ -42,6 +42,11 @@ public:
     Q_INVOKABLE QString playerName(int number) const;  // "Player-123"
 
     Q_INVOKABLE int suggestNumber() const;         // free random number, 0 if all taken
+    // "Suggest another" button: a new free random number while the session
+    // (this app run) has changes left, 0 once the limit is used up.
+    Q_INVOKABLE int changeSuggestedNumber();
+    Q_INVOKABLE int numberChangesLeft() const;
+    static constexpr int kMaxNumberChanges = 5;
     Q_INVOKABLE bool isValidNumber(int number) const;
     Q_INVOKABLE bool isNumberFree(int number) const;
     Q_INVOKABLE int createPlayer(int number);      // CreateResult
@@ -64,6 +69,7 @@ signals:
 private:
     zowi::RankingStore m_store;
     bool m_enabled = true;
+    int m_numberChanges = 0;  // used "suggest another" presses in this session
 
     static bool gameFromId(const QString &id, zowi::RankingGame &out);
     static QVariantMap toMap(const zowi::RankingPlayer &p, int active);

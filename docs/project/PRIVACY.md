@@ -25,7 +25,7 @@
 2. **Revisión jurídica.** El texto debe validarlo la Delegación de Protección de Datos de la Generalitat o un asesor jurídico.
 3. **Consentimiento de menores de 14 años** para el ranking online: falta el mecanismo por el que padres o tutores dan su consentimiento (sección 7).
 4. **Ubicación del servicio de ranking.** Hay que confirmar la región de la base de datos D1 en Cloudflare y decidir si el ranking se queda allí (opción A) o pasa al servidor de EduTicTac en Francia (opción B, ver `RANKING_HOWTO.md`). Según la opción cambian el anexo de Cloudflare y el país de la sección 7.
-5. **Naturaleza del `Player-NNN`:** la hipótesis de que el número aleatorio no es dato personal está sin confirmar. Hasta entonces no se afirma cumplimiento normativo.
+5. **Naturaleza del `Player-NNN`:** comprobado en el código. El diálogo «Nuevo jugador» no admite escribir el número: la aplicación lo elige al azar (`RankingStore::suggestFreeNumber`) y el botón del dado propone otro. En el servidor solo se guardan el número, las puntuaciones, las fechas, la huella del código secreto y contadores de IP con huella; no hay nombres. Queda pendiente la consulta a la Delegación de Protección de Datos para confirmar que un número aleatorio no es dato personal. Hasta entonces no se afirma cumplimiento normativo.
 6. **Fecha de publicación:** actualizar la fecha de la cabecera al publicar.
 
 **English.** These points must be settled before this policy is published:
@@ -34,7 +34,7 @@
 2. **Legal review.** The text must be validated by the Generalitat's data-protection office or a legal adviser.
 3. **Parental consent for under-14s** in the online ranking: the mechanism by which parents or guardians give consent is missing (section 7).
 4. **Location of the ranking service.** Confirm the region of the Cloudflare D1 database and decide whether the ranking stays there (option A) or moves to EduTicTac's server in France (option B, see `RANKING_HOWTO.md`). Depending on the option, the Cloudflare annex and the country in section 7 change.
-5. **Nature of the `Player-NNN`:** the hypothesis that the random number is not personal data is unconfirmed. Until then, compliance is not claimed.
+5. **Nature of the `Player-NNN`:** checked in the code. The "New player" dialog does not accept a typed number: the app picks it at random (`RankingStore::suggestFreeNumber`), and the dice button proposes another. The server stores only the number, scores, dates, a hash of the secret code and hashed IP counters; no names. Confirmation from the Generalitat's data-protection office that a random number is not personal data is still pending. Until then, compliance is not claimed.
 6. **Publication date:** update the header date when publishing.
 
 ---
@@ -61,7 +61,7 @@
 
 - Zowi Desktop funciona **en tu ordenador**. No tiene cuentas, publicidad, analítica ni perfiles.
 - La aplicación **no pide** nombre, edad, correo, dirección ni ningún otro dato personal.
-- Los únicos identificadores son técnicos: la dirección Bluetooth o el puerto USB de tu Zowi, su nombre y los números aleatorios `Player-NNN` del ranking local.
+- Los únicos identificadores son técnicos: la dirección Bluetooth o el puerto USB de tu Zowi, su nombre y los números `Player-NNN` del ranking local (elegidos al azar por la aplicación, sin que el jugador pueda escribirlos).
 - Solo sale a Internet si tú lo pides: «Buscar actualizaciones» en Ajustes, y el ranking online opcional, solo si lo activas (sección 7).
 
 ### 2. Qué es y qué no es Zowi Desktop
@@ -81,7 +81,7 @@ Todo se guarda en archivos de tu carpeta de usuario. No sale de tu equipo salvo 
 | Dirección Bluetooth o puerto USB del Zowi, nombre, versión de firmware, batería y tipo de conexión | Recordar tu robot para volver a conectar | `ZowiApp.json` (sesión) |
 | Idioma, avisos de ayuda ya vistos, últimas puntuaciones de Memory y Pintabocas, y la secuencia que montas en Timeline | Recordar tus ajustes y tu trabajo | `ZowiApp.json` |
 | Preferencias de proyectos | Recordar tus ajustes | Carpeta de datos de Zowi Desktop |
-| Jugadores del ranking local (`Player-NNN`, número aleatorio de 3 cifras), sus mejores puntuaciones y la fecha del último cambio | Mostrar el ranking local | `ZowiRanking.json` |
+| Jugadores del ranking local (`Player-NNN`, número de 3 cifras elegido al azar por la aplicación), sus mejores puntuaciones y la fecha del último cambio | Mostrar el ranking local | `ZowiRanking.json` |
 | Código secreto de tu entrada en el ranking online (solo si la compartes) | Poder actualizar o borrar tu entrada | `ZowiRanking.json` (pensado para que solo lo lea tu usuario) |
 | Registros técnicos (logs): mensajes de funcionamiento, que pueden incluir la dirección Bluetooth, el nombre del robot y los mensajes intercambiados con él | Diagnosticar fallos | `ZowiDesktop-AAAA-MM-DD.log` y `ZowiCLI-AAAA-MM-DD.log` |
 
@@ -139,7 +139,7 @@ El ranking online es **opcional**: la casilla «Compartir mi puntuación en el r
 - **Borrar el ranking local no borra la entrada online**, y al revés.
 - **Base legal:** tu consentimiento. Para menores de 14 años, el consentimiento lo darían sus padres o tutores: *mecanismo por definir*.
 - **Terceros:** Cloudflare aloja el servicio y recibe las peticiones: *país por definir*. Cloudflare ve tu dirección IP al recibir las peticiones. El servicio guarda una huella (hash) de la IP solo para limitar abusos (60 peticiones por IP y día) y borra esos contadores a los 2 días.
-- **Análisis pendiente:** el `Player-NNN` es un número aleatorio sin relación con la persona. La hipótesis es que no se tratan datos personales, pero **no se afirma cumplimiento normativo** hasta tener la respuesta de la Delegación de Protección de Datos.
+- **Análisis pendiente:** el `Player-NNN` lo elige al azar la aplicación y el jugador no puede escribirlo (decisión 5). Aun así, **no se afirma cumplimiento normativo** hasta tener la respuesta de la Delegación de Protección de Datos.
 - **Historial:** el historial de `gh-pages` conserva las entradas publicadas antes del cambio a Cloudflare.
 
 ### 8. Cuánto tiempo se conservan los datos
@@ -216,7 +216,7 @@ Esta política es más restrictiva que las dos referencias leídas: Zowi Desktop
 
 - Zowi Desktop runs **on your computer**. It has no accounts, advertising, analytics or profiling.
 - The app **does not ask** for your name, age, email, address or any other personal data.
-- The only identifiers are technical: the Bluetooth address or USB port of your Zowi, its name, and the random `Player-NNN` numbers of the local ranking.
+- The only identifiers are technical: the Bluetooth address or USB port of your Zowi, its name, and the `Player-NNN` numbers of the local ranking (picked at random by the app; the player cannot type them).
 - It goes to the Internet only when you ask: "Search for updates" in Settings, and the optional online ranking, only if you turn it on (section 7).
 
 ### 2. What Zowi Desktop is and is not
@@ -232,7 +232,7 @@ Everything is stored in files in your user folder and stays on your computer, ex
 | Bluetooth address or USB port of the Zowi, name, firmware version, battery and connection type | Remember your robot to reconnect | `ZowiApp.json` (session) |
 | Language, help notices already seen, last Memory and Pintabocas scores, and the sequence you build in Timeline | Remember your settings and work | `ZowiApp.json` |
 | Project preferences | Remember your settings | Zowi Desktop data folder |
-| Local ranking players (`Player-NNN`, random 3-digit number), their best scores and the date of the last change | Show the local ranking | `ZowiRanking.json` |
+| Local ranking players (`Player-NNN`, 3-digit number picked at random by the app), their best scores and the date of the last change | Show the local ranking | `ZowiRanking.json` |
 | Secret code of your online ranking entry (only if you share it) | Update or delete your entry | `ZowiRanking.json` (readable only by your user) |
 | Technical logs: operation messages that may include the Bluetooth address, the robot name and the messages exchanged with it | Diagnose problems | `ZowiDesktop-YYYY-MM-DD.log` and `ZowiCLI-YYYY-MM-DD.log` |
 
@@ -287,7 +287,7 @@ The online ranking is **optional**: the "Share my score in the world ranking" ch
 - **Deleting the local ranking does not delete the online entry**, and the other way round.
 - **Legal basis:** your consent. For children under 14, their parents or guardians would give it: *mechanism to be defined*.
 - **Third parties:** Cloudflare hosts the service and receives the requests: *country to be defined*. Cloudflare sees your IP address when receiving requests. The service keeps a hash of the IP only to limit abuse (60 requests per IP per day) and deletes those counters after 2 days.
-- **Pending analysis:** the `Player-NNN` is a random number with no link to the person. The working hypothesis is that no personal data is processed, but **compliance is not claimed** until the Generalitat's data-protection office answers.
+- **Pending analysis:** the app picks the `Player-NNN` at random and the player cannot type it (decision 5). Even so, **compliance is not claimed** until the Generalitat's data-protection office answers.
 - **History:** the `gh-pages` history keeps entries published before the switch to Cloudflare.
 
 ### 8. How long data is kept

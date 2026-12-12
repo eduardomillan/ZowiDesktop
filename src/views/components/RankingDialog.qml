@@ -19,6 +19,7 @@ Dialog {
     property var entries: []          // top list
     property var allPlayers: []       // every local player (for switching)
     property int suggestion: 0        // free random number proposed to the user
+    property int changesLeft: 0       // "suggest another" presses left in this session
     property string activeName: ""    // "Player-123" or "" when there is none yet
     readonly property int rowHeight: 44
 
@@ -34,10 +35,9 @@ Dialog {
     readonly property real windowHeight: parent ? parent.height : 600
     property alias numberText: numberField.text  // exposed for tests
 
-    // State of the number being typed in the "new player" form.
+    // The number proposed in the "new player" form (always a random free one, never typed).
     readonly property int typedNumber: numberField.text.length === 3 ? parseInt(numberField.text) : 0
     readonly property bool typedValid: typedNumber > 0 && Ranking.isValidNumber(typedNumber)
-    readonly property bool typedTaken: typedValid && !Ranking.isNumberFree(typedNumber)
 
     modal: true
     parent: Overlay.overlay
@@ -65,6 +65,7 @@ Dialog {
     function startNewPlayer() {
         suggestion = Ranking.suggestNumber()
         numberField.text = suggestion > 0 ? String(suggestion) : ""
+        changesLeft = Ranking.numberChangesLeft()
         mode = "new"
     }
 
@@ -78,8 +79,12 @@ Dialog {
     }
 
     function useSuggestion() {
-        suggestion = Ranking.suggestNumber()
-        numberField.text = suggestion > 0 ? String(suggestion) : ""
+        const next = Ranking.changeSuggestedNumber()
+        if (next > 0) {
+            suggestion = next
+            numberField.text = String(next)
+        }
+        changesLeft = Ranking.numberChangesLeft()
     }
 
     function selectPlayer(number) {
@@ -551,19 +556,15 @@ Dialog {
                 TextField {
                     id: numberField
                     width: 90
-                    maximumLength: 3
-                    inputMethodHints: Qt.ImhDigitsOnly
-                    validator: IntValidator { bottom: 0; top: 999 }
-                    horizontalAlignment: Text.AlignHCenter
+                    readOnly: true  // shows the suggestion only; the child cannot type a number
                     font.pixelSize: 22
                     font.bold: true
-                    onAccepted: root.saveNewPlayer()
+                    horizontalAlignment: Text.AlignHCenter
 
                     background: Rectangle {
                         radius: 12
                         color: Theme.surface
-                        border.color: root.typedTaken || (numberField.text.length > 0 && !root.typedValid)
-                                      ? Theme.dangerStrong : (Theme.accent)
+                        border.color: Theme.accent
                         border.width: 2
                     }
                 }
@@ -573,11 +574,10 @@ Dialog {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                visible: text.length > 0
+                visible: root.changesLeft === 0
                 font.pixelSize: 13
-                color: Theme.dangerStrong
-                text: root.typedTaken ? root.tr("number_taken").arg(root.suggestion)
-                      : (numberField.text.length > 0 && !root.typedValid ? root.tr("number_invalid") : "")
+                color: Theme.primary
+                text: root.tr("number_changes_used")
             }
 
             Row {
@@ -588,6 +588,8 @@ Dialog {
                     id: otherBtn
                     implicitWidth: 150
                     implicitHeight: 44
+                    enabled: root.changesLeft > 0
+                    opacity: enabled ? 1.0 : Config.dimOpacity
                     text: Config.btn("🎲", root.tr("other_number"))
                     contentItem: Text {
                         text: otherBtn.text
