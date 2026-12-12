@@ -17,6 +17,7 @@
   - [Why a server](#why-a-server)
   - [Testing the online ranking by hand](#testing-the-online-ranking-by-hand)
   - [Privacy and AppsEdu](#privacy-and-appsedu)
+- [Hosting alternatives (under study)](#hosting-alternatives-under-study)
 - [Known limits](#known-limits)
 - [Tests](#tests)
 
@@ -306,10 +307,52 @@ payments, no student profiling, no risk to the Conselleria's security or
 reputation, cybersecurity tests, and no personal student data in apps. Design
 consequences: no free text (nothing personal can be typed), the id is a random
 number that does not identify a person (but is a persistent pseudonym once
-online → opt-in and covered in `PRIVACY.md` §6), 30-day retention online,
+online → opt-in and covered in `PRIVACY.md` §7), 30-day retention online,
 and nothing is sent until the user opts in. To be confirmed with the AppsEdu
 channel (GVA SAI) and the Conselleria's data-protection office before publishing
 the online ranking. This is not legal advice.
+
+## Hosting alternatives (under study)
+
+Status: **not decided, nothing changed**. The live service is the Cloudflare Worker
+described above. This section records the options for hosting the same service on
+EduTicTac's own server, so the choice can be made later.
+
+### Options
+
+| Option | Data location and controller | Work | Notes |
+|--------|------------------------------|------|-------|
+| **A. Keep Cloudflare** (current) | Worker runs in Cloudflare's data centres; D1 region to confirm; Cloudflare, Inc. is a US company (transfers under its DPA) | None | Already deployed and tested. The privacy text has a Cloudflare annex and "country to be defined". |
+| **B. EduTicTac server** (proposed) | Contabo, France (EU). Controller to agree with EduTicTac (its policy names Samuel Soriano for its services) | Port the Worker to a small Node service with SQLite | No transfer to the US. Same API, so the app only changes its two URLs. |
+| **C. GitHub Pages** | Not possible for writes | — | GitHub Pages serves static files only; writes would need a token inside the app, which is public. Rejected (see "Why a server"). |
+
+### Proposal for B
+
+1. **Code:** `server/ranking-worker/src/d1repo.js` is the only Cloudflare-specific
+   file (48 lines). Write a SQLite repository with the same methods, behind the
+   same interface that `test/memrepo.js` already implements; keep `service.js`,
+   `ranking.js` and the tests unchanged. Replace the Worker's five-minute cron with
+   a timer in the Node service.
+2. **API contract:** unchanged (`GET /ranking.json`, `POST /submit`, `POST /delete`,
+   `GET /health`; see `server/ranking-worker/README.md`).
+3. **Hosting:** Docker on EduTicTac's Contabo server; HTTPS via Caddy or nginx with
+   Let's Encrypt; daily backups of the SQLite file; a health check on `/health`.
+4. **Rollout:** deploy on a test address first and point a development build at it
+   (`ranking_online_submit_url` / `ranking_online_read_url` in a user config). Only
+   then change the defaults in `src/config.json`, which needs a new release. Keep
+   the Cloudflare Worker running until the new defaults are live, then retire it.
+5. **Privacy text:** replace the Cloudflare annex and the "country to be defined"
+   entries in `docs/project/PRIVACY.md` with EduTicTac as the service provider in
+   France. The retention rules and the hashed rate-limit counters stay the same.
+
+### Decisions needed before B
+
+- **Controller and provider:** does EduTicTac accept the ranking under its own
+  responsibility, and who administers the server?
+- **Maintenance:** who watches uptime, applies updates and restores backups? One
+  developer cannot carry this alone without an agreement.
+- **Timing:** the Cloudflare service is live now; moving it is only worth doing
+  once the EduTicTac server has a named owner.
 
 ## Known limits
 
