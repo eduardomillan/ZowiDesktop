@@ -306,6 +306,29 @@ static void testPauseDuringFirmware() {
     std::cout << "OK" << std::endl;
 }
 
+static void testLinkLostWhileAskingAboutBattery() {
+    std::cout << "test_link_lost_while_asking_about_battery: " << std::flush;
+    Fixture f;
+    f.registerZowi("AA:BB:CC:DD:EE:FF", "bt");
+    f.start();
+    f.cc->connectToDevice("AA:BB:CC:DD:EE:FF");
+    f.bt().emitConnected(true);
+    f.platform.run();
+    f.bt().inject("&&B 10.0%%");
+    f.platform.run();
+
+    f.cc->startRestore("/nonexistent/firmware.hex", false);
+    f.scheduler.advance(100);
+    f.platform.run();
+    assert(f.cc->restoring() && f.cc->awaitingBatteryConfirm());   // waiting for the child's answer
+
+    f.bt().emitConnected(false);                                    // the robot drops meanwhile
+    f.platform.run();
+    assert(!f.cc->restoring() && !f.cc->awaitingBatteryConfirm());
+    assert(f.events.finished.size() == 1 && !f.events.finished[0].first);
+    std::cout << "OK" << std::endl;
+}
+
 static void testRestoreChecksAndEarlyFailure() {
     std::cout << "test_restore_checks_and_early_failure: " << std::flush;
     Fixture f;
@@ -384,6 +407,7 @@ int main() {
     testUsbIdentityMismatch();
     testLowBatteryOnce();
     testPauseDuringFirmware();
+    testLinkLostWhileAskingAboutBattery();
     testRestoreChecksAndEarlyFailure();
     testStandbyAndState();
     testControllerGoneBeforeQueuedCallback();

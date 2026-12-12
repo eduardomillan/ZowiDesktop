@@ -106,6 +106,12 @@
   Sends commands to robot; highlights each chip as it plays with animated
   border; auto-scrolls to current chip; shows stop button with disabled-reason
   tooltips ("Connect Zowi", "Add a command"). ✅ Done (full playback implementation).
+- **Robot lost during playback (TB17):** only movements had a timeout, so a drop
+  during a gesture, mouth or sound step left the screen "playing" forever. Now
+  `TimelineController` listens to `RobotController::connectionChanged`: if the link
+  drops while playing it stops both timers, cancels the player (no final Stop, no
+  score, no `sequenceCompleted`), and emits `playbackInterrupted()`; the screen shows
+  `robot_lost_playing` in the message bar.
 - **Clear:** one-click wipe now requires confirmation dialog. ✅ Done.
 - **Help:** opens on entry according to `timeline_help` (`"always"`, as shipped in
   `config.json`, or `"once"` → first visit only, `timeline_help_seen`). It has a

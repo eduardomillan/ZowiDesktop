@@ -65,6 +65,8 @@ The order and timings around the upload live in the core class
 see TN19):
 
 1. Wait up to 2 s for the battery level and ask for confirmation if it is low.
+   If the link drops while the app waits for that answer (TB17), the restore ends as a
+   failure at once and the dialog closes; drops in the other steps are part of the sequence.
 2. Enter the bootloader:
    - **USB:** reopen the port at the bootloader speed, pulse DTR to reset
      the board, wait 300 ms.

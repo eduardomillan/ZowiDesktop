@@ -276,6 +276,14 @@ void ConnectionController::handleConnectionChanged(bool connected)
             persistRegistrationTransport(m_backendKind);
     } else {
         setConnecting(false);
+        // The link dropped while the app waited for the child's answer about the low battery:
+        // the upload can no longer start, so end the restore with a failure instead of leaving
+        // the question open. (Drops during the other phases are part of the sequence itself.)
+        if (m_restore && m_restore->awaitingConfirm()) {
+            m_restore->cancel();
+            finishRestore(false);
+            notify([](ConnectionListener &l) { l.onAwaitingBatteryConfirmChanged(); });
+        }
         const bool hadAppId = !m_link->appId().empty();
         m_link->onDisconnected();   // stops the poll, clears name/battery/appId
         if (m_backendKind != TransportKind::Usb)

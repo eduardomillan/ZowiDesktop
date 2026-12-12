@@ -51,6 +51,8 @@ signals:
     // is too short for the ranking; the score itself comes from timelineScore().
     void sequenceCompleted(int score, bool eligible, int chips, int movements, int kinds);
     void currentChipIndexChanged();
+    // The robot disconnected while a sequence was playing: playback was stopped (no score).
+    void playbackInterrupted();
 
 private slots:
     void onRobotSoftwareAck();

@@ -38,6 +38,17 @@ void TimelineController::setRobotController(RobotController* robot) {
     if (m_robot) {
         connect(m_robot, &RobotController::softwareAckReceived, this, &TimelineController::onRobotSoftwareAck);
         connect(m_robot, &RobotController::finalAckReceived, this, &TimelineController::onRobotFinalAck);
+        connect(m_robot, &RobotController::connectionChanged, this, [this]() {
+            // Link lost during playback: the acks that drive the sequence can never arrive
+            // (only movements have a timeout), so end it here instead of staying "playing".
+            if (m_robot->isConnected() || !isPlaying()) return;
+            qWarning() << "[Timeline] Robot disconnected during playback; stopping.";
+            m_moveStartTimeout.stop();
+            m_motionlessDisplay.stop();
+            m_player->cancel();
+            updateFromPlayer();
+            emit playbackInterrupted();
+        });
     }
 }
 

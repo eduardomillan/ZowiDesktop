@@ -522,6 +522,7 @@
   },
   "GameMouthsScreen.qml": {
     "title": "Draw the mouths",
+    "robot_lost_game": "Zowi got disconnected, so the game stopped.",
     "subtitle": "Draw the mouth Zowi shows",
     "connect_robot_first": "Connect the robot first to play.",
     "leave_game_question": "A game is in progress! If you leave now, the game will end and you'll lose this round's points. Do you want to leave?",
@@ -543,6 +544,7 @@
   },
   "GameTimelineScreen.qml": {
     "tip_ranking": "Ranking",
+    "robot_lost_playing": "Zowi got disconnected, so the sequence stopped.",
     "title": "Timeline",
     "subtitle": "3, 2, 1... Action! Create your own choreography by combining movements, animations and gestures to bring your Zowi to life.",
     "play_button": "Play",

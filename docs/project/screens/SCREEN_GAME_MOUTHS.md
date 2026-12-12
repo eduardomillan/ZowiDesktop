@@ -138,8 +138,11 @@ intermission between a solved round and the next one.
 - **End of game:** `score = level − 1`, saved as `mouths_last_score`. The
   game-over dialog offers **"Cerrar"** (→ `resetGame()`, back to Idle with the
   Play button) and **"Reintentar"** (→ `startGame()`).
-- **Offline note:** game logic never requires Zowi; mouth/gesture commands are
-  simply no-ops when not connected.
+- **Robot needed:** the Play button asks to connect the robot first (the core logic
+  itself does not require it). If the robot disconnects during a round
+  (`Robot.connectedChanged`, TB17) the round ends as in the Memory game: the "leave
+  the game?" question is closed, `resetGame()` is called and the notice
+  `robot_lost_game` is shown. Nothing is scored.
 
 ## UI layout
 

@@ -303,6 +303,19 @@ ScreenTemplate {
     }
 
 
+    // The robot dropped during a round: the game cannot go on without it, so end it (as the
+    // Memory game does) and say why. Closes the "leave the game?" question if it was open.
+    Connections {
+        target: Robot
+        function onConnectedChanged() {
+            if (Robot.connected) return
+            if (Mouths.state !== Mouths.stateRoundActive && Mouths.state !== Mouths.stateRoundSolved) return
+            leaveConfirm.active = false
+            Mouths.resetGame()
+            noRobotNotice.show(root.tr("robot_lost_game"), Theme.error)
+        }
+    }
+
     // Back while a game is running: ask first (kid-friendly wording).
     interceptBack: Mouths.state === Mouths.stateRoundActive || Mouths.state === Mouths.stateRoundSolved
     onBackIntercepted: leaveConfirm.active = true

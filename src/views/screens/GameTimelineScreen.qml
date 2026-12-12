@@ -775,6 +775,7 @@ ScreenTemplate {
 
     Connections {
         target: Timeline
+        function onPlaybackInterrupted() { msgBar.show(root.tr("robot_lost_playing"), Theme.error) }
         function onSequenceCompleted(score, eligible) {
             if (!Ranking.enabled) return
             if (!eligible) {
