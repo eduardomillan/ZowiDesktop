@@ -7,6 +7,15 @@ Compact guidance for OpenCode sessions in this repo. Read `.github/copilot-instr
 - **The project and its code development must follow what is set out in `docs/project/PLANNING.md` and in `.local/TODO.md`** (milestones, planned features, priorities and decisions). Read both before planning or starting non-trivial work, and do not take the project in a direction that contradicts them. If a request seems to conflict with them, say so before acting.
 - **Any change to `.local/TODO.md` (adding, completing, discarding or editing items) must also update its `## Introduction`** (the list of pending items and their recommended implementation order, most to least priority) so it stays in sync. Edits to the Introduction itself do not trigger this.
 
+## Testing policy and accepted risks
+
+- **Robot tests are limited.** The app is educational and has one developer, so changes that need a real robot are not tested exhaustively. Accept the change as valid once it compiles and its unit tests pass, and record any incident that shows up as a GitHub issue, not as a blocker.
+- **Accepted without a robot test (TB17, status "pending" in `.local/TODO.md`):**
+  - After an install that stops once the robot was touched, the robot may be left without its program. Whether it can be flashed again over Bluetooth or USB is unverified. Possible incident: the install dialog's steps do not recover a robot left in the bootloader.
+  - A robot drop while an unrelated screen is open shows no global notice. Calibration, Timeline and Mouths show their own. Possible incident: a child on another screen does not notice the disconnection.
+- **Accepted without a multi-platform test (TN24, single instance):** the check was tested on Linux only. Possible incidents: the window does not come to the front on Wayland; two copies started at the same instant both open; a Windows build may need a check of the named socket.
+- **Accepted without a robot test (TB16, calibration lock):** the disconnect is detected through the Bluetooth stack, so the lock can take as long as the stack needs to report the link as dead.
+
 ## Repo shape
 
 - C++ core + two consumers: `src/core/` (Qt-free business logic), `src/cli/` (`zowi_cli`), `src/gui/` (Qt/QML app). GUI is an adapter layer, not a second business-logic layer.
