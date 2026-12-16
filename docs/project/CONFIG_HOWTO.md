@@ -38,6 +38,13 @@ and holds the default value of every key. So that one installation can behave
 differently without recompiling, the app applies up to three **override layers**
 on top of it, for both the GUI and `zowi_cli`.
 
+**The GUI reads the configuration only when it starts.** After you change any
+file or environment variable, close Zowi Desktop and open it again; the new
+values are not applied to the running window. This includes the achievements
+keys (`achievements_*`, such as the shortcuts switch), the battery threshold and
+the ranking switches. `zowi_cli` reads the files on each run, so it needs no
+restart.
+
 ### Layers and priority
 
 From highest to lowest priority:
