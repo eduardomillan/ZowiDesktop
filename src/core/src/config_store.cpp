@@ -271,6 +271,30 @@ void ConfigStore::applyOverrides(const ConfigLayers &layers) {
     }
 }
 
+std::vector<AdminLock> ConfigStore::adminLocks(const ConfigLayerStatus &layers) const {
+    // The allow_* switches come only from the system file or the compiled config.
+    auto originOfSwitch = [this](const char *key) {
+        return definedBySystem(key) ? ConfigOrigin::System : ConfigOrigin::Default;
+    };
+
+    std::vector<AdminLock> locks;
+    if (!getBool(kAllowAchievementShortcutsKey, false))
+        locks.push_back({"shortcuts", originOfSwitch(kAllowAchievementShortcutsKey)});
+    if (layers.userFound && !layers.userAllowed)
+        locks.push_back({"user_config", originOfSwitch(kAllowUserKey)});
+    if (!getBool(kAllowEnvKey, false)) {
+        for (const auto &item : m_ignored) {
+            if (item.origin == ConfigOrigin::Environment) {
+                locks.push_back({"environment_config", originOfSwitch(kAllowEnvKey)});
+                break;
+            }
+        }
+    }
+    if (definedBySystem("startup_connect"))
+        locks.push_back({"startup_connect", ConfigOrigin::System});
+    return locks;
+}
+
 ConfigOrigin ConfigStore::originOf(const std::string &key) const {
     const auto it = m_origins.find(key);
     return it == m_origins.end() ? ConfigOrigin::Default : it->second;

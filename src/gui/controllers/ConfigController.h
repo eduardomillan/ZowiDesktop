@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QStringList>
+#include <QVariantList>
 #include <zowi/config_store.h>
 
 class ConfigController : public QObject
@@ -16,6 +17,9 @@ class ConfigController : public QObject
     Q_PROPERTY(bool userConfigFound READ userConfigFound CONSTANT)
     // The user file exists and the system allows it (allow_user_config).
     Q_PROPERTY(bool userConfigActive READ userConfigActive CONSTANT)
+    // Administration locks in effect (zowi::ConfigStore::adminLocks): a list of
+    // { id, bySystem } maps, for the status bar detail panel and the shortcut notices.
+    Q_PROPERTY(QVariantList adminLocks READ adminLocks CONSTANT)
     Q_PROPERTY(bool devOverlayVisible READ devOverlayVisible WRITE setDevOverlayVisible NOTIFY devOverlayVisibleChanged)
 
 public:
@@ -35,6 +39,7 @@ public:
     bool systemConfigFound() const { return m_layers.systemFound; }
     bool userConfigFound() const { return m_layers.userFound; }
     bool userConfigActive() const { return m_layers.userFound && m_layers.userAllowed; }
+    QVariantList adminLocks() const;
 
     bool devOverlayVisible() const;
     void setDevOverlayVisible(bool visible);

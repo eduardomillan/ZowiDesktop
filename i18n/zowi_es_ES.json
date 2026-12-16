@@ -116,6 +116,15 @@
     "admin_quiz": "Esperar tras un quiz fallado",
     "admin_close": "Cerrar",
     "admin_hint": "Sigue pulsando: faltan %1.",
+    "admin_shortcuts_off_system": "Los atajos están desactivados en este equipo: lo decide la configuración del sistema.",
+    "admin_shortcuts_off_default": "Los atajos están desactivados en este equipo (valor de fábrica).",
+    "admin_section": "Administración",
+    "admin_lock_shortcuts": "Atajos: desactivados",
+    "admin_lock_user_config": "Ajustes propios: no se usan",
+    "admin_lock_environment_config": "Variables de entorno: no se usan",
+    "admin_lock_startup_connect": "Conectar al arrancar: fijado",
+    "admin_by_system": "lo decide el sistema",
+    "admin_by_default": "valor de fábrica",
     "battery_low_tip": "La batería está baja.",
     "battery_low_at": "La batería se quedó baja a las %1.",
     "status_usb_mismatch": "Otro robot en el USB",
@@ -324,7 +333,9 @@
     "achievement_continue": "Continuar",
     "achievement_locked_hint": "%1 está bloqueado. %2",
     "quiz_block_on": "Si fallas un cuestionario, tendrás que esperar un rato para repetirlo.",
-    "quiz_block_off": "Los cuestionarios ya no se bloquean: puedes repetirlos cuando quieras."
+    "quiz_block_off": "Los cuestionarios ya no se bloquean: puedes repetirlos cuando quieras.",
+    "admin_shortcuts_off_system": "Los atajos están desactivados en este equipo: lo decide la configuración del sistema.",
+    "admin_shortcuts_off_default": "Los atajos están desactivados en este equipo (valor de fábrica)."
   },
   "AchievementsScreen.qml": {
     "title": "Logros",

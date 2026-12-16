@@ -126,6 +126,15 @@
     "admin_quiz": "Attendre après un quiz raté",
     "admin_close": "Fermer",
     "admin_hint": "Continue de cliquer : encore %1.",
+    "admin_shortcuts_off_system": "Les raccourcis sont désactivés sur cet ordinateur : c'est la configuration du système qui le décide.",
+    "admin_shortcuts_off_default": "Les raccourcis sont désactivés sur cet ordinateur (réglage d'usine).",
+    "admin_section": "Administration",
+    "admin_lock_shortcuts": "Raccourcis : désactivés",
+    "admin_lock_user_config": "Tes propres réglages : non utilisés",
+    "admin_lock_environment_config": "Variables d'environnement : non utilisées",
+    "admin_lock_startup_connect": "Connexion au démarrage : fixée",
+    "admin_by_system": "décidé par le système",
+    "admin_by_default": "réglage d'usine",
     "battery_low_tip": "La batterie est faible.",
     "battery_low_at": "La batterie est devenue faible à %1.",
     "status_usb_mismatch": "Autre robot en USB",
@@ -334,7 +343,9 @@
     "achievement_continue": "Continuer",
     "achievement_locked_hint": "%1 est verrouillé. %2",
     "quiz_block_on": "Si tu rates un quiz, tu devras attendre un peu pour le refaire.",
-    "quiz_block_off": "Les quiz ne se bloquent plus : tu peux les refaire quand tu veux."
+    "quiz_block_off": "Les quiz ne se bloquent plus : tu peux les refaire quand tu veux.",
+    "admin_shortcuts_off_system": "Les raccourcis sont désactivés sur cet ordinateur : c'est la configuration du système qui le décide.",
+    "admin_shortcuts_off_default": "Les raccourcis sont désactivés sur cet ordinateur (réglage d'usine)."
   },
   "AchievementsScreen.qml": {
     "title": "Récompenses",

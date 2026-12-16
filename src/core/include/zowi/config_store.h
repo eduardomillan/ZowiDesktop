@@ -39,6 +39,15 @@ struct IgnoredOverride {
     ConfigOrigin origin = ConfigOrigin::User;
 };
 
+// An administration lock in effect: something an administrator could switch on
+// that is switched off now (the GUI lists them in the status bar detail panel).
+// `origin` is System when the system file decides it, Default when it is the
+// compiled ("factory") value.
+struct AdminLock {
+    std::string id;   // "shortcuts", "user_config", "environment_config", "startup_connect"
+    ConfigOrigin origin = ConfigOrigin::Default;
+};
+
 class ConfigStore {
 public:
     explicit ConfigStore(const std::string &jsonPath);
@@ -90,6 +99,15 @@ public:
     // Values that were defined by a layer switched off, so they have no effect
     // (the last applyOverrides()). The allow_* switches are never listed.
     const std::vector<IgnoredOverride> &ignoredOverrides() const { return m_ignored; }
+
+    // Administration locks in effect (the last applyOverrides()), in a fixed order:
+    //   shortcuts          achievements_allow_shortcuts is false (always listed then)
+    //   user_config        the user file exists but allow_user_config is false
+    //   environment_config some ZOWI_* variable is ignored because allow_environment_config is false
+    //   startup_connect    the system file fixes startup_connect (the Settings option is locked)
+    // A lock only shows up when it has an effect, except `shortcuts`, whose effect
+    // (shortcuts that do nothing) cannot be seen otherwise.
+    std::vector<AdminLock> adminLocks(const ConfigLayerStatus &layers) const;
 
     static std::string originName(ConfigOrigin origin);  // "default", "user", "environment", "system"
 

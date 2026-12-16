@@ -38,10 +38,18 @@ Rectangle {
     property string playerName: ""     // current ranking player ("" = hidden)
     property int playerScore: 0         // its total score
     property bool playerClickable: true // clicking the player chip opens the ranking
-    // Seven quick clicks on the MAC chip ask for the administration shortcuts (TN22);
-    // the clicks do nothing while `adminAllowed` is false.
+    // Ten quick clicks on the MAC chip ask for the administration shortcuts (TN22).
+    // While `adminAllowed` is false the seventh click says that they are off instead.
     property bool adminAllowed: false
     signal adminShortcutsRequested()
+    // Administration locks in effect ({ id, bySystem } maps, from Config.adminLocks):
+    // listed at the end of the detail panel, in a quiet colour.
+    property var adminLocks: []
+    function adminLockOrigin(id) {
+        for (var i = 0; i < adminLocks.length; ++i)
+            if (adminLocks[i].id === id) return adminLocks[i].bySystem ? "system" : "default"
+        return "default"
+    }
     // Configuration layers in use (indicators at the end of the chips): the system
     // file in /etc, and the user file (greyed out when the system does not allow it).
     // Zowi was reset to factory state (name "$") and has not been switched on again yet.
@@ -569,11 +577,25 @@ Rectangle {
             }
             MouseArea {
                 anchors.fill: parent
-                enabled: root.adminAllowed
                 propagateComposedEvents: true
                 onClicked: {
                     macChip.quickClicks++
                     quickClickWindow.restart()
+                    if (!root.adminAllowed) {
+                        // Shortcuts off: the click still opens the detail panel, as on the
+                        // rest of the bar, and the seventh one says why nothing else happens.
+                        details.opened ? details.close() : details.open()
+                        if (macChip.quickClicks >= 7) {
+                            macChip.quickClicks = 0
+                            quickClickWindow.stop()
+                            quickClickHint.timeout = 3500
+                            quickClickHint.text = root.tr(root.adminLockOrigin("shortcuts") === "system"
+                                                          ? "admin_shortcuts_off_system"
+                                                          : "admin_shortcuts_off_default")
+                            quickClickHint.open()
+                        }
+                        return
+                    }
                     if (macChip.quickClicks >= 10) {
                         macChip.quickClicks = 0
                         quickClickWindow.stop()
@@ -581,6 +603,7 @@ Rectangle {
                         root.adminShortcutsRequested()
                     } else if (macChip.quickClicks === 7) {
                         // Only one hint, when three clicks are left.
+                        quickClickHint.timeout = 1500
                         quickClickHint.text = root.tr("admin_hint").arg(3)
                         quickClickHint.open()
                     }
@@ -771,6 +794,40 @@ Rectangle {
                         color: Theme.text
                         wrapMode: Text.WordWrap
                     }
+                }
+            }
+
+            // Administration locks: only when there is one, small and in a quiet colour,
+            // so a child does not notice it but a teacher who looks can tell why a
+            // shortcut or an option does nothing.
+            Item {
+                visible: root.adminLocks.length > 0
+                width: parent.width
+                height: 9
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
+                    height: 1
+                    color: Theme.textSecondary
+                    opacity: 0.3
+                }
+            }
+            Text {
+                visible: root.adminLocks.length > 0
+                text: "\uD83D\uDD12 " + root.tr("admin_section")   // lock
+                font.pixelSize: 11
+                font.bold: true
+                color: Theme.textSecondary
+            }
+            Repeater {
+                model: root.adminLocks
+                delegate: Text {
+                    width: 300
+                    text: root.tr("admin_lock_" + modelData.id) + " · "
+                          + root.tr(modelData.bySystem ? "admin_by_system" : "admin_by_default")
+                    font.pixelSize: 11
+                    color: Theme.textSecondary
+                    wrapMode: Text.WordWrap
                 }
             }
         }

@@ -96,7 +96,9 @@ In this order, each shown only when it has data:
    address is kept while disconnected). Ten quick clicks on it (each within 1.5 s of
    the previous one; a hint appears at the seventh, when three are left) open the administration
    shortcuts panel, only when `achievements_allow_shortcuts` is on (TN22). The clicks
-   still reach the bar, so the detail panel opens as before. Over USB the chip shows the serial port name (for example `/dev/ttyACM0` or `COM3`) instead of an address; the shortcut works the same.
+   still reach the bar, so the detail panel opens as before. When the shortcuts are
+   off, the seventh click shows instead "Shortcuts are off on this computer", saying
+   whether the system file or the factory value decides it, and nothing opens (TN25). Over USB the chip shows the serial port name (for example `/dev/ttyACM0` or `COM3`) instead of an address; the shortcut works the same.
 5. *(There is no Connect / Disconnect button: the face on the left does that job, see below.)*
 
 6. **Player** — current ranking player and its total score: teal-green chip (`color_chip_player`, `#2f6f5e`), the player
@@ -135,6 +137,20 @@ left). In the narrowest case only the face, the name and the state remain.
 A click anywhere on the bar opens an **in-window popup** (not a window-type popup,
 because of Wayland), placed right under the bar and **centred horizontally** on it with the state, MAC, transport, firmware (marking whether it is
 the base one) and battery with its warning threshold. The panel also has a *Reconnect* button when a Zowi is saved and the robot is not connected.
+
+**Administration (TN25).** Under a thin line, in small text and the secondary colour,
+a 🔒 *Administration* block lists the administration locks in effect, each with its
+origin (*set by the system* when the system file decides it, *factory setting* when it
+is the compiled value). It only appears when there is at least one, so a child does not
+notice it, while a teacher who opens the panel can tell why a shortcut or an option does
+nothing. The list comes from `Config.adminLocks` (core: `zowi::ConfigStore::adminLocks()`):
+
+| Lock | Shown when |
+|---|---|
+| Shortcuts: off | `achievements_allow_shortcuts` is `false` (always, since the effect cannot be seen) |
+| Your own settings: not used | the user file exists but `allow_user_config` is `false` |
+| Environment variables: not used | some `ZOWI_*` variable is ignored because `allow_environment_config` is `false` |
+| Connect at start-up: fixed | the system file defines `startup_connect` (the Settings option is locked) |
 
 ## Original iconography
 

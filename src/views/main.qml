@@ -513,45 +513,48 @@ ApplicationWindow {
     DevOverlay {
     }
 
-    // Toggle the DEV overlay from every screen (Ctrl+D). Captured at window
-    // scope so it works regardless of which screen has active focus, without
-    // colliding with typing the letter "d" (e.g. in the rename field).
     // Run-time switches of the achievements layer, announced in the message bar
     // (blue background, yellow letters). Ctrl+Shift+L: do achievements lock content
     // (gamepad movements, Mouths Editor, projects)? Ctrl+Shift+A: is the whole layer on?
-    // Only exist when the system file sets `achievements_allow_shortcuts` to true.
+    // They only act when `achievements_allow_shortcuts` is true; otherwise each one
+    // says so in the message bar, and whether the system or the factory value decides it.
+    function adminShortcutsOffText() {
+        var locks = Config.adminLocks
+        for (var i = 0; i < locks.length; ++i)
+            if (locks[i].id === "shortcuts")
+                return tr(locks[i].bySystem ? "admin_shortcuts_off_system" : "admin_shortcuts_off_default")
+        return tr("admin_shortcuts_off_default")
+    }
+    function runAdminShortcut(toggle, onKey, offKey) {
+        if (!Achievements.shortcutsAllowed) {
+            rootNotice.show(adminShortcutsOffText())
+            return
+        }
+        rootNotice.show(tr(toggle() ? onKey : offKey), Theme.bgNotice, Theme.textNotice)
+    }
     Shortcut {
         sequence: "Ctrl+Shift+L"
-        enabled: Achievements.shortcutsAllowed
         context: Qt.WindowShortcut
-        onActivated: {
-            var on = Achievements.toggleLockContent()
-            rootNotice.show(tr(on ? "achievements_lock_on" : "achievements_lock_off"),
-                            Theme.bgNotice, Theme.textNotice)
-        }
+        onActivated: runAdminShortcut(function() { return Achievements.toggleLockContent() },
+                                      "achievements_lock_on", "achievements_lock_off")
     }
     // Ctrl+Shift+Q: does failing a project quiz block it for a while? (run-time only)
     Shortcut {
         sequence: "Ctrl+Shift+Q"
-        enabled: Achievements.shortcutsAllowed
         context: Qt.WindowShortcut
-        onActivated: {
-            var on = Projects.toggleQuizBlocking()
-            rootNotice.show(tr(on ? "quiz_block_on" : "quiz_block_off"),
-                            Theme.bgNotice, Theme.textNotice)
-        }
+        onActivated: runAdminShortcut(function() { return Projects.toggleQuizBlocking() },
+                                      "quiz_block_on", "quiz_block_off")
     }
     Shortcut {
         sequence: "Ctrl+Shift+A"
-        enabled: Achievements.shortcutsAllowed
         context: Qt.WindowShortcut
-        onActivated: {
-            var on = Achievements.toggleEnabled()
-            rootNotice.show(tr(on ? "achievements_layer_on" : "achievements_layer_off"),
-                            Theme.bgNotice, Theme.textNotice)
-        }
+        onActivated: runAdminShortcut(function() { return Achievements.toggleEnabled() },
+                                      "achievements_layer_on", "achievements_layer_off")
     }
 
+    // Toggle the DEV overlay from every screen (Ctrl+D). Captured at window
+    // scope so it works regardless of which screen has active focus, without
+    // colliding with typing the letter "d" (e.g. in the rename field).
     Shortcut {
         sequence: "Ctrl+D"
         context: Qt.WindowShortcut

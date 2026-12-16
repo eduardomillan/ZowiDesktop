@@ -102,9 +102,10 @@ StatusBarView {
         onConfirmed: Robot.userDisconnect()
     }
 
-    // Seven quick clicks on the MAC open the administration shortcuts (TN22), only
-    // when achievements_allow_shortcuts is on (the view ignores the clicks otherwise).
+    // Ten quick clicks on the MAC open the administration shortcuts (TN22), only
+    // when achievements_allow_shortcuts is on (otherwise the seventh says they are off).
     adminAllowed: Achievements.shortcutsAllowed
+    adminLocks: Config.adminLocks
     onAdminShortcutsRequested: adminShortcuts.active = true
     AdminShortcutsDialog {
         id: adminShortcuts

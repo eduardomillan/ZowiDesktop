@@ -126,6 +126,15 @@
     "admin_quiz": "Wait after a failed quiz",
     "admin_close": "Close",
     "admin_hint": "Keep clicking: %1 more.",
+    "admin_shortcuts_off_system": "Shortcuts are off on this computer: the system settings decide it.",
+    "admin_shortcuts_off_default": "Shortcuts are off on this computer (factory setting).",
+    "admin_section": "Administration",
+    "admin_lock_shortcuts": "Shortcuts: off",
+    "admin_lock_user_config": "Your own settings: not used",
+    "admin_lock_environment_config": "Environment variables: not used",
+    "admin_lock_startup_connect": "Connect at start-up: fixed",
+    "admin_by_system": "set by the system",
+    "admin_by_default": "factory setting",
     "battery_low_tip": "The battery is low.",
     "battery_low_at": "The battery got low at %1.",
     "status_usb_mismatch": "Other robot on USB",
@@ -334,7 +343,9 @@
     "achievement_continue": "Continue",
     "achievement_locked_hint": "%1 is locked. %2",
     "quiz_block_on": "If you fail a quiz, you will have to wait a while to try again.",
-    "quiz_block_off": "Quizzes no longer lock: you can try them again whenever you want."
+    "quiz_block_off": "Quizzes no longer lock: you can try them again whenever you want.",
+    "admin_shortcuts_off_system": "Shortcuts are off on this computer: the system settings decide it.",
+    "admin_shortcuts_off_default": "Shortcuts are off on this computer (factory setting)."
   },
   "AchievementsScreen.qml": {
     "title": "Achievements",

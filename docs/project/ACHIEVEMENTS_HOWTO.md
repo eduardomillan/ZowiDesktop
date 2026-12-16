@@ -167,7 +167,7 @@ in `/etc/ZowiDesktop/config.json` (Windows: `%PROGRAMDATA%\ZowiDesktop\config.js
 **Keyboard switches (run time).** They exist only when the **system file** sets `achievements_allow_shortcuts` to `true` (default `false`; the user file and the environment cannot turn it on). `Ctrl+Shift+L` turns the content locking on or off (like
 `achievements_lock_content`) and `Ctrl+Shift+A` turns the whole layer on or off (like
 `achievements_enabled`). `Ctrl+Shift+Q` turns the time wait after a failed project quiz on or off (off: nothing is blocked and nothing new gets blocked; the Settings have no such option on purpose, students could use it). Each one announces the new state in the message bar (blue background,
-yellow letters: `color_bg_notice` / `color_text_notice`). They last until the app is closed; the config keys stay the defaults.
+yellow letters: `color_bg_notice` / `color_text_notice`). They last until the app is closed; the config keys stay the defaults. When the shortcuts are off, each key shows a short notice in the message bar instead ("Shortcuts are off on this computer"), saying whether the system file or the factory value decides it (TN25).
 
 **Shortcuts panel (touch screens).** Ten quick clicks on the MAC in the status bar open a panel with the three switches above as checkboxes (label on the left, box on the right), showing each one's state (`Achievements.lockContent`, `Achievements.enabled`, `Projects.quizBlocking`). Same condition as the keys: it opens only when `achievements_allow_shortcuts` is on. Escape or Close shuts it. Component: `AdminShortcutsDialog.qml`.
 

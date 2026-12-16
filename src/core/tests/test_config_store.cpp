@@ -359,6 +359,65 @@ void test_ignored_layers_are_listed() {
     std::cout << "OK" << std::endl;
 }
 
+void test_admin_locks() {
+    std::cout << "test_admin_locks: " << std::flush;
+    auto ids = [](const std::vector<zowi::AdminLock> &locks) {
+        std::string out;
+        for (const auto &l : locks) out += l.id + ":" + zowi::ConfigStore::originName(l.origin) + " ";
+        return out;
+    };
+
+    // Factory values, no files, no environment: only the shortcuts, from the defaults.
+    {
+        LayerFiles files("admin_default");
+        zowi::ConfigStore store;
+        store.loadFromString(kCompiled);
+        const auto layers = makeLayers(files);
+        store.applyOverrides(layers);
+        assert(ids(store.adminLocks(store.layerStatus(layers))) == "shortcuts:default ");
+    }
+
+    // The system file says no to shortcuts and fixes startup_connect; a user file and
+    // a ZOWI_* variable exist but are ignored (switches left at the factory value).
+    {
+        LayerFiles files("admin_system");
+        LayerFiles::write(files.systemPath, R"({"achievements_allow_shortcuts": "false", "startup_connect": "true"})");
+        LayerFiles::write(files.userPath, R"({"ranking_enabled": "false"})");
+        zowi::ConfigStore store;
+        store.loadFromString(kCompiled);
+        const auto layers = makeLayers(files, {{"ZOWI_LOG_LEVEL", "debug"}});
+        store.applyOverrides(layers);
+        assert(ids(store.adminLocks(store.layerStatus(layers)))
+               == "shortcuts:system user_config:default environment_config:default startup_connect:system ");
+    }
+
+    // Everything allowed by the system file: no locks, even with files and variables.
+    {
+        LayerFiles files("admin_open");
+        LayerFiles::write(files.systemPath, R"({"achievements_allow_shortcuts": "true", "allow_user_config": "true", "allow_environment_config": "true"})");
+        LayerFiles::write(files.userPath, R"({"ranking_enabled": "false"})");
+        zowi::ConfigStore store;
+        store.loadFromString(kCompiled);
+        const auto layers = makeLayers(files, {{"ZOWI_LOG_LEVEL", "debug"}});
+        store.applyOverrides(layers);
+        assert(store.adminLocks(store.layerStatus(layers)).empty());
+    }
+
+    // Switched off by the system file, with something to ignore: the origin is the system.
+    {
+        LayerFiles files("admin_off_by_system");
+        LayerFiles::write(files.systemPath, R"({"achievements_allow_shortcuts": "true", "allow_user_config": "false", "allow_environment_config": "false"})");
+        LayerFiles::write(files.userPath, R"({"ranking_enabled": "false"})");
+        zowi::ConfigStore store;
+        store.loadFromString(kCompiled);
+        const auto layers = makeLayers(files, {{"ZOWI_LOG_LEVEL", "debug"}});
+        store.applyOverrides(layers);
+        assert(ids(store.adminLocks(store.layerStatus(layers)))
+               == "user_config:system environment_config:system ");
+    }
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
     test_config_load();
     test_config_empty_file();
@@ -376,6 +435,7 @@ int main() {
     test_defined_by_system();
     test_config_origins();
     test_ignored_layers_are_listed();
+    test_admin_locks();
 
     std::cout << "\nAll ConfigStore tests passed!" << std::endl;
     return 0;

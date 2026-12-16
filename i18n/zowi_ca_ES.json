@@ -126,6 +126,15 @@
     "admin_quiz": "Esperar després d'un qüestionari fallat",
     "admin_close": "Tancar",
     "admin_hint": "Continua clicant: en falten %1.",
+    "admin_shortcuts_off_system": "Les dreceres estan desactivades en este ordinador: ho decideix la configuració del sistema.",
+    "admin_shortcuts_off_default": "Les dreceres estan desactivades en este ordinador (valor de fàbrica).",
+    "admin_section": "Administració",
+    "admin_lock_shortcuts": "Dreceres: desactivades",
+    "admin_lock_user_config": "Configuració pròpia: no s'utilitza",
+    "admin_lock_environment_config": "Variables d'entorn: no s'utilitzen",
+    "admin_lock_startup_connect": "Connectar en arrancar: fixat",
+    "admin_by_system": "ho decideix el sistema",
+    "admin_by_default": "valor de fàbrica",
     "battery_low_tip": "La bateria està baixa.",
     "battery_low_at": "La bateria es va quedar baixa a les %1.",
     "status_usb_mismatch": "Un altre robot a l'USB",
@@ -334,7 +343,9 @@
     "achievement_continue": "Continuar",
     "achievement_locked_hint": "%1 està bloquejat. %2",
     "quiz_block_on": "Si falles un qüestionari, hauràs d'esperar una estona per repetir-lo.",
-    "quiz_block_off": "Els qüestionaris ja no es bloquegen: pots repetir-los quan vulgues."
+    "quiz_block_off": "Els qüestionaris ja no es bloquegen: pots repetir-los quan vulgues.",
+    "admin_shortcuts_off_system": "Les dreceres estan desactivades en este ordinador: ho decideix la configuració del sistema.",
+    "admin_shortcuts_off_default": "Les dreceres estan desactivades en este ordinador (valor de fàbrica)."
   },
   "AchievementsScreen.qml": {
     "title": "Assoliments",

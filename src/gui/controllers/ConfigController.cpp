@@ -1,6 +1,7 @@
 #include "ConfigController.h"
 #include <QFile>
 #include <QDebug>
+#include <QVariantMap>
 
 ConfigController::ConfigController(QObject *parent)
     : QObject(parent)
@@ -31,6 +32,18 @@ bool ConfigController::devMode() const
     QString value = QString::fromStdString(m_store.get("dev_mode"));
     return value.compare("true", Qt::CaseInsensitive) == 0
         || value == "1";
+}
+
+QVariantList ConfigController::adminLocks() const
+{
+    QVariantList out;
+    for (const auto &lock : m_store.adminLocks(m_layers)) {
+        QVariantMap item;
+        item.insert(QStringLiteral("id"), QString::fromStdString(lock.id));
+        item.insert(QStringLiteral("bySystem"), lock.origin == zowi::ConfigOrigin::System);
+        out.append(item);
+    }
+    return out;
 }
 
 QStringList ConfigController::keys() const
