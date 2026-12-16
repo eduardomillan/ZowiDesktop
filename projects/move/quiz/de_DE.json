@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Mit seinen Bewegungen kann Zowi…",
+      "answers": [
+        {
+          "text": "…sich im Kreis drehen.",
+          "correct": false
+        },
+        {
+          "text": "…vorwärts und schräg gehen.",
+          "correct": true
+        },
+        {
+          "text": "…rückwärts und schräg gehen.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Wenn ich Zowis Tempo erhöhe, kommt er dann immer schneller voran?",
+      "answers": [
+        {
+          "text": "Nein. Er bewegt sich schneller, aber manchmal kommt er nicht schneller voran, weil er rutscht.",
+          "correct": true
+        },
+        {
+          "text": "Nein. Wenn er sich zu schnell bewegt, kann er kaputtgehen und bleibt stehen.",
+          "correct": false
+        },
+        {
+          "text": "Ja. Zowi kommt immer schneller voran, wenn das Tempo höher ist.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

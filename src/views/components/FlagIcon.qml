@@ -47,6 +47,28 @@ Canvas {
             rect("#ffffff", 0, 0, w, h / 3)
             rect("#00966e", 0, h / 3, w, h / 3)
             rect("#d62612", 0, 2 * h / 3, w, h / 3)
+        } else if (locale === "de_DE") {               // black / red / gold, horizontal
+            rect("#000000", 0, 0, w, h / 3)
+            rect("#dd0000", 0, h / 3, w, h / 3)
+            rect("#ffce00", 0, 2 * h / 3, w, h / 3)
+        } else if (locale === "it_IT") {               // green / white / red, vertical
+            rect("#009246", 0, 0, w / 3, h)
+            rect("#ffffff", w / 3, 0, w / 3, h)
+            rect("#ce2b37", 2 * w / 3, 0, w / 3, h)
+        } else if (locale === "pt_PT") {               // green / red (2:3) + the sphere as a gold disc
+            rect("#006600", 0, 0, w * 0.4, h)
+            rect("#ff0000", w * 0.4, 0, w * 0.6, h)
+            function disc(c, rr) {
+                ctx.fillStyle = c
+                ctx.beginPath(); ctx.arc(w * 0.4, h / 2, rr, 0, 2 * Math.PI); ctx.fill()
+            }
+            disc("#ffcc00", h * 0.30)
+            disc("#ff0000", h * 0.18)
+            disc("#ffffff", h * 0.09)
+        } else if (locale === "ru_RU") {               // white / blue / red, horizontal
+            rect("#ffffff", 0, 0, w, h / 3)
+            rect("#0039a6", 0, h / 3, w, h / 3)
+            rect("#d52b1e", 0, 2 * h / 3, w, h / 3)
         } else {                                       // English: Union Jack
             rect("#012169", 0, 0, w, h)
             ctx.lineCap = "butt"
@@ -64,7 +86,7 @@ Canvas {
         }
         ctx.restore()
 
-        // thin outline so white areas (FR, BG, EN) do not melt into the background
+        // thin outline so white areas (FR, BG, IT, RU, EN) do not melt into the background
         ctx.strokeStyle = border
         ctx.lineWidth = 1
         ctx.translate(0.5, 0.5)

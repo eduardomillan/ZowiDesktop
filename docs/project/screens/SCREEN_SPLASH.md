@@ -1,7 +1,7 @@
 # SCREEN_SPLASH — SplashScreen.qml
 
 > Initial launch screen: Zowi image/title, a Continue pill with Quit as a text link, a row of round
-> language flags (ES/CA/EN/FR/BG), a "no connection available" banner when neither
+> language flags (ES/CA/EN/FR/BG/DE/IT/PT/RU), a "no connection available" banner when neither
 > Bluetooth nor USB is present, and a dev-only "reset" (forget Zowi) button.
 
 - **File:** `src/views/screens/SplashScreen.qml`
@@ -54,7 +54,7 @@ part. The previous layout is kept as `.local/backups/SplashScreen.qml.bak`.
   at its source size (960×960), so it stays sharp with fractional scaling.
 - **Continue / Quit:** Continue is the only filled accent pill (a bit wider than before).
   Quit (only if `button_quit_visible`) is a quiet text link under it, underlined on hover.
-- **Language:** a row of five **round flags** (diameter `splash_flag_size`, 60 px at a 600 px window, scaled with the window) (no names; the name is a tooltip and the
+- **Language:** a row of nine **round flags**, in the same order as ZowiAppReborn (diameter `splash_flag_size`, 60 px at a 600 px window, scaled with the window, and capped so that the whole row, gaps and the bigger selected flag included, fits the window width: `(width − 2·margin − (n−1)·flagSpacing) / (n + 0.5)`) (no names; the name is a tooltip and the
   accessible name). The current one has an accent ring and is a little bigger; the others
   are dimmed and light up on hover. Flags are drawn in code by `FlagIcon.qml`.
 - **Scale:** `unit = min(width, height)`; title `clamp(unit × 0.06, 26, 64)`
@@ -96,7 +96,7 @@ halo behind it) to say it can be clicked again. The full list, how they are buil
   needed a `Column` + `Repeater` workaround on Qt 6.9 (LliureX 25) and pinned palette
   roles to dodge the KDE platform theme.
 - The whole app uses the bundled **Noto Sans** (`fonts/`, loaded in `main.cpp`), so
-  Valencià / Français / Български render the same on every system.
+  Valencià / Français / Български / Deutsch / Português / Русский render the same on every system.
 - `Component.onCompleted: splashScope.forceActiveFocus()`.
 - A notice warns when no transport is available
   (`noticeVisible` = `!Robot.bluetoothAvailable && !Robot.usbAvailable`; a property so

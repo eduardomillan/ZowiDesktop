@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Su un terreno piatto, il modo più veloce per muoversi è con:",
+      "answers": [
+        {
+          "text": "Le ruote.",
+          "correct": true
+        },
+        {
+          "text": "I cingoli.",
+          "correct": false
+        },
+        {
+          "text": "Le gambe.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Cosa hanno le gambe di Zowi?",
+      "answers": [
+        {
+          "text": "Servomotori a rotazione continua.",
+          "correct": false
+        },
+        {
+          "text": "Servomotori.",
+          "correct": true
+        },
+        {
+          "text": "Motori da automobile.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

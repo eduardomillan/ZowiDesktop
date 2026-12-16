@@ -1,0 +1,9 @@
+{
+  "title": "Adivinha com o Zowi",
+  "url": "adivinawi/en/",
+  "learning_description": "Achas que é possível adivinhar as coisas antes de acontecerem? Reprograma o Zowi e faz-lhe perguntas para descobrires o que quer dizer aleatório neste projeto.",
+  "install_firmware": "Instalar o Adivinhawi",
+  "firmware_started": "A instalar o Adivinhawi no robô…",
+  "firmware_progress": "Adivinhawi %1%",
+  "firmware_success": "Firmware do Adivinhawi instalado"
+}

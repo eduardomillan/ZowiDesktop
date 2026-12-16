@@ -1,0 +1,9 @@
+{
+  "title": "Raten mit Zowi",
+  "url": "adivinawi/en/",
+  "learning_description": "Glaubst du, man kann Dinge erraten, bevor sie passieren? Programmier Zowi um und stell ihm Fragen, um herauszufinden, was Zufall in diesem Projekt bedeutet.",
+  "install_firmware": "Ratewi installieren",
+  "firmware_started": "Ratewi wird auf dem Roboter installiert…",
+  "firmware_progress": "Ratewi %1%",
+  "firmware_success": "Ratewi-Firmware installiert"
+}

@@ -1,0 +1,6 @@
+{
+  "title": "La bocca",
+  "url": "mouth/en/",
+  "learning_description": "La bocca di Zowi è una matrice di LED 5×6 (30 LED in tutto). Ogni LED si accende o si spegne per formare espressioni: sorriso, cuore, faccia triste, ecc. Zowi ha 31 bocche già pronte (numeri da 0 a 30) e puoi creare le tue nell'Editor di bocche disegnando sulla griglia.",
+  "action_label": "Editor"
+}

@@ -1,0 +1,6 @@
+{
+  "title": "A boca",
+  "url": "mouth/en/",
+  "learning_description": "A boca do Zowi é uma matriz de LEDs de 5×6 (30 LEDs ao todo). Cada LED acende ou apaga para formar expressões: sorriso, coração, cara triste, etc. O Zowi traz 31 bocas já feitas (números de 0 a 30) e podes criar as tuas no Editor de bocas desenhando na grelha.",
+  "action_label": "Editor"
+}

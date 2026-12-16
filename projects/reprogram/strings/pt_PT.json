@@ -1,0 +1,9 @@
+{
+  "title": "Zowi, o robô alarme",
+  "url": "reprogram/en/",
+  "learning_description": "As coisas que o Zowi sabe fazer estão guardadas na memória dele. Neste projeto vamos ensinar-lhe coisas novas: vamos transformar o Zowi num alarme antirroubo e num robô guarda!",
+  "install_firmware": "Instalar o alarme",
+  "firmware_started": "A instalar o alarme no robô…",
+  "firmware_progress": "Alarme %1%",
+  "firmware_success": "Firmware do alarme instalado"
+}

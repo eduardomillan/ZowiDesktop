@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Quanti LED ci sono nella matrice della bocca di Zowi?",
+      "answers": [
+        {
+          "text": "25, messi in una griglia 5×5.",
+          "correct": false
+        },
+        {
+          "text": "30, messi in 5 righe e 6 colonne.",
+          "correct": true
+        },
+        {
+          "text": "36, messi in una griglia 6×6.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Come viene rappresentato il disegno di una bocca nel programma?",
+      "answers": [
+        {
+          "text": "Come un'immagine scaricata da internet.",
+          "correct": false
+        },
+        {
+          "text": "Come un testo che descrive la bocca a parole.",
+          "correct": false
+        },
+        {
+          "text": "Come un numero binario a 32 bit: ogni bit accende o spegne un LED della matrice.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

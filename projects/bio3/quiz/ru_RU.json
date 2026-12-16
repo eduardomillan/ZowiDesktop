@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "По ровной поверхности быстрее всего передвигаться на:",
+      "answers": [
+        {
+          "text": "Колёсах.",
+          "correct": true
+        },
+        {
+          "text": "Гусеницах.",
+          "correct": false
+        },
+        {
+          "text": "Ногах.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Что есть в ногах Zowi?",
+      "answers": [
+        {
+          "text": "Сервомоторы непрерывного вращения.",
+          "correct": false
+        },
+        {
+          "text": "Сервомоторы.",
+          "correct": true
+        },
+        {
+          "text": "Моторы от машины.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

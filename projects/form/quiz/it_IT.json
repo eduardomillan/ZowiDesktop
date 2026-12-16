@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "La testa di Zowi ha questa misura e questa forma...",
+      "answers": [
+        {
+          "text": "...per restare in equilibrio.",
+          "correct": false
+        },
+        {
+          "text": "...perché i circuiti e i motori ci stiano dentro.",
+          "correct": true
+        },
+        {
+          "text": "...perché gli adesivi ci stiano bene sopra.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Gli adesivi di Zowi...",
+      "answers": [
+        {
+          "text": "Cambiano il modo in cui funziona il robot.",
+          "correct": false
+        },
+        {
+          "text": "Non si tolgono più.",
+          "correct": false
+        },
+        {
+          "text": "Servono solo a cambiare il suo aspetto.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "I piedi di Zowi sono così grandi...",
+      "answers": [
+        {
+          "text": "...per restare in equilibrio meglio.",
+          "correct": true
+        },
+        {
+          "text": "...per camminare più veloce.",
+          "correct": false
+        },
+        {
+          "text": "...per annullare la forza di gravità.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Il baricentro di Zowi:",
+      "answers": [
+        {
+          "text": "Non esiste.",
+          "correct": false
+        },
+        {
+          "text": "È dentro i motori delle sue gambe.",
+          "correct": false
+        },
+        {
+          "text": "È più o meno tra i suoi occhi.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

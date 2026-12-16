@@ -27,7 +27,7 @@ Whether you already own a Zowi or you are just curious about robotics, Zowi Desk
 - **Discover projects** — guided lessons about the robot (gravity, eyes, feet, mouth, choreography…) with a quiz, and projects that reprogram the robot.
 - **Achievements** — 28 collectible achievements (movements, animations, games, the robot) earned by playing, passing project quizzes and using the app; some unlock gamepad movements and the Mouths Editor. An administrator can switch the layer off or stop it from locking content.
 - **Low battery warnings** — the status bar flags a low battery and the app asks before installing firmware when the charge is low (threshold configurable).
-- **Internationalized** — available in Spanish (`es_ES`), Catalan (`ca_ES`), English (`en_US`), French (`fr_FR`) and Bulgarian (`bg_BG`); change the language any time from Settings.
+- **Internationalized** — available in Spanish (`es_ES`), Catalan (`ca_ES`), English (`en_US`), French (`fr_FR`), Bulgarian (`bg_BG`), German (`de_DE`), Italian (`it_IT`), Portuguese (`pt_PT`) and Russian (`ru_RU`); change the language any time from Settings.
 - **Command-line companion** — the included `zowi_cli` tool exposes the same core over a scriptable interface for automation and debugging.
 
 ![Home screen](https://eduardomillan.github.io/ZowiDesktop/screenshots/home_screen.png)

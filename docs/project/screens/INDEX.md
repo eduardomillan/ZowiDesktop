@@ -79,7 +79,7 @@ with **Ctrl+D** (window-level `Shortcut` in `main.qml`).
 - **i18n context** = the QML file name: every screen calls
   `Translator.translate("<Screen>.qml", source)`; keys live in
   `i18n/zowi_<locale>.json` (all locales: `es_ES`, `ca_ES`, `en_US`, `fr_FR`,
-  `bg_BG`).
+  `bg_BG`, `de_DE`, `it_IT`, `pt_PT`, `ru_RU`).
 - **Context objects** registered in `src/gui/main.cpp`: `Session`, `Translator`,
   `Robot`, `Config`, `Calibration`, `Commands`, `AppVersion`, `Mouths` (Draw the
   mouths game), `ZowiDice` (Memory game), `Timeline` (Timeline editor/playback).

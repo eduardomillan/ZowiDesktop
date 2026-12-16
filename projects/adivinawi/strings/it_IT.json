@@ -1,0 +1,9 @@
+{
+  "title": "Indovina con Zowi",
+  "url": "adivinawi/en/",
+  "learning_description": "Pensi che si possano indovinare le cose prima che succedano? Riprogramma Zowi e fagli delle domande per scoprire cosa vuol dire casuale in questo progetto.",
+  "install_firmware": "Installa Indovinawi",
+  "firmware_started": "Sto installando Indovinawi sul robot…",
+  "firmware_progress": "Indovinawi %1%",
+  "firmware_success": "Firmware Indovinawi installato"
+}

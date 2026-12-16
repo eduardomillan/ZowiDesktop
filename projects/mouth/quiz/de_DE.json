@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Wie viele LEDs hat die Mund-Matrix von Zowi?",
+      "answers": [
+        {
+          "text": "25, in einem Gitter von 5×5.",
+          "correct": false
+        },
+        {
+          "text": "30, in 5 Reihen und 6 Spalten.",
+          "correct": true
+        },
+        {
+          "text": "36, in einem Gitter von 6×6.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Wie wird ein Mundmuster im Programm dargestellt?",
+      "answers": [
+        {
+          "text": "Als Bild, das aus dem Internet geladen wird.",
+          "correct": false
+        },
+        {
+          "text": "Als Text, der den Mund mit Wörtern beschreibt.",
+          "correct": false
+        },
+        {
+          "text": "Als 32-Bit-Binärzahl: Jedes Bit schaltet eine LED der Matrix an oder aus.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

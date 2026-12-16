@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "A cabeça do Zowi tem este tamanho e esta forma...",
+      "answers": [
+        {
+          "text": "...para se manter em equilíbrio.",
+          "correct": false
+        },
+        {
+          "text": "...para os circuitos e os motores caberem lá dentro.",
+          "correct": true
+        },
+        {
+          "text": "...para os autocolantes ficarem bonitos.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Os autocolantes do Zowi...",
+      "answers": [
+        {
+          "text": "Mudam a maneira como o robô funciona.",
+          "correct": false
+        },
+        {
+          "text": "Nunca mais saem.",
+          "correct": false
+        },
+        {
+          "text": "Só servem para mudar o aspeto dele.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

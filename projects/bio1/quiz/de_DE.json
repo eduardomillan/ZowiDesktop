@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Eigentlich sind Zowis „Augen“...",
+      "answers": [
+        {
+          "text": "...wie Menschenaugen. Ohne Licht sehen sie nichts.",
+          "correct": false
+        },
+        {
+          "text": "...wie Katzenaugen: Sie sehen auch nachts.",
+          "correct": true
+        },
+        {
+          "text": "...sehen kein Licht. In Wirklichkeit senden sie Ultraschall aus.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "text": "Zowis „Augen“:",
+      "answers": [
+        {
+          "text": "Senden Töne aus, die an Dingen abprallen und zurückkommen.",
+          "correct": true
+        },
+        {
+          "text": "Sind wie Superheldenaugen: Sie arbeiten mit Röntgenstrahlen.",
+          "correct": false
+        },
+        {
+          "text": "Arbeiten mit ultravioletten Strahlen.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

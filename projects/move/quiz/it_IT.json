@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "I movimenti di Zowi gli permettono di…",
+      "answers": [
+        {
+          "text": "…girare in tondo.",
+          "correct": false
+        },
+        {
+          "text": "…camminare avanti e in diagonale.",
+          "correct": true
+        },
+        {
+          "text": "…camminare indietro e in diagonale.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Se aumento la velocità di Zowi, va sempre più veloce?",
+      "answers": [
+        {
+          "text": "No. Si muove più in fretta, ma a volte non avanza più veloce perché scivola.",
+          "correct": true
+        },
+        {
+          "text": "No. Se si muove troppo in fretta si può rompere e smette di avanzare.",
+          "correct": false
+        },
+        {
+          "text": "Sì. Zowi avanza sempre più veloce se la velocità è più alta.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

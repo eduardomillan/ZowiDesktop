@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Zowis Füße sind so groß...",
+      "answers": [
+        {
+          "text": "...damit er das Gleichgewicht besser hält.",
+          "correct": true
+        },
+        {
+          "text": "...damit er schneller geht.",
+          "correct": false
+        },
+        {
+          "text": "...damit die Schwerkraft nicht wirkt.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Zowis Schwerpunkt:",
+      "answers": [
+        {
+          "text": "Gibt es nicht.",
+          "correct": false
+        },
+        {
+          "text": "Liegt in den Motoren seiner Beine.",
+          "correct": false
+        },
+        {
+          "text": "Liegt ungefähr zwischen seinen Augen.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

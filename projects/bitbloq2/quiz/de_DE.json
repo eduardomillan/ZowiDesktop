@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Wenn man einen Bedingungsblock Wenn...Ausführen programmiert...",
+      "answers": [
+        {
+          "text": "...wird der Befehl darin immer ausgeführt.",
+          "correct": false
+        },
+        {
+          "text": "...wird ein Befehl nur ausgeführt, wenn eine Bedingung erfüllt ist.",
+          "correct": true
+        },
+        {
+          "text": "...wird der Befehl darin nie ausgeführt.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Zowis Abstandssensor...",
+      "answers": [
+        {
+          "text": "...ist ein digitales Bauteil, das Entfernungen misst.",
+          "correct": false
+        },
+        {
+          "text": "...ist ein analoges Bauteil, das die Farbe der Wolken misst.",
+          "correct": false
+        },
+        {
+          "text": "...ist ein analoges Bauteil, das Entfernungen misst.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

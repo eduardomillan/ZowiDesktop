@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Quando programas um bloco condicional Se...Executar...",
+      "answers": [
+        {
+          "text": "Faz com que a instrução lá dentro se execute sempre.",
+          "correct": false
+        },
+        {
+          "text": "Faz com que uma instrução só se execute quando uma condição se cumpre.",
+          "correct": true
+        },
+        {
+          "text": "Faz com que a instrução lá dentro nunca se execute.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "O sensor de distância do Zowi...",
+      "answers": [
+        {
+          "text": "...é um componente digital que mede a distância.",
+          "correct": false
+        },
+        {
+          "text": "...é um componente analógico que mede a cor das nuvens.",
+          "correct": false
+        },
+        {
+          "text": "...é um componente analógico que mede a distância.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

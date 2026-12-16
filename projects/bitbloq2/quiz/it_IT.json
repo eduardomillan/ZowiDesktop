@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Quando si programma un blocco condizionale Se...Esegui...",
+      "answers": [
+        {
+          "text": "L'istruzione al suo interno viene eseguita sempre.",
+          "correct": false
+        },
+        {
+          "text": "Un'istruzione viene eseguita solo quando una condizione è vera.",
+          "correct": true
+        },
+        {
+          "text": "L'istruzione al suo interno non viene eseguita mai.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Il sensore di distanza di Zowi...",
+      "answers": [
+        {
+          "text": "...è un componente digitale che misura la distanza.",
+          "correct": false
+        },
+        {
+          "text": "...è un componente analogico che misura il colore delle nuvole.",
+          "correct": false
+        },
+        {
+          "text": "...è un componente analogico che misura la distanza.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

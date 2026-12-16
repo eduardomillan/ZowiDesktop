@@ -5,5 +5,9 @@
         <file>i18n/zowi_ca_ES.json</file>
         <file>i18n/zowi_fr_FR.json</file>
         <file>i18n/zowi_bg_BG.json</file>
+        <file>i18n/zowi_de_DE.json</file>
+        <file>i18n/zowi_it_IT.json</file>
+        <file>i18n/zowi_pt_PT.json</file>
+        <file>i18n/zowi_ru_RU.json</file>
     </qresource>
 </RCC>

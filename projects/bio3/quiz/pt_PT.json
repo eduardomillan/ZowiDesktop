@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Em terreno plano, a maneira mais rápida de andar é com:",
+      "answers": [
+        {
+          "text": "Rodas.",
+          "correct": true
+        },
+        {
+          "text": "Lagartas.",
+          "correct": false
+        },
+        {
+          "text": "Pernas.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "O que têm as pernas do Zowi?",
+      "answers": [
+        {
+          "text": "Servos de rotação contínua.",
+          "correct": false
+        },
+        {
+          "text": "Servos.",
+          "correct": true
+        },
+        {
+          "text": "Motores de carro.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

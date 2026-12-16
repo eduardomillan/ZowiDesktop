@@ -1,0 +1,9 @@
+{
+  "title": "Zowi, der Alarm-Roboter",
+  "url": "reprogram/en/",
+  "learning_description": "Was Zowi alles kann, ist in seinem Speicher gespeichert. In diesem Projekt bringen wir ihm Neues bei: Wir machen aus Zowi eine Diebstahl-Alarmanlage und einen Wächter-Roboter!",
+  "install_firmware": "Alarm installieren",
+  "firmware_started": "Der Alarm wird auf dem Roboter installiert…",
+  "firmware_progress": "Alarm %1%",
+  "firmware_success": "Alarm-Firmware installiert"
+}

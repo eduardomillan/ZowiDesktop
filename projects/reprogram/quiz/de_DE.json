@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Nachdem du Zowi mit dem Alarm-Programm umprogrammiert hast:",
+      "answers": [
+        {
+          "text": "Der Einschaltknopf funktioniert nicht mehr.",
+          "correct": false
+        },
+        {
+          "text": "Alles bleibt gleich.",
+          "correct": false
+        },
+        {
+          "text": "Die Knöpfe A und B machen jetzt etwas anderes.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "text": "Das neue Alarm-Programm...",
+      "answers": [
+        {
+          "text": "...macht aus Zowi einen Wecker.",
+          "correct": false
+        },
+        {
+          "text": "...macht aus Zowi einen Rauchmelder.",
+          "correct": false
+        },
+        {
+          "text": "...macht aus Zowi einen Wächter, der Bewegungen um sich herum meldet.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

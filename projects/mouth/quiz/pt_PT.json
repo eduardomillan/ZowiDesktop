@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Quantos LEDs há na matriz da boca do Zowi?",
+      "answers": [
+        {
+          "text": "25, numa grelha de 5×5.",
+          "correct": false
+        },
+        {
+          "text": "30, em 5 filas e 6 colunas.",
+          "correct": true
+        },
+        {
+          "text": "36, numa grelha de 6×6.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Como é que o desenho de uma boca é representado no programa?",
+      "answers": [
+        {
+          "text": "Como uma imagem descarregada da internet.",
+          "correct": false
+        },
+        {
+          "text": "Como um texto que descreve a boca por palavras.",
+          "correct": false
+        },
+        {
+          "text": "Como um número binário de 32 bits: cada bit acende ou apaga um LED da matriz.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

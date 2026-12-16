@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Em «3, 2, 1... Ação!» os movimentos têm várias opções:",
+      "answers": [
+        {
+          "text": "4 velocidades e direção.",
+          "correct": false
+        },
+        {
+          "text": "5 velocidades e o número de repetições.",
+          "correct": false
+        },
+        {
+          "text": "3 velocidades, o número de repetições e, em alguns, a direção.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "text": "As coreografias que fazes com «3, 2, 1... Ação!»:",
+      "answers": [
+        {
+          "text": "Só podem ter no máximo 10 movimentos.",
+          "correct": false
+        },
+        {
+          "text": "Podem misturar movimentos e gestos da boca.",
+          "correct": true
+        },
+        {
+          "text": "Mudam se puseres a mão à frente do Zowi.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

@@ -24,7 +24,7 @@ RES=$("$CLI" translate -s "$SRC" 2>/dev/null) || fail "translate failed"
 echo "ok: unknown source string echoes unchanged (identity fallback)"
 
 # The command must accept every supported locale without error.
-for locale in es_ES ca_ES en_US fr_FR bg_BG; do
+for locale in es_ES ca_ES en_US fr_FR bg_BG de_DE it_IT pt_PT ru_RU; do
     "$CLI" translate -l "$locale" -s "$SRC" >/dev/null 2>&1 \
         || fail "translate with locale $locale failed"
 done

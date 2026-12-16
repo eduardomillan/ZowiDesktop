@@ -254,7 +254,9 @@ button label is the per-locale `action_label` in `strings/<locale>.json`
 { "title": "Choreography", "url": "choreography/es/", "learning_description": "...", "action_label": "..." }
 ```
 If a project needs an external/absolute destination, put a full `https://…` URL
-instead — it is left untouched. `action_label` is optional and only needed when
+instead — it is left untouched. The website only has guides in `es`, `ca`, `en`, `fr`
+and `bg`; the `de_DE`, `it_IT`, `pt_PT` and `ru_RU` files point `url` at the English
+guide (`<id>/en/`) until a guide exists in that language. `action_label` is optional and only needed when
 `project.json` sets an `action_target` (localized label of the third button).
 
 5. **Register in `projects.qrc`**: add `index.json`, the project's `project.json`, every `page/*.html`, `quiz/*.json` and `strings/*.json`.

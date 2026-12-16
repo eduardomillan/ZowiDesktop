@@ -101,7 +101,7 @@ std::string TranslationEngine::currentLocale() const {
 }
 
 std::vector<std::string> TranslationEngine::availableLocales() const {
-    return {"es_ES", "ca_ES", "en_US", "fr_FR", "bg_BG"};
+    return {"es_ES", "ca_ES", "en_US", "fr_FR", "bg_BG", "de_DE", "it_IT", "pt_PT", "ru_RU"};
 }
 
 } // namespace zowi

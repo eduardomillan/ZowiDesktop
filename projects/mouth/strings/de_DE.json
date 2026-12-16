@@ -1,0 +1,6 @@
+{
+  "title": "Der Mund",
+  "url": "mouth/en/",
+  "learning_description": "Zowis Mund ist eine LED-Matrix mit 5×6 Punkten (30 LEDs insgesamt). Jede LED geht an oder aus und so entstehen Gesichter: ein Lächeln, ein Herz, ein trauriges Gesicht usw. Zowi hat 31 fertige Münder (Nummern 0 bis 30), und im Münder-Editor kannst du eigene auf das Gitter malen.",
+  "action_label": "Editor"
+}

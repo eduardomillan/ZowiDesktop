@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Os pés do Zowi são assim tão grandes...",
+      "answers": [
+        {
+          "text": "...para se manter melhor em equilíbrio.",
+          "correct": true
+        },
+        {
+          "text": "...para andar mais depressa.",
+          "correct": false
+        },
+        {
+          "text": "...para anular a força da gravidade.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "O centro de gravidade do Zowi:",
+      "answers": [
+        {
+          "text": "Não existe.",
+          "correct": false
+        },
+        {
+          "text": "Está dentro dos motores das pernas.",
+          "correct": false
+        },
+        {
+          "text": "Está mais ou menos entre os olhos.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

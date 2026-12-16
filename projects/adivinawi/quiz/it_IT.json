@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Come decide Zowi cosa rispondere?",
+      "answers": [
+        {
+          "text": "Conosce le risposte perché è un robot indovino.",
+          "correct": false
+        },
+        {
+          "text": "È programmato per decidere a caso.",
+          "correct": true
+        },
+        {
+          "text": "È programmato per cambiare risposta ogni tre tocchi.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Può succedere che Zowi risponda sempre Sì nel modo 1?",
+      "answers": [
+        {
+          "text": "È molto, molto difficile, ma potrebbe succedere.",
+          "correct": true
+        },
+        {
+          "text": "Se la batteria è scarica, succede sempre.",
+          "correct": false
+        },
+        {
+          "text": "No, è del tutto impossibile.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

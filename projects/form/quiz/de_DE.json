@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Zowis Kopf hat diese Größe und Form...",
+      "answers": [
+        {
+          "text": "...damit er das Gleichgewicht hält.",
+          "correct": false
+        },
+        {
+          "text": "...damit die Schaltkreise und Motoren hineinpassen.",
+          "correct": true
+        },
+        {
+          "text": "...damit die Aufkleber gut darauf aussehen.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Zowis Aufkleber...",
+      "answers": [
+        {
+          "text": "Ändern, wie der Roboter funktioniert.",
+          "correct": false
+        },
+        {
+          "text": "Gehen nie wieder ab.",
+          "correct": false
+        },
+        {
+          "text": "Sind nur dafür da, sein Aussehen zu ändern.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

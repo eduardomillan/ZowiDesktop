@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Depois de reprogramares o Zowi com o programa Alarme:",
+      "answers": [
+        {
+          "text": "O botão de ligar deixa de funcionar.",
+          "correct": false
+        },
+        {
+          "text": "Fica tudo igual.",
+          "correct": false
+        },
+        {
+          "text": "Os botões A e B agora fazem outra coisa.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "text": "O novo programa Alarme...",
+      "answers": [
+        {
+          "text": "...transforma o Zowi num despertador.",
+          "correct": false
+        },
+        {
+          "text": "...transforma o Zowi num detetor de fumo.",
+          "correct": false
+        },
+        {
+          "text": "...transforma o Zowi num guarda que avisa quando há movimentos à volta dele.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

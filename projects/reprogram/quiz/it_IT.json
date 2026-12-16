@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Dopo aver riprogrammato Zowi con il programma Allarme:",
+      "answers": [
+        {
+          "text": "Il pulsante di accensione non funziona più.",
+          "correct": false
+        },
+        {
+          "text": "Resta tutto uguale.",
+          "correct": false
+        },
+        {
+          "text": "I pulsanti A e B adesso fanno un'altra cosa.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "text": "Il nuovo programma Allarme...",
+      "answers": [
+        {
+          "text": "...trasforma Zowi in una sveglia.",
+          "correct": false
+        },
+        {
+          "text": "...trasforma Zowi in un rilevatore di fumo.",
+          "correct": false
+        },
+        {
+          "text": "...trasforma Zowi in un guardiano che avvisa se qualcosa si muove intorno a lui.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

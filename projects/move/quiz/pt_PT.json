@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Os movimentos do Zowi deixam-no…",
+      "answers": [
+        {
+          "text": "…andar às voltas.",
+          "correct": false
+        },
+        {
+          "text": "…andar para a frente e na diagonal.",
+          "correct": true
+        },
+        {
+          "text": "…andar para trás e na diagonal.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Se eu aumentar a velocidade do Zowi, ele avança sempre mais depressa?",
+      "answers": [
+        {
+          "text": "Não. Mexe-se mais depressa, mas às vezes não avança mais porque escorrega.",
+          "correct": true
+        },
+        {
+          "text": "Não. Se se mexer depressa demais pode partir-se e deixa de avançar.",
+          "correct": false
+        },
+        {
+          "text": "Sim. O Zowi avança sempre mais depressa se a velocidade for maior.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

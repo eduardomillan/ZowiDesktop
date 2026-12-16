@@ -37,11 +37,13 @@ FocusScope {
     readonly property int pillWidth: Math.round(clamp(width * 0.15, 130, 200)) // 154 at 1024
     readonly property int chipHeight: Math.round(clamp(unit * 0.058, 30, 40))
     // `splash_flag_size` is the diameter at a 600 px window (unit = 600); it scales with
-    // the window (0.5x to 1.6x) and never so big that the five flags do not fit the width.
+    // the window (0.5x to 1.6x) and never so big that the row of flags (one per language,
+    // plus the gaps and the bigger selected one) does not fit the width.
     readonly property int flagBase: { var v = parseInt(Config.get("splash_flag_size")); return isNaN(v) ? 60 : clamp(v, 24, 120) }
+    readonly property int flagSpacing: Math.round(gap * 0.8)
     readonly property int flagSize: Math.round(Math.max(20, Math.min(
         clamp(flagBase * unit / 600, flagBase * 0.5, flagBase * 1.6),
-        (width - 2 * margin) / 6.6)))
+        (width - 2 * margin - (languages.length - 1) * flagSpacing) / (languages.length + 0.5))))
     readonly property int chipFont: Math.round(clamp(unit * 0.023, 12, 17))
 
     readonly property var languages: [
@@ -49,7 +51,11 @@ FocusScope {
         { text: "Valencià", locale: "ca_ES" },
         { text: "English", locale: "en_US" },
         { text: "Français", locale: "fr_FR" },
-        { text: "Български", locale: "bg_BG" }
+        { text: "Български", locale: "bg_BG" },
+        { text: "Deutsch", locale: "de_DE" },
+        { text: "Italiano", locale: "it_IT" },
+        { text: "Português", locale: "pt_PT" },
+        { text: "Русский", locale: "ru_RU" }
     ]
     property string currentLocale: Translator.currentLocale()
     // No Bluetooth and no USB: show the notice. (A property so previews can force it.)
@@ -516,7 +522,7 @@ FocusScope {
         // accent ring and is a little bigger; the name shows as a tooltip.
         Row {
             Layout.alignment: Qt.AlignHCenter
-            spacing: Math.round(splash.gap * 0.8)
+            spacing: splash.flagSpacing
 
             Repeater {
                 model: splash.languages

@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "In realtà, gli «occhi» di Zowi...",
+      "answers": [
+        {
+          "text": "...sono come quelli delle persone. Senza luce non vedono niente.",
+          "correct": false
+        },
+        {
+          "text": "...sono come quelli di un gatto: vedono anche di notte.",
+          "correct": true
+        },
+        {
+          "text": "...non vedono la luce. In realtà mandano fuori ultrasuoni.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "text": "Gli «occhi» di Zowi:",
+      "answers": [
+        {
+          "text": "Mandano fuori suoni che rimbalzano sugli oggetti e tornano indietro.",
+          "correct": true
+        },
+        {
+          "text": "Sono come quelli dei supereroi: funzionano con i raggi X.",
+          "correct": false
+        },
+        {
+          "text": "Funzionano con i raggi ultravioletti.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

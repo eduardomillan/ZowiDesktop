@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Dopo aver programmato Zowi con Bitbloq e averlo spento e riacceso...",
+      "answers": [
+        {
+          "text": "...Zowi fa quello che hai programmato.",
+          "correct": true
+        },
+        {
+          "text": "...Zowi si ricorda le funzioni iniziali (modo 1, modo 2 e modo 3).",
+          "correct": false
+        },
+        {
+          "text": "...Zowi dimentica il programma finché non ne carichi uno nuovo.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "I programmi di Zowi sono scritti in:",
+      "answers": [
+        {
+          "text": "Codice Morse.",
+          "correct": false
+        },
+        {
+          "text": "Codice tricheco.",
+          "correct": false
+        },
+        {
+          "text": "Codice Arduino.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

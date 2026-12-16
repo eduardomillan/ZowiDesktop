@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Wenn du Zowi mit Bitbloq programmiert und dann aus- und eingeschaltet hast...",
+      "answers": [
+        {
+          "text": "...macht Zowi das, was du programmiert hast.",
+          "correct": true
+        },
+        {
+          "text": "...erinnert sich Zowi an die Startfunktionen (Modus 1, Modus 2 und Modus 3).",
+          "correct": false
+        },
+        {
+          "text": "...vergisst Zowi das Programm, bis du ein neues lädst.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Zowis Programme werden geschrieben in:",
+      "answers": [
+        {
+          "text": "Morsecode.",
+          "correct": false
+        },
+        {
+          "text": "Walrosscode.",
+          "correct": false
+        },
+        {
+          "text": "Arduino-Code.",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

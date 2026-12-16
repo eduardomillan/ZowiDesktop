@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "In „3, 2, 1... Action!“ haben die Bewegungen mehrere Möglichkeiten:",
+      "answers": [
+        {
+          "text": "4 Tempos und die Richtung.",
+          "correct": false
+        },
+        {
+          "text": "5 Tempos und die Zahl der Wiederholungen.",
+          "correct": false
+        },
+        {
+          "text": "3 Tempos, die Zahl der Wiederholungen und, bei manchen, die Richtung.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "text": "Die Choreografien, die du mit „3, 2, 1... Action!“ machst:",
+      "answers": [
+        {
+          "text": "Können höchstens 10 Bewegungen haben.",
+          "correct": false
+        },
+        {
+          "text": "Können Bewegungen und Mund-Gesten mischen.",
+          "correct": true
+        },
+        {
+          "text": "Ändern sich, wenn du die Hand vor Zowi hältst.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

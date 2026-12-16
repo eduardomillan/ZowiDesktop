@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Auf flachem Boden kommt man am schnellsten voran mit:",
+      "answers": [
+        {
+          "text": "Rädern.",
+          "correct": true
+        },
+        {
+          "text": "Ketten.",
+          "correct": false
+        },
+        {
+          "text": "Beinen.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Was haben Zowis Beine?",
+      "answers": [
+        {
+          "text": "Servos, die sich endlos drehen.",
+          "correct": false
+        },
+        {
+          "text": "Servos.",
+          "correct": true
+        },
+        {
+          "text": "Automotoren.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

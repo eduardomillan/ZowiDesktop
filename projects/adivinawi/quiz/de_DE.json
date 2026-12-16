@@ -1,0 +1,38 @@
+{
+  "questions": [
+    {
+      "text": "Wie entscheidet Zowi, was er antwortet?",
+      "answers": [
+        {
+          "text": "Er kennt die Antworten, weil er ein Wahrsager-Roboter ist.",
+          "correct": false
+        },
+        {
+          "text": "Er ist so programmiert, dass er zufällig entscheidet.",
+          "correct": true
+        },
+        {
+          "text": "Er ist so programmiert, dass er seine Antwort alle drei Tipper ändert.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "text": "Kann Zowi im Modus 1 immer mit Ja antworten?",
+      "answers": [
+        {
+          "text": "Das ist sehr, sehr schwierig, aber es könnte passieren.",
+          "correct": true
+        },
+        {
+          "text": "Wenn der Akku fast leer ist, passiert das immer.",
+          "correct": false
+        },
+        {
+          "text": "Nein, das ist völlig unmöglich.",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}
