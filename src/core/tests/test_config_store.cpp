@@ -418,6 +418,51 @@ void test_admin_locks() {
     std::cout << "OK" << std::endl;
 }
 
+void test_file_entries() {
+    std::cout << "test_file_entries: " << std::flush;
+    auto list = [](const std::vector<zowi::ConfigFileEntry> &entries) {
+        std::string out;
+        for (const auto &e : entries)
+            out += e.key + "=" + e.value + ":" + zowi::ConfigStore::entryStateName(e.state)
+                 + (e.known ? "" : "?") + " ";
+        return out;
+    };
+
+    // User file allowed: its own keys are active, the one the system fixes is
+    // overridden, an allow_* switch and a list are ignored, a typo is unknown.
+    {
+        LayerFiles files("entries_allowed");
+        LayerFiles::write(files.systemPath, R"({"allow_user_config": true, "log_level": "warn"})");
+        LayerFiles::write(files.userPath,
+            R"({"ranking_enabled": false, "log_level": "debug", "allow_environment_config": "true", "bad": [1], "rankng_enabled": "false"})");
+        zowi::ConfigStore store;
+        store.loadFromString(kCompiled);
+        const auto layers = makeLayers(files);
+        store.applyOverrides(layers);
+        const auto status = store.layerStatus(layers);
+        assert(list(store.fileEntries(zowi::ConfigOrigin::System, status))
+               == "allow_user_config=true:active log_level=warn:active ");
+        assert(list(store.fileEntries(zowi::ConfigOrigin::User, status))
+               == "allow_environment_config=true:ignored bad=[1]:ignored? log_level=debug:overridden "
+                  "ranking_enabled=false:active rankng_enabled=false:active? ");
+    }
+
+    // User file not allowed: every key is ignored. No system file: empty list.
+    {
+        LayerFiles files("entries_ignored");
+        LayerFiles::write(files.userPath, R"({"ranking_enabled": "false"})");
+        zowi::ConfigStore store;
+        store.loadFromString(kCompiled);
+        const auto layers = makeLayers(files);
+        store.applyOverrides(layers);
+        const auto status = store.layerStatus(layers);
+        assert(store.fileEntries(zowi::ConfigOrigin::System, status).empty());
+        assert(list(store.fileEntries(zowi::ConfigOrigin::User, status)) == "ranking_enabled=false:ignored ");
+        assert(store.fileEntries(zowi::ConfigOrigin::Environment, status).empty());
+    }
+    std::cout << "OK" << std::endl;
+}
+
 int main() {
     test_config_load();
     test_config_empty_file();
@@ -436,6 +481,7 @@ int main() {
     test_config_origins();
     test_ignored_layers_are_listed();
     test_admin_locks();
+    test_file_entries();
 
     std::cout << "\nAll ConfigStore tests passed!" << std::endl;
     return 0;

@@ -48,6 +48,20 @@ struct AdminLock {
     ConfigOrigin origin = ConfigOrigin::Default;
 };
 
+// One key written in a configuration file (system or user), as the file has it,
+// and what became of it (the status bar's Ctrl+Alt+click list, for administrators).
+enum class ConfigEntryState {
+    Active,      // the value is in effect
+    Overridden,  // user file: a higher layer (environment, system file) sets the key
+    Ignored      // user file switched off, an allow_* switch (system only), or not a text/number/boolean
+};
+struct ConfigFileEntry {
+    std::string key;
+    std::string value;   // as text, like the config values (other JSON types: their JSON form)
+    ConfigEntryState state = ConfigEntryState::Active;
+    bool known = true;   // the key exists in the compiled config.json (false: probably a typo)
+};
+
 class ConfigStore {
 public:
     explicit ConfigStore(const std::string &jsonPath);
@@ -109,6 +123,13 @@ public:
     // (shortcuts that do nothing) cannot be seen otherwise.
     std::vector<AdminLock> adminLocks(const ConfigLayerStatus &layers) const;
 
+    // Keys written in the system file (`layer` System) or the user file (`layer`
+    // User), sorted by key, with their state after the last applyOverrides(). The
+    // file is read again (paths from `layers`); empty when it is missing or invalid.
+    // Other layers give an empty list.
+    std::vector<ConfigFileEntry> fileEntries(ConfigOrigin layer, const ConfigLayerStatus &layers) const;
+    static std::string entryStateName(ConfigEntryState state);  // "active", "overridden", "ignored"
+
     static std::string originName(ConfigOrigin origin);  // "default", "user", "environment", "system"
 
     static std::string defaultSystemConfigPath();  // /etc/ZowiDesktop/config.json
@@ -117,6 +138,7 @@ public:
 
 private:
     nlohmann::json m_data;
+    std::set<std::string> m_defaultKeys;   // keys of the compiled config (before the layers)
     std::set<std::string> m_systemKeys;
     std::set<std::string> m_overrideKeys;
     std::map<std::string, ConfigOrigin> m_origins;

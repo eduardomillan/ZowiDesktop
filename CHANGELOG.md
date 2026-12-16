@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and down, X bends, Y swings and the triggers change the speed. Hold a button to keep moving. A new Settings option,
   "Control with a game controller from any screen", lets it work outside the Gamepad too. A short notice says when a
   controller is plugged in or unplugged, and a controller icon in the top bar shows that one is ready.
+- **See what the settings files say, from the top bar.** For teachers and administrators: hold Ctrl and Alt and click
+  the computer or person icon of the top bar to see every setting written in the computer's or your own settings
+  file, with its value and whether it is being used. It also warns about settings with a name the app does not know,
+  which are probably misspelt.
 - **The app says when the administration shortcuts are off.** If someone tries the shortcut keys or the quick clicks
   on the robot's address while the computer does not allow them, a short notice says so, and whether the system
   settings decide it or it is the factory setting. The panel that opens when you click the top bar ends with a small

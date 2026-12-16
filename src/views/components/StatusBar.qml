@@ -118,6 +118,14 @@ StatusBarView {
         anchors.fill: parent
     }
 
+    // Ctrl+Alt+click on the system / user config chip: the keys of that file.
+    onConfigKeysRequested: function(layer) { configKeys.show(layer) }
+    ConfigKeysDialog {
+        id: configKeys
+        parent: root.Window.contentItem   // the whole window, not just the status bar
+        anchors.fill: parent
+    }
+
     // Connect / Reconnect over the transport the Zowi was registered with.
     onReconnectClicked: {
         if (savedTransport === "usb") Robot.connectUsb()

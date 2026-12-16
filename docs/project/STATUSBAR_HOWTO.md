@@ -24,6 +24,7 @@
 |---|---|
 | `src/views/components/StatusBarView.qml` | Pure presentation. Takes plain properties (`connected`, `connecting`, `demo`, `transportLost`, `hasSaved`, `name`, `mac`, `battery`, `lowBatteryThreshold`, `transport`, `appId`) and draws everything. Knows nothing about `Robot` or `Session`. |
 | `src/views/components/StatusBar.qml` | Thin adapter: binds `Robot` and `Session` onto `StatusBarView` and handles connect / reconnect / disconnect (with confirmation). This is what `ScreenTemplate` and `HomeScreen` instantiate. |
+| `src/views/components/ConfigKeysDialog.qml` | The keys of the system or user config file (Ctrl+Alt+click on 🖥️ / 👤), opened by `StatusBar.qml`. |
 | `src/views/screens/StatusBarPreviewScreen.qml` | Dev preview that drives `StatusBarView` with every state and several widths. |
 | `images/android/zowi_{connected,low_battery,altered,disconnected}_icon.png` | The original faces. |
 
@@ -116,7 +117,24 @@ In this order, each shown only when it has data:
      equivalent). It is shown dimmed when the system does not allow user files
      (`allow_user_config` is not `true`): the file exists but is being ignored.
 
-   Hovering a chip shows a short tooltip (no file paths: that is technical information). A file counts when it opens and
+   Hovering a chip shows a short tooltip (no file paths: that is technical information).
+   **Ctrl+Alt+click** on a chip (for administrators; a plain click opens the detail
+   panel, as on the rest of the bar) opens a window (`ConfigKeysDialog.qml`) with the
+   file path and every key the file defines, `key = value`, sorted by key and read from
+   the file again at that moment. Each key says what became of it:
+   - in effect: bold, no note;
+   - *Another layer (environment or system) sets it* (user file only): a higher layer
+     wins;
+   - *No effect* (struck out): the user file is not allowed (a warning on top says
+     so), an `allow_*` switch in the user file (read only from the system file), or a
+     value that is not text, a number or a boolean;
+   - *Unknown key: is it well written?* (orange): the key is not in the compiled
+     `config.json`, probably a typo.
+
+   The list shows the file as it is now, but the app keeps the values it read at
+   start-up until it restarts. Data: `Config.fileEntries("system"|"user")` and
+   `Config.filePath(...)`, backed by `ConfigStore::fileEntries()` in core (test
+   `test_file_entries`). Escape or **Close** shuts it. A file counts when it opens and
    holds a JSON object; the state is read once at start (the layers are applied at start
    too, so a change needs a restart). The emoticons are drawn by the system emoji font.
    They come from the `Config` object (`systemConfigFound`, `userConfigFound`,

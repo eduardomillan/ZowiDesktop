@@ -42,6 +42,12 @@ Rectangle {
     // While `adminAllowed` is false the seventh click says that they are off instead.
     property bool adminAllowed: false
     signal adminShortcutsRequested()
+    // Ctrl+Alt+click on the 🖥️ / 👤 chip: list the keys of that config file
+    // ("system" / "user"), for administrators (ConfigKeysDialog).
+    signal configKeysRequested(string layer)
+    function isCtrlAlt(mouse) {
+        return (mouse.modifiers & Qt.ControlModifier) !== 0 && (mouse.modifiers & Qt.AltModifier) !== 0
+    }
     // Administration locks in effect ({ id, bySystem } maps, from Config.adminLocks):
     // listed at the end of the detail panel, in a quiet colour.
     property var adminLocks: []
@@ -691,6 +697,7 @@ Rectangle {
 
         // Configuration layers: a small emoticon per optional file found. Hover for
         // a short explanation (no paths: technical). The user one is dimmed when the system does not allow it.
+        // Ctrl+Alt+click lists the keys of that file (configKeysRequested).
         Rectangle {
             id: sysCfgChip
             readonly property bool wanted: root.systemConfig
@@ -711,7 +718,11 @@ Rectangle {
                 id: sysCfgHover
                 anchors.fill: parent
                 hoverEnabled: true
-                acceptedButtons: Qt.NoButton
+                // Only Ctrl+Alt+click is taken here; a plain click goes on to the bar
+                // (detail panel), as before.
+                acceptedButtons: Qt.LeftButton
+                onPressed: function(mouse) { mouse.accepted = root.isCtrlAlt(mouse) }
+                onClicked: function(mouse) { if (root.isCtrlAlt(mouse)) root.configKeysRequested("system") }
                 ToolTip.visible: containsMouse
                 ToolTip.delay: 300
                 ToolTip.text: root.tr("config_system_tooltip")
@@ -739,7 +750,11 @@ Rectangle {
                 id: userCfgHover
                 anchors.fill: parent
                 hoverEnabled: true
-                acceptedButtons: Qt.NoButton
+                // Only Ctrl+Alt+click is taken here; a plain click goes on to the bar
+                // (detail panel), as before.
+                acceptedButtons: Qt.LeftButton
+                onPressed: function(mouse) { mouse.accepted = root.isCtrlAlt(mouse) }
+                onClicked: function(mouse) { if (root.isCtrlAlt(mouse)) root.configKeysRequested("user") }
                 ToolTip.visible: containsMouse
                 ToolTip.delay: 300
                 ToolTip.text: root.userConfigIgnored ? root.tr("config_user_ignored_tooltip")

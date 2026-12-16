@@ -317,6 +317,8 @@ Planned:
 
 - [x] Settings option for the controller ("Control with a game controller from any screen", `gamepad_global_control`), separate from the keyboard one, so the controller drives the robot from other screens too (TN26); a 🎮 chip in the status bar while a controller is plugged in
 
+- [x] Ctrl+Alt+click on the 🖥️ / 👤 status bar chips lists the keys of the system or user configuration file, with their values and whether each one is in effect (TN27; for administrators)
+
 Done in this milestone so far:
 
 - [x] Only one window at a time, with the `single_instance` key (TN24)

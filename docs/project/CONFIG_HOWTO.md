@@ -85,7 +85,12 @@ The app reads them at start-up and again whenever the session file is changed by
 The user file lives in the same folder as the session file `ZowiApp.json`.
 The status bar shows an emoticon for each of these files that exists: 🖥️ for the system file and
 👤 for the user file (dimmed when the user file is ignored because `allow_user_config` is not
-`true`); hover it for a short explanation. See [STATUSBAR_HOWTO.md](STATUSBAR_HOWTO.md).
+`true`); hover it for a short explanation. **Ctrl+Alt+click** on one of them lists the keys
+that file defines, with their values and whether each one is in effect, overridden by a
+higher layer, without effect (user file not allowed, an `allow_*` switch in the user file)
+or unknown (not a key of the compiled `config.json`: probably a typo). The list reads the
+file again, but the app keeps the values it read at start-up until it restarts. See
+[STATUSBAR_HOWTO.md](STATUSBAR_HOWTO.md#chips).
 A file that does not exist, is not valid JSON or is not a JSON object is ignored
 (with a warning on stderr). Files only need the keys they change.
 

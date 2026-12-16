@@ -46,6 +46,30 @@ QVariantList ConfigController::adminLocks() const
     return out;
 }
 
+QVariantList ConfigController::fileEntries(const QString &layer) const
+{
+    QVariantList out;
+    const auto origin = layer == QLatin1String("system") ? zowi::ConfigOrigin::System
+                      : layer == QLatin1String("user")   ? zowi::ConfigOrigin::User
+                                                         : zowi::ConfigOrigin::Default;
+    for (const auto &entry : m_store.fileEntries(origin, m_layers)) {
+        QVariantMap item;
+        item.insert(QStringLiteral("key"), QString::fromStdString(entry.key));
+        item.insert(QStringLiteral("value"), QString::fromStdString(entry.value));
+        item.insert(QStringLiteral("state"), QString::fromStdString(zowi::ConfigStore::entryStateName(entry.state)));
+        item.insert(QStringLiteral("known"), entry.known);
+        out.append(item);
+    }
+    return out;
+}
+
+QString ConfigController::filePath(const QString &layer) const
+{
+    if (layer == QLatin1String("system")) return QString::fromStdString(m_layers.systemPath);
+    if (layer == QLatin1String("user")) return QString::fromStdString(m_layers.userPath);
+    return QString();
+}
+
 QStringList ConfigController::keys() const
 {
     QStringList out;

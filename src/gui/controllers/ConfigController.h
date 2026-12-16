@@ -40,6 +40,12 @@ public:
     bool userConfigFound() const { return m_layers.userFound; }
     bool userConfigActive() const { return m_layers.userFound && m_layers.userAllowed; }
     QVariantList adminLocks() const;
+    // Keys written in the system ("system") or user ("user") config file, for the
+    // status bar's Ctrl+Alt+click list: { key, value, state, known } maps, sorted by
+    // key; state is "active", "overridden" or "ignored" (zowi::ConfigStore::fileEntries).
+    Q_INVOKABLE QVariantList fileEntries(const QString &layer) const;
+    // Path of that file ("system" / "user"), shown at the top of the list.
+    Q_INVOKABLE QString filePath(const QString &layer) const;
 
     bool devOverlayVisible() const;
     void setDevOverlayVisible(bool visible);

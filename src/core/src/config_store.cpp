@@ -98,6 +98,7 @@ ConfigStore::ConfigStore(const std::string &jsonPath) {
 }
 
 void ConfigStore::loadFromString(const std::string &jsonStr) {
+    m_defaultKeys.clear();
     try {
         m_data = nlohmann::json::parse(jsonStr);
     } catch (...) {
@@ -202,6 +203,10 @@ std::string ConfigStore::envNameFor(const std::string &key) {
 
 void ConfigStore::applyOverrides(const ConfigLayers &layers) {
     if (!m_data.is_object()) m_data = nlohmann::json::object();
+    // The compiled keys, taken before any layer is merged (only once: a second call
+    // would see the keys the files added).
+    if (m_defaultKeys.empty())
+        for (auto it = m_data.begin(); it != m_data.end(); ++it) m_defaultKeys.insert(it.key());
 
     const std::string systemPath = layers.systemPath.empty() ? defaultSystemConfigPath() : layers.systemPath;
     const std::string userPath = layers.userPath.empty() ? defaultUserConfigPath() : layers.userPath;
@@ -293,6 +298,40 @@ std::vector<AdminLock> ConfigStore::adminLocks(const ConfigLayerStatus &layers) 
     if (definedBySystem("startup_connect"))
         locks.push_back({"startup_connect", ConfigOrigin::System});
     return locks;
+}
+
+std::vector<ConfigFileEntry> ConfigStore::fileEntries(ConfigOrigin layer, const ConfigLayerStatus &layers) const {
+    std::vector<ConfigFileEntry> entries;
+    if (layer != ConfigOrigin::System && layer != ConfigOrigin::User) return entries;
+    const std::string &path = layer == ConfigOrigin::System ? layers.systemPath : layers.userPath;
+    if (!hasObjectFile(path)) return entries;
+    const nlohmann::json file = readObject(path);   // std::map inside: sorted by key
+    for (auto it = file.begin(); it != file.end(); ++it) {
+        ConfigFileEntry entry;
+        entry.key = it.key();
+        const bool usable = toText(it.value(), entry.value);
+        if (!usable) entry.value = it.value().dump();
+        entry.known = m_defaultKeys.count(entry.key) > 0;
+        if (!usable) {
+            entry.state = ConfigEntryState::Ignored;
+        } else if (layer == ConfigOrigin::User) {
+            if (!layers.userAllowed || isAllowKey(entry.key))
+                entry.state = ConfigEntryState::Ignored;
+            else if (originOf(entry.key) != ConfigOrigin::User)
+                entry.state = ConfigEntryState::Overridden;
+        }
+        entries.push_back(entry);
+    }
+    return entries;
+}
+
+std::string ConfigStore::entryStateName(ConfigEntryState state) {
+    switch (state) {
+    case ConfigEntryState::Overridden: return "overridden";
+    case ConfigEntryState::Ignored: return "ignored";
+    case ConfigEntryState::Active: break;
+    }
+    return "active";
 }
 
 ConfigOrigin ConfigStore::originOf(const std::string &key) const {
