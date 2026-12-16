@@ -154,8 +154,9 @@ See `CONFIG_HOWTO.md` for the layers and the `allow_*` switches.
 
 Deleting the local ranking does **not** remove the online entry (and the other way
 round). The online entries live in the Worker's D1 database; `GET /ranking.json`
-returns the current public list directly from it. The former file on `gh-pages`
-is a historical snapshot and is no longer updated.
+returns the current public list directly from it. The former static file on
+`gh-pages` (`docs/ranking/ranking.json`) was removed, and its commits were purged
+from that branch's history on 2026-12-12.
 
 - **The player**, from the app: **Delete my entry now** (World tab, shown once
   registered) removes the entry at once and turns sharing off. Unchecking the box only
@@ -169,8 +170,8 @@ is a historical snapshot and is no longer updated.
     --command "DELETE FROM players WHERE number = 123"
   ```
 
-  Changes are reflected on the next read. Historical versions previously published
-  remain in the `gh-pages` git history.
+  Changes are reflected on the next read. The old static copies were purged from the
+  `gh-pages` history.
 
 ## Online ranking
 
@@ -219,7 +220,6 @@ Design notes:
   days it expires and the number is freed. Only an **improvement of the total**
   counts as a change (playing without improving sends nothing). The Worker excludes
   expired entries from reads and cleans them on writes and its five-minute schedule.
-  Historical entries previously published remain in the `gh-pages` git history.
 - **Abuse:** registering requires a total above the top-100 cut (validated with
   plausible per-game caps) and a per-IP daily limit.
 - **Infrastructure:** the Cloudflare Worker serves reads and writes directly
