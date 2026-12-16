@@ -325,7 +325,7 @@ EduTicTac's own server, so the choice can be made later.
 
 | Option | Data location and controller | Work | Notes |
 |--------|------------------------------|------|-------|
-| **A. Keep Cloudflare** (current) | Worker runs in Cloudflare's data centres; D1 region to confirm; Cloudflare, Inc. is a US company (transfers under its DPA) | None | Already deployed and tested. The privacy text has a Cloudflare annex and "country to be defined". |
+| **A. Keep Cloudflare** (current) | Worker runs in Cloudflare's data centres; D1 database in Western Europe (WEUR region); Cloudflare, Inc. is a US company (transfers under its DPA) | None | Already deployed and tested. The privacy text has a Cloudflare annex and states the WEUR region. |
 | **B. EduTicTac server** (proposed) | Contabo, France (EU). Controller to agree with EduTicTac (its policy names Samuel Soriano for its services) | Port the Worker to a small Node service with SQLite | No transfer to the US. Same API, so the app only changes its two URLs. |
 | **C. GitHub Pages** | Not possible for writes | — | GitHub Pages serves static files only; writes would need a token inside the app, which is public. Rejected (see "Why a server"). |
 
@@ -344,8 +344,8 @@ EduTicTac's own server, so the choice can be made later.
    (`ranking_online_submit_url` / `ranking_online_read_url` in a user config). Only
    then change the defaults in `src/config.json`, which needs a new release. Keep
    the Cloudflare Worker running until the new defaults are live, then retire it.
-5. **Privacy text:** replace the Cloudflare annex and the "country to be defined"
-   entries in `docs/project/PRIVACY.md` with EduTicTac as the service provider in
+5. **Privacy text:** replace the Cloudflare annex and the Western Europe (WEUR)
+   location in `docs/project/PRIVACY.md` with EduTicTac as the service provider in
    France. The retention rules and the hashed rate-limit counters stay the same.
 
 ### Decisions needed before B
