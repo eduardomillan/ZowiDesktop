@@ -1,6 +1,7 @@
 # Game controller
 
-> Status: **implemented** (TN26, 2026-12-16), not tried with a real controller yet.
+> Status: **implemented** (TN26, 2026-12-16; released in 0.14.1). Tried with a real controller over
+> USB and Bluetooth on Linux (X11); not tried on Windows or Wayland yet.
 > Started as a study in `.local/` (M13); the keyboard part came first (TN16, TC32).
 
 ## Table of contents
@@ -110,8 +111,9 @@ Both are documented in [CONFIG_HOWTO.md](CONFIG_HOWTO.md).
 
 ## Risks and open questions
 
-- **Not tried with a real controller** (nor on Windows or Wayland). Accept it once it
-  builds and its tests pass; report incidents as GitHub issues.
+- **Tried on Linux only** (2026-12-16: USB and Bluetooth controller, X11 session; it
+  works as expected). Not tried on Windows or Wayland yet; report incidents there as
+  GitHub issues.
 - **Bluetooth:** a Bluetooth controller shares the radio with the robot (possible
   interference or extra latency); a USB controller has no such problem.
 - **Open:** a continuous walk with the stick, gestures / sounds / mouths on Start and

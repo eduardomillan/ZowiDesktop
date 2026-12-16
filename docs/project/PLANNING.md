@@ -59,6 +59,7 @@ Status:
 | **0.13.2** | M13 | "Quit" option in Settings; fixes the Windows build of 0.13.1 | ✅ |
 | **0.13.3** | M13 | CLI diagnostics (`config sources`, `logs`, `doctor`, extended `status`, `version --check`, `support-bundle`, `connect --scan`), command history in `zowi_cli shell`, update rules shared by app and CLI, the connection orchestration moved to core (shared with Android), personal data summary in the README | ✅ |
 | **0.13.4** | M13 | `zowi_cli achievements lock`, closing the window asks first, `zowi_cli` from the AppImage, Nano flashing helper for developers, installed `zowi_cli` works from any folder, gentler flapping, messages stay longer, clearer first-connection messages | ✅ |
+| **0.14.1** | M14 | German, Italian, Portuguese and Russian; drive Zowi with a real game controller (USB or Bluetooth, SDL2) on the Gamepad screen and, with its own Settings option, from any screen; Ctrl+Alt+click on the configuration chips lists the keys of each file; the administration shortcuts say when they are off; random player numbers | ✅ |
 | **0.14.0** | M14 | One window at a time (`single_instance`), administration shortcuts with ten quick clicks on the MAC chip (checkboxes), firmware install notice when it stops midway, calibration, Timeline and Draw-the-mouths stop when the robot disconnects, low battery warning at 20 % with the time it got low | 🚧 |
 
 
@@ -309,11 +310,11 @@ src/
 
 Planned:
 
-- [x] Four more languages — German, Italian, Portuguese (European, `pt_PT`) and Russian, with their flags on the start screen, as in ZowiAppReborn (TN23); still to do: have the machine translations reviewed by a native speaker before a stable release
+- [x] Four more languages — German, Italian, Portuguese (European, `pt_PT`) and Russian, with their flags on the start screen, as in ZowiAppReborn (TN23); the machine translations are accepted as they are: corrections from native speakers come as issues
 
 - [ ] Test the M13 CLI diagnostics on Windows: `config sources`, `logs` and `doctor` (TN17; the Windows probes of `doctor` are not compiled yet)
 
-- [x] Game controller support in the Gamepad screen: drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons, read with SDL2 (TN26; see [GAMEPAD_HOWTO.md](GAMEPAD_HOWTO.md)); not tried with a real controller yet
+- [x] Game controller support in the Gamepad screen: drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons, read with SDL2 (TN26; see [GAMEPAD_HOWTO.md](GAMEPAD_HOWTO.md)); tried with a real controller over USB and Bluetooth on Linux, not on Windows yet
 
 - [x] Settings option for the controller ("Control with a game controller from any screen", `gamepad_global_control`), separate from the keyboard one, so the controller drives the robot from other screens too (TN26); a 🎮 chip in the status bar while a controller is plugged in
 

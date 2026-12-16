@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-16
+
 ### Added
 - **Four more languages: German, Italian, Portuguese and Russian.** Their flags are on the start screen next to the
   others, so the app now speaks nine languages, the same as the Zowi app for Android. If your computer is set to one
   of them, the app starts in it. The project lessons and quizzes are translated too, but their "Learn more" guide
-  opens in English. The new texts have not been reviewed by native speakers yet.
+  opens in English. If you speak one of them and find a mistake, please tell us.
 - **Drive Zowi with a game controller.** Plug a game controller (USB or Bluetooth) into the computer and use it on
   the Gamepad screen: the arrows or the left stick walk and turn, the shoulder buttons moonwalk, A jumps, B goes up
   and down, X bends, Y swings and the triggers change the speed. Hold a button to keep moving. A new Settings option,

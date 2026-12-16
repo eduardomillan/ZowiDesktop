@@ -442,7 +442,9 @@ fi
 if [ "$TAG_EXISTS" -eq 0 ]; then
     echo ""
     echo "=== Creating tag $TAG ==="
-    git -C "$PROJECT_ROOT" tag -a "$TAG" -m "Release $VERSION"
+    # Annotated tag: "Release X.Y.Z" as subject, the CHANGELOG section as body
+    # (the same notes as the GitHub Release; see AGENTS.md, tag annotations).
+    git -C "$PROJECT_ROOT" tag -a "$TAG" -m "Release $VERSION" -m "$NOTES"
 
     echo ""
     echo "=== Pushing tag $TAG ==="

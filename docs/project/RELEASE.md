@@ -259,7 +259,9 @@ The script:
 3. Verifies the mandatory artifacts exist (AppImage + both `.deb`).
 4. Extracts the changelog notes for the version from `CHANGELOG.md`.
 5. Confirms interactively, then creates the annotated tag `v<version>` and
-   pushes it.
+   pushes it. The tag message is `Release <version>` followed by the same
+   changelog notes as the GitHub Release (before 0.14.1 it was only the
+   first line).
 6. Creates the GitHub Release (`gh release create`) with the notes and the
    artifacts attached; with `--prerelease`, adds the `--prerelease` flag so
    GitHub does not mark it as *latest*.

@@ -58,6 +58,15 @@ prints `SDL2 not found: the GUI is built without game controller support` and th
 GUI builds anyway, with no controller and no "from any screen" controller option
 in Settings. The CLI never uses it.
 
+**Building vs running:** `libsdl2-dev` (headers, CMake files) is needed **only to
+build**. Running the app needs just the runtime library, `libsdl2-2.0-0`, which
+the distributions ship natively (LliureX 23 / Ubuntu jammy: 2.0.20, often already
+installed because ffmpeg, wine and other packages use it). Users never install
+anything by hand: the `.deb` declares it as a dependency (`${shlibs:Depends}`), so
+apt installs it when missing; the AppImage bundles it; on Windows `SDL2.dll` ships
+next to `ZowiDesktop.exe`. The dependency clash described below only affects the
+`-dev` packages on a development machine, not the runtime library.
+
 **Linux (Ubuntu / LliureX):**
 
 ```bash
@@ -68,8 +77,7 @@ pkg-config --modversion sdl2     # check: prints the version (2.0.20 on jammy)
 Then configure again (or `./build.sh --clean --gui`): CMake logs
 `Looking for SDL2 library... FOUND! (game controller support on)`. It finds
 `/usr/lib/x86_64-linux-gnu/cmake/SDL2/sdl2-config.cmake` by itself; nothing to
-pass. The runtime library (`libsdl2-2.0-0`) is usually already installed, and the
-`.deb` pulls it in on its own.
+pass.
 
 **LliureX 23 (jammy) with Ubuntu updates enabled:** `apt install libsdl2-dev` may
 fail with `unmet dependencies` / `held broken packages` on `libglib2.0-dev`,
