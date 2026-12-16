@@ -1,6 +1,7 @@
 # CLI connection refactor — analysis
 
-> Status: **analysis, not started** (2026-12-08; tracked as TN19 in `.local/TODO.md`,
+> Status: **analysis, not started; postponed on 2026-12-16** until the Android port settles
+> the `ConnectionController` API (2026-12-08; tracked as TN19 in `.local/TODO.md`,
 > and in "Future milestones" of `docs/project/PLANNING.md`). Follows TN18, which moved
 > the GUI's connection orchestration to core (`zowi::ConnectionController`, see
 > `docs/project/CONNECTION_CONTROLLER.md`). Recommended to start **after the Android

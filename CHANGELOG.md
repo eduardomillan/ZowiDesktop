@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Four more languages: German, Italian, Portuguese and Russian.** Their flags are on the start screen next to the
+  others, so the app now speaks nine languages, the same as the Zowi app for Android. If your computer is set to one
+  of them, the app starts in it. The project lessons and quizzes are translated too, but their "Learn more" guide
+  opens in English. The new texts have not been reviewed by native speakers yet.
+- **The app says when the administration shortcuts are off.** If someone tries the shortcut keys or the quick clicks
+  on the robot's address while the computer does not allow them, a short notice says so, and whether the system
+  settings decide it or it is the factory setting. The panel that opens when you click the top bar ends with a small
+  "Administration" list of what is switched off on this computer, such as your own settings or connecting at
+  start-up. It only appears when something is switched off.
+
 ### Changed
 - **The app picks your player number.** When you create a new player in the ranking, you no longer type the number:
   the app gives you a random one. Press the dice button for another one, up to five times in the same session.

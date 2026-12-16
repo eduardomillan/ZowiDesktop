@@ -21,6 +21,7 @@
   - [M12 — Achievements ✅](#m12--achievements-)
   - [M13 — Connection control ✅](#m13--connection-control-)
   - [M14 — Languages, CLI and controller 🚧](#m14--languages-cli-and-controller-)
+  - [Postponed features](#postponed-features)
   - [Future milestones 🕒](#future-milestones-)
   - [Application new features 🕒](#application-new-features-)
 - [Testing](#testing)
@@ -308,27 +309,13 @@ src/
 
 Planned:
 
-- [ ] Four more languages — German, Italian, Portuguese and Russian, with their flags on the start screen, as in ZowiAppReborn (TN23); first decide whether Portuguese is European or Brazilian, and have the machine translations reviewed by a native speaker
+- [x] Four more languages — German, Italian, Portuguese (European, `pt_PT`) and Russian, with their flags on the start screen, as in ZowiAppReborn (TN23); still to do: have the machine translations reviewed by a native speaker before a stable release
 
 - [ ] Test the M13 CLI diagnostics on Windows: `config sources`, `logs` and `doctor` (TN17; the Windows probes of `doctor` are not compiled yet)
-
-- [ ] CLI connection on the shared core pieces — flashing through `FirmwareRestore`, identity through `RobotLink`, optionally the shell on `ConnectionController` (TN19; see [CONNECTION_CONTROLLER.md](CONNECTION_CONTROLLER.md)); after the Android port settles the API
 
 - [ ] Settings option for the controller, and a real game controller that drives the robot from any screen too (what is left after the keyboard part of M13)
 
 - [ ] Game controller support in the Gamepad screen: drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons; study in `.local/GAMEPAD_HOWTO.md` (SDL2 recommended)
-
-Postponed until a new firmware build (`ZOWI_DESKTOP_FW`):
-
-- [ ] Alarm threshold at 20 % in the new firmware (TN8)
-
-- [ ] Command that returns the four stored trims, so the calibration starts from the real values (TM2)
-
-- [ ] One firmware source for Zowi and Otto, with one image per robot (TN21)
-
-Postponed:
-
-- [ ] Configuration screen inside the app, writing the user and system configuration files (TN12)
 
 Done in this milestone so far:
 
@@ -336,7 +323,30 @@ Done in this milestone so far:
 
 - [x] Ten quick clicks on the MAC in the status bar open the administration shortcuts, only when `achievements_allow_shortcuts` is on (TN22)
 
+- [x] The administration locks show, discreetly, in the status bar detail panel, and the shortcuts say when they are off; each one tells whether the system file or the factory value decides it (TN25)
+
 - [x] Calibration, Timeline, Draw the mouths and firmware installs react when the robot disconnects, and a failed install says what to do (TB16, TB17); accepted without a robot test, incidents go to issues (see `AGENTS.md`)
+
+
+### Postponed features
+
+Taken out of the milestones until something they depend on is ready; each one says what it waits for.
+
+Until the Android port settles the `ConnectionController` API:
+
+- [ ] CLI connection on the shared core pieces — flashing through `FirmwareRestore`, identity through `RobotLink`, optionally the shell on `ConnectionController` (TN19; see [CONNECTION_CONTROLLER.md](CONNECTION_CONTROLLER.md)). The CLI works as it is, the change brings nothing new for users, and every step needs a test with a real robot over Bluetooth and USB
+
+Until a new firmware build (`ZOWI_DESKTOP_FW`):
+
+- [ ] Alarm threshold at 20 % in the new firmware (TN8)
+
+- [ ] Command that returns the four stored trims, so the calibration starts from the real values (TM2)
+
+- [ ] One firmware source for Zowi and Otto, with one image per robot (TN21)
+
+Until the use of the app grows and it is worth the effort:
+
+- [ ] Configuration screen inside the app, writing the user and system configuration files (TN12)
 
 
 ### Future milestones 🕒

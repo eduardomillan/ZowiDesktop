@@ -96,6 +96,13 @@ config**: the environment and the user file are ignored until the **system file*
 turns them on. These two keys are read **only** from the system file (or the
 compiled defaults); the user file and the environment cannot set them.
 
+When one of these switches keeps something off, the status bar detail panel lists it
+under a small 🔒 *Administration* block, with its origin (*set by the system* or
+*factory setting*): the shortcuts always while they are off, the user file only when it
+exists, and the environment only when some `ZOWI_*` variable is being ignored. The
+achievements shortcuts also say that they are off when someone tries them. See
+[STATUSBAR_HOWTO.md](STATUSBAR_HOWTO.md#detail-panel).
+
 An installation without a system file therefore uses the compiled values only.
 To lock a setting there are two ways: put that key in the system file (it can't be
 changed from below), or leave both switches at `false`.
@@ -220,7 +227,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| <a id="achievements_allow_shortcuts"></a>`achievements_allow_shortcuts` | `false` | `true` / `false`. Enables the keyboard shortcuts that switch the achievements layer and its content locking at run time (`Ctrl+Shift+A`, `Ctrl+Shift+L`). Like `allow_user_config`, it is read **only** from the system file (`/etc/ZowiDesktop/config.json`) or the compiled default: the user file and the environment cannot turn it on. |
+| <a id="achievements_allow_shortcuts"></a>`achievements_allow_shortcuts` | `false` | `true` / `false`. Enables the administration shortcuts: the keys that switch the achievements layer, its content locking and the quiz wait at run time (`Ctrl+Shift+A`, `Ctrl+Shift+L`, `Ctrl+Shift+Q`) and the panel opened by ten quick clicks on the MAC. While it is `false`, those keys and the seventh click show a short notice that the shortcuts are off (and whether the system file or the factory value decides it), and the status bar detail panel lists "Shortcuts: off". Like `allow_user_config`, it is read **only** from the system file (`/etc/ZowiDesktop/config.json`) or the compiled default: the user file and the environment cannot turn it on. |
 | <a id="achievements_enabled"></a>`achievements_enabled` | `true` | `true` / `false`. Master switch of the whole layer (a `zowi_cli achievements layer` choice in the session applies only when no override layer sets this key). When `false` nothing is recorded, shown or locked: the Home button, the Settings entry and the notices are hidden and every movement and the Mouths Editor are available from the start. Saved progress is kept. |
 | <a id="achievements_lock_content"></a>`achievements_lock_content` | `true` | `true` / `false`. When `false` achievements never lock content (the five gamepad movements and the Mouths Editor): they are only collectibles. A `zowi_cli achievements locking` choice in the session applies only when no override layer sets this key. |
 | <a id="projects_progressive_unlock"></a>`projects_progressive_unlock` | `true` | `true` / `false`. Projects open one after another, in the order of `projects/index.json`: each one needs the quiz of the previous one to be passed. Only applies while achievements lock content (`achievements_lock_content`, also switched by `Ctrl+Shift+L`); with `false` all projects are open from the start. |
@@ -281,7 +288,7 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | <a id="keyboard_global_control"></a>`keyboard_global_control` | `false` | Default of the Settings option "Control Zowi with the keyboard from any screen". Off: the keys (arrows / `W A S D`, `Q E`, `+` `-` and the action letters) drive the robot only on the Gamepad screen. On: they also work on Home, Settings, Sounds, Mouths and Gestures (never in games, projects, the wizard, dialogs or text fields). The person's own choice is saved in the session and wins over this default. |
 | <a id="know_more"></a>`know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
 | <a id="help_url"></a>`help_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. |
-| <a id="splash_flag_size"></a>`splash_flag_size` | `60` | Diameter, in logical pixels, of the round language flags on the start screen when the window is 600 px tall; it grows and shrinks with the window (from half to 1.6 times this value, and always small enough for the five flags to fit). The selected flag is a little bigger. Kept between `24` and `120`; invalid values fall back to `60`. |
+| <a id="splash_flag_size"></a>`splash_flag_size` | `60` | Diameter, in logical pixels, of the round language flags on the start screen when the window is 600 px tall; it grows and shrinks with the window (from half to 1.6 times this value, and always small enough for the whole row of nine flags to fit). The selected flag is a little bigger. Kept between `24` and `120`; invalid values fall back to `60`. |
 | <a id="splash_image"></a>`splash_image` | `qrc:/images/android/hello_image.png` | Logo on the start screen. |
 | <a id="splash_anim_enabled"></a>`splash_anim_enabled` | `true` | `false` turns off the logo animation on the start screen. |
 | <a id="splash_anim_delay"></a>`splash_anim_delay` | `1000` | Milliseconds between opening the start screen and the first logo animation. |
