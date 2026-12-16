@@ -283,6 +283,8 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
+| <a id="gamepad_enabled"></a>`gamepad_enabled` | `true` | `true` / `false`. Reads a real game controller (USB or Bluetooth) plugged into the computer. `false` switches the controller off completely (the app does not even look for one, and the Settings option "Control with a game controller from any screen" is not listed). Builds without SDL2 never see a controller. See [GAMEPAD_HOWTO.md](GAMEPAD_HOWTO.md). |
+| <a id="gamepad_global_control"></a>`gamepad_global_control` | `false` | Default of the Settings option "Control with a game controller from any screen". Off: the controller drives the robot only on the Gamepad screen. On: it also works on Home, Settings, Sounds, Mouths and Gestures (never in games, projects, the wizard or while a dialog is open, and only while the window is active). The person's own choice is saved in the session (`gamepadGlobalControl`) and wins over this default. Independent of `keyboard_global_control`. |
 | <a id="keyboard_effect_opacity"></a>`keyboard_effect_opacity` | `0.7` | Opacity of that big button (`1` = solid, lower = more transparent). Between `0.1` and `1`; invalid values fall back to `0.65`. While it shows, it looks pressed (pressed image and a small shrink). |
 | <a id="keyboard_effect_size"></a>`keyboard_effect_size` | `0.5` | With the keyboard control option on, the button of the key pressed appears in the middle of the window and grows up to this fraction of the window's shorter side, then fades away. Between `0.1` and `1`; invalid values fall back to `0.5`. |
 | <a id="keyboard_global_control"></a>`keyboard_global_control` | `false` | Default of the Settings option "Control Zowi with the keyboard from any screen". Off: the keys (arrows / `W A S D`, `Q E`, `+` `-` and the action letters) drive the robot only on the Gamepad screen. On: they also work on Home, Settings, Sounds, Mouths and Gestures (never in games, projects, the wizard, dialogs or text fields). The person's own choice is saved in the session and wins over this default. |
@@ -443,6 +445,8 @@ Every key, linked to its description.
 - [`dev_mode`](#dev_mode) — Logging and development
 - [`disabled_opacity`](#disabled_opacity) — Window and messages
 - [`factory_firmware_path`](#factory_firmware_path) — Firmware restore
+- [`gamepad_enabled`](#gamepad_enabled) — Gamepad and robot
+- [`gamepad_global_control`](#gamepad_global_control) — Gamepad and robot
 - [`help_url`](#help_url) — Links and images
 - [`key_notice_duration`](#key_notice_duration) — Window and messages
 - [`keyboard_effect_opacity`](#keyboard_effect_opacity) — Gamepad and robot

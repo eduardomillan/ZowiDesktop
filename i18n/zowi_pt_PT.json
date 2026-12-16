@@ -112,6 +112,8 @@
     "reset_info_ok": "Percebi",
     "keyboard_global": "Controlar com o teclado em qualquer ecrã",
     "keyboard_global_desc": "Se ativares isto, as setas, W A S D, Q E e as outras teclas movem o Zowi também fora do Gamepad. Se não, só no Gamepad.",
+    "gamepad_global": "Controlar com um comando em qualquer ecrã",
+    "gamepad_global_desc": "Se ativares isto, um comando ligado ao computador move o Zowi também fora do Gamepad. Se não, só no Gamepad.",
     "quit": "Sair",
     "quit_desc": "Fechar a app.",
     "quit_confirm": "Queres sair da app?",
@@ -163,6 +165,8 @@
     "unknown_name": "Desconhecido",
     "factory_reset_tooltip": "O Zowi voltou a ficar como veio de fábrica",
     "keyboard_control_tooltip": "Teclado ativo: move o Zowi em qualquer ecrã",
+    "gamepad_tooltip": "Comando ligado",
+    "gamepad_tooltip_global": "Comando ligado: move o Zowi em qualquer ecrã",
     "startup_connect_tooltip": "Liga-se sozinho ao Zowi ao arrancar",
     "face_click_disconnect": "Carrega para desligar o Zowi",
     "face_click_connect": "Carrega para ligar o Zowi",
@@ -345,7 +349,9 @@
     "quiz_block_on": "Se falhares um questionário, vais ter de esperar um bocado antes de tentar outra vez.",
     "quiz_block_off": "Os questionários já não bloqueiam: podes tentar outra vez quando quiseres.",
     "admin_shortcuts_off_system": "Os atalhos estão desativados neste computador: quem decide são as definições do sistema.",
-    "admin_shortcuts_off_default": "Os atalhos estão desativados neste computador (valor de fábrica)."
+    "admin_shortcuts_off_default": "Os atalhos estão desativados neste computador (valor de fábrica).",
+    "gamepad_connected": "Comando ligado.",
+    "gamepad_disconnected": "Comando desligado."
   },
   "AchievementsScreen.qml": {
     "title": "Conquistas",

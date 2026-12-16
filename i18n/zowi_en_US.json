@@ -112,6 +112,8 @@
     "reset_info_ok": "Got it",
     "keyboard_global": "Control with the keyboard from any screen",
     "keyboard_global_desc": "If you turn it on, the arrow keys, W A S D, Q E and the other keys move Zowi outside the Gamepad too. If not, only in the Gamepad.",
+    "gamepad_global": "Control with a game controller from any screen",
+    "gamepad_global_desc": "If you turn it on, a game controller plugged into the computer moves Zowi outside the Gamepad too. If not, only in the Gamepad.",
     "quit": "Quit",
     "quit_desc": "Close the app.",
     "quit_confirm": "Do you want to quit the app?",
@@ -163,6 +165,8 @@
     "unknown_name": "Unknown",
     "factory_reset_tooltip": "Zowi reset to factory state",
     "keyboard_control_tooltip": "Keyboard on: move Zowi from any screen",
+    "gamepad_tooltip": "Game controller connected",
+    "gamepad_tooltip_global": "Game controller connected: move Zowi from any screen",
     "startup_connect_tooltip": "Connects to Zowi by itself at start-up",
     "face_click_disconnect": "Press to disconnect Zowi",
     "face_click_connect": "Press to connect Zowi",
@@ -345,7 +349,9 @@
     "quiz_block_on": "If you fail a quiz, you will have to wait a while to try again.",
     "quiz_block_off": "Quizzes no longer lock: you can try them again whenever you want.",
     "admin_shortcuts_off_system": "Shortcuts are off on this computer: the system settings decide it.",
-    "admin_shortcuts_off_default": "Shortcuts are off on this computer (factory setting)."
+    "admin_shortcuts_off_default": "Shortcuts are off on this computer (factory setting).",
+    "gamepad_connected": "Game controller connected.",
+    "gamepad_disconnected": "Game controller disconnected."
   },
   "AchievementsScreen.qml": {
     "title": "Achievements",

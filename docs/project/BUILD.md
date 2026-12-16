@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Prerequisites](#prerequisites)
+  - [Game controller library (SDL2)](#game-controller-library-sdl2)
 - [Quick start (native Linux)](#quick-start-native-linux)
 - [Running](#running)
   - [Linux](#linux)
@@ -32,7 +33,8 @@
 ```bash
 # Lliurex 23 / Ubuntu Jammy
 sudo apt install cmake g++ qt6-base-dev qt6-declarative-dev qt6-connectivity-dev \
-    libbluetooth-dev libgl1-mesa-dev libxkbcommon-dev nlohmann-json3-dev libcli11-dev
+    libbluetooth-dev libgl1-mesa-dev libxkbcommon-dev nlohmann-json3-dev libcli11-dev \
+    libsdl2-dev
 ```
 
 The above also installs `nlohmann-json3-dev` and `libcli11-dev` so the build
@@ -41,9 +43,77 @@ configuration. If your CMake logs `Looking for nlohmann_json library... NOT
 FOUND` / `Looking for CLI11 library... NOT FOUND` or cannot find `Qt6`, run
 this `apt install` and configure again.
 
+`libsdl2-dev` gives the GUI its **game controller** support; see
+[Game controller library (SDL2)](#game-controller-library-sdl2) below.
+
 > **USB serial access**: to connect a Zowi robot over USB the user needs `dialout`
 > membership to open `/dev/ttyUSB0`. See [INSTALL.md](../../INSTALL.md) — on
 > Lliurex this is set up by the `lliurex-robotics` package.
+
+### Game controller library (SDL2)
+
+The GUI reads game controllers with SDL2 (only its game controller part; see
+[GAMEPAD_HOWTO.md](GAMEPAD_HOWTO.md)). SDL2 is **optional**: without it CMake
+prints `SDL2 not found: the GUI is built without game controller support` and the
+GUI builds anyway, with no controller and no "from any screen" controller option
+in Settings. The CLI never uses it.
+
+**Linux (Ubuntu / LliureX):**
+
+```bash
+sudo apt install libsdl2-dev
+pkg-config --modversion sdl2     # check: prints the version (2.0.20 on jammy)
+```
+
+Then configure again (or `./build.sh --clean --gui`): CMake logs
+`Looking for SDL2 library... FOUND! (game controller support on)`. It finds
+`/usr/lib/x86_64-linux-gnu/cmake/SDL2/sdl2-config.cmake` by itself; nothing to
+pass. The runtime library (`libsdl2-2.0-0`) is usually already installed, and the
+`.deb` pulls it in on its own.
+
+**LliureX 23 (jammy) with Ubuntu updates enabled:** `apt install libsdl2-dev` may
+fail with `unmet dependencies` / `held broken packages` on `libglib2.0-dev`,
+`libudev-dev` and friends. LliureX's repositories have a higher priority (666) than
+Ubuntu's (500) and offer older `-dev` packages than the libraries already
+installed from Ubuntu's `jammy-updates`, so apt cannot match them (an
+`apt-get update` does not help). Pin each clashing `-dev` package to the version
+of the library that is installed:
+
+1. See which packages clash and which version they need:
+
+   ```bash
+   apt-get install -s libsdl2-dev     # simulation, installs nothing
+   ```
+
+   Each line `X-dev : Depends: libX (= OLD) but NEW is to be installed` asks for
+   `X-dev=NEW`. `apt-cache policy <package>` shows the versions on offer.
+2. Add the pins and simulate again until it lists only `Inst` lines (no `Remv`,
+   no error). Pinning one package can bring up the next one (on 2026-12-16 it took
+   glib, udev, libmount, libblkid and pcre2).
+3. Run the same line for real with `sudo apt install` (or `pkexec apt-get
+   install -y …`).
+
+The line that worked on 2026-12-16 (versions change with every Ubuntu update,
+so check them first with step 1):
+
+```bash
+G=2.72.4-0ubuntu2.11; U=249.11-0ubuntu3.23; M=2.37.2-4ubuntu3.6; P=10.39-3ubuntu0.2
+sudo apt install libsdl2-dev \
+    libglib2.0-dev=$G libglib2.0-bin=$G libglib2.0-dev-bin=$G \
+    libudev-dev=$U libmount-dev=$M libblkid-dev=$M \
+    libpcre2-dev=$P libpcre2-32-0=$P libpcre2-posix3=$P
+```
+
+`libdrm-dev` and `libwayland-dev` need no pin: their default candidate (KDE neon's,
+from LliureX) already matches the installed libraries. A plain Ubuntu does not
+have this clash; LliureX 25 (noble) has not been checked.
+
+**Windows:** nothing to install. When SDL2 is not found and `FETCHLIBRARIES` is on,
+CMake downloads the official prebuilt `SDL2-devel-<version>-VC.zip` and copies
+`SDL2.dll` next to `ZowiDesktop.exe`; `build-portable.bat` and the Windows
+workflow put it in the package.
+
+**Leaving it out:** `-DZOWI_WITH_GAMEPAD=OFF` skips SDL2 and silences the warning.
 
 ## Quick start (native Linux)
 

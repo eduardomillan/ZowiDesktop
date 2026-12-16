@@ -55,7 +55,10 @@ Rectangle {
     // Zowi was reset to factory state (name "$") and has not been switched on again yet.
     property bool factoryReset: false
     property bool startupConnect: false     // "connect at start-up" is on (🔌 chip)
-    property bool keyboardControl: false   // keyboard control from any screen is on (🎮 chip)
+    property bool keyboardControl: false   // keyboard control from any screen is on (⌨️ chip)
+    property bool gamepadConnected: false  // a game controller is plugged in (🎮 chip)
+    property bool gamepadGlobal: false     // ...and it works from any screen (Settings option)
+    property string gamepadName: ""        // controller name, shown in the 🎮 tooltip
     property bool systemConfig: false
     property bool userConfig: false
     property bool userConfigIgnored: false
@@ -141,10 +144,14 @@ Rectangle {
         && usedAfterReset + keysChip.width <= availableForChips
     readonly property bool cutAfterKeys: cutAfterReset || (keysChip.wanted && !showKeys)
     readonly property real usedAfterKeys: usedAfterReset + (showKeys ? keysChip.width + 6 : 0)
-    readonly property bool showAuto: autoChip.wanted && !cutAfterKeys
-        && usedAfterKeys + autoChip.width <= availableForChips
-    readonly property bool cutAfterAuto: cutAfterKeys || (autoChip.wanted && !showAuto)
-    readonly property real usedAfterAuto: usedAfterKeys + (showAuto ? autoChip.width + 6 : 0)
+    readonly property bool showPad: padChip.wanted && !cutAfterKeys
+        && usedAfterKeys + padChip.width <= availableForChips
+    readonly property bool cutAfterPad: cutAfterKeys || (padChip.wanted && !showPad)
+    readonly property real usedAfterPad: usedAfterKeys + (showPad ? padChip.width + 6 : 0)
+    readonly property bool showAuto: autoChip.wanted && !cutAfterPad
+        && usedAfterPad + autoChip.width <= availableForChips
+    readonly property bool cutAfterAuto: cutAfterPad || (autoChip.wanted && !showAuto)
+    readonly property real usedAfterAuto: usedAfterPad + (showAuto ? autoChip.width + 6 : 0)
     readonly property bool showBattery: batteryChip.wanted && !cutAfterAuto
         && usedAfterAuto + batteryChip.width <= availableForChips
     readonly property bool cutAfterBattery: cutAfterAuto || (batteryChip.wanted && !showBattery)
@@ -368,7 +375,7 @@ Rectangle {
 
             Text {
                 anchors.centerIn: parent
-                text: "\uD83C\uDFAE"   // video game controller
+                text: "\u2328\uFE0F"   // keyboard
                 font.pixelSize: Math.round(13 * root.k)
             }
             MouseArea {
@@ -378,6 +385,35 @@ Rectangle {
                 ToolTip.visible: containsMouse
                 ToolTip.delay: 300
                 ToolTip.text: root.tr("keyboard_control_tooltip")
+            }
+        }
+
+        // A game controller is plugged in (always works on the Gamepad screen; from
+        // any screen too when its Settings option is on, which the tooltip says).
+        Rectangle {
+            id: padChip
+            readonly property bool wanted: root.gamepadConnected
+            visible: root.showPad
+            height: Math.round(24 * root.k)
+            width: height
+            radius: height / 2
+            color: Theme.surface
+            border.width: 1
+            border.color: root.cBlue
+
+            Text {
+                anchors.centerIn: parent
+                text: "\uD83C\uDFAE"   // video game controller
+                font.pixelSize: Math.round(13 * root.k)
+            }
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                ToolTip.visible: containsMouse
+                ToolTip.delay: 300
+                ToolTip.text: root.tr(root.gamepadGlobal ? "gamepad_tooltip_global" : "gamepad_tooltip")
+                              + (root.gamepadName !== "" ? "\n" + root.gamepadName : "")
             }
         }
 

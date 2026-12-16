@@ -235,6 +235,12 @@ ApplicationWindow {
             keyControl.userEnabled = on
             Session.saveString("keyboardGlobalControl", on ? "true" : "false")
         })
+        settings.gamepadSupported = Gamepad.supported
+        settings.gamepadGlobal = padControl.userEnabled
+        settings.gamepadGlobalChanged2.connect(function(on) {
+            padControl.userEnabled = on
+            Session.saveString("gamepadGlobalControl", on ? "true" : "false")
+        })
         settings.backClicked.connect(function() {
             stack.pop()
         })
@@ -477,6 +483,50 @@ ApplicationWindow {
         onKeyNotice: function(text) { rootNotice.show(text, Theme.bgKeyNotice, Theme.textKeyNotice, parseInt(Config.get("key_notice_duration")) || 1200) }
         screenName: stack.currentItem && stack.currentItem.screenName ? stack.currentItem.screenName : ""
         // Dialogs live in the overlay, outside the stack, so their keys never get here.
+    }
+
+    // Game controller (SDL2, `Gamepad`). On the Gamepad screen it always works, through
+    // PadScreen.pressToken, with the same rules and lights as the keys. Elsewhere it
+    // needs its Settings option ("from any screen"), handled by a second
+    // GlobalKeyControl. Nothing reaches the robot while the window is not active or a
+    // dialog holds the focus (the focus is outside the stack).
+    function isInside(item, ancestor) {
+        for (var p = item; p; p = p.parent)
+            if (p === ancestor) return true
+        return false
+    }
+    readonly property bool gamepadInputAllowed: Qt.application.state === Qt.ApplicationActive
+                                                 && isInside(activeFocusItem, stack)
+    onGamepadInputAllowedChanged: if (!gamepadInputAllowed) Gamepad.releaseAll()
+
+    GlobalKeyControl {
+        id: padControl
+        sessionKey: "gamepadGlobalControl"
+        configKey: "gamepad_global_control"
+        blocked: !main.gamepadInputAllowed
+        onKeyIcon: function(source) { keyEffect.play(source) }
+        onKeyNotice: function(text) { rootNotice.show(text, Theme.bgKeyNotice, Theme.textKeyNotice, parseInt(Config.get("key_notice_duration")) || 1200) }
+        screenName: stack.currentItem && stack.currentItem.screenName ? stack.currentItem.screenName : ""
+    }
+
+    Connections {
+        target: Gamepad
+        function onPressed(token) {
+            if (!main.gamepadInputAllowed) return
+            var screen = stack.currentItem
+            if (screen && screen.screenName === "PadScreen" && screen.pressToken) {
+                screen.pressToken(token, "pad:" + token)
+                return
+            }
+            padControl.pressToken(token, "pad:" + token)
+        }
+        function onReleased(token) {
+            var screen = stack.currentItem
+            if (screen && screen.releaseId) screen.releaseId("pad:" + token)
+            padControl.releaseId("pad:" + token)
+        }
+        function onPlugged(name) { rootNotice.show(main.tr("gamepad_connected")) }
+        function onUnplugged() { rootNotice.show(main.tr("gamepad_disconnected")) }
     }
 
     StackView {

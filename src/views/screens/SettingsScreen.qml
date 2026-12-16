@@ -325,8 +325,16 @@ ScreenTemplate {
     // Keyboard control of the robot from any screen (see GlobalKeyControl); main.qml owns the state.
     property bool keyboardGlobal: false
     signal keyboardGlobalChanged2(bool on)
+    // Game controller from any screen: same idea, its own option. Only listed when the
+    // app can read a controller (Gamepad.supported, set by main.qml).
+    property bool gamepadSupported: false
+    property bool gamepadGlobal: false
+    signal gamepadGlobalChanged2(bool on)
 
-    property var options: [
+    property var options: allOptions.filter(function(o) {
+        return o.key !== "gamepad_global" || settings.gamepadSupported
+    })
+    property var allOptions: [
         { key: "restore",        desc: "restore_desc",        connGated: true,  action: function() { settings.restoreFirmware() }, enabledWhen: function() { return !settings.isBaseFirmware() } },
         { key: "rename",         desc: "rename_desc",         connGated: true,  action: function() { settings.renameRequested() } },
         { key: "calibrate",      desc: "calibrate_desc",      connGated: true,  enabledWhen: function() { return settings.isBaseFirmware() }, action: function() { settings.calibrationRequested() } },
@@ -339,6 +347,9 @@ ScreenTemplate {
         { key: "keyboard_global", desc: "keyboard_global_desc", connGated: false,
           toggle: function() { return settings.keyboardGlobal },
           action: function() { settings.keyboardGlobal = !settings.keyboardGlobal; settings.keyboardGlobalChanged2(settings.keyboardGlobal) } },
+        { key: "gamepad_global", desc: "gamepad_global_desc", connGated: false,
+          toggle: function() { return settings.gamepadGlobal },
+          action: function() { settings.gamepadGlobal = !settings.gamepadGlobal; settings.gamepadGlobalChanged2(settings.gamepadGlobal) } },
         { key: "theme",          desc: "theme_desc",          connGated: false, action: function() { themeDialog.open() } },
         { key: "achievements",   desc: "achievements_desc",   connGated: false, action: function() { deleteAchievementsDialog.open() } },
         { key: "forget",         desc: "forget_desc",         connGated: false, needsRegistration: true, action: function() { settings.forgetZowi() } },

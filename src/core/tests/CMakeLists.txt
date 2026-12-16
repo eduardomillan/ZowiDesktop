@@ -123,6 +123,10 @@ add_executable(test_key_map test_key_map.cpp)
 target_link_libraries(test_key_map PRIVATE Zowi::core)
 add_test(NAME test_key_map COMMAND test_key_map)
 
+add_executable(test_gamepad_map test_gamepad_map.cpp)
+target_link_libraries(test_gamepad_map PRIVATE Zowi::core)
+add_test(NAME test_gamepad_map COMMAND test_gamepad_map)
+
 add_executable(test_projects_progress test_projects_progress.cpp)
 target_link_libraries(test_projects_progress PRIVATE Zowi::core)
 add_test(NAME test_projects_progress COMMAND test_projects_progress)

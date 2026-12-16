@@ -109,6 +109,44 @@ if(ZOWI_BUILD_GUI)
     find_package(Qt${ZOWI_QT_VERSION} REQUIRED COMPONENTS Gui Qml Quick QuickControls2 Network)
 endif()
 
+# ── SDL2 (game controller support in the GUI, optional) ─────────
+# Only the game controller subsystem of SDL2 is used (no window, no video). Without
+# SDL2 the GUI still builds: the controller simply never shows up. Linux: the
+# system package (libsdl2-dev). Windows: the official prebuilt VC package is
+# fetched when it is not found and FETCHLIBRARIES is on.
+option(ZOWI_WITH_GAMEPAD "Game controller support in the GUI (SDL2)" ON)
+set(ZOWI_HAVE_SDL2 OFF)
+if(ZOWI_BUILD_GUI AND ZOWI_WITH_GAMEPAD)
+    message(STATUS "Looking for SDL2 library...")
+    find_package(SDL2 CONFIG QUIET)
+    if(NOT SDL2_FOUND AND WIN32 AND FETCHLIBRARIES)
+        set(ZOWI_SDL2_VERSION 2.30.10)
+        include(FetchContent)
+        message(STATUS "fetching SDL2 ${ZOWI_SDL2_VERSION} (VC prebuilt) from https://github.com/libsdl-org/SDL...")
+        FetchContent_Declare(
+            sdl2_vc
+            URL https://github.com/libsdl-org/SDL/releases/download/release-${ZOWI_SDL2_VERSION}/SDL2-devel-${ZOWI_SDL2_VERSION}-VC.zip
+        )
+        FetchContent_MakeAvailable(sdl2_vc)
+        find_package(SDL2 CONFIG QUIET PATHS "${sdl2_vc_SOURCE_DIR}/cmake" NO_DEFAULT_PATH)
+    endif()
+    if(SDL2_FOUND AND NOT TARGET SDL2::SDL2 AND DEFINED SDL2_LIBRARIES)
+        # Some old sdl2-config.cmake files only set variables (jammy's 2.0.20 already
+        # defines SDL2::SDL2; this is a safety net for older ones).
+        add_library(SDL2::SDL2 INTERFACE IMPORTED)
+        set_target_properties(SDL2::SDL2 PROPERTIES
+            INTERFACE_INCLUDE_DIRECTORIES "${SDL2_INCLUDE_DIRS}"
+            INTERFACE_LINK_LIBRARIES "${SDL2_LIBRARIES}")
+    endif()
+    if(TARGET SDL2::SDL2)
+        set(ZOWI_HAVE_SDL2 ON)
+        message(STATUS "FOUND! (game controller support on)")
+    else()
+        message(WARNING "SDL2 not found: the GUI is built without game controller support. "
+                        "Install libsdl2-dev (Linux) or pass -DZOWI_WITH_GAMEPAD=OFF to silence this.")
+    endif()
+endif()
+
 # ── Qt Bluetooth backend ─────────────────────────────────────────
 # On Windows, we use bt_native instead of bt_qt
 if((ZOWI_BUILD_GUI OR ZOWI_BUILD_CLI) AND NOT WIN32)

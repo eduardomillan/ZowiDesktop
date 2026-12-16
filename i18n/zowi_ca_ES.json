@@ -112,6 +112,8 @@
     "reset_info_ok": "Entés",
     "keyboard_global": "Controlar amb el teclat des de qualsevol pantalla",
     "keyboard_global_desc": "Si ho actives, les tecles de fletxes, W A S D, Q E i les altres mouen Zowi també fora del comandament. Si no, només al comandament.",
+    "gamepad_global": "Controlar amb un comandament de joc des de qualsevol pantalla",
+    "gamepad_global_desc": "Si l'actives, un comandament de joc connectat a l'ordinador mou Zowi també fora de la pantalla Comandament. Si no, només al Comandament.",
     "quit": "Sortir",
     "quit_desc": "Tanca l'aplicació.",
     "quit_confirm": "Vols sortir de l'aplicació?",
@@ -163,6 +165,8 @@
     "unknown_name": "Desconegut",
     "factory_reset_tooltip": "Zowi restablit de fàbrica",
     "keyboard_control_tooltip": "Teclat activat: mou Zowi des de qualsevol pantalla",
+    "gamepad_tooltip": "Comandament de joc connectat",
+    "gamepad_tooltip_global": "Comandament de joc connectat: mou Zowi des de qualsevol pantalla",
     "startup_connect_tooltip": "Es connecta sola amb Zowi en començar",
     "face_click_disconnect": "Prem per desconnectar el Zowi",
     "face_click_connect": "Prem per connectar el Zowi",
@@ -345,7 +349,9 @@
     "quiz_block_on": "Si falles un qüestionari, hauràs d'esperar una estona per repetir-lo.",
     "quiz_block_off": "Els qüestionaris ja no es bloquegen: pots repetir-los quan vulgues.",
     "admin_shortcuts_off_system": "Les dreceres estan desactivades en este ordinador: ho decideix la configuració del sistema.",
-    "admin_shortcuts_off_default": "Les dreceres estan desactivades en este ordinador (valor de fàbrica)."
+    "admin_shortcuts_off_default": "Les dreceres estan desactivades en este ordinador (valor de fàbrica).",
+    "gamepad_connected": "Comandament de joc connectat.",
+    "gamepad_disconnected": "Comandament de joc desconnectat."
   },
   "AchievementsScreen.qml": {
     "title": "Assoliments",

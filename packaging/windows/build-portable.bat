@@ -64,6 +64,8 @@ copy src\gui\Release\%APP_NAME%.exe %DIST_DIR%\ >nul
 if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
 copy src\cli\Release\zowi_cli.exe %DIST_DIR%\ >nul
 if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
+rem Game controller support (SDL2): CMake copies SDL2.dll next to the exe.
+if exist src\gui\Release\SDL2.dll copy src\gui\Release\SDL2.dll %DIST_DIR%\ >nul
 
 echo.
 echo === Step 5: Create portable zip in %DIST_OUT% ===

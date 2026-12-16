@@ -103,6 +103,7 @@ QString openLogFile()
 #include "controllers/RobotController.h"
 #include "controllers/ConfigController.h"
 #include "controllers/SingleInstanceController.h"
+#include "controllers/GamepadController.h"
 #include "controllers/ThemeController.h"
 #include "controllers/UpdateRulesController.h"
 #include "controllers/CalibrationSessionController.h"
@@ -198,6 +199,8 @@ int main(int argc, char *argv[])
     ThemeController theme(config);
     UpdateRulesController updateRules;
     ThemeSwitcher themes(&theme);
+    // Real game controller (SDL2): off with `gamepad_enabled` false or in a build without SDL2.
+    GamepadController gamepad(zowi::ConfigStore::parseBool(config.get("gamepad_enabled").toStdString(), true));
     CalibrationSessionController calibration;
     CommandsController commands;
     ProjectsController projects(&translator, &session);
@@ -292,6 +295,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("Robot", &robot);
     engine.rootContext()->setContextProperty("Config", &config);
     engine.rootContext()->setContextProperty("SingleInstance", &singleInstance);
+    engine.rootContext()->setContextProperty("Gamepad", &gamepad);
     engine.rootContext()->setContextProperty("Theme", &theme);
     theme.applyTheme(session.getString("theme", ThemeController::kDefaultTheme));
     engine.rootContext()->setContextProperty("Themes", &themes);

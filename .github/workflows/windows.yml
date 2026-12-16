@@ -106,6 +106,8 @@ jobs:
         run: |
           Copy-Item build-win\src\gui\Release\ZowiDesktop.exe build-windows\stage\
           Copy-Item build-win\src\cli\Release\zowi_cli.exe build-windows\stage\ -ErrorAction SilentlyContinue
+          # Game controller support (SDL2, fetched by CMake; copied next to the exe at build time).
+          Copy-Item build-win\src\gui\Release\SDL2.dll build-windows\stage\ -ErrorAction SilentlyContinue
 
       - name: Create portable zip
         if: ${{ inputs.build_zip != false }}

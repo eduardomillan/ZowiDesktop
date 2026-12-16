@@ -82,6 +82,7 @@ add_executable(ZowiDesktop WIN32
     controllers/AchievementsController.cpp
     controllers/OnlineRankingClient.cpp
     controllers/SingleInstanceController.cpp
+    controllers/GamepadController.cpp
     ${GUI_RESOURCES}
 )
 
@@ -123,6 +124,19 @@ endif()
 if(WIN32)
     target_link_libraries(ZowiDesktop PRIVATE Zowi::bt_native)
     target_compile_definitions(ZowiDesktop PRIVATE ZOWI_HAVE_NATIVE_BT=1)
+endif()
+
+# Game controller (SDL2, optional: see the top-level CMakeLists.txt). Without it,
+# GamepadController builds as a stub that never sees a controller.
+if(ZOWI_HAVE_SDL2)
+    target_link_libraries(ZowiDesktop PRIVATE SDL2::SDL2)
+    target_compile_definitions(ZowiDesktop PRIVATE ZOWI_HAVE_SDL2=1)
+    if(WIN32)
+        # SDL2.dll next to ZowiDesktop.exe (windeployqt only collects Qt).
+        add_custom_command(TARGET ZowiDesktop POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    $<TARGET_FILE:SDL2::SDL2> $<TARGET_FILE_DIR:ZowiDesktop>)
+    endif()
 endif()
 
 add_executable(zowi_screen_preview

@@ -294,7 +294,7 @@ src/
 
 - [x] Keyboard control of the robot in the Gamepad screen, with the same keys as the CLI `control` command; the key map is shared (`src/core`), which also fixes the Windows CLI missing the action letters
 
-- [x] Keyboard control from any screen — Settings option (`keyboard_global_control`) that makes the Gamepad keys work on Home, Settings, Sounds, Mouths and Gestures too; each key shows an orange-on-white notice and its button big in the middle of the window (`keyboard_effect_size`, `keyboard_effect_opacity`); 🎮 icon in the status bar while it is on; `Z` for jitter
+- [x] Keyboard control from any screen — Settings option (`keyboard_global_control`) that makes the Gamepad keys work on Home, Settings, Sounds, Mouths and Gestures too; each key shows an orange-on-white notice and its button big in the middle of the window (`keyboard_effect_size`, `keyboard_effect_opacity`); ⌨️ icon in the status bar while it is on (it was 🎮 until TN26 gave that one to the game controller); `Z` for jitter
 
 - [x] Administrator switches for the quizzes and achievements — `zowi_cli projects unblock [id|all]`, `zowi_cli projects quiz-wait`, `zowi_cli achievements layer|locking` (saved in the session; priority system > environment > user > session > compiled) and the run-time shortcut `Ctrl+Shift+Q` for the quiz waiting time (`projects_quiz_wait`)
 
@@ -313,9 +313,9 @@ Planned:
 
 - [ ] Test the M13 CLI diagnostics on Windows: `config sources`, `logs` and `doctor` (TN17; the Windows probes of `doctor` are not compiled yet)
 
-- [ ] Settings option for the controller, and a real game controller that drives the robot from any screen too (what is left after the keyboard part of M13)
+- [x] Game controller support in the Gamepad screen: drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons, read with SDL2 (TN26; see [GAMEPAD_HOWTO.md](GAMEPAD_HOWTO.md)); not tried with a real controller yet
 
-- [ ] Game controller support in the Gamepad screen: drive the robot with a real gamepad (USB or Bluetooth), same actions and rules as the on-screen buttons; study in `.local/GAMEPAD_HOWTO.md` (SDL2 recommended)
+- [x] Settings option for the controller ("Control with a game controller from any screen", `gamepad_global_control`), separate from the keyboard one, so the controller drives the robot from other screens too (TN26); a 🎮 chip in the status bar while a controller is plugged in
 
 Done in this milestone so far:
 

@@ -85,8 +85,9 @@ detail panel as anywhere else on the bar. The old 🔗 / broken-chain chip and t
 In this order, each shown only when it has data:
 
 0. **Factory reset** — small round chip with 🤖 (tooltip `factory_reset_tooltip`), right after the Connect/Disconnect button. Shown after Settings > Reset Zowi (session key `activeZowiReset`) or while the connected robot is named `$`; cleared when the robot starts again (name `#`) or is renamed, and by forgetting Zowi.
-0. **Connect at start-up** — small round chip with 🔌 (tooltip `startup_connect_tooltip`), after the keyboard-control chip. Shown while `Robot.startupConnect` is on (Settings option); hidden when off.
-0. **Keyboard control** — small round chip with 🎮 (tooltip `keyboard_control_tooltip`), right after the factory-reset chip. Shown while the Settings option "Control with the keyboard from any screen" is on (session key `keyboardGlobalControl`, default `keyboard_global_control`).
+0. **Connect at start-up** — small round chip with 🔌 (tooltip `startup_connect_tooltip`), after the keyboard-control and game-controller chips. Shown while `Robot.startupConnect` is on (Settings option); hidden when off.
+0. **Keyboard control** — small round chip with ⌨️ (tooltip `keyboard_control_tooltip`), right after the factory-reset chip. Shown while the Settings option "Control with the keyboard from any screen" is on (session key `keyboardGlobalControl`, default `keyboard_global_control`).
+0. **Game controller** — small round chip with 🎮, right after the keyboard chip (or in its place when the keyboard one is not shown). Shown while a game controller is plugged in (`Gamepad.connected`, TN26; never without SDL2 or with `gamepad_enabled` off). Tooltip `gamepad_tooltip` ("Game controller connected") or, while the Settings option "Control with a game controller from any screen" is on (session key `gamepadGlobalControl`, default `gamepad_global_control`), `gamepad_tooltip_global` ("… move Zowi from any screen"); the controller's name goes on a second line. See [GAMEPAD_HOWTO.md](GAMEPAD_HOWTO.md).
 1. **Battery** — filled chip: green, or red when low. Icon drawn in code (no
    original bitmap exists) plus the percentage, in white.
 2. **Transport** — `BT`: yellow text on blue. `USB`: brown text on yellow.

@@ -112,6 +112,8 @@
     "reset_info_ok": "Capito",
     "keyboard_global": "Comanda con la tastiera da qualsiasi schermata",
     "keyboard_global_desc": "Se lo accendi, le frecce, W A S D, Q E e gli altri tasti muovono Zowi anche fuori dal Gamepad. Se no, solo nel Gamepad.",
+    "gamepad_global": "Comanda con un controller da qualsiasi schermata",
+    "gamepad_global_desc": "Se lo accendi, un controller collegato al computer muove Zowi anche fuori dal Gamepad. Se no, solo nel Gamepad.",
     "quit": "Esci",
     "quit_desc": "Chiudi l'app.",
     "quit_confirm": "Vuoi uscire dall'app?",
@@ -163,6 +165,8 @@
     "unknown_name": "Sconosciuto",
     "factory_reset_tooltip": "Zowi è tornato com'era in fabbrica",
     "keyboard_control_tooltip": "Tastiera attiva: muovi Zowi da qualsiasi schermata",
+    "gamepad_tooltip": "Controller collegato",
+    "gamepad_tooltip_global": "Controller collegato: muovi Zowi da qualsiasi schermata",
     "startup_connect_tooltip": "Si collega da solo a Zowi all'avvio",
     "face_click_disconnect": "Premi per scollegare Zowi",
     "face_click_connect": "Premi per collegare Zowi",
@@ -345,7 +349,9 @@
     "quiz_block_on": "Se sbagli un quiz, dovrai aspettare un po' prima di riprovare.",
     "quiz_block_off": "I quiz non si bloccano più: puoi riprovare quando vuoi.",
     "admin_shortcuts_off_system": "Le scorciatoie sono spente su questo computer: lo decidono le impostazioni del sistema.",
-    "admin_shortcuts_off_default": "Le scorciatoie sono spente su questo computer (impostazione di fabbrica)."
+    "admin_shortcuts_off_default": "Le scorciatoie sono spente su questo computer (impostazione di fabbrica).",
+    "gamepad_connected": "Controller collegato.",
+    "gamepad_disconnected": "Controller scollegato."
   },
   "AchievementsScreen.qml": {
     "title": "Traguardi",

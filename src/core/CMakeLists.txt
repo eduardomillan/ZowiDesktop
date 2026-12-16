@@ -30,6 +30,7 @@ add_library(zowi_core STATIC
     src/usb_probe.cpp
     src/firmware_restore.cpp
     src/key_map.cpp
+    src/gamepad_map.cpp
     src/projects_progress.cpp
 )
 

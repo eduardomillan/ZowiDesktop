@@ -22,6 +22,7 @@ StatusBarView {
         savedName = Session.loadActiveZowiName() || ""
         resetFlag = Session.getString("activeZowiReset") !== ""
         keyboardControl = Session.getString("keyboardGlobalControl", Config.get("keyboard_global_control")) === "true"
+        gamepadGlobal = Session.getString("gamepadGlobalControl", Config.get("gamepad_global_control")) === "true"
         savedAddress = Session.loadActiveZowiDeviceAddress() || ""
         savedTransport = Session.loadActiveZowiTransport() || ""
         rankingPlayer = (Ranking.enabled && Config.get("status_bar_show_player") !== "false")
@@ -42,6 +43,10 @@ StatusBarView {
                 Session.saveString("activeZowiReset", "")
         }
     }
+
+    // Game controller plugged in (🎮 chip next to the keyboard one).
+    gamepadConnected: typeof Gamepad !== "undefined" && Gamepad.connected
+    gamepadName: typeof Gamepad !== "undefined" ? Gamepad.name : ""
 
     connected: Robot.connected
     connecting: Robot.connecting

@@ -83,22 +83,25 @@ ScreenTemplate {
         speedName = name
     }
 
-    // ── Keyboard control ────────────────────────────────────────────────────
+    // ── Keyboard and game controller ────────────────────────────────────────
+    // A real game controller sends the same tokens through main.qml (pressToken).
     // Same keys as the CLI `control` command (the map lives in the core:
     // Commands.keyToken). Arrows / W A S D walk and moonwalk, Q E turn, + - change
     // the speed, the action letters and 1 2 3 do the rest. Hold a key to repeat,
     // like holding a button. Same rules as the buttons: no robot → notice; locked
     // movements stay locked (each family uses the achievement of its button).
     focus: true
-    property int heldKey: -1
-    property string heldToken: ""      // token of the held key (lights its button)
+    // What is held now: "key:<code>" for a key, "pad:<token>" for a game controller
+    // button (main.qml forwards those, see pressToken). One at a time, like the buttons.
+    property string heldId: ""
+    property string heldToken: ""      // token of the held key or button (lights its button)
     property bool speedFlash: false     // brief highlight of the speed button
 
     // A key released while the screen lost focus (or was closed) would leave the
     // robot walking: stop as soon as the focus goes.
     function releaseHeldKey() {
-        if (heldKey === -1) return
-        heldKey = -1
+        if (heldId === "") return
+        heldId = ""
         heldToken = ""
         stopHold()
     }
@@ -126,12 +129,10 @@ ScreenTemplate {
     }
     Timer { id: speedFlashTimer; interval: 250; onTriggered: pad.speedFlash = false }
 
-    Keys.onPressed: function(event) {
-        if (event.isAutoRepeat) { event.accepted = true; return }
-        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
-        var token = tokenForKeyEvent(event)
-        if (token === "") return
-        event.accepted = true
+    // A token from the keyboard or a game controller (`id` says which key or button,
+    // so only that one releases it). Same rules as the buttons: no robot → notice;
+    // locked movements stay locked; the speed tokens step the speed.
+    function pressToken(token, id) {
         if (!Robot.connected) { noRobotNotice.show(tr("connect_robot_first")); return }
         if (token === "speed_up" || token === "speed_down") {
             changeSpeed(token === "speed_up")
@@ -139,27 +140,38 @@ ScreenTemplate {
             if (keyEffectOn) keyEffect.play(keyActions.speedIcon(currentSpeed))
             return
         }
-        if (heldKey !== -1) return          // one key at a time, like the buttons
+        if (heldId !== "") return           // one at a time, like the buttons
         var action = keyActionFor(token)
         if (!action) return
         if (action.ach && Achievements.locking && Achievements.unlockedIds.indexOf(action.ach) < 0) {
             Achievements.showLockedHint(action.ach)
             return
         }
-        heldKey = event.key
+        heldId = id
         heldToken = token
         keyNotice.show(action.name, Theme.bgKeyNotice, Theme.textKeyNotice)
         if (keyEffectOn && action.icon) keyEffect.play(action.icon)
         startHold(action.cmd, action.name)
     }
+    function releaseId(id) {
+        if (id === "" || id !== heldId) return false
+        heldId = ""
+        heldToken = ""
+        stopHold()
+        return true
+    }
+
+    Keys.onPressed: function(event) {
+        if (event.isAutoRepeat) { event.accepted = true; return }
+        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
+        var token = tokenForKeyEvent(event)
+        if (token === "") return
+        event.accepted = true
+        pressToken(token, "key:" + event.key)
+    }
     Keys.onReleased: function(event) {
         if (event.isAutoRepeat) { event.accepted = true; return }
-        if (event.key === heldKey) {
-            heldKey = -1
-            heldToken = ""
-            stopHold()
-            event.accepted = true
-        }
+        if (releaseId("key:" + event.key)) event.accepted = true
     }
 
     Rectangle {

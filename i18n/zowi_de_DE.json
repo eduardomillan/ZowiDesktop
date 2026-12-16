@@ -112,6 +112,8 @@
     "reset_info_ok": "Verstanden",
     "keyboard_global": "Mit der Tastatur auf jedem Bildschirm steuern",
     "keyboard_global_desc": "Wenn du das einschaltest, bewegen die Pfeiltasten, W A S D, Q E und die anderen Tasten Zowi auch außerhalb vom Gamepad. Sonst nur im Gamepad.",
+    "gamepad_global": "Mit einem Controller auf jedem Bildschirm steuern",
+    "gamepad_global_desc": "Wenn du das einschaltest, bewegt ein Controller am Computer Zowi auch außerhalb vom Gamepad. Sonst nur im Gamepad.",
     "quit": "Beenden",
     "quit_desc": "Die App schließen.",
     "quit_confirm": "Möchtest du die App beenden?",
@@ -163,6 +165,8 @@
     "unknown_name": "Unbekannt",
     "factory_reset_tooltip": "Zowi wurde auf Werkszustand zurückgesetzt",
     "keyboard_control_tooltip": "Tastatur an: Steuere Zowi auf jedem Bildschirm",
+    "gamepad_tooltip": "Controller verbunden",
+    "gamepad_tooltip_global": "Controller verbunden: Steuere Zowi auf jedem Bildschirm",
     "startup_connect_tooltip": "Verbindet sich beim Start von selbst mit Zowi",
     "face_click_disconnect": "Drücken, um Zowi zu trennen",
     "face_click_connect": "Drücken, um Zowi zu verbinden",
@@ -345,7 +349,9 @@
     "quiz_block_on": "Wenn du ein Quiz nicht schaffst, musst du eine Weile warten, bevor du es noch einmal versuchst.",
     "quiz_block_off": "Die Quizze sperren nicht mehr: Du kannst es jederzeit noch einmal versuchen.",
     "admin_shortcuts_off_system": "Die Abkürzungen sind auf diesem Computer aus: Das entscheiden die Systemeinstellungen.",
-    "admin_shortcuts_off_default": "Die Abkürzungen sind auf diesem Computer aus (Werkseinstellung)."
+    "admin_shortcuts_off_default": "Die Abkürzungen sind auf diesem Computer aus (Werkseinstellung).",
+    "gamepad_connected": "Controller verbunden.",
+    "gamepad_disconnected": "Controller getrennt."
   },
   "AchievementsScreen.qml": {
     "title": "Erfolge",

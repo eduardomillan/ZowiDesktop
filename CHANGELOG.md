@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   others, so the app now speaks nine languages, the same as the Zowi app for Android. If your computer is set to one
   of them, the app starts in it. The project lessons and quizzes are translated too, but their "Learn more" guide
   opens in English. The new texts have not been reviewed by native speakers yet.
+- **Drive Zowi with a game controller.** Plug a game controller (USB or Bluetooth) into the computer and use it on
+  the Gamepad screen: the arrows or the left stick walk and turn, the shoulder buttons moonwalk, A jumps, B goes up
+  and down, X bends, Y swings and the triggers change the speed. Hold a button to keep moving. A new Settings option,
+  "Control with a game controller from any screen", lets it work outside the Gamepad too. A short notice says when a
+  controller is plugged in or unplugged, and a controller icon in the top bar shows that one is ready.
 - **The app says when the administration shortcuts are off.** If someone tries the shortcut keys or the quick clicks
   on the robot's address while the computer does not allow them, a short notice says so, and whether the system
   settings decide it or it is the factory setting. The panel that opens when you click the top bar ends with a small
@@ -19,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   start-up. It only appears when something is switched off.
 
 ### Changed
+- **The keyboard icon is now a keyboard.** The top bar icon that shows the keyboard drives Zowi from any screen is
+  now a keyboard instead of a game controller, which now means that a real controller is plugged in.
 - **The app picks your player number.** When you create a new player in the ranking, you no longer type the number:
   the app gives you a random one. Press the dice button for another one, up to five times in the same session.
 

@@ -102,6 +102,8 @@
     "reset_info_ok": "Entendido",
     "keyboard_global": "Controlar con el teclado desde cualquier pantalla",
     "keyboard_global_desc": "Si lo activas, las teclas de flechas, W A S D, Q E y las demás mueven a Zowi también fuera del mando. Si no, solo en el mando.",
+    "gamepad_global": "Controlar con un mando desde cualquier pantalla",
+    "gamepad_global_desc": "Si lo activas, un mando conectado al ordenador mueve a Zowi también fuera del Gamepad. Si no, solo en el Gamepad.",
     "quit": "Salir",
     "quit_desc": "Cierra la aplicación.",
     "quit_confirm": "¿Quieres salir de la aplicación?",
@@ -153,6 +155,8 @@
     "unknown_name": "Desconocido",
     "factory_reset_tooltip": "Zowi restablecido de fábrica",
     "keyboard_control_tooltip": "Teclado activado: mueve a Zowi desde cualquier pantalla",
+    "gamepad_tooltip": "Mando conectado",
+    "gamepad_tooltip_global": "Mando conectado: mueve a Zowi desde cualquier pantalla",
     "startup_connect_tooltip": "Se conecta sola con Zowi al empezar",
     "face_click_disconnect": "Pulsa para desconectar a Zowi",
     "face_click_connect": "Pulsa para conectar a Zowi",
@@ -335,7 +339,9 @@
     "quiz_block_on": "Si fallas un cuestionario, tendrás que esperar un rato para repetirlo.",
     "quiz_block_off": "Los cuestionarios ya no se bloquean: puedes repetirlos cuando quieras.",
     "admin_shortcuts_off_system": "Los atajos están desactivados en este equipo: lo decide la configuración del sistema.",
-    "admin_shortcuts_off_default": "Los atajos están desactivados en este equipo (valor de fábrica)."
+    "admin_shortcuts_off_default": "Los atajos están desactivados en este equipo (valor de fábrica).",
+    "gamepad_connected": "Mando conectado.",
+    "gamepad_disconnected": "Mando desconectado."
   },
   "AchievementsScreen.qml": {
     "title": "Logros",
