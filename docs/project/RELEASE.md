@@ -261,7 +261,9 @@ The script:
 5. Confirms interactively, then creates the annotated tag `v<version>` and
    pushes it. The tag message is `Release <version>` followed by the same
    changelog notes as the GitHub Release (before 0.14.1 it was only the
-   first line).
+   first line). The tag is created with `--cleanup=whitespace`, because git's
+   default cleanup drops every line starting with `#` and the `### Added`
+   headings would be lost.
 6. Creates the GitHub Release (`gh release create`) with the notes and the
    artifacts attached; with `--prerelease`, adds the `--prerelease` flag so
    GitHub does not mark it as *latest*.
