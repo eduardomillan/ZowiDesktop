@@ -1,59 +1,138 @@
 # Zowi Desktop
 
-**Zowi Desktop** is a cross-platform application to control and program your Zowi robot from a computer.
+**English** · [Español](README.es.md) · [Valencià](README.ca.md)
 
-Zowi is an open-source quadruped robot designed for education. It walks, dances, reacts to its environment, and helps children and beginners learn the basics of robotics and programming in a fun and hands-on way.
+**Zowi Desktop** lets you play with, control and program your **Zowi** robot from a computer, on Linux or
+Windows, without a phone or a tablet.
 
-This desktop app lets you connect to Zowi via Bluetooth or USB, control its movements, drive it with a game-pad style control, flash new firmware, and rename it — all without needing an Android device or a mobile phone.
+Zowi is a small open-source robot made for education. It walks, dances, makes faces with its LED mouth and
+reacts to the world around it. With Zowi Desktop, children (and curious grown-ups) learn the basics of
+robotics and programming by playing.
 
-Whether you already own a Zowi or you are just curious about robotics, Zowi Desktop is your companion to explore, play, and learn.
-
-![Splash screen](https://eduardomillan.github.io/ZowiDesktop/screenshots/splash_screen.png)
-
-![Welcome screen](https://eduardomillan.github.io/ZowiDesktop/screenshots/welcome_screen.png)
+<p align="center">
+  <img src="docs/images/screenshots/splash.png" alt="Start screen with the language flags" width="45%">
+  <img src="docs/images/screenshots/welcome.png" alt="Welcome screen" width="45%">
+</p>
 
 ---
 
-## Features
+## How it works
 
-- **Bluetooth & USB connection** — pair and connect over Bluetooth (BlueZ SPP) or plug in over USB serial, without needing root.
-- **Wizard onboarding** — scan for nearby Zowis, pick one, and rename it from the first-run wizard.
-- **Movement control** — a full movement pad to walk, dance and turn; battery and firmware status shown live.
-- **Timeline editor** — build multi-step routines ("1, 2, 3 ¡Acción!") by chaining movements, gestures and mouth expressions with configurable repetitions, speed, and direction. Play back your sequences on the robot with live visual feedback (animated highlight, auto-scroll).
-- **Mouth & gesture picker** — open dedicated screens from the gamepad to pick any LED-matrix mouth expression or body gesture (responsive grid, sends `L`/`H` commands) with just a tap.
-- **Servo calibration** — fine-tune the servo trims from the GUI (interactive 4-step wizard) or the CLI (wizard or direct mode) to keep Zowi standing straight.
-- **Firmware flashing** — restore the factory firmware or install alternative firmwares (e.g. Alarm, Adivinawi) over Bluetooth or USB.
-- **Games and ranking** — play Memory (Zowi says), Draw the mouths and Timeline; each adds your best score to a single local ranking of `Player-NNN` players, reachable from the home screen. An optional, opt-in world ranking is available.
-- **Discover projects** — guided lessons about the robot (gravity, eyes, feet, mouth, choreography…) with a quiz, and projects that reprogram the robot.
-- **Achievements** — 28 collectible achievements (movements, animations, games, the robot) earned by playing, passing project quizzes and using the app; some unlock gamepad movements and the Mouths Editor. An administrator can switch the layer off or stop it from locking content.
-- **Low battery warnings** — the status bar flags a low battery and the app asks before installing firmware when the charge is low (threshold configurable).
-- **Internationalized** — available in Spanish (`es_ES`), Catalan (`ca_ES`), English (`en_US`), French (`fr_FR`), Bulgarian (`bg_BG`), German (`de_DE`), Italian (`it_IT`), Portuguese (`pt_PT`) and Russian (`ru_RU`); change the language any time from Settings.
-- **Command-line companion** — the included `zowi_cli` tool exposes the same core over a scriptable interface for automation and debugging.
+1. **Install the app** on your computer (see [Installation](#installation)).
+2. **Turn Zowi on and connect it**, over Bluetooth or with a USB cable. The first time, a short wizard finds
+   your robot and lets you give it a name. After that, the app finds it by itself.
+3. **Play and learn.** Drive Zowi, build choreographies, play games and discover projects that teach how the
+   robot works.
+4. **Collect achievements and points.** Every game adds to your score in the ranking, and trying new things
+   unlocks achievements, new moves and new tools.
 
-![Home screen](https://eduardomillan.github.io/ZowiDesktop/screenshots/home_screen.png)
+<p align="center">
+  <img src="docs/images/screenshots/wizard.png" alt="Wizard: turn Zowi on" width="32%">
+  <img src="docs/images/screenshots/scan.png" alt="Wizard: choose your Zowi" width="32%">
+  <img src="docs/images/screenshots/wizard_name.png" alt="Wizard: give your Zowi a name" width="32%">
+</p>
 
-![Scan screen](https://eduardomillan.github.io/ZowiDesktop/screenshots/scan_screen.png)
+The bar at the top always shows how Zowi is doing: connected or not, battery, Bluetooth or USB, its program,
+and the player who is collecting points.
 
-![Wizard](https://eduardomillan.github.io/ZowiDesktop/screenshots/wizard_screen.png)
+📖 The full **[user guide](https://eduardomillan.github.io/ZowiDesktop/)** explains every screen, in the nine
+languages of the app.
+
+<p align="center">
+  <img src="docs/images/screenshots/home_games.png" alt="Home screen with the games" width="720">
+</p>
+
+---
+
+## What you can do
+
+### Drive Zowi
+
+The **Gamepad** walks, turns, jumps and dances, and shows gestures, mouths and sounds. You can use the mouse,
+the **keyboard** (arrows or `W A S D`) or a real **game controller** (USB or Bluetooth).
+
+<p align="center">
+  <img src="docs/images/screenshots/gamepad.png" alt="Gamepad screen" width="720">
+</p>
+
+### Create choreographies
+
+The **Timeline** chains movements, gestures and mouths into a sequence. Choose how many times each step
+repeats, press Play and watch Zowi come to life.
+
+<p align="center">
+  <img src="docs/images/screenshots/timeline.png" alt="Timeline with five steps" width="720">
+</p>
+
+### Play games
+
+**Memory** (repeat the moves Zowi makes) and **Draw the mouths** (copy the mouth Zowi shows before time runs
+out). Your best scores go to a local ranking, with an optional world ranking.
+
+<p align="center">
+  <img src="docs/images/screenshots/memory.png" alt="Memory game" width="45%">
+  <img src="docs/images/screenshots/ranking.png" alt="Ranking window" width="45%">
+</p>
+
+### Discover projects
+
+Guided lessons about Zowi (its feet, eyes, mouth, shape, gravity, choreographies…), each with a short quiz,
+and projects that install a new program on the robot, like an alarm or a guessing game.
+
+<p align="center">
+  <img src="docs/images/screenshots/home_projects.png" alt="Projects tab" width="720">
+</p>
+
+### Collect achievements
+
+28 achievements to earn by playing, passing quizzes and looking after your robot. Some of them unlock new
+Gamepad moves and gestures, and the Mouths Editor. A teacher can switch them off, or keep them without locking
+anything.
+
+<p align="center">
+  <img src="docs/images/screenshots/achievements.png" alt="Achievements screen" width="720">
+</p>
+
+### Look after your robot
+
+From **Settings** you can rename Zowi, calibrate its legs, restore its original program, change the language
+and check for app updates.
+
+<p align="center">
+  <img src="docs/images/screenshots/settings.png" alt="Settings screen" width="720">
+</p>
+
+### And also
+
+- **9 languages:** Spanish, Catalan, English, French, Bulgarian, German, Italian, Portuguese and Russian.
+- **Low battery warnings:** the top bar shows when the battery is low, and the app asks before installing a
+  program on a low charge.
+- **For schools:** an administrator can set up each installation (ranking, achievements, Internet access…)
+  without touching the app. See [CONFIG_HOWTO.md](docs/project/CONFIG_HOWTO.md).
+- **Command-line companion:** `zowi_cli` does the same from a terminal, for scripts and troubleshooting.
 
 ---
 
 ## Installation
 
-See [INSTALL.md](INSTALL.md) for all supported installation options (AppImage, Debian packages, apt repository, and Windows installer/portable).
+See [INSTALL.md](INSTALL.md) for every option: AppImage, Debian packages, the apt repository, and the Windows
+installer or portable zip.
 
 ## Building from source
 
 Cross-platform build with Qt (C++ core + QML GUI):
 
-- **Linux / macOS**: `./build.sh` (GUI + CLI), or `./build.sh --cli` for the CLI only.
+- **Linux**: `./build.sh` (GUI + CLI), or `./build.sh --cli` for the CLI only.
 - **Windows**: open an **x64 Native Tools Command Prompt for VS 2022** and run `build.bat`.
 
-Full build details live in [docs/project/BUILD.md](docs/project/BUILD.md).
+Full build details, including the optional game controller library, live in
+[docs/project/BUILD.md](docs/project/BUILD.md).
 
 ## Releases
 
-Releases are manual. See [docs/project/RELEASE.md](docs/project/RELEASE.md) for the end-to-end guide on building the Linux (AppImage + Debian) and Windows (portable + installer) artifacts, publishing the GitHub Release, and updating the signed apt repository.
+Releases are manual. See [docs/project/RELEASE.md](docs/project/RELEASE.md) for the end-to-end guide on
+building the Linux (AppImage + Debian) and Windows (portable + installer) artifacts and publishing the GitHub
+Release.
 
 ## Testing
 
@@ -62,7 +141,8 @@ Releases are manual. See [docs/project/RELEASE.md](docs/project/RELEASE.md) for 
 ./run-tests.sh --verbose  # also print the black-box CLI detail
 ```
 
-Hardware-dependent tests (real robot over Bluetooth/USB) are opt-in; see [src/cli/tests/README.md](src/cli/tests/README.md).
+Hardware-dependent tests (real robot over Bluetooth/USB) are opt-in; see
+[src/cli/tests/README.md](src/cli/tests/README.md).
 
 ## Command-line tool
 
