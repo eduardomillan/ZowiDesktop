@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   screen now opens it in German, Italian, Portuguese and Russian too, where it used to show an error page.
 - **The project page on GitHub is new, and also in Spanish and Valencian,** with a short "how it works" and new
   pictures of the app.
+- **The user guide has a side menu.** Every part of the guide is listed on the left and the part you are reading is
+  highlighted; on a phone or a small window the menu opens with a button. Each part ends with a "Back to top" link.
 
 ### Fixed
 - **On Windows, the window no longer freezes again and again when Zowi is switched off while connected over

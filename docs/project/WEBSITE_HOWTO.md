@@ -21,6 +21,7 @@ branch, not in `main`, and GitHub Pages serves that branch's `docs/` folder at
 | `docs/index.html` | Landing page: the nine languages; it jumps to the browser's language when it is one of them. Generated. |
 | `docs/<lang>/index.html` | The guide in each language (`es ca en fr bg de it pt ru`). Generated: **do not edit by hand**. |
 | `docs/assets/site.css` | Shared style (the app's greens). Edited by hand. |
+| `docs/assets/site.js` | The side menu: marks the section being read, opens its subsections and works as a drawer on small screens. Edited by hand. |
 | `docs/screenshots/` | The pictures of the guide. The old `*_screen.png` files stay because older READMEs link them. |
 | `site-src/build.py` | The generator. |
 | `site-src/pages/<lang>.html` | The text of the guide in each language: the only files to edit for content. |
@@ -29,8 +30,13 @@ branch, not in `main`, and GitHub Pages serves that branch's `docs/` folder at
 ## How the pages are made
 
 Each `site-src/pages/<lang>.html` holds only the body of the page. `build.py` wraps it with the shared header
-(language menu), the table of contents (built from the `<h2 id="…">` headings) and the footer, and writes
-`docs/<lang>/index.html`.
+(language menu), the side menu and the footer, and writes `docs/<lang>/index.html`:
+
+- **Side menu.** Every `<h2 id="…">` starts a section and an entry of the menu; its `<h3>` headings get an id
+  (`<section>-1`, `<section>-2`…) and appear under it. While reading, the menu marks the current section and
+  opens its subsections; on screens narrower than 900 px it hides behind a "☰ Contents" button. Without
+  JavaScript it still works, showing every entry.
+- **Back to top.** Each section ends with a "↑ Back to top" link, in the page's language.
 
 - **App texts, not copies.** `{{Context:key}}` is replaced by the app's own translation of that key
   (`i18n/zowi_<locale>.json` of `main`), so the guide names buttons and screens exactly as the app does, and
@@ -38,7 +44,8 @@ Each `site-src/pages/<lang>.html` holds only the body of the page. `build.py` wr
   (`{{WizardFoundScreen.qml:pair_button|1234}}` → "Pair with 1234"). A key missing in a language falls back to
   English and is reported; an unknown key stops the build.
 - **Metadata** goes in comments at the top of each page: `<!-- title: … -->`, `<!-- lead: … -->`,
-  `<!-- toc: … -->` (title of the contents box) and `<!-- footer: … -->`.
+  `<!-- toc: … -->` (title of the menu and of its button), `<!-- top: … -->` (the back-to-top link) and
+  `<!-- footer: … -->`.
 - Keep the same `id`s of the `<h2>` headings in every language: the internal links use them.
 
 ## Regenerate the website
@@ -82,6 +89,21 @@ git push origin gh-pages
 GitHub Pages publishes it in a minute or two. Regenerate it whenever the app's texts change (new translations,
 renamed buttons), so the guide keeps using the same words. Git allows `gh-pages` in only one working tree: if
 it already has one, use that folder.
+
+## Try it before publishing
+
+Serve the generated folder with a local web server, so it behaves like GitHub Pages (the landing page jumps to
+your language, folders open their `index.html`):
+
+```bash
+./scripts/update_website.sh --no-commit          # or: python3 site-src/build.py in the gh-pages tree
+python3 -m http.server 8000 -d ../ZowiDesktop-gh-pages/docs
+```
+
+Open <http://localhost:8000/> and check: the language menu, the side menu (it marks the section while you
+scroll; click an entry and it jumps there), the "↑ Back to top" link at the end of each section, and a narrow
+window (under 900 px, or the browser's mobile view with `Ctrl+Shift+M`), where the menu opens from the
+"☰ Contents" button. Stop the server with `Ctrl+C`; then commit and push.
 
 ## Change the text of the guide
 
