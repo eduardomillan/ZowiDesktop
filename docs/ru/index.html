@@ -8,18 +8,26 @@
 </head>
 <body>
 <header class="top">
+  <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false">☰ <span>Содержание</span></button>
   <a class="brand" href="../ru/">Zowi Desktop</a>
   <nav class="langs"><a href="../es/" lang="es">Español</a><a href="../ca/" lang="ca">Valencià</a><a href="../en/" lang="en">English</a><a href="../fr/" lang="fr">Français</a><a href="../bg/" lang="bg">Български</a><a href="../de/" lang="de">Deutsch</a><a href="../it/" lang="it">Italiano</a><a href="../pt/" lang="pt">Português</a><a href="../ru/" class="current" lang="ru">Русский</a></nav>
 </header>
-<main>
-<h1>Zowi Desktop — Руководство пользователя</h1>
+<div class="layout">
+<aside class="side" id="sidebar">
+<nav aria-label="Содержание">
+<p class="side-title">Содержание</p>
+<ol><li><a href="#install">Установка приложения</a></li><li><a href="#first-start">Первый запуск</a><ol><li><a href="#first-start-1">1. Выбери язык</a></li><li><a href="#first-start-2">2. Приветствие</a></li><li><a href="#first-start-3">3. Включи Zowi</a></li><li><a href="#first-start-4">4. Найди своего Zowi</a></li><li><a href="#first-start-5">5. Соедини его</a></li><li><a href="#first-start-6">6. Дай ему имя</a></li></ol></li><li><a href="#home">Главный экран</a><ol><li><a href="#home-1">Верхняя панель</a></li></ol></li><li><a href="#gamepad">Геймпад</a><ol><li><a href="#gamepad-1">С клавиатуры</a></li><li><a href="#gamepad-2">С игрового контроллера</a></li></ol></li><li><a href="#timeline">Хронология</a></li><li><a href="#games">Игры</a><ol><li><a href="#games-1">Память</a></li><li><a href="#games-2">Рисуй рот</a></li><li><a href="#games-3">Редактор ртов</a></li></ol></li><li><a href="#ranking">Рейтинг и игроки</a></li><li><a href="#projects">Проекты</a><ol><li><a href="#projects-1">Проекты, которые меняют программу Zowi</a></li></ol></li><li><a href="#achievements">Достижения</a></li><li><a href="#settings">Настройки</a></li><li><a href="#help">Если что-то не получается</a></li><li><a href="#teachers">Для учителей и администраторов</a></li></ol>
+</nav>
+</aside>
+<main id="content">
+<h1 id="top">Zowi Desktop — Руководство пользователя</h1>
 <p class="lead">С <strong>Zowi Desktop</strong> можно играть со своим роботом Zowi, управлять им и программировать его с компьютера на Linux или Windows. В этом руководстве шаг за шагом показана каждая часть приложения.</p>
-<nav class="toc"><strong>Содержание</strong><ol><li><a href="#install">Установка приложения</a></li><li><a href="#first-start">Первый запуск</a></li><li><a href="#home">Главный экран</a></li><li><a href="#gamepad">Геймпад</a></li><li><a href="#timeline">Хронология</a></li><li><a href="#games">Игры</a></li><li><a href="#ranking">Рейтинг и игроки</a></li><li><a href="#projects">Проекты</a></li><li><a href="#achievements">Достижения</a></li><li><a href="#settings">Настройки</a></li><li><a href="#help">Если что-то не получается</a></li><li><a href="#teachers">Для учителей и администраторов</a></li></ol></nav>
 <div class="row">
   <figure><img src="../screenshots/splash.png" alt=""><figcaption>Выбери язык</figcaption></figure>
   <figure><img src="../screenshots/welcome.png" alt=""><figcaption>Твой друг-робот</figcaption></figure>
 </div>
 
+<section aria-labelledby="install">
 <h2 id="install">Установка приложения</h2>
 <ul>
   <li><strong>LliureX и Ubuntu:</strong> проще всего установить из репозитория программ EduTicTac — тогда приложение обновляется само. В LliureX установи ещё <em>LliureX Robotics</em>, чтобы компьютер разрешил работать через USB-кабель.</li>
@@ -27,20 +35,22 @@
   <li><strong>Windows 10 или 11:</strong> скачай установщик (<code>setup-x64.exe</code>) или переносной <code>.zip</code>, которому не нужна установка.</li>
 </ul>
 <p>Все файлы есть на <a href="https://github.com/eduardomillan/ZowiDesktop/releases">странице загрузок</a>. Подробная инструкция — в <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/INSTALL.md">INSTALL.md</a> (на английском).</p>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="first-start">
 <h2 id="first-start">Первый запуск</h2>
-<h3>1. Выбери язык</h3>
+<h3 id="first-start-1">1. Выбери язык</h3>
 <p>Нажми на флаг, чтобы выбрать язык, а потом на <span class="ui">Дальше</span>. Позже его можно поменять в <a href="#settings">настройках</a>.</p>
-<h3>2. Приветствие</h3>
+<h3 id="first-start-2">2. Приветствие</h3>
 <p>Нажми <span class="ui">Начать</span>, чтобы настроить робота, или <span class="ui">Узнать больше</span>, чтобы открыть это руководство.</p>
-<h3>3. Включи Zowi</h3>
+<h3 id="first-start-3">3. Включи Zowi</h3>
 <p>Включи Zowi выключателем на спине и нажми <span class="ui">Он уже включён</span>. Если робота у тебя пока нет, нажми <span class="ui">У меня нет Zowi</span>: приложение можно посмотреть, но кнопки, которые двигают робота, работать не будут.</p>
 <p>Если у компьютера есть Bluetooth и Zowi ещё и подключён USB-кабелем, приложение спросит, что использовать.</p>
-<h3>4. Найди своего Zowi</h3>
+<h3 id="first-start-4">4. Найди своего Zowi</h3>
 <p>Приложение ищет роботов поблизости. Нажми на своего в списке. Если его нет, проверь, что он включён и стоит рядом с компьютером, и нажми <span class="ui">Искать снова</span>.</p>
-<h3>5. Соедини его</h3>
+<h3 id="first-start-5">5. Соедини его</h3>
 <p>Нажми <span class="ui">Связать с 1234</span>. Через Bluetooth код всегда <code>1234</code>. С USB-кабелем кода нет: просто подключи кабель к компьютеру и к Zowi.</p>
-<h3>6. Дай ему имя</h3>
+<h3 id="first-start-6">6. Дай ему имя</h3>
 <p>Напиши имя и нажми <span class="ui">Переименовать</span>. Только латинские буквы от A до Z (без русских букв, ударений и ñ), не больше 10. Без цифр, пробелов и знаков. Идея: начни с большой буквы и закончи на «wi»: Zowi, Rebecowi, Pablowi.</p>
 <div class="row">
   <figure><img src="../screenshots/wizard.png" alt=""><figcaption>Чтобы управлять Zowi, сначала включи его.</figcaption></figure>
@@ -48,13 +58,15 @@
   <figure><img src="../screenshots/wizard_name.png" alt=""><figcaption>Дай имя своему Zowi!</figcaption></figure>
 </div>
 <p>Готово! Теперь приложение помнит твоего Zowi. Повторять это нужно, только если ты нажмёшь <span class="ui">Забыть Zowi</span> в настройках.</p>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="home">
 <h2 id="home">Главный экран</h2>
 <p>На главном экране две вкладки: <span class="ui">Игры</span> и <span class="ui">Проекты</span>. Кнопка с шестерёнкой открывает <a href="#settings">настройки</a>, а кнопки в правом верхнем углу — <a href="#ranking">рейтинг</a> и твои <a href="#achievements">достижения</a>. Задержи мышь над кнопкой, чтобы узнать, что она делает.</p>
 <figure><img src="../screenshots/home_games.png" alt=""><figcaption>Игры</figcaption></figure>
 <p>Плитка с замком пока закрыта. Нажми на неё, чтобы узнать, как её открыть.</p>
 
-<h3>Верхняя панель</h3>
+<h3 id="home-1">Верхняя панель</h3>
 <p>Верхняя панель видна всегда и показывает, как дела у Zowi:</p>
 <table>
   <tr><th>Что ты видишь</th><th>Что это значит</th></tr>
@@ -68,7 +80,9 @@
   <tr><td>Значки компьютера или человека</td><td>Приложение использует настройки компьютера или твои собственные настройки (см. <a href="#teachers">Для учителей</a>).</td></tr>
 </table>
 <p>Нажми на панель, чтобы увидеть больше сведений о роботе.</p>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="gamepad">
 <h2 id="gamepad">Геймпад</h2>
 <p>Геймпад управляет Zowi. Держи кнопку нажатой, чтобы он продолжал двигаться; отпусти — и Zowi остановится.</p>
 <ul>
@@ -78,7 +92,7 @@
 </ul>
 <figure><img src="../screenshots/gamepad.png" alt=""><figcaption>Управляй своим роботом Zowi</figcaption></figure>
 
-<h3>С клавиатуры</h3>
+<h3 id="gamepad-1">С клавиатуры</h3>
 <table>
   <tr><th>Клавиши</th><th>Действие</th></tr>
   <tr><td><kbd>↑</kbd> <kbd>W</kbd> · <kbd>↓</kbd> <kbd>S</kbd></td><td>Идти вперёд · Идти назад</td></tr>
@@ -94,7 +108,7 @@
 </table>
 <p class="tip">Буквенные клавиши работают в латинской раскладке. Если ничего не происходит, переключи клавиатуру на английский язык.</p>
 
-<h3>С игрового контроллера</h3>
+<h3 id="gamepad-2">С игрового контроллера</h3>
 <p>Подключи контроллер по USB или Bluetooth. Сообщение подскажет, когда он будет готов.</p>
 <table>
   <tr><th>Контроллер</th><th>Действие</th></tr>
@@ -105,7 +119,9 @@
   <tr><td>RT · LT</td><td>Быстрее · медленнее</td></tr>
 </table>
 <p class="tip">Клавиатура и контроллер работают в разделе «Геймпад». Чтобы пользоваться ими и на других экранах, включи их параметры в <a href="#settings">настройках</a>.</p>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="timeline">
 <h2 id="timeline">Хронология</h2>
 <p>3, 2, 1... Мотор! Придумай свою хореографию из движений, анимаций и жестов и оживи своего Zowi.</p>
 <ol>
@@ -115,17 +131,21 @@
 </ol>
 <figure><img src="../screenshots/timeline.png" alt=""><figcaption>Придумай танец для Zowi</figcaption></figure>
 <p class="tip">Последовательности меньше чем из 5 элементов не считаются для рейтинга. Больше всего очков дают движения, потом жесты, потом рты, а за смесь разных видов дают бонус.</p>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="games">
 <h2 id="games">Игры</h2>
-<h3>Память</h3>
+<h3 id="games-1">Память</h3>
 <p>Нажми <span class="ui">Играть</span> и смотри на Zowi: он делает несколько движений подряд. Повтори их, нажимая цветные кнопки в том же порядке. С каждым раундом добавляется ещё одно движение.</p>
 <figure><img src="../screenshots/memory.png" alt=""><figcaption>Повтори последовательность</figcaption></figure>
-<h3>Рисуй рот</h3>
+<h3 id="games-2">Рисуй рот</h3>
 <p>Zowi показывает рот своими огоньками. Нарисуй такой же рот на сетке мышью (или пальцем на сенсорном экране), пока не кончилось время. Каждый правильный рот поднимает тебя на уровень выше.</p>
-<h3>Редактор ртов</h3>
+<h3 id="games-3">Редактор ртов</h3>
 <p>Нарисуй рот Zowi на сетке. Zowi сразу его показывает. Он открывается <a href="#achievements">достижением</a>.</p>
 <p class="tip">Если выйти из игры посреди раунда, приложение сначала спросит, ведь очки этого раунда пропадут.</p>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="ranking">
 <h2 id="ranking">Рейтинг и игроки</h2>
 <p>Каждая игра добавляет к твоей сумме твой <strong>лучший</strong> результат. Считается только новый личный рекорд, а очки получает тот игрок, который сейчас играет.</p>
 <ul>
@@ -135,7 +155,9 @@
   <li>Вкладка <span class="ui">Мир</span> показывает лучших игроков отовсюду. Чтобы попасть туда, отметь <span class="ui">Показывать мои очки в мировом рейтинге</span>. Отправляются только твой Player-NNN и сумма твоих очков, больше ничего. Если ты не улучшишь результат, запись пропадёт через 30 дней, а удалить её можно в любой момент.</li>
 </ul>
 <figure><img src="../screenshots/ranking.png" alt=""><figcaption>Рейтинг</figcaption></figure>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="projects">
 <h2 id="projects">Проекты</h2>
 <p>Проекты — это короткие уроки о том, как устроен Zowi: его ноги, глаза, рот, форма, гравитация, хореография…</p>
 <ol>
@@ -144,14 +166,18 @@
   <li>Некоторые проекты открываются по порядку: пройди тест, чтобы открыть следующий.</li>
 </ol>
 <figure><img src="../screenshots/home_projects.png" alt=""><figcaption>Проекты</figcaption></figure>
-<h3>Проекты, которые меняют программу Zowi</h3>
+<h3 id="projects-1">Проекты, которые меняют программу Zowi</h3>
 <p>В некоторых проектах, например <span class="ui">Робот-сигнализация</span> или <span class="ui">Угадайка</span>, есть кнопка <span class="ui">Установить программу</span>, которая записывает в Zowi новую программу. Пока она устанавливается, держи робота рядом, включённым и с достаточным зарядом. Чтобы вернуть исходную программу, нажми <span class="ui">Вернуть заводские функции</span> в настройках.</p>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="achievements">
 <h2 id="achievements">Достижения</h2>
 <p>Всего 28 достижений в четырёх группах: Движения, Анимации, Игры и Робот. Их получают, когда играют, проходят тесты и заботятся о роботе. Когда ты получаешь достижение, приложение радуется вместе с тобой.</p>
 <p>У каждого закрытого достижения написано, что нужно сделать. Некоторые открывают новые движения в разделе «Геймпад», новые жесты и «Редактор ртов».</p>
 <figure><img src="../screenshots/achievements.png" alt=""><figcaption>Достижения</figcaption></figure>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="settings">
 <h2 id="settings">Настройки</h2>
 <figure><img src="../screenshots/settings.png" alt=""><figcaption>Настройки</figcaption></figure>
 <dl>
@@ -172,7 +198,9 @@
   <dt>Выйти</dt><dd>Закрыть приложение.</dd>
 </dl>
 <p>Перед тем как сделать что-то, что нельзя отменить, приложение всегда спрашивает.</p>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="help">
 <h2 id="help">Если что-то не получается</h2>
 <dl>
   <dt>Приложение не находит Zowi</dt>
@@ -193,7 +221,9 @@
   <dd>В настройках нажми <span class="ui">Забыть Zowi</span> и настрой нового.</dd>
 </dl>
 <p>Всё ещё не получается? Спроси учителя или <a href="https://github.com/eduardomillan/ZowiDesktop/issues">напиши нам на GitHub</a>.</p>
-
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
+<section aria-labelledby="teachers">
 <h2 id="teachers">Для учителей и администраторов</h2>
 <div class="teacher">
 <p>Каждую установку можно настроить, не меняя само приложение. Настройки читаются из файла для всего компьютера (<code>/etc/ZowiDesktop/config.json</code> в Linux), который всегда главнее, и — только если этот файл разрешает — из переменных окружения и из личного файла каждого пользователя. С их помощью можно, например:</p>
@@ -207,7 +237,11 @@
 <p><strong>Конфиденциальность:</strong> приложение не просит личных данных и не создаёт учётных записей. Интернет нужен ему только для необязательного мирового рейтинга и для проверки обновлений. Прочитай <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/PRIVACY.md">политику конфиденциальности</a>.</p>
 <p><strong>Командная строка:</strong> <code>zowi_cli</code> делает то же самое из терминала — для скриптов и поиска неполадок (<code>zowi_cli doctor</code>, <code>zowi_cli logs</code>…). См. <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/ZOWI_CLI_HOWTO.md">руководство по CLI</a> (на английском).</p>
 </div>
+<p class="to-top"><a href="#top">↑ Наверх</a></p>
+</section>
 </main>
+</div>
 <footer>Zowi Desktop — свободная программа. <a href="https://github.com/eduardomillan/ZowiDesktop">Код, загрузки и сообщения об ошибках на GitHub</a>. На картинках в этом руководстве приложение показано на английском языке.</footer>
+<script src="../assets/site.js"></script>
 </body>
 </html>

@@ -19,6 +19,12 @@ python3 site-src/build.py                      # reads ../ZowiDesktop/i18n
 python3 site-src/build.py --i18n PATH/TO/i18n  # or point at the app's i18n folder
 ```
 
+Try it before publishing, like GitHub Pages does:
+
+```bash
+python3 -m http.server 8000 -d docs            # then open http://localhost:8000/
+```
+
 Full guide (publishing, screenshots without personal data, adding a language):
 [docs/project/WEBSITE_HOWTO.md](https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/WEBSITE_HOWTO.md)
 on `main`.

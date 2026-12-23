@@ -8,8 +8,10 @@ Each language has one page body in site-src/pages/<lang>.html. Inside it:
   {{Context:key}}  (or {{Context:key|value}} to fill in its %1) is replaced by the app's own text (i18n/zowi_<locale>.json),
                    so the guide uses the same words as the buttons. Missing keys
                    fall back to English and are reported.
-  <h2 id="...">    headings become the table of contents.
-  <!-- title: ... -->, <!-- lead: ... -->, <!-- toc: ... -->, <!-- footer: ... -->
+  <h2 id="...">    each heading starts a section of the side menu.
+  <h3>             subheadings get an id (<section id>-<n>) and go in the menu.
+  <!-- title: ... -->, <!-- lead: ... -->, <!-- toc: ... --> (menu title),
+  <!-- top: ... --> (back-to-top link), <!-- footer: ... -->
                    page metadata (first lines of the file).
 """
 import argparse
@@ -46,16 +48,25 @@ PAGE = """<!DOCTYPE html>
 </head>
 <body>
 <header class="top">
+  <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false">☰ <span>{toc_title}</span></button>
   <a class="brand" href="../{code}/">Zowi Desktop</a>
   <nav class="langs">{langs}</nav>
 </header>
-<main>
-<h1>{title}</h1>
+<div class="layout">
+<aside class="side" id="sidebar">
+<nav aria-label="{toc_title}">
+<p class="side-title">{toc_title}</p>
+<ol>{toc}</ol>
+</nav>
+</aside>
+<main id="content">
+<h1 id="top">{title}</h1>
 <p class="lead">{lead}</p>
-<nav class="toc"><strong>{toc_title}</strong><ol>{toc}</ol></nav>
 {body}
 </main>
+</div>
 <footer>{footer}</footer>
+<script src="../assets/site.js"></script>
 </body>
 </html>
 """
@@ -82,6 +93,32 @@ INDEX = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+def plain(text):
+    return re.sub(r"<[^>]+>", "", text)
+
+
+def sections(body, top_label):
+    """Wrap each <h2> section, number its <h3>s, add a back-to-top link and build the side menu."""
+    parts = re.split(r'(?=<h2 id=")', body)
+    out, toc = [parts[0]], []
+    for sec in parts[1:]:
+        sid, stitle = re.match(r'<h2 id="([\w-]+)">(.*?)</h2>', sec).groups()
+        subs = []
+
+        def h3(m):
+            hid = f"{sid}-{len(subs) + 1}"
+            subs.append((hid, m.group(1)))
+            return f'<h3 id="{hid}">{m.group(1)}</h3>'
+
+        sec = re.sub(r"<h3>(.*?)</h3>", h3, sec).rstrip()
+        sec += f'\n<p class="to-top"><a href="#top">↑ {top_label}</a></p>'
+        out.append(f'<section aria-labelledby="{sid}">\n{sec}\n</section>\n')
+        sub = "".join(f'<li><a href="#{i}">{plain(t)}</a></li>' for i, t in subs)
+        toc.append(f'<li><a href="#{sid}">{plain(stitle)}</a>'
+                   + (f"<ol>{sub}</ol>" if sub else "") + "</li>")
+    return "".join(out), "".join(toc)
 
 
 def load_i18n(i18n_dir, locale):
@@ -124,8 +161,7 @@ def main():
         body = re.sub(r"\{\{([\w.]+):(\w+)(?:\|([^}]*))?\}\}", ui, src)
         meta = dict(re.findall(r"<!--\s*(\w+):\s*(.*?)\s*-->", body))
         body = re.sub(r"<!--\s*\w+:.*?-->\n?", "", body)
-        toc = "".join(f'<li><a href="#{i}">{t}</a></li>'
-                      for i, t in re.findall(r'<h2 id="([\w-]+)">(.*?)</h2>', body))
+        body, toc = sections(body.strip(), meta["top"])
         current = ' class="current"'
         langs = "".join(
             f'<a href="../{c}/"{current if c == code else ""} lang="{c}">{n}</a>'
