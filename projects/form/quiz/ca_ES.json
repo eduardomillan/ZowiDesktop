@@ -1,24 +1,24 @@
 {
   "questions": [
     {
-      "text": "El cap de Zowi té aquesta mida i forma...",
+      "text": "El cap de Zowi té esta grandària i esta forma...",
       "answers": [
         {
-          "text": "...perquè es mantingui en equilibri.",
+          "text": "...perquè es mantinga en equilibri.",
           "correct": false
         },
         {
-          "text": "...perquè hi càpiguen els circuits i motors.",
+          "text": "...perquè hi capien els circuits i els motors.",
           "correct": true
         },
         {
-          "text": "...perquè li quedin bé les adhesius.",
+          "text": "...perquè li queden bé els adhesius.",
           "correct": false
         }
       ]
     },
     {
-      "text": "Les adhesius de Zowi...",
+      "text": "Els adhesius de Zowi...",
       "answers": [
         {
           "text": "Canvien el funcionament del robot.",
@@ -29,7 +29,7 @@
           "correct": false
         },
         {
-          "text": "Només serveixen per canviar el seu aspecte.",
+          "text": "Només servixen per a canviar el seu aspecte.",
           "correct": true
         }
       ]

@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The user guide has a side menu.** Every part of the guide is listed on the left and the part you are reading is
   highlighted; on a phone or a small window the menu opens with a button. Each part ends with a "Back to top" link.
 
+### Changed
+- **The app speaks proper Valencian.** Every Valencian text (buttons, messages, project lessons and quizzes) has been
+  reviewed to follow the Valencian standard of the Acadèmia Valenciana de la Llengua, with the same words everywhere.
+  The lessons now name the "Preguntes" button as the app shows it.
+
 ### Fixed
 - **On Windows, the window no longer freezes again and again when Zowi is switched off while connected over
   Bluetooth.** The app now notices that the robot is gone, stops waiting for it and keeps trying to reconnect in the

@@ -4,15 +4,15 @@
       "text": "Els peus de Zowi són així de grans...",
       "answers": [
         {
-          "text": "...per mantenir millor l'equilibri.",
+          "text": "...per a mantindre millor l'equilibri.",
           "correct": true
         },
         {
-          "text": "...per caminar més ràpid.",
+          "text": "...per a caminar més ràpid.",
           "correct": false
         },
         {
-          "text": "...per eliminar la força de la gravetat.",
+          "text": "...per a eliminar la força de la gravetat.",
           "correct": false
         }
       ]
@@ -21,15 +21,15 @@
       "text": "El centre de gravetat de Zowi:",
       "answers": [
         {
-          "text": "No existeix.",
+          "text": "No existix.",
           "correct": false
         },
         {
-          "text": "És als motors de les seves potes.",
+          "text": "Està en els motors de les seues potes.",
           "correct": false
         },
         {
-          "text": "És més o menys entre els seus ulls.",
+          "text": "Està més o menys entre els seus ulls.",
           "correct": true
         }
       ]

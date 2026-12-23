@@ -8,7 +8,7 @@
           "correct": false
         },
         {
-          "text": "Tot segueix igual.",
+          "text": "Tot seguix igual.",
           "correct": false
         },
         {
@@ -21,15 +21,15 @@
       "text": "El nou programa d'Alarma...",
       "answers": [
         {
-          "text": "...converteix Zowi en un despertador.",
+          "text": "...convertix Zowi en un despertador.",
           "correct": false
         },
         {
-          "text": "...converteix Zowi en un detector de fum.",
+          "text": "...convertix Zowi en un detector de fum.",
           "correct": false
         },
         {
-          "text": "...converteix Zowi en un guardià que avisa dels moviments al seu voltant.",
+          "text": "...convertix Zowi en un guardià que avisa dels moviments al seu voltant.",
           "correct": true
         }
       ]

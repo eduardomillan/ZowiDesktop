@@ -21,9 +21,9 @@ curiositat) aprenen el més bàsic de la robòtica i la programació jugant.
 1. **Instal·la l'app** al teu ordinador (mira [Instal·lació](#installació)).
 2. **Encén Zowi i connecta'l**, per Bluetooth o amb un cable USB. La primera vegada, un assistent curt troba el
    teu robot i et deixa posar-li nom. Després, l'app el troba sola.
-3. **Juga i aprén.** Mou Zowi, crea coreografies, juga i descobreix projectes que ensenyen com funciona el
+3. **Juga i aprén.** Mou Zowi, crea coreografies, juga i descobrix projectes que ensenyen com funciona el
    robot.
-4. **Aconsegueix assoliments i punts.** Cada partida suma a la teua puntuació en el rànquing, i provar coses
+4. **Aconseguix assoliments i punts.** Cada partida suma a la teua puntuació en el rànquing, i provar coses
    noves desbloqueja assoliments, moviments nous i eines noves.
 
 <p align="center">

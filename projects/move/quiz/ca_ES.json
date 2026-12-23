@@ -8,17 +8,17 @@
           "correct": false
         },
         {
-          "text": "…caminar cap endavant i en diagonal.",
+          "text": "…caminar cap avant i en diagonal.",
           "correct": true
         },
         {
-          "text": "…caminar cap enrere i en diagonal.",
+          "text": "…caminar cap arrere i en diagonal.",
           "correct": false
         }
       ]
     },
     {
-      "text": "Si augmento la velocitat de caminar de Zowi, ¿el mou sempre més ràpid?",
+      "text": "Si augmente la velocitat de caminar de Zowi, avança sempre més ràpid?",
       "answers": [
         {
           "text": "No. Es mou més ràpid, però a vegades no avança més ràpid perquè patina.",

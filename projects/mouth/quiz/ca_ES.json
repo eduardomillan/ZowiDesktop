@@ -1,7 +1,7 @@
 {
   "questions": [
     {
-      "text": "Quants LEDs té la matriu de la boca del Zowi?",
+      "text": "Quants LED té la matriu de la boca de Zowi?",
       "answers": [
         {
           "text": "25, organitzats en una graella de 5×5.",
@@ -21,7 +21,7 @@
       "text": "Com es representa un patró de boca en el programa?",
       "answers": [
         {
-          "text": "Com una imatge que es baixa d'internet.",
+          "text": "Com una imatge que es baixa d'Internet.",
           "correct": false
         },
         {
@@ -29,7 +29,7 @@
           "correct": false
         },
         {
-          "text": "Com un número binari de 32 bits: cada bit engega o apaga un LED de la matriu.",
+          "text": "Com un número binari de 32 bits: cada bit encén o apaga un LED de la matriu.",
           "correct": true
         }
       ]
