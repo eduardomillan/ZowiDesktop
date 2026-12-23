@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ca-ES-valencia">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zowi Desktop — Guia d'usuari</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+  <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false">☰ <span>Contingut</span></button>
+  <a class="brand" href="../va/">Zowi Desktop</a>
+  <details class="langs">
+    <summary aria-label="Llengua" title="Llengua"><span class="globe" aria-hidden="true">🌐</span> <span>Valencià</span></summary>
+    <ul><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../ca/" lang="ca" hreflang="ca">Català</a></li><li><a href="../va/" class="current" aria-current="page" lang="ca-ES-valencia" hreflang="ca-ES-valencia">Valencià</a></li><li><a href="../en/" lang="en" hreflang="en">English</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../bg/" lang="bg" hreflang="bg">Български</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../it/" lang="it" hreflang="it">Italiano</a></li><li><a href="../pt/" lang="pt" hreflang="pt">Português</a></li><li><a href="../ru/" lang="ru" hreflang="ru">Русский</a></li></ul>
+  </details>
+</header>
+<div class="layout">
+<aside class="side" id="sidebar">
+<nav aria-label="Contingut">
+<p class="side-title">Contingut</p>
+<ol><li><a href="#install">Instal·lar l'app</a></li><li><a href="#first-start">La primera vegada</a><ol><li><a href="#first-start-1">1. Tria el teu idioma</a></li><li><a href="#first-start-2">2. Benvinguda</a></li><li><a href="#first-start-3">3. Encén Zowi</a></li><li><a href="#first-start-4">4. Troba el teu Zowi</a></li><li><a href="#first-start-5">5. Emparella'l</a></li><li><a href="#first-start-6">6. Posa-li nom</a></li></ol></li><li><a href="#home">La pantalla d'inici</a><ol><li><a href="#home-1">La barra de dalt</a></li></ol></li><li><a href="#gamepad">Comandament</a><ol><li><a href="#gamepad-1">Amb el teclat</a></li><li><a href="#gamepad-2">Amb un comandament de videojocs</a></li></ol></li><li><a href="#timeline">Cronologia</a></li><li><a href="#games">Jocs</a><ol><li><a href="#games-1">Memòria</a></li><li><a href="#games-2">Pinta boques</a></li><li><a href="#games-3">Editor de Boques</a></li></ol></li><li><a href="#ranking">Rànquing i jugadors</a></li><li><a href="#projects">Projectes</a><ol><li><a href="#projects-1">Projectes que canvien el programa de Zowi</a></li></ol></li><li><a href="#achievements">Assoliments</a></li><li><a href="#settings">Ajustos</a></li><li><a href="#help">Si alguna cosa no va bé</a></li><li><a href="#teachers">Per al professorat i administradors</a></li></ol>
+</nav>
+</aside>
+<main id="content">
+<h1 id="top">Zowi Desktop — Guia d'usuari</h1>
+<p class="lead"><strong>Zowi Desktop</strong> et permet jugar, controlar i programar el teu robot Zowi des de l'ordinador, en Linux o Windows. Esta guia mostra cada part de l'app, pas a pas.</p>
+<div class="row">
+  <figure><img src="../screenshots/splash.png" alt=""><figcaption>Tria una llengua</figcaption></figure>
+  <figure><img src="../screenshots/welcome.png" alt=""><figcaption>El teu robot company i amic</figcaption></figure>
+</div>
+
+<section aria-labelledby="install">
+<h2 id="install">Instal·lar l'app</h2>
+<ul>
+  <li><strong>LliureX i Ubuntu:</strong> el més fàcil és el repositori de programari d'EduTicTac: així l'app s'actualitza sola. En LliureX, instal·la també <em>LliureX Robotics</em>, perquè l'ordinador deixe fer servir el cable USB.</li>
+  <li><strong>Qualsevol Linux:</strong> descarrega el fitxer <code>AppImage</code>, fes-lo executable i obri'l.</li>
+  <li><strong>Windows 10 o 11:</strong> descarrega l'instal·lador (<code>setup-x64.exe</code>) o el <code>.zip</code> portable, que no necessita instal·lació.</li>
+</ul>
+<p>Tots els fitxers estan en la <a href="https://github.com/eduardomillan/ZowiDesktop/releases">pàgina de descàrregues</a>. Les instruccions pas a pas estan en <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/INSTALL.md">INSTALL.md</a> (en anglés).</p>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="first-start">
+<h2 id="first-start">La primera vegada</h2>
+<h3 id="first-start-1">1. Tria el teu idioma</h3>
+<p>Prem una bandera per a triar l'idioma i després <span class="ui">Continua</span>. Pots canviar-lo més avant en <a href="#settings">Ajustos</a>.</p>
+<h3 id="first-start-2">2. Benvinguda</h3>
+<p>Prem <span class="ui">Començar</span> per a configurar el teu robot, o <span class="ui">Saber-ne més</span> per a obrir esta guia.</p>
+<h3 id="first-start-3">3. Encén Zowi</h3>
+<p>Encén Zowi amb l'interruptor de l'esquena i prem <span class="ui">Ja està encés</span>. Si encara no tens robot, prem <span class="ui">No tinc un Zowi</span>: pots mirar l'app, però els botons que mouen el robot no funcionaran.</p>
+<p>Si l'ordinador té Bluetooth i a més Zowi està endollat amb un cable USB, l'app et pregunta quin vols fer servir.</p>
+<h3 id="first-start-4">4. Troba el teu Zowi</h3>
+<p>L'app busca robots a prop. Prem el teu en la llista. Si no apareix, comprova que està encés i a prop de l'ordinador i prem <span class="ui">Torna a buscar</span>.</p>
+<h3 id="first-start-5">5. Emparella'l</h3>
+<p>Prem <span class="ui">Emparella amb 1234</span>. Per Bluetooth el codi és sempre <code>1234</code>. Amb el cable USB no hi ha codi: endolla'l a l'ordinador i a Zowi.</p>
+<h3 id="first-start-6">6. Posa-li nom</h3>
+<p>Escriu un nom i prem <span class="ui">Reanomenar</span>. Només lletres de la A a la Z (sense accents ni ñ), fins a 10. Res de números, espais ni símbols. Idea: comença amb majúscula i acaba en «wi»: Zowi, Rebecowi, Pablowi.</p>
+<div class="row">
+  <figure><img src="../screenshots/wizard.png" alt=""><figcaption>Per a controlar Zowi, primer encén-lo.</figcaption></figure>
+  <figure><img src="../screenshots/scan.png" alt=""><figcaption>Tria el teu Zowi per a continuar.</figcaption></figure>
+  <figure><img src="../screenshots/wizard_name.png" alt=""><figcaption>Posa nom al teu Zowi!</figcaption></figure>
+</div>
+<p>Ja està! A partir d'ara l'app recorda el teu Zowi. Només hauràs de repetir-ho si fas servir <span class="ui">Oblidar Zowi</span> en Ajustos.</p>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="home">
+<h2 id="home">La pantalla d'inici</h2>
+<p>La pantalla d'inici té dues pestanyes: <span class="ui">Jocs</span> i <span class="ui">Projectes</span>. El botó de l'engranatge obri els <a href="#settings">Ajustos</a>; els botons del cantó de dalt a la dreta obrin el <a href="#ranking">rànquing</a> i els teus <a href="#achievements">assoliments</a>. Deixa el ratolí damunt de qualsevol botó per a veure què fa.</p>
+<figure><img src="../screenshots/home_games.png" alt=""><figcaption>Jocs</figcaption></figure>
+<p>Una casella amb cadenat encara està bloquejada. Prem-la per a veure com desbloquejar-la.</p>
+
+<h3 id="home-1">La barra de dalt</h3>
+<p>La barra de dalt sempre hi és i et conta com està Zowi:</p>
+<table>
+  <tr><th>Què veus</th><th>Què vol dir</th></tr>
+  <tr><td>Cara del robot, nom i estat</td><td><span class="ui">Connectat</span>, <span class="ui">Connectant…</span>, <span class="ui">Zowi no disponible</span>… Prem la cara per a connectar o desconnectar Zowi.</td></tr>
+  <tr><td>Icona de teclat o de comandament</td><td>El teclat o un comandament de videojocs poden moure Zowi des de qualsevol pantalla.</td></tr>
+  <tr><td>Bateria</td><td>Quanta càrrega té Zowi. T'avisa amb <span class="ui">Bateria baixa!</span> quan toca carregar-lo.</td></tr>
+  <tr><td>BT / USB</td><td>Si Zowi està connectat per Bluetooth o amb el cable.</td></tr>
+  <tr><td>Programa</td><td>El programa que porta Zowi dins. <code>ZOWI_BASE</code> és l'original; qualsevol altre l'ha instal·lat un <a href="#projects">projecte</a>.</td></tr>
+  <tr><td>Adreça</td><td>L'adreça Bluetooth de Zowi (cada robot té la seua).</td></tr>
+  <tr><td>Jugador i punts</td><td>Qui està jugant i els seus punts. Prem-lo per a obrir el <a href="#ranking">rànquing</a>.</td></tr>
+  <tr><td>Icones d'ordinador o de persona</td><td>L'app fa servir ajustos de l'ordinador o els teus propis ajustos (mira <a href="#teachers">Per al professorat</a>).</td></tr>
+</table>
+<p>Prem la barra per a veure més detalls del robot.</p>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="gamepad">
+<h2 id="gamepad">Comandament</h2>
+<p>El Comandament mou Zowi. Mantín premut un botó perquè seguisca movent-se; solta'l i Zowi s'atura.</p>
+<ul>
+  <li><strong>Panell de l'esquerra:</strong> les fletxes caminen cap avant i cap arrere i giren; els cantons rosa fan el moonwalk.</li>
+  <li><strong>Centre:</strong> botons per a triar una boca, un gest o un so, i el botó de velocitat (Lent, Mitjà, Ràpid).</li>
+  <li><strong>Panell de la dreta:</strong> passos de ball. Els que tenen cadenat es desbloquegen amb <a href="#achievements">assoliments</a>.</li>
+</ul>
+<figure><img src="../screenshots/gamepad.png" alt=""><figcaption>Controla el teu robot Zowi</figcaption></figure>
+
+<h3 id="gamepad-1">Amb el teclat</h3>
+<table>
+  <tr><th>Tecles</th><th>Acció</th></tr>
+  <tr><td><kbd>↑</kbd> <kbd>W</kbd> · <kbd>↓</kbd> <kbd>S</kbd></td><td>Caminar avant · Caminar arrere</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>A</kbd> · <kbd>→</kbd> <kbd>D</kbd></td><td>Moonwalker esquerra · Moonwalker dreta</td></tr>
+  <tr><td><kbd>Q</kbd> · <kbd>E</kbd></td><td>Girar a l&#x27;esquerra · Girar a la dreta</td></tr>
+  <tr><td><kbd>+</kbd> · <kbd>-</kbd></td><td>Més ràpid · més a poc a poc</td></tr>
+  <tr><td><kbd>U</kbd> · <kbd>V</kbd> · <kbd>J</kbd> · <kbd>T</kbd></td><td>Amunt/avall · Balançament · Saltar · Balanceig de puntetes</td></tr>
+  <tr><td><kbd>F</kbd> · <kbd>R</kbd></td><td>Aleteig (esquerra · dreta)</td></tr>
+  <tr><td><kbd>B</kbd> · <kbd>G</kbd></td><td>Doblegar-se (avant · arrere)</td></tr>
+  <tr><td><kbd>K</kbd> · <kbd>O</kbd></td><td>Sacsejar cama (esquerra · dreta)</td></tr>
+  <tr><td><kbd>Z</kbd></td><td>Tremolar</td></tr>
+  <tr><td><kbd>1</kbd> · <kbd>2</kbd> · <kbd>3</kbd></td><td>Crusaito (avant · arrere) · Gir ascendent</td></tr>
+</table>
+
+<h3 id="gamepad-2">Amb un comandament de videojocs</h3>
+<p>Connecta un comandament USB o Bluetooth. Un avís et diu quan està llest.</p>
+<table>
+  <tr><th>Comandament</th><th>Acció</th></tr>
+  <tr><td>Creueta o palanca esquerra, amunt · avall</td><td>Caminar avant · Caminar arrere</td></tr>
+  <tr><td>Creueta o palanca esquerra, esquerra · dreta</td><td>Girar a l&#x27;esquerra · Girar a la dreta</td></tr>
+  <tr><td>LB · RB</td><td>Moonwalker esquerra · Moonwalker dreta</td></tr>
+  <tr><td>A · B · X · Y</td><td>Saltar · Amunt/avall · Doblegar-se · Balançament</td></tr>
+  <tr><td>RT · LT</td><td>Més ràpid · més a poc a poc</td></tr>
+</table>
+<p class="tip">El teclat i el comandament funcionen en el Comandament. Per a fer-los servir també des d'altres pantalles, activa les seues opcions en <a href="#settings">Ajustos</a>.</p>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="timeline">
+<h2 id="timeline">Cronologia</h2>
+<p>3, 2, 1... Acció! Crea la teua pròpia coreografia combinant moviments, animacions i gestos per a donar vida al teu Zowi.</p>
+<ol>
+  <li>Fes servir els tres botons de baix a l'esquerra per a afegir una boca, un gest o un moviment.</li>
+  <li>Davall de cada pas, tria quantes vegades es repetix, quant dura i, en alguns moviments, la direcció. El botó de la paperera lleva un pas.</li>
+  <li>Prem el botó de reproduir i mira Zowi. El pas que s'està fent s'il·lumina.</li>
+</ol>
+<figure><img src="../screenshots/timeline.png" alt=""><figcaption>Crea una coreografia per a Zowi</figcaption></figure>
+<p class="tip">Les seqüències de menys de 5 elements no puntuen al rànquing. Els moviments donen més punts, després els gestos i després les boques, i mesclar tipus diferents dona un premi extra.</p>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="games">
+<h2 id="games">Jocs</h2>
+<h3 id="games-1">Memòria</h3>
+<p>Prem <span class="ui">Jugar</span> i mira Zowi: fa una seqüència de moviments. Repetix-la prement els botons de colors en el mateix orde. Cada ronda afig un moviment més.</p>
+<figure><img src="../screenshots/memory.png" alt=""><figcaption>Repetix la seqüència</figcaption></figure>
+<h3 id="games-2">Pinta boques</h3>
+<p>Zowi mostra una boca amb les seues llums. Dibuixa la mateixa boca en la quadrícula amb el ratolí (o amb el dit en una pantalla tàctil) abans que s'acabe el temps. Cada boca que encertes et puja de nivell.</p>
+<h3 id="games-3">Editor de Boques</h3>
+<p>Dibuixa la boca de Zowi sobre la quadrícula. Zowi la mostra alhora. Es desbloqueja amb un <a href="#achievements">assoliment</a>.</p>
+<p class="tip">Si ixes d'un joc a mitja ronda, l'app et pregunta abans, perquè perdries els punts d'eixa ronda.</p>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="ranking">
+<h2 id="ranking">Rànquing i jugadors</h2>
+<p>Cada joc suma la teua <strong>millor</strong> puntuació al teu total. Només compta superar el teu propi rècord, i els punts van al jugador que està jugant.</p>
+<ul>
+  <li>Els jugadors tenen un número, com <code>Player-123</code>. Ningú ha d'escriure el seu nom de veritat.</li>
+  <li><span class="ui">Jugador nou</span> crea un jugador amb un número a l'atzar. Prem el dau perquè n'isca un altre.</li>
+  <li><span class="ui">Canvia</span> deixa jugar una altra persona en el mateix ordinador.</li>
+  <li>La pestanya <span class="ui">Mundial</span> mostra els millors jugadors de tot arreu. Per a eixir-hi, marca <span class="ui">Compartir la meua puntuació al rànquing mundial</span>. Només s&#x27;envia el teu Player-NNN i el teu total de punts, res més. La teua entrada caduca als 30 dies si no millores la puntuació i pots esborrar-la quan vulgues.</li>
+</ul>
+<figure><img src="../screenshots/ranking.png" alt=""><figcaption>Rànquing</figcaption></figure>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="projects">
+<h2 id="projects">Projectes</h2>
+<p>Els projectes són lliçons curtes per a aprendre com funciona Zowi: els seus peus, els seus ulls, la seua boca, la seua forma, la gravetat, les coreografies…</p>
+<ol>
+  <li>Obri un projecte i llig la lliçó. <span class="ui">Saber-ne més</span> obri una guia més llarga.</li>
+  <li>Respon les <span class="ui">Preguntes</span>. Si les encertes totes, s'encén l'estrela del projecte i pots guanyar un assoliment. Si falles, potser hauràs d'esperar una miqueta abans de tornar-ho a intentar.</li>
+  <li>Alguns projectes es desbloquegen en ordre: aprova un qüestionari per a obrir el següent.</li>
+</ol>
+<figure><img src="../screenshots/home_projects.png" alt=""><figcaption>Projectes</figcaption></figure>
+<h3 id="projects-1">Projectes que canvien el programa de Zowi</h3>
+<p>Alguns projectes, com <span class="ui">Robot alarma</span> o <span class="ui">Endevina</span>, tenen un botó <span class="ui">Instal·lar programa</span> que posa un programa nou dins de Zowi. Mantín-lo a prop, encés i amb prou bateria mentre s'instal·la. Per a tornar al programa original, fes servir <span class="ui">Restaurar funcions originals</span> en Ajustos.</p>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="achievements">
+<h2 id="achievements">Assoliments</h2>
+<p>Hi ha 28 assoliments en quatre grups: Moviments, Animacions, Jocs i Robot. Es guanyen jugant, aprovant qüestionaris i cuidant el teu robot. Quan en guanyes un, l'app ho celebra amb tu.</p>
+<p>Cada assoliment bloquejat diu què has de fer per a aconseguir-lo. Alguns desbloquegen moviments nous del Comandament, gestos nous i l'Editor de Boques.</p>
+<figure><img src="../screenshots/achievements.png" alt=""><figcaption>Assoliments</figcaption></figure>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="settings">
+<h2 id="settings">Ajustos</h2>
+<figure><img src="../screenshots/settings.png" alt=""><figcaption>Ajustos</figcaption></figure>
+<dl>
+  <dt>Connexió</dt><dd>Com està connectat Zowi ara mateix, amb un botó per a connectar o tornar-ho a intentar quan cal.</dd>
+  <dt>Restaurar funcions originals</dt><dd>Torna Zowi a com era quan va eixir de fàbrica. Només està disponible quan Zowi porta un programa instal·lat per un projecte.</dd>
+  <dt>Canvia el nom</dt><dd>Posa un nom nou al teu Zowi.</dd>
+  <dt>Calibrar Zowi</dt><dd>Ajusta la posició de les potes de Zowi. Fes-ho si Zowi camina tort o cau: uns pocs passos t'ajuden a redreçar-li les cames i els peus, i el resultat es guarda dins del robot. Només està disponible amb el programa original.</dd>
+  <dt>Buscar actualitzacions</dt><dd>Comprova si hi ha una nova versió de l&#x27;aplicació.</dd>
+  <dt>Llengua</dt><dd>Canvia la llengua de l&#x27;aplicació. Tornaràs a la pantalla inicial.</dd>
+  <dt>Connectar amb el robot a l’inici</dt><dd>Si l&#x27;actives, l&#x27;app es connecta sola amb el teu Zowi en començar. Si no, tu prems Connectar.</dd>
+  <dt>Controlar amb el teclat des de qualsevol pantalla</dt><dd>Si ho actives, les tecles de fletxes, W A S D, Q E i les altres mouen Zowi també fora del comandament. Si no, només al comandament.</dd>
+  <dt>Controlar amb un comandament de joc des de qualsevol pantalla</dt><dd>Si l&#x27;actives, un comandament de joc connectat a l&#x27;ordinador mou Zowi també fora de la pantalla Comandament. Si no, només al Comandament.</dd>
+  <dt>Tema</dt><dd>Canvia els colors de l’aplicació.</dd>
+  <dt>Esborrar assoliments</dt><dd>Comença de zero i esborra el teu progrés. El rànquing no canvia.</dd>
+  <dt>Oblidar Zowi</dt><dd>L&#x27;aplicació ja no detectarà este Zowi. Fes-lo servir per a configurar un altre robot.</dd>
+  <dt>Restablir Zowi</dt><dd>Zowi torna al seu estat de fàbrica. Després hauràs d'apagar-lo, encendre'l i posar-li nom una altra vegada.</dd>
+  <dt>Ajuda</dt><dd>Obri esta guia.</dd>
+  <dt>Eixir</dt><dd>Tanca l&#x27;aplicació.</dd>
+</dl>
+<p>L'app sempre pregunta abans de fer una cosa que no es pot desfer.</p>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="help">
+<h2 id="help">Si alguna cosa no va bé</h2>
+<dl>
+  <dt>L'app no troba Zowi</dt>
+  <dd>Comprova que Zowi està encés, té bateria i està a prop de l'ordinador, i que el Bluetooth de l'ordinador està activat. Després busca una altra vegada. Amb cable, prova un altre port USB.</dd>
+  <dt>La barra de dalt diu <span class="ui">Zowi no disponible</span></dt>
+  <dd>L'app coneix el teu Zowi però no arriba fins a ell: pot estar apagat, sense bateria o massa lluny. Encén-lo i prem la cara del robot en la barra de dalt per a connectar una altra vegada.</dd>
+  <dt>Zowi camina tort o cau</dt>
+  <dd>Fes servir <span class="ui">Calibrar Zowi</span> en Ajustos.</dd>
+  <dt>La bateria està baixa</dt>
+  <dd>Carrega Zowi. Amb poca bateria es pot moure malament, i l'app pregunta abans d'instal·lar un programa.</dd>
+  <dt>Una instal·lació s'ha parat abans d'acabar</dt>
+  <dd>Apaga i encén Zowi, prem la cara del robot per a connectar i intenta la instal·lació una altra vegada.</dd>
+  <dt>El cable USB no funciona en Linux</dt>
+  <dd>El teu usuari necessita permís per a fer servir el cable. En LliureX, instal·la <em>LliureX Robotics</em>; en altres sistemes mira <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/INSTALL.md">INSTALL.md</a>.</dd>
+  <dt>ZowiDesktop ja està obert.</dt>
+  <dd>Només hi pot haver una còpia de l'app oberta alhora. Busca la seua finestra en la teua pantalla.</dd>
+  <dt>Vull fer servir un altre robot</dt>
+  <dd>En Ajustos prem <span class="ui">Oblidar Zowi</span> i configura el nou.</dd>
+</dl>
+<p>Encara no te'n surts? Pregunta al teu professor o professora, o <a href="https://github.com/eduardomillan/ZowiDesktop/issues">conta-ho en GitHub</a>.</p>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+<section aria-labelledby="teachers">
+<h2 id="teachers">Per al professorat i administradors</h2>
+<div class="teacher">
+<p>Cada instal·lació es pot configurar sense canviar l'app. Els ajustos es lligen d'un fitxer per a tot l'ordinador (<code>/etc/ZowiDesktop/config.json</code> en Linux), que sempre mana, i, només si eixe fitxer ho permet, de variables d'entorn i del fitxer propi de cada usuari. Amb ells pots, per exemple:</p>
+<ul>
+  <li>desactivar els assoliments, o mantindre'ls sense que bloquegen res;</li>
+  <li>desactivar el rànquing, o només la seua part en línia;</li>
+  <li>decidir si l'app es connecta al robot en arrancar;</li>
+  <li>canviar el nivell de l'avís de bateria baixa, els colors i més.</li>
+</ul>
+<p>Cada clau s'explica en <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/CONFIG_HOWTO.md">CONFIG_HOWTO.md</a> (en anglés). Mantín premudes <kbd>Ctrl</kbd> + <kbd>Alt</kbd> i fes clic en la icona de l'ordinador o de la persona de la barra de dalt per a veure quins ajustos s'estan fent servir.</p>
+<p><strong>Privacitat:</strong> l'app no demana dades personals ni crea comptes. Només fa servir Internet per al rànquing mundial opcional i per a buscar actualitzacions. Llig la <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/PRIVACY.md">política de privacitat</a>.</p>
+<p><strong>Línia d'ordres:</strong> <code>zowi_cli</code> fa el mateix des d'un terminal, per a scripts i per a resoldre problemes (<code>zowi_cli doctor</code>, <code>zowi_cli logs</code>…). Mira la <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/ZOWI_CLI_HOWTO.md">guia de la CLI</a> (en anglés).</p>
+</div>
+<p class="to-top"><a href="#top">↑ Tornar a dalt</a></p>
+</section>
+</main>
+</div>
+<footer>Zowi Desktop és de codi obert. <a href="https://github.com/eduardomillan/ZowiDesktop">Codi, descàrregues i incidències en GitHub</a>. Les imatges d'esta guia mostren l'app en anglés.</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

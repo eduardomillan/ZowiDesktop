@@ -11,7 +11,8 @@ Each language has one page body in site-src/pages/<lang>.html. Inside it:
   <h2 id="...">    each heading starts a section of the side menu.
   <h3>             subheadings get an id (<section id>-<n>) and go in the menu.
   <!-- title: ... -->, <!-- lead: ... -->, <!-- toc: ... --> (menu title),
-  <!-- top: ... --> (back-to-top link), <!-- footer: ... -->
+  <!-- top: ... --> (back-to-top link), <!-- lang: ... --> (name of the language menu),
+  <!-- footer: ... -->
                    page metadata (first lines of the file).
 """
 import argparse
@@ -28,7 +29,8 @@ OUT = ROOT / "docs"
 # Order of the language menu: same as the start screen of the app.
 LANGS = [
     ("es", "es_ES", "Español"),
-    ("ca", "ca_ES", "Valencià"),
+    ("ca", "ca_ES", "Català"),
+    ("va", "va_ES", "Valencià"),
     ("en", "en_US", "English"),
     ("fr", "fr_FR", "Français"),
     ("bg", "bg_BG", "Български"),
@@ -38,8 +40,11 @@ LANGS = [
     ("ru", "ru_RU", "Русский"),
 ]
 
+# Language tags for lang/hreflang where the folder name is not one.
+BCP47 = {"va": "ca-ES-valencia"}
+
 PAGE = """<!DOCTYPE html>
-<html lang="{code}">
+<html lang="{html_lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -50,7 +55,10 @@ PAGE = """<!DOCTYPE html>
 <header class="top">
   <button class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false">☰ <span>{toc_title}</span></button>
   <a class="brand" href="../{code}/">Zowi Desktop</a>
-  <nav class="langs">{langs}</nav>
+  <details class="langs">
+    <summary aria-label="{lang_label}" title="{lang_label}"><span class="globe" aria-hidden="true">🌐</span> <span>{lang_name}</span></summary>
+    <ul>{langs}</ul>
+  </details>
 </header>
 <div class="layout">
 <aside class="side" id="sidebar">
@@ -87,7 +95,9 @@ INDEX = """<!DOCTYPE html>
 </main>
 <script>
   var langs = {codes};
-  var l = (navigator.language || '').slice(0, 2).toLowerCase();
+  var full = (navigator.language || '').toLowerCase();
+  var l = full.slice(0, 2);
+  if (l === 'ca' && full.indexOf('valencia') >= 0) l = 'va';   // ca-ES-valencia
   if (langs.indexOf(l) >= 0) window.location.replace(l + '/');
 </script>
 </body>
@@ -162,19 +172,22 @@ def main():
         meta = dict(re.findall(r"<!--\s*(\w+):\s*(.*?)\s*-->", body))
         body = re.sub(r"<!--\s*\w+:.*?-->\n?", "", body)
         body, toc = sections(body.strip(), meta["top"])
-        current = ' class="current"'
         langs = "".join(
-            f'<a href="../{c}/"{current if c == code else ""} lang="{c}">{n}</a>'
+            f'<li><a href="../{c}/"'
+            + (' class="current" aria-current="page"' if c == code else "")
+            + f' lang="{BCP47.get(c, c)}" hreflang="{BCP47.get(c, c)}">{n}</a></li>'
             for c, _l, n in LANGS)
         page = PAGE.format(code=code, title=meta["title"], lead=meta["lead"],
                            toc_title=meta["toc"], toc=toc, body=body.strip(),
-                           footer=meta["footer"], langs=langs)
+                           footer=meta["footer"], langs=langs,
+                           lang_label=meta["lang"], lang_name=_name,
+                           html_lang=BCP47.get(code, code))
         out = OUT / code / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(page, encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT)}")
 
-    links = "".join(f'<a href="{c}/" lang="{c}">{n}</a>' for c, _l, n in LANGS)
+    links = "".join(f'<a href="{c}/" lang="{BCP47.get(c, c)}">{n}</a>' for c, _l, n in LANGS)
     codes = json.dumps([c for c, _l, _n in LANGS])
     (OUT / "index.html").write_text(INDEX.format(links=links, codes=codes), encoding="utf-8")
     print("wrote docs/index.html")

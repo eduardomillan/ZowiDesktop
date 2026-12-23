@@ -1,11 +1,27 @@
-// Zowi Desktop user guide: side menu (current section while scrolling, drawer on small screens).
+// Zowi Desktop user guide: language menu, and side menu (current section while scrolling, drawer on small screens).
 // Without JavaScript the menu still works: it simply shows every entry.
+(function () {
+  // ── Language menu (<details>): close it on a click outside or Esc ──
+  var langs = document.querySelector('details.langs');
+  if (langs) {
+    document.addEventListener('click', function (e) {
+      if (langs.open && !langs.contains(e.target)) langs.open = false;
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && langs.open) { langs.open = false; langs.querySelector('summary').focus(); }
+    });
+  }
+})();
+
 (function () {
   var root = document.documentElement;
   var side = document.querySelector('.side');
   var btn = document.querySelector('.menu-btn');
   if (!side) return;
   root.classList.add('js');
+  window.addEventListener('load', function () {
+    window.requestAnimationFrame(function () { root.classList.add('js-ready'); });
+  });
 
   // ── Drawer on small screens ─────────────────────────────────
   function setOpen(open) {
