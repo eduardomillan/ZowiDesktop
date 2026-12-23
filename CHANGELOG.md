@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **On Windows, the window no longer freezes again and again when Zowi is switched off while connected over
+  Bluetooth.** The app now notices that the robot is gone, stops waiting for it and keeps trying to reconnect in the
+  background.
+
 ## [0.14.1] - 2026-12-16
 
 ### Added

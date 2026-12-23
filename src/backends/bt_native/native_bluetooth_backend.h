@@ -9,6 +9,8 @@
 #include <thread>
 #include <mutex>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <map>
 
 namespace zowi {
@@ -39,6 +41,19 @@ private:
     void startReconnectThread();
     void closeStreams();
 
+    // The real connection work; callers hold m_connectMutex.
+    bool connectLocked(const std::string &address);
+    // Writes run on their own thread so a dead link never blocks the caller
+    // (the GUI thread): with the robot switched off, a SerialDevice write waits
+    // for its whole WriteTimeout.
+    void writeLoop();
+    void writeNow(const std::string &data);
+    void clearWriteQueue();
+    void flushWrites(std::chrono::milliseconds maxWait);
+    // A write or read failed on a live link: report it once and start the
+    // reconnect loop. Safe from any thread.
+    void handleLinkLost(const std::string &reason);
+
     winrt::Windows::Devices::Enumeration::DeviceInformation
     resolveDeviceByAddress(const std::string &address);
     bool ensurePaired(winrt::Windows::Devices::Enumeration::DeviceInformation &devInfo);
@@ -59,7 +74,17 @@ private:
     mutable std::mutex m_mutex;
     std::string m_lastError;
     std::string m_deviceAddress;
-    std::string m_pendingWrite;
+
+    // One connection attempt at a time (caller or reconnect loop).
+    std::mutex m_connectMutex;
+
+    // Write queue, drained by m_writeThread (lives as long as the backend).
+    std::mutex m_writeMutex;
+    std::condition_variable m_writeCv;
+    std::string m_writeQueue;
+    bool m_writing = false;
+    bool m_writeStop = false;
+    std::thread m_writeThread;
 
     std::atomic<bool> m_connected{false};
     std::atomic<bool> m_discovering{false};
@@ -80,10 +105,14 @@ private:
     winrt::event_token m_removedToken;
     winrt::event_token m_completedToken;
 
-    bool m_autoReconnect = true;
-    int m_reconnectInterval = 3000;
+    std::atomic<bool> m_autoReconnect{true};
+    std::atomic<int> m_reconnectInterval{3000};
     std::thread m_reconnectThread;
     std::atomic<bool> m_stopReconnect{false};
+    std::atomic<bool> m_reconnectRunning{false};
+    std::string m_reconnectAddress;            // guarded by m_mutex
+    std::mutex m_reconnectCvMutex;
+    std::condition_variable m_reconnectCv;
 
     struct Impl;
     std::unique_ptr<Impl> m_impl;

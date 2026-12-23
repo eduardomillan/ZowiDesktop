@@ -101,20 +101,54 @@ struct NativeBluetoothBackend::Impl {
     winrt::DataReader reader{nullptr};
 };
 
-static std::mutex s_reconnectCvMutex;
-static std::condition_variable s_reconnectCv;
+namespace {
+
+// Read errors that mean the remote end is gone (the robot was switched off or
+// left range). Any other SerialDevice read error is treated as "no data yet".
+bool isLinkGoneError(winrt::hresult code) {
+    switch (static_cast<uint32_t>(code)) {
+    case 0x8007048F:   // ERROR_DEVICE_NOT_CONNECTED
+    case 0x80070037:   // ERROR_DEV_NOT_EXIST
+    case 0x8007001F:   // ERROR_GEN_FAILURE
+        return true;
+    default:
+        return false;
+    }
+}
+
+std::string hexCode(winrt::hresult code) {
+    char buf[16];
+    snprintf(buf, sizeof(buf), "0x%08X", static_cast<uint32_t>(code));
+    return buf;
+}
+
+// How long disconnect() waits for queued bytes (e.g. a "stop" sent just
+// before) to leave, while the link is still up.
+constexpr std::chrono::milliseconds kFlushOnDisconnect{1000};
+
+} // namespace
 
 NativeBluetoothBackend::NativeBluetoothBackend()
-    : m_impl(std::make_unique<Impl>()) {}
+    : m_impl(std::make_unique<Impl>()) {
+    m_writeThread = std::thread(&NativeBluetoothBackend::writeLoop, this);
+}
 
 NativeBluetoothBackend::~NativeBluetoothBackend() {
+    m_autoReconnect = false;
     m_stopReconnect = true;
-    s_reconnectCv.notify_all();
+    m_reconnectCv.notify_all();
     if (m_reconnectThread.joinable())
         m_reconnectThread.join();
     stopDiscovery();
     stopReceiveLoop();
     disconnect();
+    {
+        std::lock_guard<std::mutex> lock(m_writeMutex);
+        m_writeStop = true;
+    }
+    m_writeCv.notify_all();
+    if (m_writeThread.joinable())
+        m_writeThread.join();
 }
 
 bool NativeBluetoothBackend::init() { return true; }
@@ -503,10 +537,13 @@ bool NativeBluetoothBackend::connectSerialDevice(const std::string &address)
     // Close any existing connection
     closeStreams();
 
-    m_impl->serialDevice = serialDevice;
-    m_impl->writer = DataWriter(serialDevice.OutputStream());
-    m_impl->reader = DataReader(serialDevice.InputStream());
-    m_impl->reader.InputStreamOptions(InputStreamOptions::Partial);
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_impl->serialDevice = serialDevice;
+        m_impl->writer = DataWriter(serialDevice.OutputStream());
+        m_impl->reader = DataReader(serialDevice.InputStream());
+        m_impl->reader.InputStreamOptions(InputStreamOptions::Partial);
+    }
 
     m_deviceAddress = address;
     m_connected = true;
@@ -567,24 +604,28 @@ bool NativeBluetoothBackend::connectStreamSocket(const std::string &address,
 
     closeStreams();
 
-    m_impl->socket = StreamSocket();
-    m_impl->socket.Control().QualityOfService(SocketQualityOfService::LowLatency);
+    StreamSocket socket;
+    socket.Control().QualityOfService(SocketQualityOfService::LowLatency);
 
     BT_LOG("Connecting StreamSocket to SPP service...");
-    m_impl->socket.ConnectAsync(
+    socket.ConnectAsync(
         sppService.ConnectionHostName(),
         sppService.ConnectionServiceName()).get();
 
     BT_LOG("StreamSocket connected, waiting 2s for init...");
     std::this_thread::sleep_for(std::chrono::milliseconds(2000));
 
-    m_impl->writer = DataWriter(m_impl->socket.OutputStream());
-    m_impl->reader = DataReader(m_impl->socket.InputStream());
-    m_impl->reader.InputStreamOptions(InputStreamOptions::Partial);
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_impl->socket = socket;
+        m_impl->writer = DataWriter(socket.OutputStream());
+        m_impl->reader = DataReader(socket.InputStream());
+        m_impl->reader.InputStreamOptions(InputStreamOptions::Partial);
+    }
 
     BT_LOG("Writer and Reader created");
-    BT_LOG("  Local:  " + winrt::to_string(m_impl->socket.Information().LocalAddress().CanonicalName()));
-    BT_LOG("  Remote: " + winrt::to_string(m_impl->socket.Information().RemoteAddress().CanonicalName()));
+    BT_LOG("  Local:  " + winrt::to_string(socket.Information().LocalAddress().CanonicalName()));
+    BT_LOG("  Remote: " + winrt::to_string(socket.Information().RemoteAddress().CanonicalName()));
 
     m_deviceAddress = address;
     m_connected = true;
@@ -598,14 +639,53 @@ bool NativeBluetoothBackend::connectStreamSocket(const std::string &address,
 // ── Close existing writer/reader/socket/serialDevice ───────────
 void NativeBluetoothBackend::closeStreams()
 {
-    try { if (m_impl->writer) { m_impl->writer.DetachStream(); m_impl->writer.Close(); m_impl->writer = nullptr; } } catch (...) {}
-    try { if (m_impl->reader) { m_impl->reader.DetachStream(); m_impl->reader.Close(); m_impl->reader = nullptr; } } catch (...) {}
-    try { if (m_impl->socket) { m_impl->socket.Close(); m_impl->socket = nullptr; } } catch (...) {}
-    try { if (m_impl->serialDevice) { m_impl->serialDevice.Close(); m_impl->serialDevice = nullptr; } } catch (...) {}
+    // Take the handles under the lock (the write thread copies the writer under
+    // it), then close them outside it: closing aborts a pending write.
+    winrt::DataWriter writer{nullptr};
+    winrt::DataReader reader{nullptr};
+    winrt::StreamSocket socket{nullptr};
+    SerialDevice serialDevice{nullptr};
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        std::swap(writer, m_impl->writer);
+        std::swap(reader, m_impl->reader);
+        std::swap(socket, m_impl->socket);
+        std::swap(serialDevice, m_impl->serialDevice);
+    }
+    try { if (writer) { writer.DetachStream(); writer.Close(); } } catch (...) {}
+    try { if (reader) { reader.DetachStream(); reader.Close(); } } catch (...) {}
+    try { if (socket) socket.Close(); } catch (...) {}
+    try { if (serialDevice) serialDevice.Close(); } catch (...) {}
 }
 
 // ── Main connect entry point ───────────────────────────────────
 bool NativeBluetoothBackend::connect(const std::string &address) {
+    // A connect from the caller replaces the reconnect loop.
+    m_stopReconnect = true;
+    m_reconnectCv.notify_all();
+
+    // One attempt at a time. If the reconnect loop is already trying, do not wait
+    // for it (that would block the caller, the GUI thread, for seconds): its
+    // result arrives through onConnectionChanged / onError like ours would.
+    std::unique_lock<std::mutex> busy(m_connectMutex, std::try_to_lock);
+    if (!busy.owns_lock()) {
+        BT_LOG("Connect to " + address + " skipped: an attempt is already running");
+        return true;
+    }
+    return connectLocked(address);
+}
+
+bool NativeBluetoothBackend::connectLocked(const std::string &address) {
+    // Tear down what is left of a previous link without reporting it: the
+    // receive thread must be joined before a new one starts.
+    m_connected = false;
+    stopReceiveLoop();
+    clearWriteQueue();
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_reconnectAddress = address;
+    }
+
     try {
         BT_LOG("=== Connecting to " + address + " ===");
 
@@ -666,13 +746,23 @@ bool NativeBluetoothBackend::connect(const std::string &address) {
 
 void NativeBluetoothBackend::disconnect() {
     m_stopReconnect = true;
-    s_reconnectCv.notify_all();
+    m_reconnectCv.notify_all();
     // Don't join the reconnect thread here — it might be blocked in connect()
     // which can't be cancelled. Let it check m_stopReconnect and exit on its own.
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_reconnectAddress.clear();
+    }
 
-    stopReceiveLoop();
+    // Let bytes sent just before (e.g. a "stop") leave while the link is up.
+    if (m_connected.load())
+        flushWrites(kFlushOnDisconnect);
 
+    // Down before closing anything, so the failures the close causes in the
+    // write and receive threads are not reported as a lost link.
     m_connected = false;
+    stopReceiveLoop();
+    clearWriteQueue();
     closeStreams();
 
     bool wasConnected = !m_deviceAddress.empty();
@@ -683,37 +773,107 @@ void NativeBluetoothBackend::disconnect() {
 }
 
 bool NativeBluetoothBackend::send(const std::string &data) {
-    std::lock_guard<std::mutex> lock(m_mutex);
-    if (!m_impl->writer || !m_connected.load()) {
-        BT_ERR("Send queued (not connected): " + data);
-        m_pendingWrite += data;
-        return true;
+    if (!m_connected.load()) {
+        BT_LOG("Send dropped (not connected): " + data);
+        return false;
+    }
+    // Never write here: the caller is usually the GUI thread, and a write on a
+    // dead link waits for the whole WriteTimeout (see writeLoop).
+    {
+        std::lock_guard<std::mutex> lock(m_writeMutex);
+        m_writeQueue += data;
+    }
+    m_writeCv.notify_all();
+    return true;
+}
+
+// ── Write thread ───────────────────────────────────────────────
+void NativeBluetoothBackend::writeLoop() {
+    std::unique_lock<std::mutex> lock(m_writeMutex);
+    for (;;) {
+        m_writeCv.wait(lock, [this] { return m_writeStop || !m_writeQueue.empty(); });
+        if (m_writeStop) break;
+        std::string data;
+        data.swap(m_writeQueue);
+        m_writing = true;
+        lock.unlock();
+        writeNow(data);
+        lock.lock();
+        m_writing = false;
+        m_writeCv.notify_all();   // flushWrites() waits for this
+    }
+}
+
+void NativeBluetoothBackend::writeNow(const std::string &data) {
+    DataWriter writer{nullptr};
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        writer = m_impl->writer;
+    }
+    if (!writer || !m_connected.load()) {
+        BT_LOG("Send dropped (link closed): " + data);
+        return;
     }
 
     try {
         BT_LOG("Sending " + std::to_string(data.size()) + " bytes: " + data);
-        
+
         winrt::array_view<const uint8_t> view(
             reinterpret_cast<const uint8_t *>(data.data()), data.size());
-        
-        m_impl->writer.WriteBytes(view);
-        
-        auto storeOp = m_impl->writer.StoreAsync();
-        storeOp.get();
-        
+        writer.WriteBytes(view);
+        const uint32_t stored = writer.StoreAsync().get();
+
+        // SerialDevice: the WriteTimeout ran out before every byte left.
+        if (stored < data.size()) {
+            handleLinkLost("Send timed out (" + std::to_string(stored) + " of "
+                           + std::to_string(data.size()) + " bytes)");
+            return;
+        }
         BT_LOG("Send successful");
-        return true;
     } catch (const winrt::hresult_error &e) {
-        m_lastError = "Send failed: " + winrt::to_string(e.message());
-        BT_ERR(m_lastError);
-        if (m_onError) m_onError(m_lastError);
-        return false;
+        handleLinkLost("Send failed: " + winrt::to_string(e.message())
+                       + " (code " + hexCode(e.code()) + ")");
     } catch (...) {
-        m_lastError = "Send failed";
-        BT_ERR(m_lastError);
-        if (m_onError) m_onError(m_lastError);
-        return false;
+        handleLinkLost("Send failed");
     }
+}
+
+void NativeBluetoothBackend::clearWriteQueue() {
+    {
+        std::lock_guard<std::mutex> lock(m_writeMutex);
+        m_writeQueue.clear();
+    }
+    m_writeCv.notify_all();
+}
+
+void NativeBluetoothBackend::flushWrites(std::chrono::milliseconds maxWait) {
+    std::unique_lock<std::mutex> lock(m_writeMutex);
+    m_writeCv.wait_for(lock, maxWait, [this] {
+        return m_writeStop || (m_writeQueue.empty() && !m_writing);
+    });
+}
+
+// ── Link lost (robot switched off or out of range) ─────────────
+void NativeBluetoothBackend::handleLinkLost(const std::string &reason) {
+    // Report once, whichever thread (write or receive) notices first. A link
+    // closed on purpose (disconnect, a new connect) is already marked down.
+    bool expected = true;
+    if (!m_connected.compare_exchange_strong(expected, false)) return;
+
+    BT_ERR("Link lost: " + reason);
+    m_receiving = false;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        m_lastError = reason;
+        if (m_loadOperation) {
+            try { m_loadOperation.Cancel(); } catch (...) {}
+            m_loadOperation = nullptr;
+        }
+    }
+    clearWriteQueue();
+
+    if (m_onConnect) m_onConnect(false);
+    if (m_autoReconnect.load()) startReconnectThread();
 }
 
 bool NativeBluetoothBackend::isConnected() const {
@@ -730,7 +890,7 @@ void NativeBluetoothBackend::setAutoReconnect(bool enabled, int reconnectInterva
     m_reconnectInterval = reconnectIntervalMs;
     if (!enabled) {
         m_stopReconnect = true;
-        s_reconnectCv.notify_all();
+        m_reconnectCv.notify_all();
     }
 }
 
@@ -760,15 +920,24 @@ void NativeBluetoothBackend::unpair(const std::string &address) {
 
 void NativeBluetoothBackend::receiveLoop() {
     BT_LOG("Receive loop started");
-    
+
+    // The streams of this link. closeStreams() swaps them out under the lock;
+    // the copies keep the objects alive while a read is pending.
+    DataReader reader{nullptr};
+    bool isSerial = false;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        reader = m_impl->reader;
+        isSerial = static_cast<bool>(m_impl->serialDevice);
+    }
+    if (!reader) {
+        BT_LOG("Reader is null, exiting receive loop");
+        return;
+    }
+
     while (m_receiving.load()) {
         try {
-            if (!m_impl->reader) {
-                BT_LOG("Reader is null, exiting receive loop");
-                break;
-            }
-
-            auto loadOp = m_impl->reader.LoadAsync(4096);
+            auto loadOp = reader.LoadAsync(4096);
 
             // Store the operation so stopReceiveLoop() can cancel it.
             {
@@ -787,62 +956,50 @@ void NativeBluetoothBackend::receiveLoop() {
             if (bytesLoaded == 0) {
                 // With SerialDevice this means ReadTimeout expired (no data).
                 // With StreamSocket this means connection closed.
-                if (m_impl->serialDevice) {
+                if (isSerial) {
                     // SerialDevice timeout: just continue the loop.
                     // m_receiving will be checked on next iteration.
                     continue;
                 }
                 // StreamSocket: peer closed the connection
-                BT_ERR("No bytes loaded (StreamSocket), connection closed");
-                if (m_receiving.load()) {
-                    m_receiving = false;
-                    m_connected = false;
-                    if (m_onConnect) m_onConnect(false);
-                    if (m_autoReconnect) startReconnectThread();
-                }
+                if (m_receiving.load())
+                    handleLinkLost("No bytes loaded (StreamSocket), connection closed");
                 break;
             }
 
             std::vector<uint8_t> buffer(bytesLoaded);
-            m_impl->reader.ReadBytes(buffer);
+            reader.ReadBytes(buffer);
             std::string str(reinterpret_cast<const char *>(buffer.data()), buffer.size());
             BT_LOG("Received " + std::to_string(bytesLoaded) + " bytes");
             if (m_onData) m_onData(str);
 
         } catch (winrt::hresult_canceled const &) {
-            // Cancelled by stopReceiveLoop() — exit immediately.
+            // Cancelled by stopReceiveLoop() or handleLinkLost() — exit immediately.
             BT_LOG("LoadAsync cancelled, exiting receive loop");
             break;
         } catch (winrt::hresult_error const &e) {
             auto code = e.code();
-            
-            // SerialDevice ReadTimeout throws HRESULT 0x80070102 (ERROR_WAIT_NO) or
-            // similar. Treat as "no data available" and continue.
-            if (m_impl->serialDevice && m_receiving.load()) {
-                // Timeout or transient error on serial device — keep reading.
-                // Only log at debug level to avoid spam.
-                BT_LOG("SerialDevice timeout/error (code 0x" +
-                       std::to_string(static_cast<uint32_t>(code)) + "), continuing");
-                continue;
-            }
 
-            BT_ERR("Receive error: " + winrt::to_string(e.message()) + " (code: 0x" + 
-                   std::to_string(static_cast<uint32_t>(code)) + ")");
-            
             if (!m_receiving.load()) {
                 BT_LOG("Receive loop stopping");
                 break;
             }
-            
-            if (m_receiving.load()) {
-                m_receiving = false;
-                m_connected = false;
-                if (m_onConnect) m_onConnect(false);
-                if (m_autoReconnect) startReconnectThread();
+
+            // SerialDevice ReadTimeout throws HRESULT 0x80070102 (ERROR_WAIT_NO) or
+            // similar. Treat as "no data available" and continue, unless the
+            // error says the device is gone.
+            if (isSerial && !isLinkGoneError(code)) {
+                // Timeout or transient error on serial device — keep reading.
+                // Only log at debug level to avoid spam.
+                BT_LOG("SerialDevice timeout/error (code " + hexCode(code) + "), continuing");
+                continue;
             }
+
+            handleLinkLost("Receive error: " + winrt::to_string(e.message())
+                           + " (code " + hexCode(code) + ")");
             break;
         } catch (...) {
-            if (m_impl->serialDevice && m_receiving.load()) {
+            if (isSerial && m_receiving.load()) {
                 // Transient error on serial device — keep trying
                 continue;
             }
@@ -860,21 +1017,17 @@ void NativeBluetoothBackend::stopReceiveLoop() {
     // Cancel any pending LoadAsync operation.
     // IAsyncOperation::Cancel() is thread-safe and causes LoadAsync().get()
     // to throw hresult_canceled immediately, regardless of ReadTimeout.
+    // For StreamSocket: also close the socket as a safety net.
+    winrt::StreamSocket socket{nullptr};
     {
         std::lock_guard<std::mutex> lock(m_mutex);
         if (m_loadOperation) {
-            m_loadOperation.Cancel();
+            try { m_loadOperation.Cancel(); } catch (...) {}
             m_loadOperation = nullptr;
         }
+        std::swap(socket, m_impl->socket);
     }
-
-    // For StreamSocket: also close the socket as a safety net.
-    try {
-        if (m_impl->socket) {
-            m_impl->socket.Close();
-            m_impl->socket = nullptr;
-        }
-    } catch (...) {}
+    try { if (socket) socket.Close(); } catch (...) {}
 
     if (m_receiveThread.joinable()) {
         BT_LOG("Waiting for receive thread to finish...");
@@ -890,29 +1043,52 @@ void NativeBluetoothBackend::startReceiveLoop() {
     m_receiveThread = std::thread(&NativeBluetoothBackend::receiveLoop, this);
 }
 
+// Reconnect loop: started when the link is lost, it tries the last address
+// every m_reconnectInterval ms until a connect succeeds, and stays around
+// (idle while connected) to catch the next drop. disconnect(), connect(),
+// setAutoReconnect(false) and the destructor stop it.
 void NativeBluetoothBackend::startReconnectThread() {
-    if (!m_autoReconnect || m_deviceAddress.empty()) return;
+    std::string address;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        address = m_reconnectAddress;
+    }
+    if (!m_autoReconnect.load() || address.empty()) return;
 
     m_stopReconnect = false;
+    bool expected = false;
+    if (!m_reconnectRunning.compare_exchange_strong(expected, true))
+        return;   // the running loop sees the drop on its next tick
+    if (m_reconnectThread.joinable())
+        m_reconnectThread.join();   // a finished loop: returns at once
+
     m_reconnectThread = std::thread([this]() {
+        BT_LOG("Reconnect loop started");
         while (!m_stopReconnect.load()) {
             {
-                std::unique_lock<std::mutex> lock(s_reconnectCvMutex);
-                s_reconnectCv.wait_for(lock,
-                    std::chrono::milliseconds(m_reconnectInterval),
+                std::unique_lock<std::mutex> lock(m_reconnectCvMutex);
+                m_reconnectCv.wait_for(lock,
+                    std::chrono::milliseconds(m_reconnectInterval.load()),
                     [this] { return m_stopReconnect.load(); });
             }
             if (m_stopReconnect.load()) break;
-            if (m_connected.load()) break;
-            if (m_deviceAddress.empty()) break;
+            if (m_connected.load()) continue;
 
-            std::string addr = m_deviceAddress;
-            if (!addr.empty()) {
-                disconnect();
-                m_deviceAddress = addr;
-                connect(addr);
+            std::string target;
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                target = m_reconnectAddress;
             }
+            if (target.empty()) break;
+
+            std::unique_lock<std::mutex> busy(m_connectMutex, std::try_to_lock);
+            if (!busy.owns_lock()) continue;   // the caller is connecting
+            if (m_stopReconnect.load()) break;
+            BT_LOG("Reconnect attempt to " + target);
+            connectLocked(target);
         }
+        BT_LOG("Reconnect loop ended");
+        m_reconnectRunning = false;
     });
 }
 
