@@ -1,0 +1,196 @@
+<!-- title: Zowi Desktop — Guía de usuario -->
+<!-- lead: <strong>Zowi Desktop</strong> te permite jugar, controlar y programar tu robot Zowi desde el ordenador, en Linux o Windows. Esta guía enseña cada parte de la app, paso a paso. -->
+<!-- toc: Contenido -->
+<!-- footer: Zowi Desktop es de código abierto. <a href="https://github.com/eduardomillan/ZowiDesktop">Código, descargas e incidencias en GitHub</a>. Las imágenes de esta guía muestran la app en inglés. -->
+
+<div class="row">
+  <figure><img src="../screenshots/splash.png" alt=""><figcaption>{{SplashScreen.qml:select_language}}</figcaption></figure>
+  <figure><img src="../screenshots/welcome.png" alt=""><figcaption>{{WelcomeScreen.qml:tagline}}</figcaption></figure>
+</div>
+
+<h2 id="install">Instalar la app</h2>
+<ul>
+  <li><strong>LliureX y Ubuntu:</strong> lo más fácil es el repositorio de software de EduTicTac: así la app se actualiza sola. En LliureX, instala también <em>LliureX Robotics</em>, para que el ordenador deje usar el cable USB.</li>
+  <li><strong>Cualquier Linux:</strong> descarga el archivo <code>AppImage</code>, hazlo ejecutable y ábrelo.</li>
+  <li><strong>Windows 10 u 11:</strong> descarga el instalador (<code>setup-x64.exe</code>) o el <code>.zip</code> portable, que no necesita instalación.</li>
+</ul>
+<p>Todos los archivos están en la <a href="https://github.com/eduardomillan/ZowiDesktop/releases">página de descargas</a>. Las instrucciones paso a paso están en <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/INSTALL.md">INSTALL.md</a> (en inglés).</p>
+
+<h2 id="first-start">La primera vez</h2>
+<h3>1. Elige tu idioma</h3>
+<p>Pulsa una bandera para elegir el idioma y después <span class="ui">{{SplashScreen.qml:continue}}</span>. Puedes cambiarlo más tarde en <a href="#settings">Ajustes</a>.</p>
+<h3>2. Bienvenida</h3>
+<p>Pulsa <span class="ui">{{WelcomeScreen.qml:start}}</span> para configurar tu robot, o <span class="ui">{{WelcomeScreen.qml:learn_more}}</span> para abrir esta guía.</p>
+<h3>3. Enciende Zowi</h3>
+<p>Enciende Zowi con el interruptor de su espalda y pulsa <span class="ui">{{WizardScreen.qml:already_on}}</span>. Si todavía no tienes robot, pulsa <span class="ui">{{WizardScreen.qml:no_zowi}}</span>: puedes ver la app, pero los botones que mueven el robot no funcionarán.</p>
+<p>Si el ordenador tiene Bluetooth y además Zowi está enchufado con un cable USB, la app te pregunta cuál quieres usar.</p>
+<h3>4. Encuentra tu Zowi</h3>
+<p>La app busca robots cerca. Pulsa el tuyo en la lista. Si no aparece, comprueba que está encendido y cerca del ordenador y pulsa <span class="ui">{{ScanScreen.qml:search_again}}</span>.</p>
+<h3>5. Emparéjalo</h3>
+<p>Pulsa <span class="ui">{{WizardFoundScreen.qml:pair_button|1234}}</span>. Por Bluetooth el código es siempre <code>1234</code>. Con el cable USB no hay código: enchúfalo al ordenador y a Zowi.</p>
+<h3>6. Ponle nombre</h3>
+<p>Escribe un nombre y pulsa <span class="ui">{{WizardRenameScreen.qml:rename}}</span>. {{WizardRenameScreen.qml:name_hint}}</p>
+<div class="row">
+  <figure><img src="../screenshots/wizard.png" alt=""><figcaption>{{WizardScreen.qml:turn_on_hint}}</figcaption></figure>
+  <figure><img src="../screenshots/scan.png" alt=""><figcaption>{{ScanScreen.qml:hero_found_hint}}</figcaption></figure>
+  <figure><img src="../screenshots/wizard_name.png" alt=""><figcaption>{{WizardRenameScreen.qml:title}}</figcaption></figure>
+</div>
+<p>¡Ya está! A partir de ahora la app recuerda tu Zowi. Solo tendrás que repetirlo si usas <span class="ui">{{SettingsScreen.qml:forget}}</span> en Ajustes.</p>
+
+<h2 id="home">La pantalla de inicio</h2>
+<p>La pantalla de inicio tiene dos pestañas: <span class="ui">{{HomeScreen.qml:zowi_apps}}</span> y <span class="ui">{{HomeScreen.qml:projects}}</span>. El botón del engranaje abre los <a href="#settings">Ajustes</a>; los botones de la esquina de arriba a la derecha abren el <a href="#ranking">ranking</a> y tus <a href="#achievements">logros</a>. Deja el ratón encima de cualquier botón para ver qué hace.</p>
+<figure><img src="../screenshots/home_games.png" alt=""><figcaption>{{HomeScreen.qml:zowi_apps}}</figcaption></figure>
+<p>Una casilla con candado todavía está bloqueada. Púlsala para ver cómo desbloquearla.</p>
+
+<h3>La barra de arriba</h3>
+<p>La barra de arriba está siempre ahí y te cuenta cómo está Zowi:</p>
+<table>
+  <tr><th>Qué ves</th><th>Qué significa</th></tr>
+  <tr><td>Cara del robot, nombre y estado</td><td><span class="ui">{{StatusBar.qml:connected}}</span>, <span class="ui">{{StatusBar.qml:status_connecting}}</span>, <span class="ui">{{StatusBar.qml:status_unavailable}}</span>… Pulsa la cara para conectar o desconectar a Zowi.</td></tr>
+  <tr><td>Icono de teclado o de mando</td><td>El teclado o un mando de videojuegos pueden mover a Zowi desde cualquier pantalla.</td></tr>
+  <tr><td>Batería</td><td>Cuánta carga tiene Zowi. Te avisa con <span class="ui">{{StatusBar.qml:status_low_battery}}</span> cuando toca cargarlo.</td></tr>
+  <tr><td>BT / USB</td><td>Si Zowi está conectado por Bluetooth o con el cable.</td></tr>
+  <tr><td>Programa</td><td>El programa que lleva Zowi dentro. <code>ZOWI_BASE</code> es el original; cualquier otro lo instaló un <a href="#projects">proyecto</a>.</td></tr>
+  <tr><td>Dirección</td><td>La dirección Bluetooth de Zowi (cada robot tiene la suya).</td></tr>
+  <tr><td>Jugador y puntos</td><td>Quién está jugando y sus puntos. Púlsalo para abrir el <a href="#ranking">ranking</a>.</td></tr>
+  <tr><td>Iconos de ordenador o de persona</td><td>La app está usando ajustes del ordenador o tus propios ajustes (mira <a href="#teachers">Para profesorado</a>).</td></tr>
+</table>
+<p>Pulsa la barra para ver más detalles del robot.</p>
+
+<h2 id="gamepad">{{HomeScreen.qml:gamepad}}</h2>
+<p>El {{HomeScreen.qml:gamepad}} mueve a Zowi. Mantén pulsado un botón para que siga moviéndose; suéltalo y Zowi se para.</p>
+<ul>
+  <li><strong>Panel de la izquierda:</strong> las flechas andan hacia delante y hacia atrás y giran; las esquinas rosas hacen el moonwalk.</li>
+  <li><strong>Centro:</strong> botones para elegir una boca, un gesto o un sonido, y el botón de velocidad ({{PadScreen.qml:speed_slow}}, {{PadScreen.qml:speed_medium}}, {{PadScreen.qml:speed_fast}}).</li>
+  <li><strong>Panel de la derecha:</strong> pasos de baile. Los que tienen candado se desbloquean con <a href="#achievements">logros</a>.</li>
+</ul>
+<figure><img src="../screenshots/gamepad.png" alt=""><figcaption>{{PadScreen.qml:subtitle}}</figcaption></figure>
+
+<h3>Con el teclado</h3>
+<table>
+  <tr><th>Teclas</th><th>Acción</th></tr>
+  <tr><td><kbd>↑</kbd> <kbd>W</kbd> · <kbd>↓</kbd> <kbd>S</kbd></td><td>{{PadScreen.qml:walk_forward}} · {{PadScreen.qml:walk_backward}}</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>A</kbd> · <kbd>→</kbd> <kbd>D</kbd></td><td>{{PadScreen.qml:moonwalker_left}} · {{PadScreen.qml:moonwalker_right}}</td></tr>
+  <tr><td><kbd>Q</kbd> · <kbd>E</kbd></td><td>{{PadScreen.qml:turn_left}} · {{PadScreen.qml:turn_right}}</td></tr>
+  <tr><td><kbd>+</kbd> · <kbd>-</kbd></td><td>Más rápido · más despacio</td></tr>
+  <tr><td><kbd>U</kbd> · <kbd>V</kbd> · <kbd>J</kbd> · <kbd>T</kbd></td><td>{{PadScreen.qml:updown}} · {{PadScreen.qml:swing}} · {{PadScreen.qml:jump}} · {{PadScreen.qml:tiptoe_swing}}</td></tr>
+  <tr><td><kbd>F</kbd> · <kbd>R</kbd></td><td>{{PadScreen.qml:flapping}} (izquierda · derecha)</td></tr>
+  <tr><td><kbd>B</kbd> · <kbd>G</kbd></td><td>{{PadScreen.qml:bend}} (adelante · atrás)</td></tr>
+  <tr><td><kbd>K</kbd> · <kbd>O</kbd></td><td>{{PadScreen.qml:shake_leg}} (izquierda · derecha)</td></tr>
+  <tr><td><kbd>Z</kbd></td><td>{{PadScreen.qml:jitter}}</td></tr>
+  <tr><td><kbd>1</kbd> · <kbd>2</kbd> · <kbd>3</kbd></td><td>{{PadScreen.qml:crusaito}} (adelante · atrás) · {{PadScreen.qml:ascending_turn}}</td></tr>
+</table>
+
+<h3>Con un mando de videojuegos</h3>
+<p>Conecta un mando USB o Bluetooth. Un aviso te dice cuándo está listo.</p>
+<table>
+  <tr><th>Mando</th><th>Acción</th></tr>
+  <tr><td>Cruceta o palanca izquierda, arriba · abajo</td><td>{{PadScreen.qml:walk_forward}} · {{PadScreen.qml:walk_backward}}</td></tr>
+  <tr><td>Cruceta o palanca izquierda, izquierda · derecha</td><td>{{PadScreen.qml:turn_left}} · {{PadScreen.qml:turn_right}}</td></tr>
+  <tr><td>LB · RB</td><td>{{PadScreen.qml:moonwalker_left}} · {{PadScreen.qml:moonwalker_right}}</td></tr>
+  <tr><td>A · B · X · Y</td><td>{{PadScreen.qml:jump}} · {{PadScreen.qml:updown}} · {{PadScreen.qml:bend}} · {{PadScreen.qml:swing}}</td></tr>
+  <tr><td>RT · LT</td><td>Más rápido · más despacio</td></tr>
+</table>
+<p class="tip">El teclado y el mando funcionan en el {{HomeScreen.qml:gamepad}}. Para usarlos también desde otras pantallas, activa sus opciones en <a href="#settings">Ajustes</a>.</p>
+
+<h2 id="timeline">{{HomeScreen.qml:timeline}}</h2>
+<p>{{GameTimelineScreen.qml:subtitle}}</p>
+<ol>
+  <li>Usa los tres botones de abajo a la izquierda para añadir una boca, un gesto o un movimiento.</li>
+  <li>Debajo de cada paso, elige cuántas veces se repite, cuánto dura y, en algunos movimientos, la dirección. El botón de la papelera quita un paso.</li>
+  <li>Pulsa el botón de reproducir y mira a Zowi. El paso que se está haciendo se ilumina.</li>
+</ol>
+<figure><img src="../screenshots/timeline.png" alt=""><figcaption>{{HomeScreen.qml:tip_timeline}}</figcaption></figure>
+<p class="tip">{{GameTimelineScreen.qml:ranking_too_short}} Los movimientos dan más puntos, después los gestos y después las bocas, y mezclar tipos distintos da un premio extra.</p>
+
+<h2 id="games">Juegos</h2>
+<h3>{{HomeScreen.qml:zowi_says}}</h3>
+<p>Pulsa <span class="ui">{{GameMemoryScreen.qml:play_button}}</span> y mira a Zowi: hace una secuencia de movimientos. Repítela pulsando los botones de colores en el mismo orden. Cada ronda añade un movimiento más.</p>
+<figure><img src="../screenshots/memory.png" alt=""><figcaption>{{GameMemoryScreen.qml:subtitle}}</figcaption></figure>
+<h3>{{GameMouthsScreen.qml:title}}</h3>
+<p>Zowi enseña una boca con sus luces. Dibuja la misma boca en la cuadrícula con el ratón (o con el dedo en una pantalla táctil) antes de que se acabe el tiempo. Cada boca que aciertas te sube de nivel.</p>
+<h3>{{HomeScreen.qml:mouths_editor}}</h3>
+<p>{{MouthEditorScreen.qml:subtitle}} Se desbloquea con un <a href="#achievements">logro</a>.</p>
+<p class="tip">Si sales de un juego en mitad de una ronda, la app te pregunta antes, porque perderías los puntos de esa ronda.</p>
+
+<h2 id="ranking">Ranking y jugadores</h2>
+<p>Cada juego suma tu <strong>mejor</strong> puntuación a tu total. Solo cuenta superar tu propio récord, y los puntos van al jugador que está jugando.</p>
+<ul>
+  <li>Los jugadores tienen un número, como <code>Player-123</code>. Nadie tiene que escribir su nombre de verdad.</li>
+  <li><span class="ui">{{RankingDialog.qml:new_player}}</span> crea un jugador con un número al azar. Pulsa el dado para que salga otro.</li>
+  <li><span class="ui">{{RankingDialog.qml:switch_player}}</span> deja jugar a otra persona en el mismo ordenador.</li>
+  <li>La pestaña <span class="ui">{{RankingDialog.qml:tab_world}}</span> enseña los mejores jugadores de todas partes. Para salir ahí, marca <span class="ui">{{RankingDialog.qml:share_label}}</span>. {{RankingDialog.qml:share_info}}</li>
+</ul>
+<figure><img src="../screenshots/ranking.png" alt=""><figcaption>{{RankingDialog.qml:title}}</figcaption></figure>
+
+<h2 id="projects">{{HomeScreen.qml:projects}}</h2>
+<p>Los proyectos son lecciones cortas para aprender cómo funciona Zowi: sus pies, sus ojos, su boca, su forma, la gravedad, las coreografías…</p>
+<ol>
+  <li>Abre un proyecto y lee la lección. <span class="ui">{{ProjectScreen.qml:learn_more}}</span> abre una guía más larga.</li>
+  <li>Responde a las <span class="ui">{{ProjectScreen.qml:test}}</span>. Si las aciertas todas, se enciende la estrella del proyecto y puedes ganar un logro. Si fallas, puede que tengas que esperar un poco antes de volver a intentarlo.</li>
+  <li>Algunos proyectos se desbloquean en orden: aprueba un cuestionario para abrir el siguiente.</li>
+</ol>
+<figure><img src="../screenshots/home_projects.png" alt=""><figcaption>{{HomeScreen.qml:projects}}</figcaption></figure>
+<h3>Proyectos que cambian el programa de Zowi</h3>
+<p>Algunos proyectos, como <span class="ui">{{HomeScreen.qml:robot_alarm}}</span> o <span class="ui">{{HomeScreen.qml:adivinawi}}</span>, tienen un botón <span class="ui">{{ProjectScreen.qml:install_firmware}}</span> que mete un programa nuevo dentro de Zowi. Mantenlo cerca, encendido y con batería suficiente mientras se instala. Para volver al programa original, usa <span class="ui">{{SettingsScreen.qml:restore}}</span> en Ajustes.</p>
+
+<h2 id="achievements">Logros</h2>
+<p>Hay 28 logros en cuatro grupos: {{AchievementsScreen.qml:section_movement}}, {{AchievementsScreen.qml:section_animation}}, {{AchievementsScreen.qml:section_game}} y {{AchievementsScreen.qml:section_robot}}. Se ganan jugando, aprobando cuestionarios y cuidando de tu robot. Cuando ganas uno, la app lo celebra contigo.</p>
+<p>Cada logro bloqueado dice qué tienes que hacer para conseguirlo. Algunos desbloquean movimientos nuevos del {{HomeScreen.qml:gamepad}}, gestos nuevos y el {{HomeScreen.qml:mouths_editor}}.</p>
+<figure><img src="../screenshots/achievements.png" alt=""><figcaption>{{AchievementsScreen.qml:title}}</figcaption></figure>
+
+<h2 id="settings">{{SettingsScreen.qml:settings}}</h2>
+<figure><img src="../screenshots/settings.png" alt=""><figcaption>{{SettingsScreen.qml:settings}}</figcaption></figure>
+<dl>
+  <dt>{{SettingsScreen.qml:connection}}</dt><dd>Cómo está conectado Zowi ahora mismo, con un botón para conectar o reintentar cuando hace falta.</dd>
+  <dt>{{SettingsScreen.qml:restore}}</dt><dd>{{SettingsScreen.qml:restore_desc}} Solo está disponible cuando Zowi lleva un programa instalado por un proyecto.</dd>
+  <dt>{{SettingsScreen.qml:rename}}</dt><dd>{{SettingsScreen.qml:rename_desc}}</dd>
+  <dt>{{SettingsScreen.qml:calibrate}}</dt><dd>{{SettingsScreen.qml:calibrate_desc}} Hazlo si Zowi anda torcido o se cae: unos pocos pasos te ayudan a enderezar sus piernas y pies, y el resultado se guarda dentro del robot. Solo está disponible con el programa original.</dd>
+  <dt>{{SettingsScreen.qml:update}}</dt><dd>{{SettingsScreen.qml:update_desc}}</dd>
+  <dt>{{SettingsScreen.qml:language}}</dt><dd>{{SettingsScreen.qml:language_desc}}</dd>
+  <dt>{{SettingsScreen.qml:startup_connect}}</dt><dd>{{SettingsScreen.qml:startup_connect_desc}}</dd>
+  <dt>{{SettingsScreen.qml:keyboard_global}}</dt><dd>{{SettingsScreen.qml:keyboard_global_desc}}</dd>
+  <dt>{{SettingsScreen.qml:gamepad_global}}</dt><dd>{{SettingsScreen.qml:gamepad_global_desc}}</dd>
+  <dt>{{SettingsScreen.qml:theme}}</dt><dd>{{SettingsScreen.qml:theme_desc}}</dd>
+  <dt>{{SettingsScreen.qml:achievements}}</dt><dd>{{SettingsScreen.qml:achievements_desc}} El ranking no cambia.</dd>
+  <dt>{{SettingsScreen.qml:forget}}</dt><dd>{{SettingsScreen.qml:forget_desc}} Úsalo para configurar otro robot.</dd>
+  <dt>{{SettingsScreen.qml:reset}}</dt><dd>{{SettingsScreen.qml:reset_desc}} Después tendrás que apagarlo, encenderlo y ponerle nombre otra vez.</dd>
+  <dt>{{SettingsScreen.qml:help}}</dt><dd>Abre esta guía.</dd>
+  <dt>{{SettingsScreen.qml:quit}}</dt><dd>{{SettingsScreen.qml:quit_desc}}</dd>
+</dl>
+<p>La app siempre pregunta antes de hacer algo que no se puede deshacer.</p>
+
+<h2 id="help">Si algo no va bien</h2>
+<dl>
+  <dt>La app no encuentra a Zowi</dt>
+  <dd>Comprueba que Zowi está encendido, tiene batería y está cerca del ordenador, y que el Bluetooth del ordenador está activado. Después busca otra vez. Con cable, prueba otro puerto USB.</dd>
+  <dt>La barra de arriba dice <span class="ui">{{StatusBar.qml:status_unavailable}}</span></dt>
+  <dd>La app conoce a tu Zowi pero no llega hasta él: puede estar apagado, sin batería o demasiado lejos. Enciéndelo y pulsa la cara del robot en la barra de arriba para conectar otra vez.</dd>
+  <dt>Zowi anda torcido o se cae</dt>
+  <dd>Usa <span class="ui">{{SettingsScreen.qml:calibrate}}</span> en Ajustes.</dd>
+  <dt>La batería está baja</dt>
+  <dd>Carga a Zowi. Con poca batería puede moverse mal, y la app pregunta antes de instalar un programa.</dd>
+  <dt>Una instalación se paró antes de terminar</dt>
+  <dd>Apaga y enciende a Zowi, pulsa la cara del robot para conectar e intenta la instalación otra vez.</dd>
+  <dt>El cable USB no funciona en Linux</dt>
+  <dd>Tu usuario necesita permiso para usar el cable. En LliureX, instala <em>LliureX Robotics</em>; en otros sistemas mira <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/INSTALL.md">INSTALL.md</a>.</dd>
+  <dt>{{main.qml:already_open}}</dt>
+  <dd>Solo puede haber una copia de la app abierta a la vez. Busca su ventana en tu pantalla.</dd>
+  <dt>Quiero usar otro robot</dt>
+  <dd>En Ajustes pulsa <span class="ui">{{SettingsScreen.qml:forget}}</span> y configura el nuevo.</dd>
+</dl>
+<p>¿Sigues atascado? Pregunta a tu profe, o <a href="https://github.com/eduardomillan/ZowiDesktop/issues">cuéntanoslo en GitHub</a>.</p>
+
+<h2 id="teachers">Para profesorado y administradores</h2>
+<div class="teacher">
+<p>Cada instalación se puede configurar sin cambiar la app. Los ajustes se leen de un archivo para todo el ordenador (<code>/etc/ZowiDesktop/config.json</code> en Linux), que siempre manda, y, solo si ese archivo lo permite, de variables de entorno y del archivo propio de cada usuario. Con ellos puedes, por ejemplo:</p>
+<ul>
+  <li>desactivar los logros, o mantenerlos sin que bloqueen nada;</li>
+  <li>desactivar el ranking, o solo su parte en línea;</li>
+  <li>decidir si la app se conecta al robot al arrancar;</li>
+  <li>cambiar el nivel del aviso de batería baja, los colores y más.</li>
+</ul>
+<p>Cada clave se explica en <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/CONFIG_HOWTO.md">CONFIG_HOWTO.md</a> (en inglés). Mantén pulsadas <kbd>Ctrl</kbd> + <kbd>Alt</kbd> y haz clic en el icono del ordenador o de la persona de la barra de arriba para ver qué ajustes se están usando.</p>
+<p><strong>Privacidad:</strong> la app no pide datos personales ni crea cuentas. Solo usa Internet para el ranking mundial opcional y para buscar actualizaciones. Lee la <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/PRIVACY.md">política de privacidad</a>.</p>
+<p><strong>Línea de órdenes:</strong> <code>zowi_cli</code> hace lo mismo desde un terminal, para scripts y para resolver problemas (<code>zowi_cli doctor</code>, <code>zowi_cli logs</code>…). Mira la <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/ZOWI_CLI_HOWTO.md">guía de la CLI</a> (en inglés).</p>
+</div>

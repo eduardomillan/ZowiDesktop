@@ -1,101 +1,212 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zowi Desktop — User Guide</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            max-width: 820px;
-            margin: 0 auto;
-            padding: 30px 20px 60px;
-            color: #2d5a2d;
-            background: #f4f9f4;
-            line-height: 1.65;
-        }
-        .lang-nav { text-align: right; margin-bottom: 10px; }
-        .lang-nav a {
-            color: #21a69b; margin-left: 12px; text-decoration: none;
-            font-weight: bold; font-size: 0.95em;
-        }
-        .lang-nav a.current { color: #2d5a2d; text-decoration: underline; }
-        .lang-nav a:hover { text-decoration: underline; }
-        h1 { color: #2d5a2d; font-size: 2.2em; margin: 0 0 6px; }
-        h2 { color: #21a69b; border-bottom: 2px solid #21a69b55; padding-bottom: 4px; margin-top: 40px; }
-        p { font-size: 1.05em; }
-        .lead { font-size: 1.15em; opacity: 0.85; }
-        .shot { background: #fff; border: 1px solid #2d5a2d33; border-radius: 10px; padding: 10px; margin: 14px 0; text-align: center; }
-        .shot img { max-width: 100%; height: auto; border-radius: 6px; }
-        .shot .cap { font-size: 0.85em; opacity: 0.6; margin-top: 6px; }
-        .row { display: flex; gap: 14px; flex-wrap: wrap; }
-        .row .shot { flex: 1 1 280px; }
-        ul { font-size: 1.05em; }
-        code { background: #2d5a2d18; padding: 1px 6px; border-radius: 4px; }
-        footer { margin-top: 50px; padding-top: 16px; border-top: 1px solid #2d5a2d33; font-size: 0.9em; opacity: 0.7; text-align: center; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zowi Desktop — User guide</title>
+<link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
-
-<nav class="lang-nav">
-    <a href="../en/" class="current">EN</a>
-    <a href="../es/">ES</a>
-    <a href="../ca/">CA</a>
-    <a href="../fr/">FR</a>
-    <a href="../bg/">BG</a>
-</nav>
-
-<h1>Zowi Desktop — User Guide</h1>
-<p class="lead"><strong>Zowi Desktop</strong> is a cross-platform application to control and program your Zowi robot from a computer over Bluetooth. This guide walks you through every screen of the app.</p>
-
-<h2>1. Choose your language</h2>
-<p>When the app opens you see the splash screen. Pick your language from the list — <em>Español, Valencià, English, Français, Български</em> — and press <strong>Continue</strong>. You can also <strong>Quit</strong> the app from here.</p>
-<div class="shot"><img src="../screenshots/splash_screen.png" alt="Splash screen"><div class="cap">Splash screen with language selector</div></div>
-
-<h2>2. Welcome</h2>
-<p>The welcome screen introduces Zowi. Press <strong>Start</strong> to begin the setup, or <strong>Learn more</strong> to read about the robot.</p>
-<div class="shot"><img src="../screenshots/welcome_screen.png" alt="Welcome screen"><div class="cap">Welcome screen</div></div>
-
-<h2>3. Turn on your Zowi</h2>
-<p>The setup wizard checks that your Zowi is ready. Make sure it is turned on and nearby. If it is already on, choose <em>“It's already on”</em>. If you don't own a Zowi yet, you can still explore the app without one.</p>
-<div class="shot"><img src="../screenshots/wizard_screen.png" alt="Setup wizard"><div class="cap">Setup wizard — turn on Zowi</div></div>
-
-<h2>4. Connect over Bluetooth</h2>
-<p>The app scans for nearby Zowi devices. When your Zowi appears in the list, tap it. You will be asked to enter the pairing code <code>1234</code> to pair with the robot.</p>
+<header class="top">
+  <a class="brand" href="../en/">Zowi Desktop</a>
+  <nav class="langs"><a href="../es/" lang="es">Español</a><a href="../ca/" lang="ca">Valencià</a><a href="../en/" class="current" lang="en">English</a><a href="../fr/" lang="fr">Français</a><a href="../bg/" lang="bg">Български</a><a href="../de/" lang="de">Deutsch</a><a href="../it/" lang="it">Italiano</a><a href="../pt/" lang="pt">Português</a><a href="../ru/" lang="ru">Русский</a></nav>
+</header>
+<main>
+<h1>Zowi Desktop — User guide</h1>
+<p class="lead"><strong>Zowi Desktop</strong> lets you play with, control and program your Zowi robot from a computer, on Linux or Windows. This guide shows every part of the app, step by step.</p>
+<nav class="toc"><strong>Contents</strong><ol><li><a href="#install">Install the app</a></li><li><a href="#first-start">The first time</a></li><li><a href="#home">The home screen</a></li><li><a href="#gamepad">Gamepad</a></li><li><a href="#timeline">Timeline</a></li><li><a href="#games">Games</a></li><li><a href="#ranking">Ranking and players</a></li><li><a href="#projects">Projects</a></li><li><a href="#achievements">Achievements</a></li><li><a href="#settings">Settings</a></li><li><a href="#help">If something goes wrong</a></li><li><a href="#teachers">For teachers and administrators</a></li></ol></nav>
 <div class="row">
-    <div class="shot"><img src="../screenshots/scan_screen.png" alt="Scanning"><div class="cap">Scanning for Zowis</div></div>
-    <div class="shot"><img src="../screenshots/wizard_found_screen.png" alt="Found"><div class="cap">Pair with your Zowi (code 1234)</div></div>
+  <figure><img src="../screenshots/splash.png" alt=""><figcaption>Select language</figcaption></figure>
+  <figure><img src="../screenshots/welcome.png" alt=""><figcaption>Your friendly robot companion</figcaption></figure>
 </div>
 
-<h2>5. Name your Zowi</h2>
-<p>Type a friendly name for your Zowi and press <strong>Rename</strong>. The name is sent to the robot and remembered for next time.</p>
-<div class="shot"><img src="../screenshots/wizard_rename_screen.png" alt="Rename"><div class="cap">Naming your Zowi</div></div>
+<h2 id="install">Install the app</h2>
+<ul>
+  <li><strong>LliureX and Ubuntu:</strong> the easiest way is the EduTicTac software repository: the app then updates by itself. On LliureX, install <em>LliureX Robotics</em> too, so the computer lets the app use the USB cable.</li>
+  <li><strong>Any Linux:</strong> download the <code>AppImage</code> file, make it executable and open it.</li>
+  <li><strong>Windows 10 or 11:</strong> download the installer (<code>setup-x64.exe</code>) or the portable <code>.zip</code>, which needs no installation.</li>
+</ul>
+<p>All the files are on the <a href="https://github.com/eduardomillan/ZowiDesktop/releases">downloads page</a>. Step-by-step instructions are in <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/INSTALL.md">INSTALL.md</a>.</p>
 
-<h2>6. Home screen</h2>
-<p>Once connected you reach the home screen, which has two pages:</p>
-<ul>
-    <li><strong>Zowi Apps</strong> — games and interactive modes.</li>
-    <li><strong>Projects</strong> — programming activities.</li>
-</ul>
-<p>Use the top buttons to open <strong>Settings</strong> and <strong>Achievements</strong>. The status bar at the top shows the current connection state:</p>
-<ul>
-    <li><code>Connected · &lt;name&gt; · &lt;battery&gt;% · &lt;MAC&gt;</code> — your Zowi is ready.</li>
-    <li><code>Connecting…</code> — the app is trying to reach your Zowi.</li>
-    <li><code>Zowi unavailable</code> — your saved Zowi is off or out of range; tap <strong>Reconnect</strong>.</li>
-    <li><code>Not connected</code> — no Zowi has been set up.</li>
-</ul>
+<h2 id="first-start">The first time</h2>
+<h3>1. Choose your language</h3>
+<p>Press a flag to choose the language and then <span class="ui">Continue</span>. You can change it later in <a href="#settings">Settings</a>.</p>
+<h3>2. Welcome</h3>
+<p>Press <span class="ui">Start</span> to set up your robot, or <span class="ui">Learn more</span> to open this guide.</p>
+<h3>3. Turn Zowi on</h3>
+<p>Turn Zowi on with the switch on its back and press <span class="ui">It&#x27;s already on</span>. If you don't have a robot yet, press <span class="ui">I don&#x27;t have a Zowi</span>: you can look around the app, but the buttons that move the robot won't work.</p>
+<p>If the computer has Bluetooth and Zowi is also plugged in with a USB cable, the app asks which one you want to use.</p>
+<h3>4. Find your Zowi</h3>
+<p>The app looks for robots nearby. Press yours in the list. If it doesn't appear, check that it is on and close to the computer and press <span class="ui">Search again</span>.</p>
+<h3>5. Pair it</h3>
+<p>Press <span class="ui">Pair with 1234</span>. Over Bluetooth the code is always <code>1234</code>. With the USB cable there is no code: plug it into the computer and into Zowi.</p>
+<h3>6. Give it a name</h3>
+<p>Type a name and press <span class="ui">Rename</span>. Only letters A to Z (no accents or ñ), up to 10. No numbers, spaces or symbols. Idea: start with a capital and end in &quot;wi&quot;: Zowi, Rebecowi, Pablowi.</p>
 <div class="row">
-    <div class="shot"><img src="../screenshots/home_screen.png" alt="Home"><div class="cap">Home — Zowi Apps</div></div>
-    <div class="shot"><img src="../screenshots/home_screen_2.png" alt="Home projects"><div class="cap">Home — Projects</div></div>
+  <figure><img src="../screenshots/wizard.png" alt=""><figcaption>To control Zowi, first turn it on.</figcaption></figure>
+  <figure><img src="../screenshots/scan.png" alt=""><figcaption>Choose your Zowi to continue.</figcaption></figure>
+  <figure><img src="../screenshots/wizard_name.png" alt=""><figcaption>Name your Zowi!</figcaption></figure>
 </div>
+<p>That's all! From now on the app remembers your Zowi. You only need to do this again if you <span class="ui">Forget Zowi</span> in Settings.</p>
 
-<h2>7. Automatic reconnection</h2>
-<p>Every time you open the app, Zowi Desktop tries to reconnect to the last used Zowi if it is powered on. If it is off, the status bar will tell you, and you can press <strong>Reconnect</strong> at any time.</p>
+<h2 id="home">The home screen</h2>
+<p>The home screen has two tabs: <span class="ui">Games</span> and <span class="ui">Projects</span>. The gear button opens <a href="#settings">Settings</a>; the buttons in the top right corner open the <a href="#ranking">ranking</a> and your <a href="#achievements">achievements</a>. Rest the mouse on any button to see what it does.</p>
+<figure><img src="../screenshots/home_games.png" alt=""><figcaption>Games</figcaption></figure>
+<p>A tile with a padlock is still locked. Press it to see how to unlock it.</p>
 
-<h2>8. Reset (developer mode)</h2>
-<p>The <strong>Reset</strong> button, shown in developer mode, removes the registered Zowi from the app and from the Bluetooth system. If no Zowi is registered, a warning message is shown instead.</p>
+<h3>The top bar</h3>
+<p>The bar at the top is always there and tells you how Zowi is doing:</p>
+<table>
+  <tr><th>What you see</th><th>What it means</th></tr>
+  <tr><td>Robot face, name and state</td><td><span class="ui">Connected</span>, <span class="ui">Connecting…</span>, <span class="ui">Zowi unavailable</span>… Press the face to connect or disconnect Zowi.</td></tr>
+  <tr><td>Keyboard / controller icon</td><td>The keyboard or a game controller can move Zowi from any screen.</td></tr>
+  <tr><td>Battery</td><td>How much charge Zowi has. It warns you with <span class="ui">Low battery!</span> when it is time to charge it.</td></tr>
+  <tr><td>BT / USB</td><td>Whether Zowi is connected over Bluetooth or with the cable.</td></tr>
+  <tr><td>Program</td><td>The program inside Zowi. <code>ZOWI_BASE</code> is the original one; any other one was installed by a <a href="#projects">project</a>.</td></tr>
+  <tr><td>Address</td><td>Zowi's Bluetooth address (each robot has its own).</td></tr>
+  <tr><td>Player and points</td><td>Who is playing and their points. Press it to open the <a href="#ranking">ranking</a>.</td></tr>
+  <tr><td>Computer / person icons</td><td>The app is using settings from the computer or your own settings (see <a href="#teachers">For teachers</a>).</td></tr>
+</table>
+<p>Click the bar to see more details about the robot.</p>
 
-<footer>Built with Qt and QML. Open source — contributions welcome.</footer>
+<h2 id="gamepad">Gamepad</h2>
+<p>The Gamepad drives Zowi. Hold a button down to keep moving; let go and Zowi stops.</p>
+<ul>
+  <li><strong>Left panel:</strong> the arrows walk forward and backward and turn; the pink corners do the moonwalk.</li>
+  <li><strong>Middle:</strong> buttons to choose a mouth, a gesture or a sound, and the speed button (Slow, Medium, Fast).</li>
+  <li><strong>Right panel:</strong> dance moves. The ones with a padlock unlock with <a href="#achievements">achievements</a>.</li>
+</ul>
+<figure><img src="../screenshots/gamepad.png" alt=""><figcaption>Control your Zowi robot</figcaption></figure>
 
+<h3>With the keyboard</h3>
+<table>
+  <tr><th>Keys</th><th>Action</th></tr>
+  <tr><td><kbd>↑</kbd> <kbd>W</kbd> · <kbd>↓</kbd> <kbd>S</kbd></td><td>Walk forward · Walk backward</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>A</kbd> · <kbd>→</kbd> <kbd>D</kbd></td><td>Moonwalker left · Moonwalker right</td></tr>
+  <tr><td><kbd>Q</kbd> · <kbd>E</kbd></td><td>Turn left · Turn right</td></tr>
+  <tr><td><kbd>+</kbd> · <kbd>-</kbd></td><td>Faster · slower</td></tr>
+  <tr><td><kbd>U</kbd> · <kbd>V</kbd> · <kbd>J</kbd> · <kbd>T</kbd></td><td>Up/down · Swing · Jump · Tiptoe swing</td></tr>
+  <tr><td><kbd>F</kbd> · <kbd>R</kbd></td><td>Flapping (left · right)</td></tr>
+  <tr><td><kbd>B</kbd> · <kbd>G</kbd></td><td>Bend (forward · backward)</td></tr>
+  <tr><td><kbd>K</kbd> · <kbd>O</kbd></td><td>Shake leg (left · right)</td></tr>
+  <tr><td><kbd>Z</kbd></td><td>Jitter</td></tr>
+  <tr><td><kbd>1</kbd> · <kbd>2</kbd> · <kbd>3</kbd></td><td>Crusaito (forward · backward) · Ascending turn</td></tr>
+</table>
+
+<h3>With a game controller</h3>
+<p>Plug in a USB or Bluetooth game controller. A notice tells you when it is ready.</p>
+<table>
+  <tr><th>Controller</th><th>Action</th></tr>
+  <tr><td>Arrows or left stick, up · down</td><td>Walk forward · Walk backward</td></tr>
+  <tr><td>Arrows or left stick, left · right</td><td>Turn left · Turn right</td></tr>
+  <tr><td>LB · RB</td><td>Moonwalker left · Moonwalker right</td></tr>
+  <tr><td>A · B · X · Y</td><td>Jump · Up/down · Bend · Swing</td></tr>
+  <tr><td>RT · LT</td><td>Faster · slower</td></tr>
+</table>
+<p class="tip">The keyboard and the controller work in the Gamepad. To use them from other screens too, turn on their options in <a href="#settings">Settings</a>.</p>
+
+<h2 id="timeline">Timeline</h2>
+<p>3, 2, 1... Action! Create your own choreography by combining movements, animations and gestures to bring your Zowi to life.</p>
+<ol>
+  <li>Use the three buttons at the bottom left to add a mouth, a gesture or a movement.</li>
+  <li>Under each step, choose how many times it repeats, how long it lasts and, for some moves, the direction. The bin button removes a step.</li>
+  <li>Press the play button and watch Zowi. The step that is playing lights up.</li>
+</ol>
+<figure><img src="../screenshots/timeline.png" alt=""><figcaption>Make a dance routine for Zowi</figcaption></figure>
+<p class="tip">Sequences with fewer than 5 items don&#x27;t count for the ranking. Movements give the most points, then gestures, then mouths, and mixing different kinds gives a bonus.</p>
+
+<h2 id="games">Games</h2>
+<h3>Memory</h3>
+<p>Press <span class="ui">Play</span> and watch Zowi: it does a sequence of moves. Repeat it by pressing the coloured buttons in the same order. Every round adds one more move.</p>
+<figure><img src="../screenshots/memory.png" alt=""><figcaption>Repeat the sequence</figcaption></figure>
+<h3>Draw the mouths</h3>
+<p>Zowi shows a mouth with its lights. Draw the same mouth on the grid with the mouse (or your finger on a touch screen) before time runs out. Every mouth you get right takes you up a level.</p>
+<h3>Mouths Editor</h3>
+<p>Draw Zowi&#x27;s mouth on the grid. Zowi shows it at the same time. It unlocks with an <a href="#achievements">achievement</a>.</p>
+<p class="tip">If you leave a game in the middle of a round, the app asks first, because you would lose the points of that round.</p>
+
+<h2 id="ranking">Ranking and players</h2>
+<p>Each game adds your <strong>best</strong> score to your total. Only beating your own record counts, and the points go to the player who is playing.</p>
+<ul>
+  <li>Players have a number, like <code>Player-123</code>. Nobody needs to type their real name.</li>
+  <li><span class="ui">New player</span> creates a player with a random number. Press the dice for another one.</li>
+  <li><span class="ui">Switch</span> lets another player play on the same computer.</li>
+  <li>The <span class="ui">World</span> tab shows the best players everywhere. To appear there, tick <span class="ui">Share my score in the world ranking</span>. Only your Player-NNN and your points total are sent, nothing else. Your entry expires after 30 days if you do not improve your score, and you can delete it at any time.</li>
+</ul>
+<figure><img src="../screenshots/ranking.png" alt=""><figcaption>Ranking</figcaption></figure>
+
+<h2 id="projects">Projects</h2>
+<p>Projects are short lessons to learn how Zowi works: its feet, its eyes, its mouth, its shape, gravity, choreographies…</p>
+<ol>
+  <li>Open a project and read the lesson. <span class="ui">Learn more</span> opens a longer guide.</li>
+  <li>Answer the <span class="ui">Questions</span>. If you get them all right, the project's star lights up and you may win an achievement. If you fail, you may have to wait a little before trying again.</li>
+  <li>Some projects unlock in order: pass one quiz to open the next one.</li>
+</ol>
+<figure><img src="../screenshots/home_projects.png" alt=""><figcaption>Projects</figcaption></figure>
+<h3>Projects that change Zowi's program</h3>
+<p>Some projects, like <span class="ui">Robot alarm</span> or <span class="ui">Adivinawi</span>, have an <span class="ui">Install program</span> button that puts a new program inside Zowi. Keep it close, turned on and with enough battery while it installs. To put the original program back, use <span class="ui">Restore original functions</span> in Settings.</p>
+
+<h2 id="achievements">Achievements</h2>
+<p>There are 28 achievements in four groups: Movements, Animations, Games and Robot. You win them by playing, passing quizzes and looking after your robot. When you win one, the app celebrates it with you.</p>
+<p>Each locked achievement says what you have to do to get it. Some of them unlock new Gamepad moves, new gestures and the Mouths Editor.</p>
+<figure><img src="../screenshots/achievements.png" alt=""><figcaption>Achievements</figcaption></figure>
+
+<h2 id="settings">Settings</h2>
+<figure><img src="../screenshots/settings.png" alt=""><figcaption>Settings</figcaption></figure>
+<dl>
+  <dt>Connection</dt><dd>How Zowi is connected right now, with a button to connect or retry when it is needed.</dd>
+  <dt>Restore original functions</dt><dd>Puts Zowi back the way it was when it left the factory. Only available when Zowi has a program installed by a project.</dd>
+  <dt>Rename</dt><dd>Give your Zowi a new name.</dd>
+  <dt>Calibrate Zowi</dt><dd>Adjust the position of Zowi&#x27;s legs. Do it if Zowi walks crooked or falls over: a few steps help you straighten its legs and feet, and the result is saved inside the robot. Only available with the original program.</dd>
+  <dt>Search for app updates</dt><dd>Check if a new version of the app is available.</dd>
+  <dt>Language</dt><dd>Change the language of the app. You will go back to the start screen.</dd>
+  <dt>Connect to the robot at start-up</dt><dd>If you turn it on, the app connects to your Zowi by itself when it starts. If not, you press Connect.</dd>
+  <dt>Control with the keyboard from any screen</dt><dd>If you turn it on, the arrow keys, W A S D, Q E and the other keys move Zowi outside the Gamepad too. If not, only in the Gamepad.</dd>
+  <dt>Control with a game controller from any screen</dt><dd>If you turn it on, a game controller plugged into the computer moves Zowi outside the Gamepad too. If not, only in the Gamepad.</dd>
+  <dt>Theme</dt><dd>Change the colours of the app.</dd>
+  <dt>Delete achievements</dt><dd>Start over and clear your progress. The ranking is not affected.</dd>
+  <dt>Forget Zowi</dt><dd>The app will no longer detect this Zowi. Use it to set up a different robot.</dd>
+  <dt>Reset Zowi</dt><dd>Zowi goes back to its factory state. Afterwards you will have to turn it off and on and give it a name again.</dd>
+  <dt>Help</dt><dd>Opens this guide.</dd>
+  <dt>Quit</dt><dd>Close the app.</dd>
+</dl>
+<p>The app always asks before doing anything that can't be undone.</p>
+
+<h2 id="help">If something goes wrong</h2>
+<dl>
+  <dt>The app can't find Zowi</dt>
+  <dd>Check that Zowi is on, has battery and is close to the computer, and that the computer's Bluetooth is on. Then search again. With a cable, try another USB port.</dd>
+  <dt>The top bar says <span class="ui">Zowi unavailable</span></dt>
+  <dd>The app knows your Zowi but can't reach it: it may be off, out of battery or too far away. Turn it on and press the robot face in the top bar to connect again.</dd>
+  <dt>Zowi walks crooked or falls over</dt>
+  <dd>Use <span class="ui">Calibrate Zowi</span> in Settings.</dd>
+  <dt>The battery is low</dt>
+  <dd>Charge Zowi. With a low battery it can move badly, and the app asks before installing a program.</dd>
+  <dt>An install stopped before the end</dt>
+  <dd>Turn Zowi off and on again, press the robot face to connect and try the install again.</dd>
+  <dt>The USB cable doesn't work on Linux</dt>
+  <dd>Your user needs permission to use the cable. On LliureX, install <em>LliureX Robotics</em>; on other systems see <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/INSTALL.md">INSTALL.md</a>.</dd>
+  <dt>ZowiDesktop is already open.</dt>
+  <dd>Only one copy of the app can be open at a time. Look for its window on your screen.</dd>
+  <dt>I want to use another robot</dt>
+  <dd>In Settings press <span class="ui">Forget Zowi</span> and set up the new one.</dd>
+</dl>
+<p>Still stuck? Ask your teacher, or <a href="https://github.com/eduardomillan/ZowiDesktop/issues">tell us on GitHub</a>.</p>
+
+<h2 id="teachers">For teachers and administrators</h2>
+<div class="teacher">
+<p>Each installation can be set up without changing the app. The settings are read from a file for the whole computer (<code>/etc/ZowiDesktop/config.json</code> on Linux), which always wins, and, only if that file allows it, from environment variables and from each user's own file. With them you can, for example:</p>
+<ul>
+  <li>turn achievements off, or keep them without locking anything;</li>
+  <li>turn the ranking off, or only its online part;</li>
+  <li>decide whether the app connects to the robot at start-up;</li>
+  <li>change the low battery warning level, the colours and more.</li>
+</ul>
+<p>Every key is explained in <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/CONFIG_HOWTO.md">CONFIG_HOWTO.md</a>. Hold <kbd>Ctrl</kbd> + <kbd>Alt</kbd> and click the computer or person icon of the top bar to see which settings are in use.</p>
+<p><strong>Privacy:</strong> the app asks for no personal data and creates no accounts. It only uses the Internet for the optional world ranking and to check for updates. Read the <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/PRIVACY.md">privacy policy</a>.</p>
+<p><strong>Command line:</strong> <code>zowi_cli</code> does the same from a terminal, for scripts and troubleshooting (<code>zowi_cli doctor</code>, <code>zowi_cli logs</code>…). See the <a href="https://github.com/eduardomillan/ZowiDesktop/blob/main/docs/project/ZOWI_CLI_HOWTO.md">CLI guide</a>.</p>
+</div>
+</main>
+<footer>Zowi Desktop is open source. <a href="https://github.com/eduardomillan/ZowiDesktop">Code, downloads and issues on GitHub</a>. The pictures of this guide show the app in English.</footer>
 </body>
 </html>
