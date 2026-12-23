@@ -34,11 +34,12 @@ Canvas {
         if (locale === "es_ES") {                      // red / yellow / red (1:2:1)
             rect("#c60b1e", 0, 0, w, h)
             rect("#ffc400", 0, h / 4, w, h / 2)
-        } else if (locale === "ca_ES") {               // Valencian senyera: 9 stripes + blue band
+        } else if (locale === "ca_ES" || locale === "va_ES") { // senyera: 9 stripes (+ blue band for Valencian)
             var sh = h / 9
             for (var i = 0; i < 9; ++i)
                 rect(i % 2 === 0 ? "#fcdd09" : "#da121a", 0, i * sh, w, sh + 0.5)
-            rect("#0b4ea2", 0, 0, w * 0.27, h)
+            if (locale === "va_ES")
+                rect("#0b4ea2", 0, 0, w * 0.27, h)
         } else if (locale === "fr_FR") {               // blue / white / red, vertical
             rect("#0055a4", 0, 0, w / 3, h)
             rect("#ffffff", w / 3, 0, w / 3, h)

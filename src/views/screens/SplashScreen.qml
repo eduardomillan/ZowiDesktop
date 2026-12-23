@@ -48,7 +48,8 @@ FocusScope {
 
     readonly property var languages: [
         { text: "Español", locale: "es_ES" },
-        { text: "Valencià", locale: "ca_ES" },
+        { text: "Català", locale: "ca_ES" },
+        { text: "Valencià", locale: "va_ES" },
         { text: "English", locale: "en_US" },
         { text: "Français", locale: "fr_FR" },
         { text: "Български", locale: "bg_BG" },

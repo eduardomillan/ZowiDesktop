@@ -275,8 +275,28 @@ int main(int argc, char *argv[])
     mouths.setSessionController(&session);
 
     QString locale = session.getString("locale", "");
+    // Until 0.14 "ca_ES" was the Valencian translation; it is now "va_ES" and
+    // "ca_ES" is Catalan. Move a choice saved by an older version once.
+    if (session.getString("localeSplitCaVa", "").isEmpty()) {
+        if (locale == QLatin1String("ca_ES"))
+            locale = QStringLiteral("va_ES");
+        session.saveString("localeSplitCaVa", QStringLiteral("1"));
+        if (!locale.isEmpty())
+            session.saveString("locale", locale);
+    }
     if (locale.isEmpty()) {
         locale = QLocale::system().name();
+        // Valencian systems (LliureX) say ca_ES.UTF-8@valencia; QLocale drops the "@valencia".
+        if (locale.startsWith(QLatin1String("ca"))) {
+            for (const char *var : {"LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"}) {
+                const QString v = qEnvironmentVariable(var);
+                if (v.isEmpty()) continue;
+                if (v.contains(QLatin1String("valencia"))) locale = QStringLiteral("va_ES");
+                break;
+            }
+        }
+        if (locale.startsWith(QLatin1String("ca")) && locale != QLatin1String("va_ES"))
+            locale = QStringLiteral("ca_ES");
         QStringList supported = translator.availableLocales();
         if (!supported.contains(locale))
             locale = "en_US";

@@ -80,7 +80,7 @@ int main(int argc, char **argv)
     // ── translate subcommand ──────────────────────────────────
     auto *translateCmd = app.add_subcommand("translate", "Translate a string");
     zowi_cli::TranslateArgs translateArgs;
-    translateCmd->add_option("--locale,-l", translateArgs.locale, "Locale (es_ES, ca_ES, en_US)")->default_val("es_ES");
+    translateCmd->add_option("--locale,-l", translateArgs.locale, "Locale (es_ES, ca_ES, va_ES, en_US, ...)")->default_val("es_ES");
     translateCmd->add_option("--context,-c", translateArgs.context, "Context (e.g. WelcomeScreen.qml)")->default_val("");
     translateCmd->add_option("--source,-s", translateArgs.source, "Source text to translate")->required();
 

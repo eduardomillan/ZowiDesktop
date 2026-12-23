@@ -1,6 +1,6 @@
 # Zowi Desktop
 
-**English** · [Español](README.es.md) · [Valencià](README.ca.md)
+**English** · [Español](README.es.md) · [Valencià](README.va.md)
 
 **Zowi Desktop** lets you play with, control and program your **Zowi** robot from a computer, on Linux or
 Windows, without a phone or a tablet.

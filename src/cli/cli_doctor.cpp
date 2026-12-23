@@ -246,7 +246,7 @@ zowi::diagnostics::Facts gatherFacts()
     facts.data.files.push_back(dataFile("achievements", dir + "/ZowiAchievements.json"));
     const std::vector<std::string> assets = {
         "i18n/zowi_bg_BG.json", "i18n/zowi_ca_ES.json", "i18n/zowi_de_DE.json",
-        "i18n/zowi_en_US.json", "i18n/zowi_es_ES.json", "i18n/zowi_fr_FR.json",
+        "i18n/zowi_en_US.json", "i18n/zowi_va_ES.json", "i18n/zowi_es_ES.json", "i18n/zowi_fr_FR.json",
         "i18n/zowi_it_IT.json", "i18n/zowi_pt_PT.json", "i18n/zowi_ru_RU.json",
         "src/firmware/ZOWI_BASE_v2.hex", "src/firmware/ZOWI_Alarm_v2.hex",
         "src/firmware/ZOWI_Adivinawi_v2.hex",

@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pictures of the app.
 - **The user guide has a side menu.** Every part of the guide is listed on the left and the part you are reading is
   highlighted; on a phone or a small window the menu opens with a button. Each part ends with a "Back to top" link.
+- **Catalan, as a language of its own.** The app now speaks Catalan (Català) and Valencian (Valencià) as two
+  separate languages, each with its own flag on the start screen. If you already used the app in Valencian, it stays
+  in Valencian, and a computer set to Valencian (like LliureX) starts in Valencian. The user guide is in Catalan too.
+- **A language menu in the user guide.** A 🌐 button at the top of every page lists all the languages.
 
 ### Changed
 - **The app speaks proper Valencian.** Every Valencian text (buttons, messages, project lessons and quizzes) has been

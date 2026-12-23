@@ -1,6 +1,6 @@
 # Website (user guide) — How To
 
-The project website is the **user guide** of the app, in its nine languages. It lives on the `gh-pages`
+The project website is the **user guide** of the app, in its ten languages. It lives on the `gh-pages`
 branch, not in `main`, and GitHub Pages serves that branch's `docs/` folder at
 <https://eduardomillan.github.io/ZowiDesktop/>.
 
@@ -18,8 +18,8 @@ branch, not in `main`, and GitHub Pages serves that branch's `docs/` folder at
 
 | Path | What it is |
 | --- | --- |
-| `docs/index.html` | Landing page: the nine languages; it jumps to the browser's language when it is one of them. Generated. |
-| `docs/<lang>/index.html` | The guide in each language (`es ca en fr bg de it pt ru`). Generated: **do not edit by hand**. |
+| `docs/index.html` | Landing page: the ten languages; it jumps to the browser's language when it is one of them. Generated. |
+| `docs/<lang>/index.html` | The guide in each language (`es ca va en fr bg de it pt ru`: `ca` is Catalan, `va` Valencian). Generated: **do not edit by hand**. |
 | `docs/assets/site.css` | Shared style (the app's greens). Edited by hand. |
 | `docs/assets/site.js` | The side menu: marks the section being read, opens its subsections and works as a drawer on small screens. Edited by hand. |
 | `docs/screenshots/` | The pictures of the guide. The old `*_screen.png` files stay because older READMEs link them. |
@@ -37,6 +37,9 @@ Each `site-src/pages/<lang>.html` holds only the body of the page. `build.py` wr
   opens its subsections; on screens narrower than 900 px it hides behind a "☰ Contents" button. Without
   JavaScript it still works, showing every entry.
 - **Back to top.** Each section ends with a "↑ Back to top" link, in the page's language.
+- **Language menu.** A 🌐 button at the top right with the page's language opens the list of languages
+  (a `<details>`, so it works without JavaScript; `site.js` closes it on a click outside or Esc). On narrow
+  screens the button shows only the globe. Valencian pages are tagged `lang="ca-ES-valencia"`.
 
 - **App texts, not copies.** `{{Context:key}}` is replaced by the app's own translation of that key
   (`i18n/zowi_<locale>.json` of `main`), so the guide names buttons and screens exactly as the app does, and
@@ -44,7 +47,8 @@ Each `site-src/pages/<lang>.html` holds only the body of the page. `build.py` wr
   (`{{WizardFoundScreen.qml:pair_button|1234}}` → "Pair with 1234"). A key missing in a language falls back to
   English and is reported; an unknown key stops the build.
 - **Metadata** goes in comments at the top of each page: `<!-- title: … -->`, `<!-- lead: … -->`,
-  `<!-- toc: … -->` (title of the menu and of its button), `<!-- top: … -->` (the back-to-top link) and
+  `<!-- toc: … -->` (title of the menu and of its button), `<!-- top: … -->` (the back-to-top link),
+  `<!-- lang: … -->` (the name of the language menu, for screen readers) and
   `<!-- footer: … -->`.
 - Keep the same `id`s of the `<h2>` headings in every language: the internal links use them.
 
@@ -136,8 +140,10 @@ convert shot.png -region 146x24+775+25 -blur 0x9 shot.png   # region = WxH+X+Y o
 
 ## Links from the app
 
-- **Welcome → Learn more** opens `know_more` + `/` + the two-letter language (`…/ZowiDesktop/es`), so every
-  language needs its folder.
-- **Settings → Help** opens `help_url` (the landing page), which jumps to the browser's language.
+- **Welcome → Learn more** opens `know_more` + `/` + the first two letters of the app's locale
+  (`…/ZowiDesktop/es`), so every language needs its folder: `ca_ES` (Catalan) opens `ca/` and `va_ES`
+  (Valencian) opens `va/`. Versions up to 0.14 open `ca/` for Valencian, so they now land on the Catalan page.
+- **Settings → Help** opens `help_url` (the landing page), which jumps to the browser's language
+  (`ca-ES-valencia` goes to `va/`).
 
 Both keys are in `src/config.json` and documented in [CONFIG_HOWTO.md](CONFIG_HOWTO.md).
