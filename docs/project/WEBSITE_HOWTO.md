@@ -43,8 +43,24 @@ Each `site-src/pages/<lang>.html` holds only the body of the page. `build.py` wr
 
 ## Regenerate the website
 
-The generator needs Python 3 (no extra packages) and a checkout of `main` for the translations. The easiest
-way is a second working tree for `gh-pages` next to the repository:
+**With the script (recommended),** from this repository:
+
+```bash
+./scripts/update_website.sh              # generate, then ask before commit and before push
+./scripts/update_website.sh --no-push    # commit only; check it in a browser, push by hand
+./scripts/update_website.sh --no-commit  # only generate
+./scripts/update_website.sh --yes        # no questions: commit and push
+```
+
+It does every step below: it creates the `gh-pages` working tree the first time (next to the repository, in
+`../ZowiDesktop-gh-pages`; another path with `--dir PATH` or `ZOWI_GHPAGES_DIR`), brings it up to date
+(`git pull --ff-only`), generates the pages with this checkout's `i18n/`, stops if nothing changed, and
+otherwise lists the changed files and asks before committing and before pushing. It only stages the generated
+site and its sources, never the apt repository. If `i18n/` has uncommitted changes it says so, because the
+guide will use them. `--message` sets the commit message; `--help` lists every option.
+
+**By hand,** the same steps: the generator needs Python 3 (no extra packages) and a checkout of `main` for
+the translations, best with a second working tree for `gh-pages` next to the repository:
 
 ```bash
 cd ~/ZowiDesktop
@@ -58,13 +74,14 @@ python3 site-src/build.py                           # reads ../ZowiDesktop/i18n
 Check the result in a browser (`xdg-open docs/en/index.html`), then commit and push `gh-pages`:
 
 ```bash
-git add docs site-src
+git add docs/index.html docs/assets docs/screenshots docs/?? site-src
 git commit -m "Regenerate the user guide"
 git push origin gh-pages
 ```
 
 GitHub Pages publishes it in a minute or two. Regenerate it whenever the app's texts change (new translations,
-renamed buttons), so the guide keeps using the same words.
+renamed buttons), so the guide keeps using the same words. Git allows `gh-pages` in only one working tree: if
+it already has one, use that folder.
 
 ## Change the text of the guide
 
