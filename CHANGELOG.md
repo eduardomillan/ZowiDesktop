@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A new user guide, in the nine languages of the app.** The website explains every part of the app step by step,
+  with new pictures: the first start, the top bar, the Gamepad with its keyboard and game controller keys, the
+  Timeline, the games, the ranking, the projects, the achievements, every Settings option, what to do when something
+  goes wrong and a part for teachers. It always uses the same words as the app's buttons. "Learn more" on the welcome
+  screen now opens it in German, Italian, Portuguese and Russian too, where it used to show an error page.
+- **The project page on GitHub is new, and also in Spanish and Valencian,** with a short "how it works" and new
+  pictures of the app.
+
 ### Fixed
 - **On Windows, the window no longer freezes again and again when Zowi is switched off while connected over
   Bluetooth.** The app now notices that the robot is gone, stops waiting for it and keeps trying to reconnect in the
