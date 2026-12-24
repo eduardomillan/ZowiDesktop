@@ -5,12 +5,12 @@ Compact guidance for OpenCode sessions in this repo. Read `.github/copilot-instr
 ## Direction of the project
 
 - **The project and its code development must follow what is set out in `docs/project/PLANNING.md` and in `.local/TODO.md`** (milestones, planned features, priorities and decisions). Read both before planning or starting non-trivial work, and do not take the project in a direction that contradicts them. If a request seems to conflict with them, say so before acting.
-- **Any change to `.local/TODO.md` (adding, completing, discarding or editing items) must also update its `## Introduction`** (the list of pending items and their recommended implementation order, most to least priority) so it stays in sync. Edits to the Introduction itself do not trigger this.
+- **Any change to `.local/TODO.md` (adding, completing, discarding or editing items) must also update its `## Introduction`** (the numbered list: the pending ⏳ items in their recommended implementation order, most to least priority, then the 🧪 items, done with a test still pending) and, when needed, the `## Recently done` and `## Postponed` sections, so they stay in sync. Each mention of an item links to it (`[**TB19**](#tb19)`, with the item's status icon in front in those three parts), and each item starts with its anchor (`<a id="tb19"></a>`). Edits to the Introduction itself do not trigger this.
 
 ## Testing policy and accepted risks
 
 - **Robot tests are limited.** The app is educational and has one developer, so changes that need a real robot are not tested exhaustively. Accept the change as valid once it compiles and its unit tests pass, and record any incident that shows up as a GitHub issue, not as a blocker.
-- **Accepted without a robot test (TB17, status "pending" in `.local/TODO.md`):**
+- **Accepted without a robot test (TB17, done in `.local/TODO.md`: accepted as it is):**
   - After an install that stops once the robot was touched, the robot may be left without its program. Whether it can be flashed again over Bluetooth or USB is unverified. Possible incident: the install dialog's steps do not recover a robot left in the bootloader.
   - A robot drop while an unrelated screen is open shows no global notice. Calibration, Timeline and Mouths show their own. Possible incident: a child on another screen does not notice the disconnection.
 - **Accepted without a multi-platform test (TN24, single instance):** the check was tested on Linux only. Possible incidents: the window does not come to the front on Wayland; two copies started at the same instant both open; a Windows build may need a check of the named socket.
