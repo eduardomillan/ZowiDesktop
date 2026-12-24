@@ -214,8 +214,76 @@ static void testSituationTexts()
     assert(computeSituation(in) == Situation::Connected);
 }
 
+static void testShouldRenameOnForget()
+{
+    ForgetRenameInputs in;
+    in.situation = Situation::Connected;
+    in.connected = true;
+    in.registeredAddress = "AA:BB:CC:DD:EE:FF";
+    in.connectedAddress = "aa:bb:cc:dd:ee:ff";   // case does not matter
+    in.robotName = "Pepe";
+    assert(shouldRenameOnForget(in));
+
+    // USB: the address is the port.
+    ForgetRenameInputs usb = in;
+    usb.registeredAddress = usb.connectedAddress = "/dev/ttyUSB0";
+    assert(shouldRenameOnForget(usb));
+
+    // Not connected right now: never open a link only to rename.
+    for (Situation s : {Situation::Demo, Situation::Standby, Situation::Disconnected,
+                        Situation::TransportLost, Situation::Connecting, Situation::Unregistered}) {
+        ForgetRenameInputs x = in;
+        x.situation = s;
+        x.connected = false;
+        assert(!shouldRenameOnForget(x));
+    }
+    ForgetRenameInputs linkDown = in;
+    linkDown.connected = false;
+    assert(!shouldRenameOnForget(linkDown));
+
+    // Another robot: different address, or the one plugged in by USB.
+    ForgetRenameInputs other = in;
+    other.connectedAddress = "11:22:33:44:55:66";
+    assert(!shouldRenameOnForget(other));
+    ForgetRenameInputs mismatch = usb;
+    mismatch.usbMismatch = true;
+    assert(!shouldRenameOnForget(mismatch));
+
+    // Not identified yet, already without a name, or nothing registered.
+    ForgetRenameInputs noName = in;
+    noName.robotName.clear();
+    assert(!shouldRenameOnForget(noName));
+    ForgetRenameInputs unnamed = in;
+    unnamed.robotName = kUnnamedRobotName;
+    assert(!shouldRenameOnForget(unnamed));
+    ForgetRenameInputs unregistered = in;
+    unregistered.registeredAddress.clear();
+    assert(!shouldRenameOnForget(unregistered));
+}
+
+static void testReconnectBackoff()
+{
+    // Usual 3 s base: 3, 6, 9 s, then it stays at 9 s.
+    int d = 3000;
+    const int expected[] = {6000, 9000, 9000, 9000};
+    for (int e : expected) {
+        d = nextReconnectDelayMs(3000, d);
+        assert(d == e);
+    }
+    // A value below the base starts from the base.
+    assert(nextReconnectDelayMs(3000, 0) == 6000);
+    // Never past the cap, whatever the base.
+    assert(nextReconnectDelayMs(4000, 8000) == kReconnectMaxDelayMs);
+    // Fast loops (firmware restore, 100 ms) and bases at or over the cap keep their pace.
+    assert(nextReconnectDelayMs(100, 100) == 100);
+    assert(nextReconnectDelayMs(100, 5000) == 100);
+    assert(nextReconnectDelayMs(20000, 20000) == 20000);
+}
+
 int main()
 {
+    testReconnectBackoff();
+    testShouldRenameOnForget();
     testSituationTexts();
     testStandbyAndStartupConnect();
     testTransportFromString();

@@ -83,6 +83,20 @@ bool resolveStartupConnect(bool definedBySystem, bool configValue,
     return sessionChoice;
 }
 
+bool shouldRenameOnForget(const ForgetRenameInputs &in)
+{
+    if (!in.connected || in.situation != Situation::Connected || in.usbMismatch)
+        return false;
+    if (in.registeredAddress.empty() || in.robotName.empty() || in.robotName == kUnnamedRobotName)
+        return false;
+    if (in.registeredAddress.size() != in.connectedAddress.size())
+        return false;
+    return std::equal(in.registeredAddress.begin(), in.registeredAddress.end(),
+                      in.connectedAddress.begin(), [](unsigned char a, unsigned char b) {
+                          return std::tolower(a) == std::tolower(b);
+                      });
+}
+
 bool resolveAdminSwitch(bool definedByOverride, bool configValue,
                         bool hasSessionChoice, bool sessionChoice)
 {

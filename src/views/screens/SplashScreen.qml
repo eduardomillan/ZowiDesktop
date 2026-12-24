@@ -18,7 +18,6 @@ FocusScope {
 
     // Read by main.qml for the window title.
     property string screenName: "SplashScreen"
-    property bool _resetNoZowi: false
     focus: true
 
     readonly property color primary: Theme.primary
@@ -616,12 +615,10 @@ FocusScope {
 
             onClicked: {
                 if (msgBar.visible) return
-                var addr = Session.loadActiveZowiDeviceAddress()
-                if (!addr) addr = Robot.deviceAddress
-                splash._resetNoZowi = (addr === "")
-                // Forget the registered Zowi. The controller also tries a
-                // factory rename (zowi_default_name) if it can reach the robot.
-                forgetter.forget(addr)
+                // Forget the Zowi registered in the session (only that one:
+                // not the last address the app remembers). The controller
+                // renames it first only if it is connected right now (TB21).
+                forgetter.forget()
             }
         }
     }
@@ -629,12 +626,10 @@ FocusScope {
     ForgetController {
         id: forgetter
         onForgetFinished: function(unpaired, message) {
-            if (splash._resetNoZowi)
-                msgBar.show(splash.tr("reset_no_zowi"), Theme.error)
-            else if (unpaired)
-                msgBar.show(splash.tr("unpair_success"))
+            if (forgetter.resultIsError)
+                msgBar.show(forgetter.resultText, Theme.error)
             else
-                msgBar.show(splash.tr("unpair_app_only"))
+                msgBar.show(forgetter.resultText)
         }
         onStatusMessage: function(text) { msgBar.show(text) }
     }

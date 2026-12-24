@@ -6,9 +6,6 @@
     "quit": "Esci",
     "select_language": "Scegli la lingua",
     "reset": "Ripristina",
-    "unpair_success": "Zowi è stato tolto dall'app e dal Bluetooth del computer.",
-    "unpair_app_only": "Zowi è stato tolto dall'app, ma il Bluetooth del computer se lo ricorda ancora.",
-    "reset_no_zowi": "In questo momento non c'è nessuno Zowi registrato nell'app.",
     "no_bluetooth_demo": "Nessun Bluetooth trovato. L'app funzionerà solo in modalità demo.",
     "no_connection": "Non trovo né il Bluetooth né un robot collegato via USB. Collega il tuo Zowi con il cavo USB o accendi il Bluetooth."
   },
@@ -71,9 +68,6 @@
     "calibrate_stub": "Presto disponibile: sistemerà la posizione delle gambe e dei piedi di Zowi (calibrazione).",
     "help": "Aiuto",
     "help_desc": "Trova aiuto e soluzioni per il tuo Zowi.",
-    "reset_no_zowi": "In questo momento non c'è nessuno Zowi registrato nell'app.",
-    "unpair_success": "Zowi è stato tolto dall'app e dal Bluetooth del computer.",
-    "unpair_app_only": "Zowi è stato tolto dall'app, ma il Bluetooth del computer se lo ricorda ancora.",
     "connection": "Collegamento",
     "connection_desc": "L'app sceglie il collegamento migliore con il tuo Zowi.",
     "status_connected": "Collegato tramite %1.",
@@ -327,7 +321,8 @@
     "rename_skipped": "Non sono riuscito a togliere il nome a Zowi. L'ho dimenticato lo stesso.",
     "reset_no_zowi": "In questo momento non c'è nessuno Zowi registrato nell'app.",
     "unpair_success": "Zowi è stato tolto dall'app e dal Bluetooth del computer.",
-    "unpair_app_only": "Zowi è stato tolto dall'app, ma il Bluetooth del computer se lo ricorda ancora."
+    "unpair_app_only": "Zowi è stato tolto dall'app, ma il Bluetooth del computer se lo ricorda ancora.",
+    "forget_done": "Zowi è stato tolto dall'app."
   },
   "main.qml": {
     "quit_confirm": "Vuoi uscire dall'app?",

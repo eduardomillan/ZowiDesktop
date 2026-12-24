@@ -5,7 +5,7 @@
 > plus an option list: restore firmware, rename Zowi, search updates,
 > calibrate, **change language**, **connect at start-up** (checkbox), theme,
 > delete achievements, forget Zowi, **reset Zowi** (enabled only with a robot connected whose name is not `$`) and
-> Help (external link, `help_url`), Quit (closes the app after asking).
+> Help (the user guide in the app's language: `help_url` + `/<lang>/`), Quit (closes the app after asking).
 
 - **File:** `src/views/screens/SettingsScreen.qml`
 - **i18n context:** `"SettingsScreen.qml"`
@@ -68,10 +68,11 @@
   `needsRegistration` (forget), and `enabledWhen` predicates (restore disabled on
   base firmware; calibrate enabled only on base firmware).
 - Forget Zowi (the option and the "forget and set up again" action) first asks for confirmation
-  in the same kind of modal (`forget_confirm`): the registration is removed from the app and, if the
-  robot can be reached, its factory name is restored. Cancel does nothing.
+  in the same kind of modal (`forget_confirm`): the registration is removed from the app, the link
+  is cut and, only if the registered Zowi is connected right now, it is left without a name (`R #`)
+  first; see `TRANSPORT_HOWTO.md` → Forget. Over USB the message says it left the app
+  (`forget_done`); over Bluetooth, whether the computer forgot it too. Cancel does nothing.
 - Reset Zowi (always listed; enabled only while a robot is connected and its name is not `$`) asks for confirmation (`reset_confirm`) and sends `R $`: the robot returns to its factory state and is "born" again at its next start. Over USB, where no ack arrives, the timeout counts as done. When it is done the app disconnects from the robot (`userDisconnect()`), connects again 1.5 s later over the registered transport and, once connected, disconnects for good 1.5 s after (it waits in Standby until the user presses Connect). An information dialog (`reset_info`, a one-button `ConfirmOverlay`: empty `cancelText`) explains the next steps: the robot is about to be born (still, baby mouth: "Zowinin"); the next time the user connects the robot must be named. The status bar shows the robot emoticon (`activeZowiReset`) until the robot starts again or is renamed.
-- Forgetting a connected Zowi now sends `R #` (robot without a name) instead of the default name.
 - Restore first asks for confirmation in an in-window modal (`ConfirmOverlay`, whole screen):
   "This will replace the robot's current firmware with the original BASE firmware. Do you want to
   continue?" (`restore_confirm`). When the battery is already known to be below the threshold the

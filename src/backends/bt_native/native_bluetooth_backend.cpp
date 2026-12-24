@@ -1,5 +1,7 @@
 #include "native_bluetooth_backend.h"
 
+#include <zowi/connection_rules.h>
+
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Devices.Bluetooth.h>
@@ -1064,15 +1066,21 @@ void NativeBluetoothBackend::startReconnectThread() {
 
     m_reconnectThread = std::thread([this]() {
         BT_LOG("Reconnect loop started");
+        // The wait grows while the robot stays away and starts again from the
+        // base step once it is back (zowi::nextReconnectDelayMs).
+        int delay = m_reconnectInterval.load();
         while (!m_stopReconnect.load()) {
             {
                 std::unique_lock<std::mutex> lock(m_reconnectCvMutex);
                 m_reconnectCv.wait_for(lock,
-                    std::chrono::milliseconds(m_reconnectInterval.load()),
+                    std::chrono::milliseconds(delay),
                     [this] { return m_stopReconnect.load(); });
             }
             if (m_stopReconnect.load()) break;
-            if (m_connected.load()) continue;
+            if (m_connected.load()) {
+                delay = m_reconnectInterval.load();
+                continue;
+            }
 
             std::string target;
             {
@@ -1085,7 +1093,10 @@ void NativeBluetoothBackend::startReconnectThread() {
             if (!busy.owns_lock()) continue;   // the caller is connecting
             if (m_stopReconnect.load()) break;
             BT_LOG("Reconnect attempt to " + target);
-            connectLocked(target);
+            if (connectLocked(target))
+                delay = m_reconnectInterval.load();
+            else
+                delay = zowi::nextReconnectDelayMs(m_reconnectInterval.load(), delay);
         }
         BT_LOG("Reconnect loop ended");
         m_reconnectRunning = false;

@@ -338,6 +338,18 @@ void RobotController::connectToDevice(const QString &address) { m_core->connectT
 void RobotController::disconnectFromDevice() { m_core->disconnectFromDevice(); }
 void RobotController::unpairDevice(const QString &address) { m_core->unpairDevice(address.toStdString()); }
 void RobotController::sendData(const QString &data) { m_core->sendData(data.toStdString()); }
+
+bool RobotController::shouldRenameOnForget(const QString &registeredAddress) const
+{
+    zowi::ForgetRenameInputs in;
+    in.situation = m_core->situation();
+    in.connected = m_core->connected();
+    in.usbMismatch = m_core->usbMismatch();
+    in.registeredAddress = registeredAddress.toStdString();
+    in.connectedAddress = m_core->deviceAddress();
+    in.robotName = m_core->deviceName();
+    return zowi::shouldRenameOnForget(in);
+}
 void RobotController::confirmRestoreBattery(bool proceed) { m_core->confirmRestoreBattery(proceed); }
 
 void RobotController::copyText(const QString &text)

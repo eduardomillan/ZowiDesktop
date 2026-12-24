@@ -58,9 +58,10 @@ alternative for machines without Bluetooth.
 5. **No pairing on USB** — USB registration is direct: detect the serial port,
    confirm connection, done.
 
-6. **Forget Zowi** — clears the registration and attempts to unpair at the OS
-   level. If the robot is reachable, it also attempts to restore its default
-   name; it does not restore the firmware.
+6. **Forget Zowi** — clears the registration, always cuts the link and, over
+   Bluetooth, attempts to unpair at the OS level. If the registered Zowi is the
+   robot connected right now, it first leaves it without a name; it does not
+   restore the firmware.
 
 ---
 
@@ -195,9 +196,18 @@ When a previously renamed / re-flashed robot is registered again:
 - **Name refresh** — whenever the connected robot reports its name (on every connection and identity poll), `main.qml` (`syncRobotName`) compares it with `activeZowiName` and saves the new one if another app or program changed it. Ignored for `#` / `$` (start-up names, see the rename flow), when another robot is plugged by USB (`usbMismatch`) and when nothing is registered.
 - **Firmware (`appId`)** — read from `&&I <appId>%%`, persisted as
   `activeZowiAppId`. **Never restored** on re-registration.
-- **Forget** — clears the registration and attempts to unpair. It also tries to
-  leave the robot without a name (`R #`) if it can be reached; forgetting completes
-  even if the rename or unpairing fails. It does not restore the firmware.
+- **Forget** (`ForgetController.qml`, TB21) — forgets only the Zowi saved in the
+  session. (1) It sends `R #` (robot without a name) only when
+  `zowi::shouldRenameOnForget()` says so: the situation is Connected, the link is
+  up, there is no other robot on USB, the connected address or port is the
+  registered one and the robot has said a name other than `#`. It never opens a
+  link only to rename, and the identity polling is paused while it waits 3 s for
+  the `&&F`. (2) It always calls `disconnectFromDevice()`, so no connect attempt
+  or Bluetooth reconnect loop goes on with the forgotten robot and the core
+  forgets its address or port. (3) Bluetooth: unpair at the OS level (8 s at
+  most); USB: nothing to unpair, the message says only that it left the app.
+  (4) The session is cleared. Forgetting completes even if the rename or the
+  unpair fails. It does not restore the firmware.
 
 ---
 
@@ -270,8 +280,8 @@ When a previously renamed / re-flashed robot is registered again:
 
 | ID | Scenario | Status |
 |----|----------|--------|
-| F1 | Forget a connected Zowi: attempt to restore its default name, then clear registration | `[ ]` |
-| F2 | Forget a disconnected or unreachable Zowi: clear registration even if the name cannot be restored | `[ ]` |
+| F1 | Forget a connected Zowi: leave it without a name (`R #`), cut the link, then clear registration | `[ ]` |
+| F2 | Forget a disconnected or unreachable Zowi: no connection is opened to rename it, the reconnect attempts stop and the registration is cleared | `[ ]` |
 | F3 | Unpairing fails: clear registration and report that OS unpairing failed | `[ ]` |
 | F4 | After forgetting, `active*` session keys are removed, `wizardDismissed` is false and unrelated settings remain | `[ ]` |
 | F5 | Forget and register again using the other connection: persist and reconnect using the new transport | `[ ]` |

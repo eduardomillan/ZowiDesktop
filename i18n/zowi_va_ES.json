@@ -6,9 +6,6 @@
     "quit": "Ix",
     "select_language": "Tria una llengua",
     "reset": "Reinicia",
-    "unpair_success": "Zowi s'ha esborrat de l'app i del Bluetooth de l'ordinador.",
-    "unpair_app_only": "Zowi s'ha esborrat de l'app, però el Bluetooth de l'ordinador encara el recorda.",
-    "reset_no_zowi": "No hi ha cap Zowi registrat a l'app.",
     "no_bluetooth_demo": "No s'ha detectat cap dispositiu Bluetooth. L'aplicació funcionarà només en mode demo.",
     "no_connection": "No s'ha detectat cap adaptador Bluetooth ni robot USB. Connecta el teu Zowi per USB o activa el Bluetooth."
   },
@@ -71,9 +68,6 @@
     "calibrate_stub": "Pròximament: ajustarà la posició de les potes i els peus de Zowi (calibració).",
     "help": "Ajuda",
     "help_desc": "Troba ajuda i solucions per al teu Zowi.",
-    "reset_no_zowi": "No hi ha cap Zowi registrat a l'app.",
-    "unpair_success": "Zowi s'ha esborrat de l'app i del Bluetooth de l'ordinador.",
-    "unpair_app_only": "Zowi s'ha esborrat de l'app, però el Bluetooth de l'ordinador encara el recorda.",
     "connection": "Connexió",
     "connection_desc": "L'aplicació tria la millor connexió disponible amb el teu Zowi.",
     "status_connected": "Connectat per %1.",
@@ -327,7 +321,8 @@
     "rename_skipped": "No s'ha pogut deixar Zowi sense nom. S'ha oblidat igualment.",
     "reset_no_zowi": "No hi ha cap Zowi registrat a l'app.",
     "unpair_success": "Zowi s'ha esborrat de l'app i del Bluetooth de l'ordinador.",
-    "unpair_app_only": "Zowi s'ha esborrat de l'app, però el Bluetooth de l'ordinador encara el recorda."
+    "unpair_app_only": "Zowi s'ha esborrat de l'app, però el Bluetooth de l'ordinador encara el recorda.",
+    "forget_done": "Zowi s'ha esborrat de l'app."
   },
   "main.qml": {
     "quit_confirm": "Vols eixir de l'aplicació?",

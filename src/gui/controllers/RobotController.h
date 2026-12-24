@@ -173,6 +173,9 @@ public:
     Q_INVOKABLE void disconnectFromDevice();
     Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE void unpairDevice(const QString &address);
+    // Forgetting: true only when the registered Zowi (registeredAddress) is the
+    // robot connected and identified right now (zowi::shouldRenameOnForget).
+    Q_INVOKABLE bool shouldRenameOnForget(const QString &registeredAddress) const;
     Q_INVOKABLE void sendData(const QString &data);
     Q_INVOKABLE void confirmRestoreBattery(bool proceed);
 

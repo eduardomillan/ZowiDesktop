@@ -6,9 +6,6 @@
     "quit": "Beenden",
     "select_language": "Sprache wählen",
     "reset": "Zurücksetzen",
-    "unpair_success": "Zowi wurde aus der App und aus dem Bluetooth des Computers entfernt.",
-    "unpair_app_only": "Zowi wurde aus der App entfernt, aber das Bluetooth des Computers merkt sich Zowi noch.",
-    "reset_no_zowi": "In der App ist gerade kein Zowi angemeldet.",
     "no_bluetooth_demo": "Kein Bluetooth gefunden. Die App läuft nur im Demo-Modus.",
     "no_connection": "Kein Bluetooth und kein Roboter am USB gefunden. Steck deinen Zowi mit dem USB-Kabel an oder schalte Bluetooth ein."
   },
@@ -71,9 +68,6 @@
     "calibrate_stub": "Bald verfügbar: stellt die Beine und Füße von Zowi richtig ein (Kalibrierung).",
     "help": "Hilfe",
     "help_desc": "Finde Hilfe und Lösungen für deinen Zowi.",
-    "reset_no_zowi": "In der App ist gerade kein Zowi angemeldet.",
-    "unpair_success": "Zowi wurde aus der App und aus dem Bluetooth des Computers entfernt.",
-    "unpair_app_only": "Zowi wurde aus der App entfernt, aber das Bluetooth des Computers merkt sich Zowi noch.",
     "connection": "Verbindung",
     "connection_desc": "Die App wählt die beste Verbindung zu deinem Zowi.",
     "status_connected": "Verbunden über %1.",
@@ -327,7 +321,8 @@
     "rename_skipped": "Zowis Name konnte nicht gelöscht werden. Zowi wurde trotzdem vergessen.",
     "reset_no_zowi": "In der App ist gerade kein Zowi angemeldet.",
     "unpair_success": "Zowi wurde aus der App und aus dem Bluetooth des Computers entfernt.",
-    "unpair_app_only": "Zowi wurde aus der App entfernt, aber das Bluetooth des Computers merkt sich Zowi noch."
+    "unpair_app_only": "Zowi wurde aus der App entfernt, aber das Bluetooth des Computers merkt sich Zowi noch.",
+    "forget_done": "Zowi wurde aus der App entfernt."
   },
   "main.qml": {
     "quit_confirm": "Möchtest du die App beenden?",

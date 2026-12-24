@@ -20,7 +20,6 @@ ScreenTemplate {
     signal languageRequested()      // back to the splash screen to pick another language
 
     property bool forgetting: false
-    property bool _forgettingNoZowi: false
     property bool restoring: false
     property bool switching: false
     property bool batteryLow: false
@@ -354,7 +353,7 @@ ScreenTemplate {
         { key: "achievements",   desc: "achievements_desc",   connGated: false, action: function() { deleteAchievementsDialog.open() } },
         { key: "forget",         desc: "forget_desc",         connGated: false, needsRegistration: true, action: function() { settings.forgetZowi() } },
         { key: "reset",          desc: "reset_desc",          connGated: true,  enabledWhen: function() { return Robot.deviceName !== "$" }, action: function() { settings.resetZowi() } },
-        { key: "help",           desc: "help_desc",           connGated: false, action: function() { Qt.openUrlExternally(Config.get("help_url")) } },
+        { key: "help",           desc: "help_desc",           connGated: false, action: function() { settings.openHelp() } },
         { key: "quit",           desc: "quit_desc",           connGated: false, action: function() { quitConfirm.active = true } }
     ].filter(function(o) { return o.key !== "achievements" || Achievements.enabled })
 
@@ -385,6 +384,15 @@ ScreenTemplate {
         // signals (onFirmwareRestoreStarted / Progress / Finished). When the
         // dialog already warned about a low battery, the restore does not ask again.
         Robot.restoreFirmware(Config.get("factory_firmware_path"), batteryAcknowledged)
+    }
+
+    // Help opens the user guide in the language the app shows now, like
+    // Welcome's "Learn more": help_url + "/" + the locale's two letters
+    // (es, ca, va, en, fr, bg, de, it, pt, ru: one folder each on the website).
+    function openHelp() {
+        var base = String(Config.get("help_url")).replace(/\/+$/, "")
+        var lang = Translator.currentLocale().substring(0, 2)
+        Qt.openUrlExternally(base + "/" + lang + "/")
     }
 
     // Asks first: forgetting clears the registration (and may rename the robot).
@@ -489,13 +497,10 @@ ScreenTemplate {
     }
 
     function doForgetZowi() {
-        var addr = Session.loadActiveZowiDeviceAddress()
-        if (!addr) addr = Robot.deviceAddress
-        settings._forgettingNoZowi = (addr === "")
         settings.forgetting = true
-        // Forget the registered Zowi. The controller also tries a factory
-        // rename (zowi_default_name) if it can reach the robot first.
-        forgetter.forget(addr)
+        // Forget the Zowi registered in the session. The controller renames
+        // it first only if it is the robot connected right now (TB21).
+        forgetter.forget()
     }
 
     ConfirmOverlay {
@@ -512,12 +517,10 @@ ScreenTemplate {
         id: forgetter
         onForgetFinished: function(unpaired, message) {
             settings.forgetting = false
-            if (settings._forgettingNoZowi)
-                msgBar.show(tr("reset_no_zowi"), Theme.error)
-            else if (unpaired)
-                msgBar.show(tr("unpair_success"))
+            if (forgetter.resultIsError)
+                msgBar.show(forgetter.resultText, Theme.error)
             else
-                msgBar.show(tr("unpair_app_only"))
+                msgBar.show(forgetter.resultText)
             settings.forgetCompleted()
         }
         onStatusMessage: function(text) { msgBar.show(text) }

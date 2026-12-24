@@ -1,58 +1,66 @@
 // ForgetController: shared, non-visual helper that "forgets" the registered
-// Zowi. As part of forgetting it attempts to leave the robot without a name
-// ("#", the firmware's "not baptized" name) by connecting if needed, sending
-// the "R #\r" command, and waiting for the firmware ACK (&&F). The rename
-// is best-effort: if the robot can't be reached or does not ACK, forgetting
-// still completes (the device is unpaired and the session is cleared).
+// Zowi (the one saved in the session). Steps (TB21):
+//   1. Rename: only when the registered Zowi is the robot connected and
+//      identified right now (Robot.shouldRenameOnForget, rule in core), send
+//      "R #\r" (the firmware's "not baptized" name, shown as "Zowi") and wait
+//      for its final ACK (&&F) with the identity polling paused. Best effort:
+//      no ACK in time, forget anyway. It never opens a link only to rename.
+//   2. Always cut the link (Robot.disconnectFromDevice), connected or not, so
+//      no connect attempt or Bluetooth reconnect loop goes on with the
+//      forgotten robot and the app stops remembering its address or port.
+//   3. Bluetooth: ask the computer to unpair it. USB: nothing to unpair.
+//   4. Clear the session and report the result (resultText / resultIsError).
 import QtQuick 2.15
 
 Item {
     id: forgetter
 
+    // Emitted once forgetting is over. unpaired: the computer's Bluetooth no
+    // longer remembers the robot (true for USB and when nothing was registered).
     signal forgetFinished(bool unpaired, string message)
     signal statusMessage(string text)
+
+    // Text for the message bar once forgetFinished is emitted, already translated.
+    property string resultText: ""
+    property bool resultIsError: false
 
     // "#" = robot without a name (not baptized); the rename screen shows it as "Zowi".
     readonly property string defaultName: "#"
 
     // Internal state.
     property string _address: ""
+    property bool _usb: false
     property bool _active: false
     property bool _waitingAck: false
-    property bool _initiatedConnect: false
+    property bool _waitingUnpair: false
+    property bool _pollingPaused: false
 
     function tr(source) { return Translator.translate("ForgetController.qml", source) }
 
-    function forget(address) {
+    // Forgets the Zowi registered in the session (address/port and transport).
+    function forget() {
         if (_active) return
         _active = true
-        _address = address || ""
+        _address = Session.loadActiveZowiDeviceAddress() || ""
+        _usb = (Session.loadActiveZowiTransport() === "usb")
         if (_address === "") {
-            // Nothing registered: just drop any stale app data.
-            finalize(true, "")
+            // Nothing registered: drop any stale app data, touch no robot.
+            finish(true, "", tr("reset_no_zowi"), true)
             return
         }
-        statusMessage(tr("renaming"))
-        if (Robot.connected) {
-            // Skip rename if the robot already has no name.
-            if (Robot.deviceName && Robot.deviceName === defaultName) {
-                doUnpair()
-                return
-            }
+        if (Robot.shouldRenameOnForget(_address)) {
+            statusMessage(tr("renaming"))
             sendRename()
         } else {
-            // Try to connect (transport-aware) so we can issue the rename.
-            _initiatedConnect = true
-            connectTimer.restart()
-            var transport = Session.loadActiveZowiTransport()
-            if (transport === "usb")
-                Robot.connectUsb()
-            else
-                Robot.connectToDevice(_address)
+            unpair()
         }
     }
 
     function sendRename() {
+        // The identity polling would answer with its own &&F, which could be
+        // taken for the rename's ACK: pause it while waiting.
+        Robot.setDataPollingEnabled(false)
+        _pollingPaused = true
         _waitingAck = true
         ackTimer.restart()
         Robot.sendData("R " + defaultName + "\r")
@@ -64,35 +72,48 @@ Item {
         ackTimer.stop()
         Robot.setDeviceName(defaultName)
         statusMessage(tr("renamed"))
-        doUnpair()
+        unpair()
     }
 
-    function doUnpair() {
-        if (Robot.connected) Robot.disconnectFromDevice()
+    function resumePolling() {
+        if (!_pollingPaused) return
+        _pollingPaused = false
+        Robot.setDataPollingEnabled(true)
+    }
+
+    function unpair() {
+        _waitingAck = false
+        ackTimer.stop()
+        resumePolling()
+        // Always: stops a connect attempt or a reconnect loop still running.
+        Robot.disconnectFromDevice()
+        if (_usb) {
+            // A USB cable has nothing to unpair.
+            finish(true, "", tr("forget_done"), false)
+            return
+        }
+        _waitingUnpair = true
+        unpairTimer.restart()
         Robot.unpairDevice(_address)
     }
 
-    function finalize(unpaired, message) {
+    function finish(unpaired, message, text, isError) {
         Session.clearActive()
         Session.saveWizardDismissed(false)
         Robot.setTransportPreference(Robot.TransportAuto)
         _active = false
-        _initiatedConnect = false
         _waitingAck = false
-        connectTimer.stop()
+        _waitingUnpair = false
         ackTimer.stop()
+        unpairTimer.stop()
+        resumePolling()
+        resultText = text
+        resultIsError = isError
         forgetFinished(unpaired, message)
     }
 
-    Timer {
-        id: connectTimer
-        interval: 3000
-        onTriggered: {
-            if (!_active || _waitingAck) return
-            // Could not reach the robot in time: forget anyway (best effort).
-            _initiatedConnect = false
-            doUnpair()
-        }
+    function finishUnpair(success, message) {
+        finish(success, message, success ? tr("unpair_success") : tr("unpair_app_only"), false)
     }
 
     Timer {
@@ -100,27 +121,30 @@ Item {
         interval: 3000
         onTriggered: {
             if (!_waitingAck) return
-            // Robot did not ACK the rename: forget anyway.
-            _waitingAck = false
+            // The robot did not ACK the rename: forget anyway.
             // rename_skipped has no placeholder in any locale, so no .arg().
             statusMessage(tr("rename_skipped"))
-            doUnpair()
+            unpair()
+        }
+    }
+
+    Timer {
+        // The computer's Bluetooth did not answer the unpair: the app forgets
+        // the robot anyway, and says the computer may still remember it.
+        id: unpairTimer
+        interval: 8000
+        onTriggered: {
+            if (_active && _waitingUnpair)
+                finishUnpair(false, "")
         }
     }
 
     Connections {
         target: Robot
         function onConnectedChanged() {
-            if (!_active || _waitingAck) return
-            if (Robot.connected && _initiatedConnect) {
-                _initiatedConnect = false
-                connectTimer.stop()
-                if (Robot.deviceName && Robot.deviceName === defaultName) {
-                    doUnpair()
-                    return
-                }
-                sendRename()
-            }
+            // The link dropped while waiting for the rename's ACK: go on.
+            if (_active && _waitingAck && !Robot.connected)
+                unpair()
         }
         // Parsed final ack (&&F). Not a search in the raw chunks: Bluetooth may
         // split the frame ("&" then "&F%%") and the ack would be missed.
@@ -129,9 +153,8 @@ Item {
                 onRenameAcked()
         }
         function onUnpairFinished(success, message) {
-            if (!_active) return
-            // The registered Zowi is gone: finalize and fall back to Automatic.
-            finalize(success, message)
+            if (!_active || !_waitingUnpair) return
+            finishUnpair(success, message)
         }
     }
 }

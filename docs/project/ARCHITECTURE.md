@@ -135,6 +135,12 @@ attempt (the Connect button or a wizard registration) clears `Standby`, and from
 retries and the timeout recovery behave as always. While in `Standby` the USB re-plug
 auto-reconnect is off too. `HomeScreen` skips its start-up connect in `Standby`.
 `zowi_cli` is not affected: every command connects explicitly.
+**Bluetooth auto-reconnect pacing.** When the link drops, both Bluetooth backends retry the
+saved address on their own. The wait grows by one base step after each failed try (3, 6 and
+9 s with the usual 3 s base) and stays at 9 s while the robot is off or out of range; a
+successful connect starts again from 3 s. The rule is `zowi::nextReconnectDelayMs()` in
+`connection_rules.h`; fast loops (a base under 1 s, such as the 100 ms reconnect after a
+firmware restore) keep their pace.
 The battery policy is one threshold (`low_battery_threshold`) that drives `batteryLow`, the
 one-off `lowBatteryDetected` signal and the confirmation before installing firmware.
 

@@ -37,8 +37,8 @@
 
 ## Commands sent
 
-- None directly. The dev reset uses `ForgetController`, which may send the
-  factory rename (`R <zowi_default_name>`) if the robot is reachable.
+- None directly. The dev reset uses `ForgetController`: it forgets only the Zowi saved in the
+  session (with none, it says so) and sends `R #` only if that Zowi is connected right now.
 
 ## Layout and resizing
 

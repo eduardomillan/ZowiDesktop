@@ -6,9 +6,6 @@
     "quit": "Выйти",
     "select_language": "Выбери язык",
     "reset": "Сбросить",
-    "unpair_success": "Zowi удалён из приложения и из Bluetooth компьютера.",
-    "unpair_app_only": "Zowi удалён из приложения, но Bluetooth компьютера всё ещё его помнит.",
-    "reset_no_zowi": "Сейчас в приложении нет зарегистрированного Zowi.",
     "no_bluetooth_demo": "Bluetooth не найден. Приложение будет работать только в демо-режиме.",
     "no_connection": "Не найден ни Bluetooth, ни робот по USB. Подключи Zowi кабелем USB или включи Bluetooth."
   },
@@ -71,9 +68,6 @@
     "calibrate_stub": "Скоро: здесь можно будет выровнять ноги и ступни Zowi (калибровка).",
     "help": "Помощь",
     "help_desc": "Найди помощь и решения для своего Zowi.",
-    "reset_no_zowi": "Сейчас в приложении нет зарегистрированного Zowi.",
-    "unpair_success": "Zowi удалён из приложения и из Bluetooth компьютера.",
-    "unpair_app_only": "Zowi удалён из приложения, но Bluetooth компьютера всё ещё его помнит.",
     "connection": "Подключение",
     "connection_desc": "Приложение само выбирает лучший способ подключиться к Zowi.",
     "status_connected": "Подключено через %1.",
@@ -327,7 +321,8 @@
     "rename_skipped": "Не получилось стереть имя Zowi. Но он всё равно забыт.",
     "reset_no_zowi": "Сейчас в приложении нет зарегистрированного Zowi.",
     "unpair_success": "Zowi удалён из приложения и из Bluetooth компьютера.",
-    "unpair_app_only": "Zowi удалён из приложения, но Bluetooth компьютера всё ещё его помнит."
+    "unpair_app_only": "Zowi удалён из приложения, но Bluetooth компьютера всё ещё его помнит.",
+    "forget_done": "Zowi удалён из приложения."
   },
   "main.qml": {
     "quit_confirm": "Хочешь выйти из приложения?",

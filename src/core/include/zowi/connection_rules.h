@@ -57,6 +57,24 @@ std::string situationDescription(Situation situation);
 bool resolveStartupConnect(bool definedBySystem, bool configValue,
                            bool hasSessionChoice, bool sessionChoice);
 
+// Forgetting Zowi may leave the robot without a name ("#", the firmware's "not
+// baptized" name) so the next registration asks for one. Only when the
+// registered Zowi is the robot connected right now and identified: the
+// situation is Connected, the link is up, there is no other robot on USB, the
+// connected address (Bluetooth MAC or USB port) is the registered one (case
+// insensitive) and the robot has said its name, which is not "#" already.
+// Never a connection opened only to rename (TB21).
+struct ForgetRenameInputs {
+    Situation situation = Situation::Demo;
+    bool connected = false;
+    bool usbMismatch = false;
+    std::string registeredAddress;
+    std::string connectedAddress;
+    std::string robotName;
+};
+inline constexpr const char *kUnnamedRobotName = "#";
+bool shouldRenameOnForget(const ForgetRenameInputs &in);
+
 // Administrator switches (achievements layer / content locking / quiz waiting time).
 // Priority: system file > environment > user file (any of them defining the key wins)
 // > the choice left in the session by `zowi_cli` > the compiled default.
@@ -104,5 +122,25 @@ private:
     bool m_timedOut = false;
     std::int64_t m_deadline = 0;
 };
+
+// Bluetooth auto-reconnect pacing. While the robot is off or out of range the
+// backends retry the saved address; each failed attempt waits one base step
+// longer (3, 6, 9 s with the usual 3 s base), up to
+// kReconnectMaxDelayMs, and a successful connect starts again from the base.
+// Fast loops (base below kReconnectBackoffMinBaseMs, e.g. the 100 ms reconnect
+// after a firmware restore) keep their pace.
+inline constexpr int kReconnectMaxDelayMs = 9000;
+inline constexpr int kReconnectBackoffMinBaseMs = 1000;
+
+// The wait before the next attempt, after one that failed with currentMs.
+inline int nextReconnectDelayMs(int baseMs, int currentMs)
+{
+    if (baseMs < kReconnectBackoffMinBaseMs || baseMs >= kReconnectMaxDelayMs)
+        return baseMs;
+    if (currentMs < baseMs)
+        currentMs = baseMs;
+    const int next = currentMs + baseMs;
+    return next > kReconnectMaxDelayMs ? kReconnectMaxDelayMs : next;
+}
 
 } // namespace zowi

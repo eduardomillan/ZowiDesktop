@@ -110,7 +110,8 @@ private:
     std::string m_lastError;
     std::string m_pendingWrite;
     bool m_autoReconnect = true;
-    int m_reconnectInterval = 3000;
+    int m_reconnectInterval = 3000;      // base step of the reconnect wait
+    int m_reconnectDelay = 3000;         // current wait, grows while the robot is away
 #ifdef Q_OS_LINUX
     std::unique_ptr<BlueZAgent> m_agent;
     QString m_agentPath;

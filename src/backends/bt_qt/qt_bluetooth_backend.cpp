@@ -1,5 +1,7 @@
 #include "qt_bluetooth_backend.h"
 
+#include <zowi/connection_rules.h>
+
 #ifndef _WIN32
 
 #include <iostream>
@@ -347,6 +349,7 @@ void QtBluetoothBackend::setAutoReconnect(bool enabled, int reconnectIntervalMs)
 {
     m_autoReconnect = enabled;
     m_reconnectInterval = reconnectIntervalMs;
+    m_reconnectDelay = reconnectIntervalMs;
     if (!enabled && m_reconnectTimer) {
         m_reconnectTimer->stop();
     }
@@ -410,6 +413,7 @@ void QtBluetoothBackend::onSocketConnected()
     if (m_reconnectTimer) {
         m_reconnectTimer->stop();
     }
+    m_reconnectDelay = m_reconnectInterval;   // the next drop retries quickly again
 
     if (!m_pendingWrite.empty()) {
         QByteArray bytes = QByteArray::fromStdString(m_pendingWrite);
@@ -451,7 +455,12 @@ void QtBluetoothBackend::startReconnectTimer()
             QObject::connect(m_reconnectTimer, &QTimer::timeout,
                              this, &QtBluetoothBackend::reconnectTimerTick);
         }
-        m_reconnectTimer->start(m_reconnectInterval);
+        // reconnectTimerTick() lengthens the wait while the robot stays away
+        // (zowi::nextReconnectDelayMs) and onSocketConnected() resets it. A
+        // failed attempt may report a disconnect too: leave a running loop
+        // alone, or it would start again from the base step every time.
+        if (!m_reconnectTimer->isActive())
+            m_reconnectTimer->start(m_reconnectDelay);
     }
 }
 
@@ -470,6 +479,12 @@ void QtBluetoothBackend::reconnectTimerTick()
 
     registerBlueZAgent();
     ensurePairedAndTrusted(m_deviceAddress);
+
+    // Wait a bit longer before the next try; onSocketConnected() stops the
+    // timer and resets the wait if this one works.
+    m_reconnectDelay = zowi::nextReconnectDelayMs(m_reconnectInterval, m_reconnectDelay);
+    if (m_reconnectTimer)
+        m_reconnectTimer->setInterval(m_reconnectDelay);
 
     m_socket = new QBluetoothSocket(QBluetoothServiceInfo::RfcommProtocol, this);
     QObject::connect(m_socket, &QBluetoothSocket::connected,
