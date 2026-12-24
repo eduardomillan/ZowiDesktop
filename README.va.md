@@ -35,8 +35,8 @@ curiositat) aprenen el més bàsic de la robòtica i la programació jugant.
 La barra de dalt sempre mostra com està Zowi: si està connectat, la seua bateria, si va per Bluetooth o USB, el
 seu programa i el jugador que està sumant punts.
 
-📖 La **[guia d'usuari](https://eduardomillan.github.io/ZowiDesktop/ca/)** completa explica cada pantalla, en
-els nou idiomes de l'app.
+📖 La **[guia d'usuari](https://eduardomillan.github.io/ZowiDesktop/va/)** completa explica cada pantalla, en
+els deu idiomes de l'app.
 
 <p align="center">
   <img src="docs/images/screenshots/home_games.png" alt="Pantalla d'inici amb els jocs" width="720">
@@ -107,7 +107,7 @@ canviar l'idioma i buscar actualitzacions de l'app.
 
 ### I a més
 
-- **9 idiomes:** castellà, valencià, anglés, francés, búlgar, alemany, italià, portugués i rus.
+- **10 idiomes:** castellà, català, valencià, anglés, francés, búlgar, alemany, italià, portugués i rus.
 - **Avisos de bateria baixa:** la barra de dalt avisa quan queda poca bateria, i l'app pregunta abans
   d'instal·lar un programa amb poca càrrega.
 - **Per a centres educatius:** un administrador pot configurar cada instal·lació (rànquing, assoliments, accés

@@ -36,7 +36,7 @@ La barra de arriba siempre muestra cómo está Zowi: si está conectado, su bate
 programa y el jugador que está sumando puntos.
 
 📖 La **[guía de usuario](https://eduardomillan.github.io/ZowiDesktop/es/)** completa explica cada pantalla, en
-los nueve idiomas de la app.
+los diez idiomas de la app.
 
 <p align="center">
   <img src="docs/images/screenshots/home_games.png" alt="Pantalla de inicio con los juegos" width="720">
@@ -107,7 +107,7 @@ cambiar el idioma y buscar actualizaciones de la app.
 
 ### Y además
 
-- **9 idiomas:** español, valenciano, inglés, francés, búlgaro, alemán, italiano, portugués y ruso.
+- **10 idiomas:** español, catalán, valenciano, inglés, francés, búlgaro, alemán, italiano, portugués y ruso.
 - **Avisos de batería baja:** la barra de arriba avisa cuando queda poca batería, y la app pregunta antes de
   instalar un programa con poca carga.
 - **Para centros educativos:** un administrador puede configurar cada instalación (ranking, logros, acceso a

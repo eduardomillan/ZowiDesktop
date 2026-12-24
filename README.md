@@ -35,7 +35,7 @@ robotics and programming by playing.
 The bar at the top always shows how Zowi is doing: connected or not, battery, Bluetooth or USB, its program,
 and the player who is collecting points.
 
-📖 The full **[user guide](https://eduardomillan.github.io/ZowiDesktop/)** explains every screen, in the nine
+📖 The full **[user guide](https://eduardomillan.github.io/ZowiDesktop/)** explains every screen, in the ten
 languages of the app.
 
 <p align="center">
@@ -104,7 +104,7 @@ and check for app updates.
 
 ### And also
 
-- **9 languages:** Spanish, Catalan, English, French, Bulgarian, German, Italian, Portuguese and Russian.
+- **10 languages:** Spanish, Catalan, Valencian, English, French, Bulgarian, German, Italian, Portuguese and Russian.
 - **Low battery warnings:** the top bar shows when the battery is low, and the app asks before installing a
   program on a low charge.
 - **For schools:** an administrator can set up each installation (ranking, achievements, Internet access…)

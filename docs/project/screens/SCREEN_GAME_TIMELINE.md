@@ -147,8 +147,8 @@ Timeline adds to the **single global ranking** (see `RANKING_HOWTO.md`):
 
 ## i18n (implemented)
 
-Complete key set under `"GameTimelineScreen.qml"` in all 9 locales (es_ES, en_US,
-fr_FR, ca_ES, bg_BG, de_DE, it_IT, pt_PT, ru_RU): `title`, `subtitle`, `play_button`, `stop_button`,
+Complete key set under `"GameTimelineScreen.qml"` in all 10 locales (es_ES, en_US,
+fr_FR, ca_ES, va_ES, bg_BG, de_DE, it_IT, pt_PT, ru_RU): `title`, `subtitle`, `play_button`, `stop_button`,
 `add_movement`, `add_animation`, `add_mouth`, `clear_timeline`, `close`, `help`,
 `empty_timeline`, `how_to_play_text`, `how_to_play_ranking`, `repetitions`,
 `duration`, `dir`, `play_disabled_no_robot`, `play_disabled_empty`,
