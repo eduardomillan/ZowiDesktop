@@ -136,6 +136,14 @@ void test_config_levels() {
     assert(find(runChecks(f), "config.values").level == Level::Warn);
     f.config.logLevel = "WARNING";                     // accepted, any case
     assert(find(runChecks(f), "config.values").level == Level::Ok);
+    f.config.logFileLevel = "all";
+    assert(find(runChecks(f), "config.values").level == Level::Warn);
+    f.config.logFileLevel = "debug";
+    assert(find(runChecks(f), "config.values").level == Level::Ok);
+    f.config.logKeepDays = "-3";
+    assert(find(runChecks(f), "config.values").level == Level::Warn);
+    f.config.logKeepDays = "0";
+    assert(find(runChecks(f), "config.values").level == Level::Ok);
 
     f = healthy();
     f.config.lowBatteryThreshold = "150";

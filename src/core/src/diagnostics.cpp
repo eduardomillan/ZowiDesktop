@@ -1,4 +1,5 @@
 #include <zowi/diagnostics.h>
+#include <zowi/app_logs.h>
 
 #include <algorithm>
 #include <cctype>
@@ -176,6 +177,10 @@ std::vector<Check> configChecks(const ConfigFacts &cfg)
     std::vector<std::string> problems;
     if (!cfg.logLevel.empty() && !isKnownLogLevel(cfg.logLevel))
         problems.push_back("log_level '" + cfg.logLevel + "' is not known");
+    if (!cfg.logFileLevel.empty() && !isKnownLogLevel(cfg.logFileLevel))
+        problems.push_back("log_file_level '" + cfg.logFileLevel + "' is not known");
+    if (!cfg.logKeepDays.empty() && keepDaysFromConfig(cfg.logKeepDays, -1) < 0)
+        problems.push_back("log_keep_days '" + cfg.logKeepDays + "' must be a whole number, 0 or more");
     if (!cfg.lowBatteryThreshold.empty() && !lowBatteryThresholdFrom(cfg.lowBatteryThreshold))
         problems.push_back("low_battery_threshold '" + cfg.lowBatteryThreshold + "' must be more than 0 and at most 100");
     if (problems.empty()) {

@@ -71,6 +71,8 @@ struct ConfigFacts {
     bool environmentAllowed = false;    // allow_environment_config is in effect
     std::vector<IgnoredOverride> ignored;
     std::string logLevel;               // config value, may be empty
+    std::string logFileLevel;           // config value, may be empty
+    std::string logKeepDays;            // config value, may be empty
     std::string lowBatteryThreshold;    // config value, may be empty
 };
 

@@ -162,6 +162,41 @@ void test_merge_by_timestamp() {
     std::cout << "OK" << std::endl;
 }
 
+void test_day_number_and_prune() {
+    long a = 0, b = 0;
+    assert(zowi::dayNumber("1970-01-01", a) && a == 0);
+    assert(zowi::dayNumber("2026-12-24", a) && zowi::dayNumber("2026-11-24", b) && a - b == 30);
+    assert(zowi::dayNumber("2024-03-01", a) && zowi::dayNumber("2024-02-28", b) && a - b == 2);  // leap year
+    assert(!zowi::dayNumber("2026-13-01", a));
+    assert(!zowi::dayNumber("not-a-day!", a));
+
+    TempDir tmp("prune");
+    for (const char *name : {"ZowiDesktop-2026-12-24.log", "ZowiDesktop-2026-11-25.log", "ZowiDesktop-2026-11-24.log",
+                             "ZowiCLI-2026-01-01.log", "ZowiCLI-2026-12-20.log", "other-2020-01-01.log",
+                             "ZowiDesktop-2020-01-01.txt", "ZowiDesktop-notes.log"}) {
+        std::ofstream(tmp.file(name)) << "x\n";
+    }
+    assert(zowi::pruneOldLogs(tmp.dir.string(), "2026-12-24", 0) == 0);
+    assert(zowi::pruneOldLogs(tmp.dir.string(), "2026-12-24", 30) == 2);
+    namespace fs = std::filesystem;
+    assert(fs::exists(tmp.file("ZowiDesktop-2026-12-24.log")));
+    assert(fs::exists(tmp.file("ZowiDesktop-2026-11-25.log")));  // 29 days old: kept
+    assert(!fs::exists(tmp.file("ZowiDesktop-2026-11-24.log"))); // 30 days old: deleted
+    assert(!fs::exists(tmp.file("ZowiCLI-2026-01-01.log")));
+    assert(fs::exists(tmp.file("ZowiCLI-2026-12-20.log")));
+    assert(fs::exists(tmp.file("other-2020-01-01.log")));
+    assert(fs::exists(tmp.file("ZowiDesktop-2020-01-01.txt")));
+    assert(fs::exists(tmp.file("ZowiDesktop-notes.log")));
+    assert(zowi::pruneOldLogs((tmp.dir / "missing").string(), "2026-12-24", 30) == 0);
+
+    assert(zowi::keepDaysFromConfig("30") == 30);
+    assert(zowi::keepDaysFromConfig("0") == 0);
+    assert(zowi::keepDaysFromConfig("") == 30);
+    assert(zowi::keepDaysFromConfig("-5") == 30);
+    assert(zowi::keepDaysFromConfig("abc", 7) == 7);
+    std::cout << "  day number and prune ok" << std::endl;
+}
+
 int main() {
     test_format_and_timestamp();
     test_severity();
@@ -169,6 +204,7 @@ int main() {
     test_read_and_tail();
     test_errors_keep_continuation_lines();
     test_merge_by_timestamp();
+    test_day_number_and_prune();
 
     std::cout << "\nAll app logs tests passed!" << std::endl;
     return 0;

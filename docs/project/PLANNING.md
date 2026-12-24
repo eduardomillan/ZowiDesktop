@@ -409,7 +409,7 @@ Until the use of the app grows and it is worth the effort:
 - Translations are loaded from `.json` files at runtime. Fallback: English.
 - All robot images and UI assets come from the original Android project (`drawable-xxxhdpi`).
 - GUI debug builds load QML from disk with hot-reload; release builds use `resources.qrc`.
-- Runtime logs: `qDebug`/`qWarning` mirrored to stderr + per-day log file `ZowiDesktop-YYYY-MM-DD.log` in `<GenericDataLocation>/ZowiDesktop` (`~/.local/share/ZowiDesktop/` on Linux), appended to and never deleted.
+- Runtime logs: `qDebug`/`qWarning` mirrored to stderr + per-day log file `ZowiDesktop-YYYY-MM-DD.log` in `<GenericDataLocation>/ZowiDesktop` (`~/.local/share/ZowiDesktop/` on Linux), appended to; files older than `log_keep_days` (30) days are deleted at start.
 
 
 ## Repository strategy (monorepo vs. multiple repos)

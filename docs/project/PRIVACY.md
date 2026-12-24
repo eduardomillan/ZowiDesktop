@@ -87,7 +87,7 @@ Todo se guarda en archivos de tu carpeta de usuario. No sale de tu equipo salvo 
 **Dos cosas que conviene saber:**
 
 - **El nombre del robot** se guarda en tu equipo. Usa nombres sin datos personales (nada de nombres reales, apellidos ni correos).
-- **Los registros no se borran solos.** Contienen lo que se indica en la tabla; revísalos antes de enviarlos a nadie.
+- **Los registros se guardan 30 días** (`log_keep_days`) y después se borran solos. Contienen lo que se indica en la tabla; revísalos antes de enviarlos a nadie.
 
 El comando `zowi_cli support-bundle` reúne los registros y el informe de `doctor` en un único archivo zip que tú decides a quién envías. **No oculta nada**: puede contener la dirección Bluetooth y el nombre del robot.
 
@@ -140,7 +140,7 @@ El ranking online es **opcional**: la casilla «Compartir mi puntuación en el r
 | Dato | Plazo |
 |------|-------|
 | Datos de sesión, ranking local y ajustes | Hasta que los borres (sección 9) |
-| Registros técnicos | Indefinido: no se borran solos |
+| Registros técnicos | 30 días: la app y `zowi_cli` borran al arrancar los más antiguos (se cambia con `log_keep_days`; `0` los guarda siempre) |
 | Entrada del ranking online | 30 días sin mejorar la puntuación, o si sales del top 100 |
 | Contadores de peticiones por IP del ranking online (huella) | 2 días |
 
@@ -221,7 +221,7 @@ Everything is stored in files in your user folder and stays on your computer, ex
 **Two things to know:**
 
 - **The robot name** is stored on your computer. Use names without personal data (no real names, surnames or emails).
-- **Logs are not deleted automatically.** They contain what the table says; check them before sending them to anyone.
+- **Logs are kept for 30 days** (`log_keep_days`) and then deleted automatically. They contain what the table says; check them before sending them to anyone.
 
 The `zowi_cli support-bundle` command gathers the logs and the `doctor` report into one zip file, which you choose to whom you send. **It does not hide anything**: it can contain the robot's Bluetooth address and name.
 
@@ -274,7 +274,7 @@ The online ranking is **optional**: the "Share my score in the world ranking" ch
 | Data | Period |
 |------|--------|
 | Session data, local ranking and settings | Until you delete them (section 9) |
-| Technical logs | Indefinite: not deleted automatically |
+| Technical logs | 30 days: the app and `zowi_cli` delete older ones at start (changed with `log_keep_days`; `0` keeps them forever) |
 | Online ranking entry | 30 days without improving the score, or when you leave the top 100 |
 | IP request counters of the online ranking (hashed) | 2 days |
 

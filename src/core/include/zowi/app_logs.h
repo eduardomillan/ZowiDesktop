@@ -29,6 +29,20 @@ std::string localTimestamp();
 // True for a string of the form YYYY-MM-DD (digits only; the calendar is not checked).
 bool isValidDay(const std::string &day);
 
+// Days from 1970-01-01 to a YYYY-MM-DD day (proleptic Gregorian calendar), or
+// false when the text is not a valid day.
+bool dayNumber(const std::string &day, long &out);
+
+// Deletes the daily logs (ZowiDesktop-YYYY-MM-DD.log and ZowiCLI-YYYY-MM-DD.log,
+// nothing else) of `dir` that are `keepDays` days old or older than `today`: with
+// keepDays 30, today and the 29 days before it stay. keepDays <= 0 deletes nothing.
+// Returns how many files were deleted.
+int pruneOldLogs(const std::string &dir, const std::string &today, int keepDays);
+
+// The config `log_keep_days` value as a number of days: a whole number, 0 or more
+// (0 = keep every file). Anything else gives `fallback`.
+int keepDaysFromConfig(const std::string &value, int fallback = 30);
+
 // Builds one line in the format above.
 std::string formatLogLine(const std::string &timestamp, const std::string &level,
                           const std::string &category, const std::string &message);

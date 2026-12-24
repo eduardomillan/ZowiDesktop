@@ -26,6 +26,11 @@ ScreenTemplate {
     // always fits the window without overlapping other UI elements.
     // Clamped between 26 px and 50 px, the same limits used in the game.
     readonly property real drawCellSize: {
+        // While StackView pops the screen its parent is null for a moment:
+        // the screen is no longer shown, so any size will do (reading
+        // null.width warned in the log).
+        if (!parent)
+            return 50
         // Horizontal: leave ~128 px total margin (left+right+spacing).
         var cFromWidth = (parent.width - 128) / 6
         // Vertical: reserve space for title/subtitle, pattern column and

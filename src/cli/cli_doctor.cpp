@@ -235,6 +235,8 @@ zowi::diagnostics::Facts gatherFacts()
     facts.config.environmentAllowed = store.getBool("allow_environment_config");
     facts.config.ignored = store.ignoredOverrides();
     facts.config.logLevel = store.get("log_level");
+    facts.config.logFileLevel = store.get("log_file_level");
+    facts.config.logKeepDays = store.get("log_keep_days");
     facts.config.lowBatteryThreshold = store.get("low_battery_threshold");
 
     // Data: the session file sits in the configuration folder; the other two next to it.

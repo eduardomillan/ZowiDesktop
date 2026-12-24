@@ -171,7 +171,11 @@ void loadLogLevel()
 {
     zowi::ConfigStore config = effectiveConfig();
     g_debugLog = (config.get("log_level") == "debug");
-    s_logFileSeverity = zowi::severityFromLogLevel(config.get("log_level"));
+    // The daily file has its own level (`log_file_level`, like the GUI's).
+    s_logFileSeverity = zowi::severityFromLogLevel(config.get("log_file_level"));
+    // Daily files older than `log_keep_days` days (CLI and GUI ones) are deleted.
+    zowi::pruneOldLogs(zowi::logDirectory(), zowi::localDay(),
+                       zowi::keepDaysFromConfig(config.get("log_keep_days")));
 }
 
 // Opens (or creates) the log file of one day, in append mode. Called with

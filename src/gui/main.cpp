@@ -1,6 +1,8 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QVariantMap>
+#include <zowi/app_logs.h>
 #include <QLocale>
 #include <QIcon>
 #include <QDir>
@@ -33,6 +35,9 @@ QFile   g_logFile;
 // defaults to INFO so DEBUG noise stays out of the terminal. The daily file
 // always keeps the full history regardless of this level.
 int g_logLevel = 1; // 0=debug 1=info 2=warning 3=error
+// Minimum severity written to the daily file (`log_file_level`, default info). Debug
+// until the config is read, so nothing from the start is lost.
+int g_fileLogLevel = 0;
 
 int logLevelFromName(const QString &name)
 {
@@ -41,6 +46,42 @@ int logLevelFromName(const QString &name)
         name.compare("warn", Qt::CaseInsensitive) == 0) return 2;
     if (name.compare("error", Qt::CaseInsensitive) == 0) return 3;
     return 1; // "info" (and anything unrecognized) => INFO and above
+}
+
+// Writes one finished line to stderr (when at or above the terminal level)
+// and to the daily file (when at or above the file level). The caller holds g_logMutex.
+void emitLogLine(int severity, const QString &line)
+{
+    if (severity >= g_logLevel) {
+        fprintf(stderr, "%s\n", line.toUtf8().constData());
+        fflush(stderr);
+    }
+    if (severity >= g_fileLogLevel && g_logFile.isOpen()) {
+        g_logFile.write((line + QStringLiteral("\n")).toUtf8());
+        g_logFile.flush();
+    }
+}
+
+// Repeated messages: while the robot is off or out of range, the Bluetooth
+// backend retries every 3 s and Qt warns "Cannot connect to profile/service."
+// each time, which buried everything else (hundreds of identical lines). A
+// message identical to the previous one (same level, category and text) is
+// counted instead of written; a summary line says how many were skipped when
+// a different message arrives, and every kRepeatSummaryEvery repeats, so a
+// long outage still shows in the log while it lasts.
+constexpr int kRepeatSummaryEvery = 100;
+QString g_lastKey;
+int     g_lastSeverity = 1;
+QString g_lastLevelTag;
+int     g_repeatCount = 0;
+
+void flushRepeatSummary(const QString &timestamp)
+{
+    if (g_repeatCount == 0)
+        return;
+    emitLogLine(g_lastSeverity, QStringLiteral("[%1] %2 (previous message repeated %3 more times)")
+                .arg(timestamp, g_lastLevelTag).arg(g_repeatCount));
+    g_repeatCount = 0;
 }
 
 void messageHandler(QtMsgType type, const QMessageLogContext &ctx, const QString &msg)
@@ -58,24 +99,24 @@ void messageHandler(QtMsgType type, const QMessageLogContext &ctx, const QString
 
     QString category = ctx.category && ctx.category[0]
                        ? QString::fromUtf8(ctx.category) : QString();
-    QString line = QStringLiteral("[%1] %2%3 %4")
-            .arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss.zzz"))
-            .arg(QString::fromUtf8(level))
-            .arg(category.isEmpty() ? QString() : " (" + category + ")")
-            .arg(msg);
+    const QString levelTag = QString::fromUtf8(level)
+            + (category.isEmpty() ? QString() : " (" + category + ")");
+    const QString timestamp = QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss.zzz");
+    const QString key = levelTag + QLatin1Char('\x1f') + msg;
 
-    // Mirror to stderr only when at or above the configured terminal level.
-    if (severity >= g_logLevel) {
-        fprintf(stderr, "%s\n", line.toUtf8().constData());
-        fflush(stderr);
-    }
-
-    // The daily file keeps the complete history regardless of level.
     QMutexLocker lock(&g_logMutex);
-    if (g_logFile.isOpen()) {
-        g_logFile.write((line + QStringLiteral("\n")).toUtf8());
-        g_logFile.flush();
+    if (type != QtFatalMsg && key == g_lastKey) {
+        if (++g_repeatCount >= kRepeatSummaryEvery)
+            flushRepeatSummary(timestamp);
+        return;
     }
+    flushRepeatSummary(timestamp);
+    g_lastKey = key;
+    g_lastSeverity = severity;
+    g_lastLevelTag = levelTag;
+
+    // The terminal shows `log_level` and up, the daily file `log_file_level` and up.
+    emitLogLine(severity, QStringLiteral("[%1] %2 %3").arg(timestamp, levelTag, msg));
 }
 
 QString openLogFile()
@@ -131,6 +172,66 @@ static void reloadQml()
     s_engine->load(s_qmlPath);
 }
 
+// Start-up trace (INFO): the keys written in the system and user config files
+// and the ZOWI_* environment variables, with what became of each, and the session values. Switched off with
+// `log_startup_config` / `log_startup_session` (both "true" by default).
+static void logStartupConfig(const ConfigController &config)
+{
+    for (const char *layer : {"system", "user"}) {
+        const QString name = QString::fromLatin1(layer);
+        const QString path = config.filePath(name);
+        const bool found = name == QLatin1String("system") ? config.systemConfigFound()
+                                                           : config.userConfigFound();
+        if (!found) {
+            qInfo().noquote() << QStringLiteral("Config %1 file %2: not found").arg(name, path);
+            continue;
+        }
+        const QVariantList entries = config.fileEntries(name);
+        QString header = QStringLiteral("Config %1 file %2: %3 key(s)").arg(name, path).arg(entries.size());
+        if (name == QLatin1String("user") && !config.userConfigActive())
+            header += QStringLiteral(" (ignored: allow_user_config is false)");
+        qInfo().noquote() << header;
+        for (const QVariant &v : entries) {
+            const QVariantMap e = v.toMap();
+            QString line = QStringLiteral("  %1 = %2 (%3)")
+                               .arg(e.value("key").toString(), e.value("value").toString(),
+                                    e.value("state").toString());
+            if (!e.value("known").toBool())
+                line += QStringLiteral(" (unknown key)");
+            qInfo().noquote() << line;
+        }
+    }
+    // ZOWI_<KEY> variables (only honoured when the system allows allow_environment_config).
+    const QVariantList envEntries = config.environmentEntries();
+    QString envHeader = QStringLiteral("Config environment: %1 ZOWI_* variable(s)").arg(envEntries.size());
+    if (!envEntries.isEmpty() && !zowi::ConfigStore::parseBool(config.get(QStringLiteral("allow_environment_config")).toStdString(), false))
+        envHeader += QStringLiteral(" (ignored: allow_environment_config is false)");
+    qInfo().noquote() << envHeader;
+    for (const QVariant &v : envEntries) {
+        const QVariantMap e = v.toMap();
+        QString line = QStringLiteral("  %1 = %2 (%3)")
+                           .arg(e.value("name").toString(), e.value("value").toString(),
+                                e.value("state").toString());
+        if (!e.value("known").toBool())
+            line += QStringLiteral(" (unknown key)");
+        qInfo().noquote() << line;
+    }
+}
+
+static void logStartupSession(const SessionController &session)
+{
+    const QStringList keys = session.keys();
+    qInfo().noquote() << QStringLiteral("Session values: %1 key(s)").arg(keys.size());
+    for (const QString &key : keys) {
+        // Nothing secret is kept there today; hide anything that looks like it anyway.
+        const QString lower = key.toLower();
+        const bool secret = lower.contains(QLatin1String("token")) || lower.contains(QLatin1String("secret"))
+                         || lower.contains(QLatin1String("password"));
+        qInfo().noquote() << QStringLiteral("  %1 = %2")
+                                 .arg(key, secret ? QStringLiteral("(hidden)") : session.getRaw(key));
+    }
+}
+
 #ifdef QT_DEBUG
 static void watchQmlDir(QFileSystemWatcher &watcher, const QString &dir)
 {
@@ -164,6 +265,7 @@ int main(int argc, char *argv[])
     qInstallMessageHandler(messageHandler);
     qAddPostRoutine([]() {
         QMutexLocker lock(&g_logMutex);
+        flushRepeatSummary(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss.zzz"));
         if (g_logFile.isOpen()) {
             g_logFile.flush();
             g_logFile.close();
@@ -251,7 +353,23 @@ int main(int argc, char *argv[])
         config.get("ranking_online_read_url"), config.get("ranking_online_submit_url"));
     onlineRanking.setSession(&session);
     QObject::connect(&onlineRanking, &OnlineRankingClient::shared, &achievements, &AchievementsController::onWorldPosition);
-    g_logLevel = logLevelFromName(config.get("log_level"));
+    {
+        QMutexLocker lock(&g_logMutex);
+        g_logLevel = logLevelFromName(config.get("log_level"));
+        g_fileLogLevel = logLevelFromName(config.get("log_file_level"));
+    }
+    // Daily files older than `log_keep_days` days (GUI and CLI ones) are deleted.
+    if (!logPath.isEmpty()) {
+        const int keepDays = zowi::keepDaysFromConfig(config.get("log_keep_days").toStdString());
+        const int removed = zowi::pruneOldLogs(QFileInfo(logPath).absolutePath().toStdString(),
+                                               QDate::currentDate().toString("yyyy-MM-dd").toStdString(), keepDays);
+        if (removed > 0)
+            qInfo() << "Logging: deleted" << removed << "daily log file(s) older than" << keepDays << "days";
+    }
+    if (zowi::ConfigStore::parseBool(config.get("log_startup_config").toStdString(), true))
+        logStartupConfig(config);
+    if (zowi::ConfigStore::parseBool(config.get("log_startup_session").toStdString(), true))
+        logStartupSession(session);
     robot.setSessionController(&session);
     robot.configureStartup(config.definedBySystem("startup_connect"),
                            zowi::ConfigStore::parseBool(config.get("startup_connect").toStdString(), false));

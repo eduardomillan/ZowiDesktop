@@ -2,6 +2,7 @@
 #include <QFile>
 #include <QDebug>
 #include <QVariantMap>
+#include <QProcessEnvironment>
 
 ConfigController::ConfigController(QObject *parent)
     : QObject(parent)
@@ -58,6 +59,36 @@ QVariantList ConfigController::fileEntries(const QString &layer) const
         item.insert(QStringLiteral("value"), QString::fromStdString(entry.value));
         item.insert(QStringLiteral("state"), QString::fromStdString(zowi::ConfigStore::entryStateName(entry.state)));
         item.insert(QStringLiteral("known"), entry.known);
+        out.append(item);
+    }
+    return out;
+}
+
+QVariantList ConfigController::environmentEntries() const
+{
+    const QStringList known = keys();
+    const QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    QStringList names;
+    for (const QString &name : env.keys())
+        if (name.startsWith(QLatin1String("ZOWI_")) && !env.value(name).isEmpty()) names << name;
+    names.sort();
+    QVariantList out;
+    for (const QString &name : names) {
+        const QString key = name.mid(5).toLower();
+        const std::string k = key.toStdString();
+        QString state;
+        if (m_store.originOf(k) == zowi::ConfigOrigin::Environment)
+            state = QStringLiteral("active");
+        else if (m_store.definedBySystem(k))
+            state = QStringLiteral("overridden");
+        else
+            state = QStringLiteral("ignored");
+        QVariantMap item;
+        item.insert(QStringLiteral("name"), name);
+        item.insert(QStringLiteral("key"), key);
+        item.insert(QStringLiteral("value"), env.value(name));
+        item.insert(QStringLiteral("state"), state);
+        item.insert(QStringLiteral("known"), known.contains(key));
         out.append(item);
     }
     return out;

@@ -44,6 +44,11 @@ public:
     // status bar's Ctrl+Alt+click list: { key, value, state, known } maps, sorted by
     // key; state is "active", "overridden" or "ignored" (zowi::ConfigStore::fileEntries).
     Q_INVOKABLE QVariantList fileEntries(const QString &layer) const;
+    // ZOWI_* variables of the environment, sorted by name, for the start-up log:
+    // { name, key, value, state, known } maps; state is "active", "overridden" (the
+    // system file sets the key) or "ignored" (allow_environment_config is false, or the
+    // key can only be set by the system file). Empty variables count as not set.
+    QVariantList environmentEntries() const;
     // Path of that file ("system" / "user"), shown at the top of the list.
     Q_INVOKABLE QString filePath(const QString &layer) const;
 

@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <filesystem>
 #include <fstream>
 
 namespace zowi {
@@ -103,6 +104,58 @@ bool isValidDay(const std::string &day)
         if (dash ? day[i] != '-' : !std::isdigit(static_cast<unsigned char>(day[i]))) return false;
     }
     return true;
+}
+
+bool dayNumber(const std::string &day, long &out)
+{
+    if (!isValidDay(day)) return false;
+    long y = std::stol(day.substr(0, 4));
+    const unsigned m = static_cast<unsigned>(std::stoi(day.substr(5, 2)));
+    const unsigned d = static_cast<unsigned>(std::stoi(day.substr(8, 2)));
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    // Howard Hinnant's days_from_civil.
+    y -= m <= 2;
+    const long era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned yoe = static_cast<unsigned>(y - era * 400);
+    const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    out = era * 146097 + static_cast<long>(doe) - 719468;
+    return true;
+}
+
+int pruneOldLogs(const std::string &dir, const std::string &today, int keepDays)
+{
+    long todayNumber = 0;
+    if (keepDays <= 0 || !dayNumber(today, todayNumber)) return 0;
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::directory_iterator it(dir, ec), end;
+    if (ec) return 0;
+    int removed = 0;
+    for (; it != end; it.increment(ec)) {
+        if (ec) break;
+        const std::string name = it->path().filename().string();
+        std::string day;
+        for (const char *prefix : {"ZowiDesktop-", "ZowiCLI-"}) {
+            const std::string p(prefix);
+            if (name.size() == p.size() + 14 && name.compare(0, p.size(), p) == 0
+                && name.compare(name.size() - 4, 4, ".log") == 0)
+                day = name.substr(p.size(), 10);
+        }
+        long n = 0;
+        if (day.empty() || !dayNumber(day, n) || todayNumber - n < keepDays) continue;
+        std::error_code rmEc;
+        if (it->is_regular_file(rmEc) && fs::remove(it->path(), rmEc)) ++removed;
+    }
+    return removed;
+}
+
+int keepDaysFromConfig(const std::string &value, int fallback)
+{
+    if (value.empty() || value.size() > 6) return fallback;
+    for (const char c : value)
+        if (!std::isdigit(static_cast<unsigned char>(c))) return fallback;
+    return std::stoi(value);
 }
 
 std::string formatLogLine(const std::string &timestamp, const std::string &level,

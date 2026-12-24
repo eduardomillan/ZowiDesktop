@@ -366,7 +366,8 @@ Ignored (set by a layer that is switched off, so it has no effect):
 ## Logs
 
 `zowi_cli` and the app each write one log file per day, in the same folder. They are only
-appended to and never deleted, so old files stay until someone removes them.
+appended to; at start, both delete the files that are [`log_keep_days`](CONFIG_HOWTO.md#log_keep_days)
+days old or older (30 by default, `0` keeps them all).
 
 | File | Written by |
 |------|------------|
@@ -382,7 +383,7 @@ Each line has the time, the level and, when there is one, the part of the progra
 [2026-12-08 06:43:01.123] WARN (bt) the adapter did not answer
 ```
 
-The `log_level` setting decides which lines `zowi_cli` writes to its file (see [CONFIG_HOWTO](CONFIG_HOWTO.md#log_level)).
+The `log_file_level` setting decides which lines both programs write to their files (see [CONFIG_HOWTO](CONFIG_HOWTO.md#log_file_level)).
 The logs can contain the Bluetooth address, the robot name and the messages exchanged with the robot
 (see [PRIVACY](PRIVACY.md)): look at them before sending them anywhere.
 
@@ -473,7 +474,7 @@ warnings, `2` at least one check fails.
 | USB | `usb.access` | The ports can be opened, and the user is in the `dialout` group |
 | Config | `config.compiled` | The program's defaults can be read (built into `zowi_cli`, or `src/config.json` in a source folder) |
 | Config | `config.layers` | Which layer files are in effect, and values set by a switched-off layer that have no effect |
-| Config | `config.values` | `log_level` and `low_battery_threshold` have allowed values |
+| Config | `config.values` | `log_level`, `log_file_level`, `log_keep_days` and `low_battery_threshold` have allowed values |
 | Data | `data.session`, `data.ranking`, `data.achievements` | The file is valid JSON and can be written. A file that does not exist yet is fine |
 | Data | `data.assets` | The locales and the firmware files are found |
 | Robot | `robot.registered` | The registered robot, its transport and App ID, and the last known battery |
