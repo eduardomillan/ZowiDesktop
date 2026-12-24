@@ -143,7 +143,8 @@ convert shot.png -region 146x24+775+25 -blur 0x9 shot.png   # region = WxH+X+Y o
 - **Welcome → Learn more** opens `know_more` + `/` + the first two letters of the app's locale
   (`…/ZowiDesktop/es`), so every language needs its folder: `ca_ES` (Catalan) opens `ca/` and `va_ES`
   (Valencian) opens `va/`. Versions up to 0.14 open `ca/` for Valencian, so they now land on the Catalan page.
-- **Settings → Help** opens `help_url` (the landing page), which jumps to the browser's language
-  (`ca-ES-valencia` goes to `va/`).
+- **Settings → Help** opens `help_url` + `/` + the same two letters (`…/ZowiDesktop/va/`), so the guide
+  is in the language the app shows. Versions up to 0.14 open the landing page, which jumps to the
+  browser's language (`ca-ES-valencia` goes to `va/`).
 
 Both keys are in `src/config.json` and documented in [CONFIG_HOWTO.md](CONFIG_HOWTO.md).

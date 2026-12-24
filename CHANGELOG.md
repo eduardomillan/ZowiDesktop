@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **A new user guide, in the nine languages of the app.** The website explains every part of the app step by step,
+- **A new user guide, in the ten languages of the app.** The website explains every part of the app step by step,
   with new pictures: the first start, the top bar, the Gamepad with its keyboard and game controller keys, the
   Timeline, the games, the ranking, the projects, the achievements, every Settings option, what to do when something
   goes wrong and a part for teachers. It always uses the same words as the app's buttons. "Learn more" on the welcome
@@ -21,16 +21,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   separate languages, each with its own flag on the start screen. If you already used the app in Valencian, it stays
   in Valencian, and a computer set to Valencian (like LliureX) starts in Valencian. The user guide is in Catalan too.
 - **A language menu in the user guide.** A 🌐 button at the top of every page lists all the languages.
+- **The log shows the settings at start.** When the app starts, its log lists what the school's and the user's
+  configuration files and the `ZOWI_*` variables set, and the saved session values. Two new settings can turn each list off.
+- **Old logs are deleted.** The app and `zowi_cli` keep the last 30 days of logs and delete the older ones when
+  they start. A new setting changes how many days are kept, or keeps them all.
+- **A setting for how much goes into the log files,** apart from what is shown in the terminal. By default the
+  files now leave out the detailed traffic with the robot, so they stay small; it can be turned back on to look
+  into a problem.
 
 ### Changed
 - **The app speaks proper Valencian.** Every Valencian text (buttons, messages, project lessons and quizzes) has been
   reviewed to follow the Valencian standard of the Acadèmia Valenciana de la Llengua, with the same words everywhere.
   The lessons now name the "Preguntes" button as the app shows it.
+- **Help opens the user guide in the app's language.** Settings → Help now shows the guide in the language you
+  chose in the app, not in the browser's language.
 
 ### Fixed
 - **On Windows, the window no longer freezes again and again when Zowi is switched off while connected over
   Bluetooth.** The app now notices that the robot is gone, stops waiting for it and keeps trying to reconnect in the
   background.
+- **Forgetting Zowi only renames the robot when it is connected.** Before, the app tried to reach a switched-off
+  robot just to leave it without a name, and could keep trying to connect to the robot it had just forgotten, or
+  even connect to it later. Now it stops looking for that robot at once. A robot connected by cable gets the right
+  message too ("Zowi has been removed from the app").
+- **Fewer repeated messages in the app's log.** While Zowi is off or out of range, the same Bluetooth warning no
+  longer fills the log every 3 seconds: it is written once, with how many times it repeated.
+- **The app tries less often to find a robot that is switched off.** It waits a little longer after each try, up to
+  9 seconds, and goes back to trying quickly once the robot is found again.
 
 ## [0.14.1] - 2026-12-16
 

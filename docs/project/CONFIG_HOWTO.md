@@ -212,9 +212,21 @@ Default values are the ones in `src/config.json`. "Read by" says who uses the ke
 
 | Key | Default | Meaning and values |
 |-----|---------|--------------------|
-| <a id="log_level"></a>`log_level` | `info` | Minimum severity shown in the terminal: `debug`, `info`, `warn` (or `warning`), `error`. The app's daily log file always keeps the full history; the daily log file of `zowi_cli` keeps only the lines at this level or above (see [Logs](ZOWI_CLI_HOWTO.md#logs)). In `zowi_cli`, only `debug` changes the terminal (it shows debug messages). The Debian package sets `warn`. |
+| <a id="log_file_level"></a>`log_file_level` | `info` | Minimum severity written to the daily log files of the app and of `zowi_cli` (see [Logs](ZOWI_CLI_HOWTO.md#logs)): `debug`, `info`, `warn` (or `warning`), `error`; unknown values mean `info`. `debug` keeps everything, including the traffic with the robot (most of the lines); `info` keeps connections, errors and the start-up lists. It does not change the terminal ([`log_level`](#log_level)). Set `debug` to look into a problem with the robot. |
+| <a id="log_keep_days"></a>`log_keep_days` | `30` | How many days of daily log files are kept. At start, the app and `zowi_cli` delete their files (`ZowiDesktop-…` and `ZowiCLI-…`) that are this many days old or older: with `30`, today and the 29 days before it stay. `0` keeps every file. Anything that is not a whole number of 0 or more means `30`. |
+| <a id="log_level"></a>`log_level` | `info` | Minimum severity shown in the terminal: `debug`, `info`, `warn` (or `warning`), `error`. The daily log files have their own level, [`log_file_level`](#log_file_level). In `zowi_cli`, only `debug` changes the terminal (it shows debug messages). The Debian package sets `warn`. |
+| <a id="log_startup_config"></a>`log_startup_config` | `true` | `true` / `false`. At start, the app writes to the log at `info` level the path of the system and user config files, whether they exist, and each key they hold with its value and state (`active`, `overridden`, `ignored`, and `unknown key` for a likely typo). It then lists the `ZOWI_*` environment variables that are set, in the same way (`ignored` when `allow_environment_config` is false, `overridden` when the system file sets that key). `false` leaves them out. |
+| <a id="log_startup_session"></a>`log_startup_session` | `true` | `true` / `false`. At start, the app writes the session values (the saved robot, the chosen language, the wizard and similar) to the log at `info` level, one line per key. `false` leaves them out. |
 | <a id="dev_mode"></a>`dev_mode` | `false` | `true` / `false`. Shows the development overlay (reset buttons and similar). The `DEV_MODE` environment variable overrides it. The Debian package sets `false`. |
 | <a id="disabled_opacity"></a>`disabled_opacity` | `0.65` | How faded the controls look when they cannot be used right now: no robot connected (Gamepad panels, Mouths, Gestures, Sounds, games, Settings options that need a robot), the project install button and other disabled buttons. `1` = not faded, lower = more faded. Between `0.1` and `1`; invalid values fall back to `0.65`. Locked achievements keep their own 0.4. |
+
+**What reaches the log.** The terminal gets the messages at [`log_level`](#log_level) or above, and the daily file those at [`log_file_level`](#log_file_level) or above (by default `INFO` and up; with `debug`, also the traffic with the robot and the connection state, most of the lines). Qt's own categories (`qt.bluetooth.*`, `qt.qml.*` and the rest) are a different matter: their `DEBUG` (and for some, `INFO`) messages are switched off inside Qt by default, so they are never generated and reach neither the terminal nor the file, whatever `log_level` says. To see them, start the app with Qt's `QT_LOGGING_RULES` variable, for example:
+
+```bash
+QT_LOGGING_RULES="qt.bluetooth*=true" ZowiDesktop
+```
+
+Several rules go separated by `;` (`"qt.bluetooth*=true;qt.qml.binding*=true"`). The lines then go to the terminal and to the daily file, when `log_level` and `log_file_level` let them through. This is a Qt variable, not a `ZOWI_*` key: it is not a config setting and the start-up list does not show it.
 
 ### Ranking
 
@@ -293,9 +305,9 @@ See [ACHIEVEMENTS_HOWTO.md](ACHIEVEMENTS_HOWTO.md).
 | <a id="keyboard_effect_opacity"></a>`keyboard_effect_opacity` | `0.7` | Opacity of that big button (`1` = solid, lower = more transparent). Between `0.1` and `1`; invalid values fall back to `0.65`. While it shows, it looks pressed (pressed image and a small shrink). |
 | <a id="keyboard_effect_size"></a>`keyboard_effect_size` | `0.5` | With the keyboard control option on, the button of the key pressed appears in the middle of the window and grows up to this fraction of the window's shorter side, then fades away. Between `0.1` and `1`; invalid values fall back to `0.5`. |
 | <a id="keyboard_global_control"></a>`keyboard_global_control` | `false` | Default of the Settings option "Control Zowi with the keyboard from any screen". Off: the keys (arrows / `W A S D`, `Q E`, `+` `-` and the action letters) drive the robot only on the Gamepad screen. On: they also work on Home, Settings, Sounds, Mouths and Gestures (never in games, projects, the wizard, dialogs or text fields). The person's own choice is saved in the session and wins over this default. |
-| <a id="know_more"></a>`know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "know more" link (the language is appended to the address). |
-| <a id="help_url"></a>`help_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. |
-| <a id="splash_flag_size"></a>`splash_flag_size` | `60` | Diameter, in logical pixels, of the round language flags on the start screen when the window is 600 px tall; it grows and shrinks with the window (from half to 1.6 times this value, and always small enough for the whole row of nine flags to fit). The selected flag is a little bigger. Kept between `24` and `120`; invalid values fall back to `60`. |
+| <a id="know_more"></a>`know_more` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Learn more" link of the Welcome screen. The app appends `/` and the two letters of its language (`es`, `ca`, `va`, `en`, `fr`, `bg`, `de`, `it`, `pt`, `ru`), with no slash at the end: `…/ZowiDesktop/va`. **A school that points it to its own page needs one folder (or address) per language under it**, or the link gives a "page not found". |
+| <a id="help_url"></a>`help_url` | `https://eduardomillan.github.io/ZowiDesktop` | Web page opened by the "Help" entry in Settings. The app appends `/`, the two letters of its language and `/` (`…/ZowiDesktop/va/`), so the user guide opens in the language the app shows; a slash at the end of the value is ignored. **A school that points it to its own page needs one folder per language under it** (`es/`, `ca/`, `va/`, `en/`, `fr/`, `bg/`, `de/`, `it/`, `pt/`, `ru/`), or Help gives a "page not found". |
+| <a id="splash_flag_size"></a>`splash_flag_size` | `60` | Diameter, in logical pixels, of the round language flags on the start screen when the window is 600 px tall; it grows and shrinks with the window (from half to 1.6 times this value, and always small enough for the whole row of ten flags to fit). The selected flag is a little bigger. Kept between `24` and `120`; invalid values fall back to `60`. |
 | <a id="splash_image"></a>`splash_image` | `qrc:/images/android/hello_image.png` | Logo on the start screen. |
 | <a id="splash_anim_enabled"></a>`splash_anim_enabled` | `true` | `false` turns off the logo animation on the start screen. |
 | <a id="splash_anim_delay"></a>`splash_anim_delay` | `1000` | Milliseconds between opening the start screen and the first logo animation. |
@@ -458,7 +470,11 @@ Every key, linked to its description.
 - [`keyboard_effect_size`](#keyboard_effect_size) — Gamepad and robot
 - [`keyboard_global_control`](#keyboard_global_control) — Gamepad and robot
 - [`know_more`](#know_more) — Links and images
+- [`log_file_level`](#log_file_level) — Logging and development
+- [`log_keep_days`](#log_keep_days) — Logging and development
 - [`log_level`](#log_level) — Logging and development
+- [`log_startup_config`](#log_startup_config) — Logging and development
+- [`log_startup_session`](#log_startup_session) — Logging and development
 - [`low_battery_threshold`](#low_battery_threshold) — Connection and robot
 - [`memory_help`](#memory_help) — Help dialogs and games
 - [`message_duration`](#message_duration) — Window and messages
