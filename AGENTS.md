@@ -5,7 +5,7 @@ Compact guidance for OpenCode sessions in this repo. Read `.github/copilot-instr
 ## Direction of the project
 
 - **The project and its code development must follow what is set out in `docs/project/PLANNING.md` and in `.local/TODO.md`** (milestones, planned features, priorities and decisions). Read both before planning or starting non-trivial work, and do not take the project in a direction that contradicts them. If a request seems to conflict with them, say so before acting.
-- **Any change to `.local/TODO.md` (adding, completing, discarding or editing items) must also update its `## Introduction`** (the numbered list: the pending ⏳ items in their recommended implementation order, most to least priority, then the 🧪 items, done with a test still pending) and, when needed, the `## Recently done` and `## Postponed` sections, so they stay in sync. Each mention of an item links to it (`[**TB19**](#tb19)`, with the item's status icon in front in those three parts), and each item starts with its anchor (`<a id="tb19"></a>`). Edits to the Introduction itself do not trigger this.
+- **Any change to `.local/TODO.md` (adding, completing, discarding or editing items) must also update its `## Introduction`** (the numbered list: the pending ⏳ items in their recommended implementation order, most to least priority, then the 🧪 items, done with a test still pending) and, when needed, the `## Recently done` (the last ten, latest first, each with its date) and `## Postponed` sections, so they stay in sync. Each mention of an item links to it (`[**TB19**](#tb19)`, with the item's status icon in front in those three parts), and each item starts with its anchor (`<a id="tb19"></a>`). Edits to the Introduction itself do not trigger this.
 
 ## Testing policy and accepted risks
 
@@ -35,6 +35,7 @@ Compact guidance for OpenCode sessions in this repo. Read `.github/copilot-instr
 - `QT_PATH=~/Qt/6.5.2/gcc_64 ./build.sh` to point at a specific Qt install.
 - Core-only build (no Qt, fast): `cmake -S . -B build -DZOWI_BUILD_GUI=OFF -DZOWI_BUILD_CLI=OFF && cmake --build build`.
 - Version: defined in the root file `VERSION` (single source of truth), read automatically by `CMakeLists.txt` and all packaging scripts.
+- `./gui.sh` (dev loop: clear the QML cache, build the GUI, run it) shows the next patch plus `-dev` in the window title (`VERSION` 0.14.1 → `0.14.2-dev`), through the CMake cache variable `ZOWI_VERSION_LABEL` that `build.sh` takes from the environment on every run (a plain `./build.sh` goes back to `VERSION`). Only the title (`AppTitleVersion`) changes: `AppVersion`, the update check, the packages and `zowi_cli --version` keep `VERSION`.
 - Tests: `ctest --test-dir build --output-on-failure`. Single test: `ctest --test-dir build -R '^test_translation_engine$' --output-on-failure`. Build one: `cmake --build build --target test_translation_engine`.
 - No lint/format/typecheck config exists in the repo — do not invent `lint`/`format` commands.
 
