@@ -43,7 +43,7 @@ ApplicationWindow {
         }
         previousVisibility = newVisibility
     }
-    title: "ZowiDesktop - " + AppVersion + (stack.currentItem && stack.currentItem.screenName ? " - " + stack.currentItem.screenName.replace(/Screen/g, "") : "")
+    title: "ZowiDesktop - " + AppTitleVersion + (stack.currentItem && stack.currentItem.screenName ? " - " + stack.currentItem.screenName.replace(/Screen/g, "") : "")
     color: Theme.bgApp
 
     property bool paired: false

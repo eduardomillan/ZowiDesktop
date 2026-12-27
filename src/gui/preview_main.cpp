@@ -387,6 +387,7 @@ int main(int argc, char *argv[])
     view.rootContext()->setContextProperty(QStringLiteral("Achievements"), &achievements);
     view.rootContext()->setContextProperty(QStringLiteral("OnlineRanking"), &onlineRanking);
     view.rootContext()->setContextProperty(QStringLiteral("AppVersion"), QString(ZOWI_VERSION));
+    view.rootContext()->setContextProperty(QStringLiteral("AppTitleVersion"), QString(ZOWI_TITLE_VERSION));
     view.rootContext()->setContextProperty(QStringLiteral("UpdatePlatform"), updatePlatform());
     // Optional: let a screen open on an internal step (e.g. calibration steps
     // 0..3). Screens read it as `PreviewStep` and fall back to their own default.

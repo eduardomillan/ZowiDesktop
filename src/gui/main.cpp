@@ -447,6 +447,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("Achievements", &achievements);
     engine.rootContext()->setContextProperty("OnlineRanking", &onlineRanking);
     engine.rootContext()->setContextProperty("AppVersion", QString(ZOWI_VERSION));
+    // Only for the window title: "0.14.2-dev" in a gui.sh run, VERSION otherwise.
+    engine.rootContext()->setContextProperty("AppTitleVersion", QString(ZOWI_TITLE_VERSION));
     engine.rootContext()->setContextProperty("UpdateCheck", &updateRules);
     engine.rootContext()->setContextProperty("UpdatePlatform", updatePlatform());
 

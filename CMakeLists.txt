@@ -5,6 +5,18 @@ string(STRIP "${ZOWI_VERSION_STRING}" ZOWI_VERSION_STRING)
 
 project(ZowiDesktop VERSION ${ZOWI_VERSION_STRING} LANGUAGES CXX)
 
+# Version shown in the GUI window title. Empty: the VERSION file. `gui.sh` sets it
+# to the next patch plus "-dev" (e.g. 0.14.2-dev) so a development run can be told
+# apart from the installed app; build.sh passes it every time, so a plain build
+# goes back to VERSION. Only the title changes: the update check, the packages and
+# `zowi_cli --version` keep VERSION.
+set(ZOWI_VERSION_LABEL "" CACHE STRING "Version shown in the GUI window title (empty: VERSION)")
+if(ZOWI_VERSION_LABEL STREQUAL "")
+    set(ZOWI_TITLE_VERSION "${PROJECT_VERSION}")
+else()
+    set(ZOWI_TITLE_VERSION "${ZOWI_VERSION_LABEL}")
+endif()
+
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 option(FETCHLIBRARIES "Fetch nlohmann_json and CLI11 from GitHub when not found in the system" ON)
