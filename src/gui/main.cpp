@@ -105,6 +105,10 @@ void messageHandler(QtMsgType type, const QMessageLogContext &ctx, const QString
     const QString key = levelTag + QLatin1Char('\x1f') + msg;
 
     QMutexLocker lock(&g_logMutex);
+    // A message that neither the terminal nor the file will show is dropped here, so
+    // it does not break a run of repeated messages (they are collapsed below).
+    if (type != QtFatalMsg && severity < g_logLevel && severity < g_fileLogLevel)
+        return;
     if (type != QtFatalMsg && key == g_lastKey) {
         if (++g_repeatCount >= kRepeatSummaryEvery)
             flushRepeatSummary(timestamp);

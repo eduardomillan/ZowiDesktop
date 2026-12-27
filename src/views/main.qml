@@ -345,7 +345,7 @@ ApplicationWindow {
             })
             wizard.dismissed.connect(function() {
                 Session.saveWizardDismissed(true)
-                var home = stack.replace("qrc:/src/views/screens/HomeScreen.qml")
+                var home = stack.replace(null, "qrc:/src/views/screens/HomeScreen.qml")
                 connectHome(home)
             })
         })
@@ -379,6 +379,9 @@ ApplicationWindow {
         _routeAfterNameCheck()
     }
 
+    // The registration ends on Home with replace(null, …): the whole stack is cleared, so
+    // the Welcome, Wizard, Scan and Found screens do not stay alive underneath (TB22: a
+    // Scan screen left alive saved an empty address on every reconnect).
     function _routeAfterNameCheck() {
         var defaultName = Config.get("zowi_default_name") || "Zowi"
         var special = (Robot.deviceName === "#" || Robot.deviceName === "$")
@@ -393,7 +396,7 @@ ApplicationWindow {
         rename.backClicked.connect(function() { stack.pop() })
         rename.renamed.connect(function(name) {
             Session.saveActiveZowiName(name)
-            var home = stack.replace("qrc:/src/views/screens/HomeScreen.qml")
+            var home = stack.replace(null, "qrc:/src/views/screens/HomeScreen.qml")
             connectHome(home)
         })
     }
@@ -544,7 +547,7 @@ ApplicationWindow {
         id: homeTransitionTimer
         interval: 800
         onTriggered: {
-            var home = stack.replace("qrc:/src/views/screens/HomeScreen.qml")
+            var home = stack.replace(null, "qrc:/src/views/screens/HomeScreen.qml")
             connectHome(home)
         }
     }

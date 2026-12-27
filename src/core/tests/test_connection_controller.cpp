@@ -74,7 +74,17 @@ public:
 
 class Recorder : public ConnectionListener {
 public:
-    void onConnectedChanged(bool c) override { (c ? connectedUp : connectedDown)++; }
+    void onConnectedChanged(bool c) override {
+        (c ? connectedUp : connectedDown)++;
+        // Like a screen that saves the address as soon as the link is up (TB22).
+        if (c && cc) {
+            addressesOnConnect.push_back(cc->deviceAddress());
+            if (saveAddressTo) saveAddressTo->values[RegistrationStore::kAddress] = cc->deviceAddress();
+        }
+    }
+    const ConnectionController *cc = nullptr;
+    MemoryStore *saveAddressTo = nullptr;
+    std::vector<std::string> addressesOnConnect;
     void onSituationChanged() override { ++situationChanges; }
     void onLowBattery(int level) override { lowBattery.push_back(level); }
     void onDataReceived(const std::string &data) override { data_.push_back(data); }
@@ -148,6 +158,30 @@ static void testConnectAndDisconnect() {
     f.platform.run();
     assert(f.cc->situation() == Situation::Disconnected);
     assert(f.cc->deviceName().empty() && f.cc->battery() == -1);
+    std::cout << "OK" << std::endl;
+}
+
+// TB22: after a Bluetooth drop the address is put back before the listeners hear
+// about the new connection, so one that saves it right away keeps the registration.
+static void testBluetoothReconnectKeepsAddress() {
+    std::cout << "test_bluetooth_reconnect_keeps_address: " << std::flush;
+    Fixture f;
+    f.registerZowi("AA:BB:CC:DD:EE:FF", "bt");
+    f.start();
+    f.events.cc = f.cc.get();
+    f.events.saveAddressTo = &f.store;
+    f.cc->connectToDevice("AA:BB:CC:DD:EE:FF");
+    f.bt().emitConnected(true);
+    f.platform.run();
+    f.bt().emitConnected(false);                  // the robot is switched off
+    f.platform.run();
+    assert(f.cc->deviceAddress().empty());
+    f.bt().emitConnected(true);                   // the backend reconnects by itself
+    f.platform.run();
+    assert(f.events.addressesOnConnect.size() == 2);
+    assert(f.events.addressesOnConnect[1] == "AA:BB:CC:DD:EE:FF");
+    assert(f.store.values[RegistrationStore::kAddress] == "AA:BB:CC:DD:EE:FF");
+    assert(f.cc->deviceAddress() == "AA:BB:CC:DD:EE:FF");
     std::cout << "OK" << std::endl;
 }
 
@@ -402,6 +436,7 @@ static void testStateJsonWithInvalidUtf8() {
 int main() {
     testStateJsonWithInvalidUtf8();
     testConnectAndDisconnect();
+    testBluetoothReconnectKeepsAddress();
     testTimeoutToDemoAndSilentReconnect();
     testUsbHotplugAndIdentity();
     testUsbIdentityMismatch();

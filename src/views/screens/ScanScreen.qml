@@ -246,8 +246,12 @@ ScreenTemplate {
         }
 
         function onConnectionChanged() {
-            if (Robot.connected)
-                Session.saveActiveZowiDeviceAddress(Robot.deviceAddress)
+            // Only while this screen is the one in use, and never an empty address:
+            // saving "" here erased the registration (TB22).
+            if (!Robot.connected || scan.StackView.status !== StackView.Active) return
+            var addr = Robot.deviceAddress
+            if (addr && addr !== "")
+                Session.saveActiveZowiDeviceAddress(addr)
         }
     }
 

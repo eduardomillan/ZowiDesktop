@@ -242,32 +242,43 @@ void ConnectionController::wireBackend()
 void ConnectionController::handleConnectionChanged(bool connected)
 {
     m_silentRetryPending = false;
+    const bool wasConnected = m_connected;
     m_connected = connected;
-    notify([&](ConnectionListener &l) { l.onConnectedChanged(connected); });
-    log(LogLevel::Info, "[conn] connected=" + boolText(connected) + " kind=" + transportName(m_backendKind)
-        + " usbPort=" + m_transports.usbPort() + " deviceAddress=" + m_deviceAddress
-        + " known=" + joined(m_transports.knownUsbPorts()));
+    // Put the address back BEFORE the listeners hear about the connection: one that
+    // reads deviceAddress() right away (and maybe saves it) must not see it empty
+    // (TB22: an empty address saved here erased the registration).
+    bool addressRestored = false;
     if (connected) {
-        setConnecting(false);
-        // A landed attempt clears the demo-after-timeout pin.
-        m_connectRule.clearTimedOut();
         if (m_backendKind == TransportKind::Usb && m_deviceAddress.empty()) {
             if (!m_transports.usbPort().empty())
                 m_deviceAddress = m_transports.usbPort();
             else if (!m_transports.knownUsbPorts().empty())
                 m_deviceAddress = m_transports.knownUsbPorts().front();
-            if (!m_deviceAddress.empty())
-                notify([](ConnectionListener &l) { l.onDeviceChanged(); });
+            addressRestored = !m_deviceAddress.empty();
         }
         // For Bluetooth, restore the address from the registered Zowi so it survives
-        // the firmware-restore reconnect cycle.
+        // a dropped link and the firmware-restore reconnect cycle.
         if (m_backendKind == TransportKind::Bluetooth && m_deviceAddress.empty()) {
             const std::string addr = m_store.get(RegistrationStore::kAddress);
             if (!addr.empty()) {
                 m_deviceAddress = addr;
-                notify([](ConnectionListener &l) { l.onDeviceChanged(); });
+                addressRestored = true;
             }
         }
+    }
+    notify([&](ConnectionListener &l) { l.onConnectedChanged(connected); });
+    // Each failed retry reports "not connected" again: log only real changes, so the
+    // retries do not fill the log and their repeated warnings can be collapsed.
+    if (connected || wasConnected)
+        log(LogLevel::Info, "[conn] connected=" + boolText(connected) + " kind=" + transportName(m_backendKind)
+            + " usbPort=" + m_transports.usbPort() + " deviceAddress=" + m_deviceAddress
+            + " known=" + joined(m_transports.knownUsbPorts()));
+    if (connected) {
+        setConnecting(false);
+        // A landed attempt clears the demo-after-timeout pin.
+        m_connectRule.clearTimedOut();
+        if (addressRestored)
+            notify([](ConnectionListener &l) { l.onDeviceChanged(); });
         std::optional<std::string> verifyName;
         if (!m_store.get(RegistrationStore::kAddress).empty() && m_backendKind == TransportKind::Usb)
             verifyName = m_store.get(RegistrationStore::kName, "Zowi");
