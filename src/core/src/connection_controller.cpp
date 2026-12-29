@@ -248,6 +248,13 @@ void ConnectionController::handleConnectionChanged(bool connected)
     // reads deviceAddress() right away (and maybe saves it) must not see it empty
     // (TB22: an empty address saved here erased the registration).
     bool addressRestored = false;
+    // Whether a Zowi was registered BEFORE this link, read before the listeners run:
+    // the USB wizard registers the robot as soon as it hears of the connection, and that
+    // new registration must not be checked against a name it has not saved yet (TB23).
+    // Its saved name too: with no name saved (a registration left half done) there is
+    // nothing to compare with, and the default "Zowi" called the robot "another one".
+    const bool registeredBefore = connected && !m_store.get(RegistrationStore::kAddress).empty();
+    const std::string registeredName = registeredBefore ? m_store.get(RegistrationStore::kName) : std::string();
     if (connected) {
         if (m_backendKind == TransportKind::Usb && m_deviceAddress.empty()) {
             if (!m_transports.usbPort().empty())
@@ -280,8 +287,8 @@ void ConnectionController::handleConnectionChanged(bool connected)
         if (addressRestored)
             notify([](ConnectionListener &l) { l.onDeviceChanged(); });
         std::optional<std::string> verifyName;
-        if (!m_store.get(RegistrationStore::kAddress).empty() && m_backendKind == TransportKind::Usb)
-            verifyName = m_store.get(RegistrationStore::kName, "Zowi");
+        if (registeredBefore && !registeredName.empty() && m_backendKind == TransportKind::Usb)
+            verifyName = registeredName;
         m_link->onConnected(verifyName);   // first identity request + poll
         if (!m_store.get(RegistrationStore::kAddress).empty() && !m_link->verifyPending())
             persistRegistrationTransport(m_backendKind);

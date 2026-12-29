@@ -120,7 +120,7 @@ ConnectionState s = cc.state();               // or cc.stateJson()
 `post()`), fake backends and a virtual clock: connection and disconnection, the
 connect timeout falling back to Demo, the silent Bluetooth retry after it, USB
 hotplug (plug, unplug while connected, replug and reconnect), the USB identity
-check and mismatch, low battery reported once, the pause during the firmware
+check and mismatch (and no check while the USB wizard registers the robot or when no name is saved), low battery reported once, the pause during the firmware
 restore, the restore checks and early failure, Standby with `userDisconnect`,
 `stateJson()`, and a queued callback arriving after the controller is gone.
 

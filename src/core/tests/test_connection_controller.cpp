@@ -283,6 +283,50 @@ static void testUsbIdentityMismatch() {
     std::cout << "OK" << std::endl;
 }
 
+// TB23: registering a robot by USB with no Zowi registered. The wizard saves the address
+// as soon as it hears of the link (before the robot has said its name): that must not
+// start the identity check against the default name and call the robot "another one".
+static void testUsbRegistrationIsNotAMismatch() {
+    std::cout << "test_usb_registration_is_not_a_mismatch: " << std::flush;
+    Fixture f;
+    f.platform.adapter = false;
+    f.platform.ports = {"/dev/ttyACM0"};
+    f.start();
+    f.events.cc = f.cc.get();
+    f.events.saveAddressTo = &f.store;
+    f.cc->connectUsb("/dev/ttyACM0");
+    f.usb().emitConnected(true);
+    f.platform.run();
+    assert(f.store.values[RegistrationStore::kAddress] == "/dev/ttyACM0");   // registered now
+
+    f.usb().inject("&&E Zowiwin%%");
+    f.platform.run();
+    assert(!f.cc->usbMismatch());
+    assert(f.events.identityMismatches == 0);
+    std::cout << "OK" << std::endl;
+}
+
+// TB23: a registration left half done (address and transport saved, no name): there is
+// no name to compare with, so the robot is not "another one" (it answered "#").
+static void testUsbRegistrationWithoutNameIsNotAMismatch() {
+    std::cout << "test_usb_registration_without_name_is_not_a_mismatch: " << std::flush;
+    Fixture f;
+    f.platform.adapter = false;
+    f.platform.ports = {"/dev/ttyACM0"};
+    f.store.values[RegistrationStore::kAddress] = "/dev/ttyACM0";
+    f.store.values[RegistrationStore::kTransport] = "usb";
+    f.start();
+    f.cc->connectUsb("/dev/ttyACM0");
+    f.usb().emitConnected(true);
+    f.platform.run();
+
+    f.usb().inject("&&E #%%");
+    f.platform.run();
+    assert(!f.cc->usbMismatch());
+    assert(f.events.identityMismatches == 0);
+    std::cout << "OK" << std::endl;
+}
+
 static void testLowBatteryOnce() {
     std::cout << "test_low_battery_once: " << std::flush;
     Fixture f;
@@ -440,6 +484,8 @@ int main() {
     testTimeoutToDemoAndSilentReconnect();
     testUsbHotplugAndIdentity();
     testUsbIdentityMismatch();
+    testUsbRegistrationIsNotAMismatch();
+    testUsbRegistrationWithoutNameIsNotAMismatch();
     testLowBatteryOnce();
     testPauseDuringFirmware();
     testLinkLostWhileAskingAboutBattery();

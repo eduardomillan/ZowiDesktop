@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   chose in the app, not in the browser's language.
 
 ### Fixed
+- **Adding a robot by cable no longer says there is "another robot".** While a robot was being set up over
+  USB, or if its name had not been saved, the app could ask to swap it for "another robot" that was in fact the same one.
 - **Zowi is no longer forgotten after it is switched off and on again.** Right after adding a robot from the search
   list, a Bluetooth reconnection could lose its address, and the app then no longer found it the next time.
 - **On Windows, the window no longer freezes again and again when Zowi is switched off while connected over
